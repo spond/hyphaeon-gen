@@ -54,13 +54,15 @@ All calculations in C++20 MUST run in `double` (`hyphy::core::Scalar`) precision
 1. **Position-specific nucleotide frequencies $\pi_{\mathrm{pos}}[p, n]$ (`p in 0..2`, `n in {T,C,A,G}`):**
    Count observed nucleotides at codon position $p$ across all non-gap sense codons (`0 <= c < 61`) in the alignment, add pseudocount `1e-3` to every cell, and normalize each row $p$ to sum to `1.0`:
    $$\pi_{\mathrm{pos}}[p, n] = \frac{\mathrm{count}(p, n) + 10^{-3}}{\sum_{n'\in\{T,C,A,G\}} (\mathrm{count}(p, n') + 10^{-3})}.$$
-2. **Stop-renormalized `CF3x4` codon equilibrium $\pi_{\mathrm{CF}}(c)$ (`c in 0..60`):**
+2. **Stop-renormalized `F3x4`-style plug-in codon equilibrium $\pi_{\mathrm{CF}}(c)$ (`c in 0..60`, retained under schema key `pi_cf_61` / `CF3x4` for compatibility):**
    $$\tilde{\pi}_{\mathrm{CF}}(c) = \prod_{p=0}^{2} \pi_{\mathrm{pos}}[p, c_p], \qquad \pi_{\mathrm{CF}}(c) = \frac{\tilde{\pi}_{\mathrm{CF}}(c)}{\sum_{c'=0}^{60} \tilde{\pi}_{\mathrm{CF}}(c')}.$$
+   *(Note: this is the standard stop-renormalized `F3x4` product-of-marginals plug-in estimator rather than iterative `CF3x4` fixed-point marginal correction; codon-position marginals under $\pi_{\mathrm{CF}}$ therefore differ from $\pi_{\mathrm{pos}}$ by ~0.02 due to excluded stop triplets.)*
 3. **Reversible `1H + 2H + 3H` MultiHit off-diagonal neutral rates ($c \neq c'$):**
    Let $h(c, c') \in \{1, 2, 3\}$ be the nucleotide Hamming distance between codons $c$ and $c'$, and let $n_{\mathrm{ti}}(c, c') \in \{0, 1, 2, 3\}$ be the number of differing positions that are transitions (`A <-> G` or `C <-> T`). With multi-hit weights $w_1 = 1$, $w_2 = \delta_{2\mathrm{H}}$, $w_3 = \delta_{3\mathrm{H}}$ and transition/transversion ratio $\kappa_0$:
    $$\tilde{Q}_{\mathrm{mut}}(c, c') = w_{h(c,c')} \, \kappa_0^{\,n_{\mathrm{ti}}(c,c')} \prod_{p:\, c_p \neq c'_p} \pi_{\mathrm{pos}}[p, c'_p].$$
-4. **Flux normalization to `3.0` expected nucleotide mutations per codon per unit branch length:**
+4. **Jump-event flux normalization to `3.0` expected codon jump events per codon per unit branch length:**
    $$Z_{\mathrm{mut}} = \sum_{c=0}^{60} \pi_{\mathrm{CF}}(c) \sum_{c' \neq c} \tilde{Q}_{\mathrm{mut}}(c, c'), \qquad Q_{\mathrm{mut}}(c, c') = \frac{3.0}{Z_{\mathrm{mut}}}\, \tilde{Q}_{\mathrm{mut}}(c, c').$$
+   *(Note on units: each 1H, 2H, or 3H jump counts as 1 codon substitution event in $Z_{\mathrm{mut}}$ rather than being weighted by $h(c,c')$.)*
    Split off-diagonal entries into synonymous $Q_{\mathrm{syn}}(c, c') = Q_{\mathrm{mut}}(c, c')\,\mathbb{I}[\mathrm{aa}(c) = \mathrm{aa}(c')]$ and nonsynonymous $Q_{\mathrm{nsyn}}(c, c') = Q_{\mathrm{mut}}(c, c')\,\mathbb{I}[\mathrm{aa}(c) \neq \mathrm{aa}(c')]$.
    **Unit invariant:** $\max_{c,c'} |\pi_{\mathrm{CF}}(c) Q_{\mathrm{mut}}(c,c') - \pi_{\mathrm{CF}}(c') Q_{\mathrm{mut}}(c',c)| < 10^{-14}$.
 
@@ -96,28 +98,31 @@ $$\phi_{\mathrm{cap}}(d) = \frac{d \ge 0 \ ? \ 1.0 : \exp(d)}{\sqrt{a(u)^2 + b(u
     $$\Pi(\mathbf{s}) \propto \left(\prod_{i=1}^{L} \pi_{\mathrm{CF}}(s_i)\right) \exp\!\big(E(\mathbf{s})\big),$$
     satisfying exact single-codon MultiHit detailed balance $\Pi(\mathbf{s})\, \mathcal{Q}(\mathbf{s} \to \mathbf{s}^{(i:c')}) = \Pi(\mathbf{s}^{(i:c')})\, \mathcal{Q}(\mathbf{s}^{(i:c')} \to \mathbf{s})$ across all $60L$ moves to $< 10^{-12}$.
 
-### 2.5 Exact 61-State Hobolth–Stone Uniformization Bridge Path-Integral (`Rung 4`)
-For a branch/cherry of scaled length $T = c_{\mathrm{R3}} \cdot d_{\mathrm{patristic}}$ connecting observed codon states $\mathbf{x}, \mathbf{y} \in \{0,\dots,60\}^{L_v}$ across $L_v$ non-gapped sites:
+### 2.5 61-State Hobolth–Stone Uniformization Bridge Path-Integral Diagnostic (`Rung 4`)
+For each selected distance-stratified tip pair (default up to 16 unique pairs across $(0, 0.15]$, $(0.15, 0.35]$, $(0.35, \infty)$—note these are distance-stratified leaf pairs rather than necessarily sister cherries, evaluated on their pairwise non-gap intersection $L_v$ at `c_tree_r3`):
 1. Under the site-independent `Rung 3` proposal $Q_{0, i}$, uniformize each site $i$ with rate $\mu_i = \max(1.05 \max_c (-Q_{0,i}(c,c)), 10^{-6})$ and transition matrix $R_i = I + Q_{0,i}/\mu_i$.
-2. Precompute vectors $u_{i, n} = R_i^n e_{y_i}$ for $n = 0, \dots, N_{\max, i}$ ($N_{\max, i} = \min(384, \max(16, \lceil \mu_i T + 12\sqrt{\mu_i T + 1}\rceil + 8))$), exact jump-count posterior $P(N_i = n \mid x_i, y_i, T) \propto \mathrm{Pois}(n; \mu_i T)\, u_{i, n}[x_i]$, and analytical proposal log-probability $\ln P_{0, i}(y_i \mid x_i, T)$.
-3. Draw $M$ (`default = 64`) independent endpoint-conditioned sitewise bridge histories: for each site $i$, draw $n \sim P(N_i \mid x_i, y_i, T)$, sort $n$ uniform jump times $0 < t_1 < \dots < t_n < T$, and sample intermediate states sequentially from $P(c_k \mid c_{k-1}, y_i) \propto R_i[c_{k-1}, c_k]\, u_{i, n-k}[c_k]$ (filtering virtual self-jumps $c_k = c_{k-1}$).
+2. Precompute vectors $u_{i, n} = R_i^n e_{y_i}$ for $n = 0, \dots, N_{\max, i} - 1$ ($N_{\max, i} = \min(384, \max(16, \lceil \mu_i T + 12\sqrt{\mu_i T + 1}\rceil + 8))$, supporting $n \in \{0, \dots, 383\}$ jumps and recording `n_cap_hit_site_pairs` whenever the `384` cap binds), exact jump-count posterior $P(N_i = n \mid x_i, y_i, T) \propto \mathrm{Pois}(n; \mu_i T)\, u_{i, n}[x_i]$, and analytical proposal log-probability $\ln P_{0, i}(y_i \mid x_i, T)$.
+3. Draw $M$ (`default = 64`; `--bridges 0` / `--n-bridges 0` short-circuits with `status = "not_requested"` and still exports JSON; `< 0` raises an error) independent endpoint-conditioned sitewise bridge histories: for each site $i$, draw $n \sim P(N_i \mid x_i, y_i, T)$, sort $n$ uniform jump times $0 < t_1 < \dots < t_n < T$, and sample intermediate states sequentially from $P(c_k \mid c_{k-1}, y_i) \propto R_i[c_{k-1}, c_k]\, u_{i, n-k}[c_k]$ (filtering virtual self-jumps $c_k = c_{k-1}$).
 4. Merge and time-sort all real codon jumps across all $L_v$ sites into a single whole-sequence trajectory $\mathcal{H}_m = \{(t_k, i_k, c_{\mathrm{old},k} \to c_{\mathrm{new},k})\}_{k=1}^{K}$ on $[0, T]$, and evaluate the exact Radon–Nikodym log-weight in **$O(K \cdot \overline{\mathrm{deg}})$** time:
    $$\ln W(\mathcal{H}_m) = \sum_{k:\,\mathrm{aa}(c_{\mathrm{new},k}) \neq \mathrm{aa}(c_{\mathrm{old},k})} \Big[\ln \phi_{\mathrm{cap}}(\Delta E_k) - \ln \phi_{\mathrm{cap}}(\Delta w_{0, k})\Big] - \int_{0}^{T} \sum_{i=1}^{L_v} \Delta\lambda_i(\mathbf{s}(t))\, dt,$$
    where $\Delta\lambda_i(\mathbf{s}) = \alpha_i \omega_{e,i} \sum_{b=0}^{19} Q_{\mathrm{nsyn,AA}}(s_i, b)\,\big[\phi_{\mathrm{cap}}(w_{\mathrm{loc},i}(b) - w_{\mathrm{loc},i}(a_i)) - \phi_{\mathrm{cap}}(w_{0,i}(b) - w_{0,i}(a_i))\big]$ with $Q_{\mathrm{nsyn,AA}}(c, b) = \sum_{c':\mathrm{aa}(c')=b} Q_{\mathrm{nsyn}}(c, c')$.
    - **Performance requirement:** On a synonymous jump at site $s$, ONLY $\Delta\lambda_s$ changes ($O(1)$ update). On a nonsynonymous jump $a_{\mathrm{old}} \to a_{\mathrm{new}}$ at site $s$, update `w_loc[j] += J_{sj}[a_new, :] - J_{sj}[a_old, :]` for $j \in \mathcal{N}(s)$ and recompute $\Delta\lambda$ **only** on $\{s\} \cup \mathcal{N}(s)$ ($O(\mathrm{degree})$ update, ~7 sites instead of $L_v$!).
 5. Aggregate across the $M$ bridges via `logsumexp`:
-   $$\widehat{\Delta \ln L}_{\mathrm{cherry}} = \operatorname{logsumexp}_{m=1}^{M}\!\big(\ln W(\mathcal{H}_m)\big) - \ln M, \qquad \mathrm{ESS} = \frac{1}{\sum_{m=1}^{M} \tilde{w}_m^2}.$$
+   $$\widehat{\Delta \ln L}_{\mathrm{pair}} = \operatorname{logsumexp}_{m=1}^{M}\!\big(\ln W(\mathcal{H}_m)\big) - \ln M, \qquad \mathrm{ESS} = \frac{1}{\sum_{m=1}^{M} \tilde{w}_m^2}.$$
+   **Report v2 rule:** In `hyphaeon_gen_summary_v2`, `Rung4_HyphAeon_SparseJ` sets `tree_total_ll`, `tree_ll_per_codon`, `aic`, and `bic` to `null` (`tree_likelihood_status = "unsupported"`), reports `hobolth_stone_delta_nats` (`c_tree_used = c_tree_r3`) separately from `medoid_meanfield_proxy_c_tree` (`c_tree_r4`), and records `composite_diagnostic_nats = r3_ll + delta_nats` strictly as a non-likelihood diagnostic.
 
-### 2.6 `K=4` Dispersed Medoids + Sitewise `ACL` Tree Weights (`esm_bridge.hpp` Upgrade)
+### 2.6 `K=4` Dispersed Medoids + Normative Leaf-Rooted `ACL` Tree Weights (`esm_bridge.hpp` Upgrade)
 When `--ref-mode k4_dispersed` is selected:
 1. **Deterministic `K=min(4, N)` MaxMin medoids (`select_k_dispersed_medoids`):**
    - Compute each taxon $t$'s valid sense-codon count $v_t$ and keep eligible taxa with $v_t \ge 0.5 \max_u v_u$.
-   - Pick medoid $m_0$ minimizing mean pairwise distance to eligible taxa (ties broken by deterministic sequence hash).
-   - Iteratively pick $m_1, \dots, m_{K-1}$ maximizing $\min_{j < k} D[t, m_j]$.
-2. **Altschul–Carroll–Lipman (`ACL`) covariance weights (`compute_site_acl_tree_weights`):**
-   - Given patristic distance matrix $D \in \mathbb{R}^{K\times K}$ among the $K$ medoids, set $d_{\max} = \max_{a,b} D_{ab}$ and shared root covariance $V_{ab} = \max(0, d_{\max} - D_{ab}) + 0.02\, d_{\max}\, \delta_{ab}$.
-   - For the subset $S_i \subseteq \{0,\dots,K-1\}$ of medoids non-gapped at site $i$, solve $V_{S_i} \tilde{\mathbf{w}} = \mathbf{1}$, clamp negative entries $\max(\tilde{w}_k, 0)$, and normalize $\mathbf{w}_i = \tilde{\mathbf{w}} / \sum_k \tilde{w}_k$.
-   - Run `ESM-2` strictly in `float32` on each gap-stripped medoid sequence independently and compute $\bar{f}_{\mathrm{ESM}, i}(a) = \sum_{k \in S_i} w_{i, k}\, f^{(k)}_i(a)$.
+   - Pick medoid $m_0$ minimizing mean pairwise distance to eligible taxa (ties broken by deterministic sequence hash over `enc_codons`).
+   - Iteratively pick $m_1, \dots, m_{K-1}$ maximizing $\min_{j < k} D[t, m_j]$ (ties broken by deterministic sequence hash).
+2. **Normative leaf-rooted Altschul–Carroll–Lipman (`ACL`) covariance weights (`compute_site_acl_tree_weights` in `primitives.py`):**
+   - For the subset $S_i \subseteq \{0,\dots,K-1\}$ of medoids valid at site $i$ (`|S_i| >= 2`; if `|S_i| == 1`, assign weight `1.0` to that medoid):
+     - Let $D_{\mathrm{sub}} = D[S_i, S_i]$. Select the outgroup anchor leaf $r^* = \arg\max_{a \in \{0,\dots,|S_i|-1\}} \frac{1}{|S_i|}\sum_b D_{\mathrm{sub}}[a, b]$ (first index on ties; because $r^*$ lies on $D_{\mathrm{sub}}$'s zero diagonal, it receives nearly all weight on compact 4-taxon subsets, matching Gate 3's `[0.96875731, ...]`).
+     - Form shared path covariance $V_{ab} = \frac{1}{2}\big(D_{\mathrm{sub}}[r^*, a] + D_{\mathrm{sub}}[r^*, b] - D_{\mathrm{sub}}[a, b]\big)$, symmetrize and clamp $V \leftarrow \max\!\big(\frac{1}{2}(V + V^\top), 0\big)$, add ridge $V_{\mathrm{reg}} = V + 0.02 \cdot \max(\overline{\operatorname{diag}(V)}, 10^{-4})\, I$, solve $V_{\mathrm{reg}}\tilde{\mathbf{w}} = \mathbf{1}$ (falling back to `lstsq` if singular), clamp $\max(\tilde{w}_k, 0)$, and normalize $\mathbf{w}_i = \tilde{\mathbf{w}} / \sum_k \tilde{w}_k$.
+     - If a column is gapped in all $K$ medoids (`|S_i| == 0`) and `enc_codons` is provided, fall back to the global all-4-medoid weight vector `w_global` (with `per_k_f` initialized to `log_pi_aa` on gapped positions). *(Note: do **not** use the ultrametric formula $\max(0, d_{\max} - D_{ab})$, which belongs to an earlier historical supplement draft and fails Gate 3 by ~0.97.)*
+   - Run `ESM-2` strictly in `float32` via 6-strided periodic masked forward passes (`offset in 0..5`, masking `offset, offset+6, ...` simultaneously per pass) on each gap-stripped medoid sequence and compute $\bar{f}_{\mathrm{ESM}, i}(a) = \sum_{k} w_{i, k}\, f^{(k)}_i(a)$.
 
 ---
 
@@ -186,10 +191,11 @@ Top-level keys of `hyphy3_landscape_v1`:
 ```
 Notice that `"log_potentials"` is populated directly with `w_r3` (`[L, 20]`, zero-mean per row), so `Preferences::from_site_priors_json` in `include/hyphy/core/preferences.hpp` can accept `"schema": "hyphy3_landscape_v1"` immediately alongside `"hyphy3_site_priors_v1"`!
 
-**`SQUINT` Hierarchical Alignment Slicing Rule:**
+**`SQUINT` Hierarchical Alignment Slicing Rule (`D11`):**
 When `aln.hierarchical_meta != nullptr` (`orig_col_map`), `LandscapePriors::slice_for_alignment(aln)` must:
 1. Slice all sitewise arrays (`w_esm`, `w_r3`, `rho_i`, `w_r4_unary`, `w_eff_medoid`, `alpha_r3`, `omega_r3`, `u_fac`) by `orig_col_map`.
-2. Build an inverse map `old_col -> new_col` (or `-1` if dropped) and retain active edges `(i, j)` where **both** `i` and `j` survive in the component, remapping their indices to `(new_i, new_j)` and recomputing `w_r4_unary` if any incident edges of site `i` were sliced out!
+2. Build an inverse map `old_col -> new_col` (or `-1` if dropped) and retain active edges `(i, j)` where **both** `i` and `j` survive in the component, remapping their indices to `(new_i, new_j)`.
+3. **Frozen-attenuation rule:** Because `rho_i` is produced by a neural MLP over unexported internal node embeddings and coupling-norm summaries, a pure JSON slice **cannot** re-infer partial-degree `rho_i` from `hyphy3_landscape_v1` alone. Retain the stored `rho_i[old_i]` and `w_r4_unary[old_i]` on sites that still have $\ge 1$ surviving active edge in the slice; if **all** incident active edges of site `i` were sliced out (`deg_slice(i) == 0`), set `rho_slice[new_i] = 1.0` and `w_r4_unary_slice[new_i] = w_r3[old_i]` (mirroring `SparseJRung4Head`'s uncoupled mask). Full re-inference of `rho_i` on a sub-alignment requires running `hyphaeon-gen analyze` on that sub-alignment.
 
 ---
 
@@ -276,22 +282,23 @@ On `tpk1_64mammals.fasta` with `calib` (`kappa_0 = 4.212237146737382`, `delta_2h
 - On `TPK1`: selected medoid indices `== [49, 1, 2, 3]` (`["HLcepBan1", "HLtenEcau2A", "HLtalEur1B", "HLeleMaxInd3A"]`), global ACL weights `== [0.96875731, 0.01023388, 0.01046466, 0.01054415]`.
 - On `FOXP3`: selected medoid indices `== [49, 1, 2, 3]` (`["HLdauMad2", "HLblaBrev1", "HLpsaObe1", "eleEdw1"]`), global ACL weights `== [0.96985417, 0.00774375, 0.01031312, 0.01208896]`.
 
-### Gate 4: Zero-Optimization Deterministic Felsenstein Site & Total Log-Likelihood Parity (`tol = 2e-3` total, `2e-5` per site)
-Evaluating `tpk1_landscape.hyphy3.json` and `foxp3_landscape.hyphy3.json` at fixed `c_tree = 1.0026094538495072` with zero optimization:
+### Gate 4: Zero-Optimization Deterministic Felsenstein Site & Total Log-Likelihood Parity (`tol = 2e-3` exact float64; `5e-3` JSON-rounded)
+Evaluating `Rung 3` at fixed `c_tree = 1.0026094538495072` with zero optimization (`D12`: use `2e-3` total / `2e-5` per-site for unrounded in-memory `float64` tensors, and `5e-3` total / `5e-5` per-site when loading 7-decimal rounded `tpk1_landscape.hyphy3.json` / `foxp3_landscape.hyphy3.json`; note the golden files store the 10 leading and 5 trailing site LogLs):
 - **`TPK1` (`L = 243`):**
-  - Total `Rung 3` Tree LogL `== -12919.9555` (`+- 0.005`, accounting for 7-decimal JSON rounding of `w_r3`)
+  - Total `Rung 3` Tree LogL `== -12919.9555` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
   - First 5 site LogLs `== [-6.79240, -8.97513, -79.22291, -84.98163, -48.12773]`
 - **`FOXP3` (`L = 431`):**
-  - Total `Rung 3` Tree LogL `== -18997.9421` (`+- 0.005`)
+  - Total `Rung 3` Tree LogL `== -18997.9421` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
   - First 5 site LogLs `== [-6.74988, -12.60242, -27.17347, -44.53661, -39.28803]`
 
-### Gate 5: Fitted Nested Evolutionary Ladder Parity (`tol = 0.05` nats)
+### Gate 5: Fitted Evolutionary Ladder Parity (`tol = 0.05` nats)
 - **`TPK1` (`L = 243, N = 64`):**
   - `Rung 0 (2 params)`: `LogL = -14576.99`, `c_tree = 2.294`, `omega_0 = 0.168`
-  - `Rung 2a (3 params)`: `LogL = -13176.97`, `c_tree = 1.560`, `beta_0 = 0.864`, `omega_2a = 1.931`
-  - `Rung 3 (1 param)`: `LogL = -12374.29`, `c_tree = 2.030`, `BIC = 24758.2` (beats 487-param `FEL` `BIC = 30921.5` and 488-param `ExcessFEL` `BIC = 29232.3`)
+  - `Rung 2a (3 params, converged MLE)`: `LogL = -13013.24`, `c_tree = 2.263`, `beta_0 = 0.705`, `omega_2a = 1.161` *(historical v0.4.0 golden recorded `-13176.97` because SciPy's default Nelder–Mead step on `log(1.0026) = 0.0026` stalled at `maxiter=90`; ensure C++20 optimizer uses a non-degenerate initial simplex/step and converges!)*
+  - `Rung 3 (1 param)`: `LogL = -12374.29`, `c_tree = 2.030`, `BIC = 24758.2` (beats 487-param `FEL` `LogL = -13110.85, BIC = 30921.5` and 488-param `ExcessFEL` `BIC = 29232.3`)
 - **`FOXP3` (`L = 431, N = 64`):**
   - `Rung 0 (2 params)`: `LogL = -20484.09`, `c_tree = 2.668`, `omega_0 = 0.149`
+  - `Rung 2a (3 params, converged MLE)`: `LogL = -20054.47`, `c_tree = 2.668`, `beta_0 = 1.065`, `omega_2a = 0.186` *(historical stalled Nelder–Mead recorded `-20470.10`)*
   - `Rung 3 (1 param)`: `LogL = -18506.56`, `c_tree = 1.763`, `BIC = 37023.3` (beats 863-param `FEL` `LogL = -18835.97, BIC = 46489.2` in both raw LogL and BIC!)
 
 ### Gate 6: Rank-4 `Sparse-J` Reconstruction, $61^L$ Detailed Balance, & Multi-Mutant $\Delta\Delta E$ Parity (`tol = 1e-4`)

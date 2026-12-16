@@ -70,6 +70,12 @@ def _atomic_write_text(path: Path, content: str):
             tmp_p.unlink(missing_ok=True)
 
 
+def _fmt_opt_float(val: Optional[float], fmt: str, width: int) -> str:
+    if val is None:
+        return f"{'N/A':>{width}s}"
+    return f"{float(val):{width}{fmt}}"
+
+
 def _print_ladder_summary(ladder_res: dict, pair_rows: List[dict]):
     print(
         f"\n=== HyphAeon-Gen Ladder Summary: {ladder_res['gene_id']} "
@@ -78,14 +84,22 @@ def _print_ladder_summary(ladder_res: dict, pair_rows: List[dict]):
     print(f"{'Model / Rung':<30} {'Params':>7} {'Tree LogL':>13} {'LL/codon':>10} {'BIC':>13}")
     print("-" * 77)
     for rname, rinfo in ladder_res["rungs"].items():
-        print(
-            f"{rname:<30} {rinfo['n_params']:>7d} {rinfo['tree_total_ll']:>13.2f} "
-            f"{rinfo['tree_ll_per_codon']:>10.4f} {rinfo['bic']:>13.1f}"
-        )
+        ll_str = _fmt_opt_float(rinfo.get("tree_total_ll"), ".2f", 13)
+        ll_cod_str = _fmt_opt_float(rinfo.get("tree_ll_per_codon"), ".4f", 10)
+        bic_str = _fmt_opt_float(rinfo.get("bic"), ".1f", 13)
+        print(f"{rname:<30} {rinfo['n_params']:>7d} {ll_str} {ll_cod_str} {bic_str}")
+
     r4 = ladder_res["rungs"]["Rung4_HyphAeon_SparseJ"]
+    hs_status = r4.get("hobolth_stone_status", "ok")
+    if hs_status == "ok" and r4.get("hobolth_stone_delta_nats") is not None:
+        se_val = r4.get("hobolth_stone_delta_se_nats")
+        se_str = f"+-{se_val:.2f}" if se_val is not None else ""
+        hs_msg = f"pair-bridge delta = {r4['hobolth_stone_delta_nats']:+.2f}{se_str} nats (ESS={r4['hobolth_stone_mean_ESS']:.2f})"
+    else:
+        hs_msg = f"pair-bridge delta = {hs_status}"
     print(
         f"\nRung 4 Sparse-J diagnostics: "
-        f"Hobolth-Stone delta = {r4['hobolth_stone_delta_nats']:+.2f} nats (ESS={r4['hobolth_stone_mean_ESS']:.2f}) | "
+        f"{hs_msg} | "
         f"active edges = {r4['n_active_undir_edges']} ({r4['active_partners_per_site']:.2f} partners/site) | "
         f"mean coupled rho = {r4['mean_rho_coupled']:.3f} | "
         f"61^L detailed balance err = {r4['db_61L_max_error']:.2e}"
@@ -103,6 +117,7 @@ def _print_ladder_summary(ladder_res: dict, pair_rows: List[dict]):
                 f"{r['esm2_contact_prob']:>7.3f} {r['aeon_coevo_z']:>7.2f} "
                 f"{r['n_same_or_parent_child_co_mut']:>9d} {r['top_favorable_pairs']}"
             )
+
 
 def cmd_analyze(args: argparse.Namespace) -> int:
     if int(args.n_bridges) < 0:
@@ -185,6 +200,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         models,
         run_fel=not args.skip_fel,
         n_bridges=args.n_bridges,
+        strict_convergence=not args.allow_unconverged,
     )
     t_ladder = round(time.time() - t_s, 3)
 
@@ -248,6 +264,69 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         f"landscape.npz, run_manifest.json, and {hyphy3_json_p.name} -> {out_dir}"
     )
     return 0
+
+
+def validate_smoke_test_results(
+    db_err: float,
+    ladder_res: dict,
+    pair_rows: List[dict],
+    sim_shape: Tuple[int, int],
+    obs_shape: Tuple[int, int],
+    sim_stats: dict,
+    scored_variants: List[dict],
+    golden: Optional[dict] = None,
+):
+    """Enforce numerical smoke-test regression gates using explicit RuntimeError checks (active under `python -O`)."""
+    if not (db_err < 1e-12):
+        raise RuntimeError(f"Smoke gate failed: 61^L detailed balance error {db_err:.3e} >= 1e-12.")
+    if sim_shape != obs_shape:
+        raise RuntimeError(f"Smoke gate failed: simulated alignment shape {sim_shape} != {obs_shape}.")
+
+    rungs = ladder_res.get("rungs", {})
+    r0_ll = rungs.get("Rung0_MG94_CF3x4_MultiHit", {}).get("tree_total_ll")
+    r2a = rungs.get("Rung2a_Dispersed_K4_ESM2", {})
+    r3_ll = rungs.get("Rung3_HyphAeon_Site", {}).get("tree_total_ll")
+    r4 = rungs.get("Rung4_HyphAeon_SparseJ", {})
+
+    exp_r0 = golden["fitted_ladder"]["Rung0_MG94_CF3x4_MultiHit"]["tree_total_ll"] if golden else -14576.9929
+    exp_r3 = golden["fitted_ladder"]["Rung3_HyphAeon_Site"]["tree_total_ll"] if golden else -12374.2874
+    exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 807
+
+    if r0_ll is None or abs(float(r0_ll) - exp_r0) > 0.05:
+        raise RuntimeError(f"Smoke gate failed: Rung 0 Tree LogL {r0_ll} != expected {exp_r0:.2f} (+-0.05).")
+    if r2a.get("fit_status") != "converged" or r2a.get("tree_total_ll") is None or abs(float(r2a["tree_total_ll"]) - (-13013.2373)) > 0.15:
+        raise RuntimeError(f"Smoke gate failed: Rung 2a did not converge to expected MLE (-13013.24): {r2a}.")
+    if r3_ll is None or abs(float(r3_ll) - exp_r3) > 0.05:
+        raise RuntimeError(f"Smoke gate failed: Rung 3 Tree LogL {r3_ll} != expected {exp_r3:.2f} (+-0.05).")
+    if r4.get("tree_total_ll") is not None:
+        raise RuntimeError("Smoke gate failed: Rung 4 tree_total_ll must be None (unsupported) in Report v2.")
+    if r4.get("n_active_undir_edges") != exp_edges:
+        raise RuntimeError(f"Smoke gate failed: active edges {r4.get('n_active_undir_edges')} != {exp_edges}.")
+    if r4.get("hobolth_stone_status") != "ok":
+        raise RuntimeError(f"Smoke gate failed: hobolth_stone_status={r4.get('hobolth_stone_status')!r}.")
+    delta_hs = r4.get("hobolth_stone_delta_nats")
+    ess_hs = r4.get("hobolth_stone_mean_ESS")
+    if delta_hs is None or not (120.0 <= float(delta_hs) <= 170.0):
+        raise RuntimeError(f"Smoke gate failed: Hobolth-Stone delta {delta_hs} outside [120.0, 170.0] nats.")
+    if ess_hs is None or float(ess_hs) < 10.0:
+        raise RuntimeError(f"Smoke gate failed: Hobolth-Stone mean ESS {ess_hs} < 10.0.")
+
+    if not pair_rows:
+        raise RuntimeError("Smoke gate failed: empty epistatic_pairs list.")
+    top_p = pair_rows[0]
+    if (top_p["codon_i_1based"], top_p["codon_j_1based"]) != (196, 204) or abs(float(top_p["J_frobenius"]) - 2.28937) > 1e-3:
+        raise RuntimeError(f"Smoke gate failed: unexpected top epistatic pair {top_p}.")
+
+    jsd = sim_stats.get("mean_site_jsd")
+    if jsd is None or not (0.0 < float(jsd) < 0.08):
+        raise RuntimeError(f"Smoke gate failed: simulated mean_site_jsd={jsd} outside (0.0, 0.08).")
+
+    if not scored_variants:
+        raise RuntimeError("Smoke gate failed: empty scored_variants.")
+    dm = scored_variants[-1]
+    if abs(float(dm["delta_E_rung4_sparsej"]) - (-12.1016)) > 1e-3 or abs(float(dm["epistatic_ddE_rung4"]) - 0.19317) > 1e-3:
+        raise RuntimeError(f"Smoke gate failed: double-mutant T196A:L204A parity mismatch: {dm}.")
+
 
 def cmd_smoke_test(args: argparse.Namespace) -> int:
     repo_root = Path(__file__).resolve().parent.parent.parent
@@ -319,6 +398,16 @@ def cmd_smoke_test(args: argparse.Namespace) -> int:
         bundle["orig_codon_pos_1based"],
         land,
         [f"{a_i}{ref_i}{alt_i}", f"{a_j}{ref_j}{alt_j}", f"{a_i}{ref_i}{alt_i}:{a_j}{ref_j}{alt_j}"],
+    )
+    validate_smoke_test_results(
+        land["db_61L_err"],
+        ladder_res,
+        pair_rows,
+        sim_cod.shape,
+        bundle["enc_codons"].shape,
+        sim_stats,
+        sc,
+        golden=golden,
     )
     print(f"[4/4] Multi-mutant Delta E & epistatic ddE scoring OK: {sc[-1]}")
     print("\nSMOKE TEST PASSED (all numerical regression gates verified).")
@@ -484,6 +573,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--n-bridges", type=int, default=64, help="Hobolth-Stone bridges per pair (0 skips bridge evaluation)")
     p_an.add_argument("--allow-missing-branch-lengths", action="store_true", help="Allow omitted branch lengths (default 0) in --tree")
     p_an.add_argument("--allow-disjoint-pairs", action="store_true", help="Allow 0.5 fallback distance when two taxa share 0 sense codons")
+    p_an.add_argument("--allow-unconverged", action="store_true", help="Record unconverged optimizer warning instead of failing")
     p_an.add_argument("--checkpoint", type=str, default=None)
     p_an.add_argument("--device", type=str, default="auto")
     p_an.set_defaults(func=cmd_analyze)
