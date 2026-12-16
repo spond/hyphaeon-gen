@@ -1,0 +1,26 @@
+HyphAeon-Gen Model Weights and Checkpoints License
+Copyright (c) 2026 Sergei L. Kosakovsky Pond. All rights reserved.
+
+All trained neural network weights, parameter checkpoints, and serialized model
+artifacts in `checkpoints/` (including `hyphaeon_gen_v4_sparsej.pt`) are
+licensed strictly for non-commercial academic, university, non-profit, and
+peer-review research use under the Creative Commons Attribution-NonCommercial
+4.0 International License (CC-BY-NC-4.0):
+
+    https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Summary of Terms:
+1. Attribution (BY): You must give appropriate credit, provide a link to the
+   license, and indicate if changes were made.
+2. NonCommercial (NC): You may not use the model weights or their outputs for
+   commercial purposes (including internal commercial R&D, commercial clinical
+   diagnostics, commercial protein/biologic engineering, or commercial SaaS/API
+   deployment) without a separate commercial license.
+
+Note on Third-Party Backbones:
+- `ESM-2` (`esm2_t33_650M_UR50D`, Meta Platforms, Inc.) is downloaded separately
+  at runtime via `fair-esm` under the MIT License.
+
+Commercial Licensing:
+For commercial licensing of HyphAeon-Gen weights, multi-kingdom checkpoints, or
+bespoke enterprise deployments, contact Sergei L. Kosakovsky Pond (spond@temple.edu).

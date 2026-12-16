@@ -1,0 +1,89 @@
+{
+  "elapsed_sec": 9.98,
+  "phi_cap_verification": {
+    "m_max": 15.0,
+    "phi_at_0": 1.0,
+    "slope_at_0": 0.4999999999588667,
+    "max_rel_diff_vs_hb_within_pm3": 0.007971932810748109,
+    "max_db_err_pm80": 1.4210854715202004e-14,
+    "supremum_at_500": 14.993254552835502
+  },
+  "tpk1": {
+    "gene": "tpk1",
+    "L_core": 243,
+    "nj_max_patristic_err": 2.833501167032182e-08,
+    "nj_eigh_vs_newick_ll_abs_diff": 3.914738044841215e-07,
+    "qmut_db_err_emp_multihit": 3.469446951953614e-18,
+    "tree_ll_corpus_cf3x4_1h": -13349.514021177585,
+    "tree_ll_empirical_cf3x4_1h": -13430.593745723574,
+    "delta_ll_empirical_cf3x4_0param": -81.07972454598894,
+    "tree_ll_empirical_cf3x4_multihit_cappedhb": -13403.493685814248,
+    "delta_ll_multihit_over_emp1h": 27.100059909325864,
+    "delta_ll_total_over_legacy_r3": -53.979664636663074,
+    "leave_16_clade_out_cond_ll": -4085.258948341033,
+    "leave_clade_out_grad_norm": 26.982291570676338,
+    "felsenstein_fwd_bwd_ms": 1130.26,
+    "k4_dispersed_medoid_indices": [
+      49,
+      1,
+      2,
+      3
+    ],
+    "k4_dispersed_medoid_taxa": [
+      "HLcepBan1",
+      "HLtenEcau2A",
+      "HLtalEur1B",
+      "HLeleMaxInd3A"
+    ],
+    "acl_permutation_invariance_err": 2.220446049250313e-15,
+    "global_plus_potts_61L_db": {
+      "n_moves": 200,
+      "move_hamming_counts": {
+        "1": 27,
+        "2": 89,
+        "3": 84
+      },
+      "max_incremental_U_err": 2.2737367544323206e-13,
+      "max_61L_detailed_balance_err": 1.9895196601282805e-13
+    }
+  },
+  "foxp3": {
+    "gene": "foxp3",
+    "L_core": 431,
+    "nj_max_patristic_err": 1.7194591861446895e-08,
+    "nj_eigh_vs_newick_ll_abs_diff": 2.1307350834831595e-06,
+    "qmut_db_err_emp_multihit": 3.469446951953614e-18,
+    "tree_ll_corpus_cf3x4_1h": -17214.83616832433,
+    "tree_ll_empirical_cf3x4_1h": -17441.13086354787,
+    "delta_ll_empirical_cf3x4_0param": -226.29469522353975,
+    "tree_ll_empirical_cf3x4_multihit_cappedhb": -17436.843615638332,
+    "delta_ll_multihit_over_emp1h": 4.287247909538564,
+    "delta_ll_total_over_legacy_r3": -222.00744731400118,
+    "leave_16_clade_out_cond_ll": -4591.214083964316,
+    "leave_clade_out_grad_norm": 24.070022684009494,
+    "felsenstein_fwd_bwd_ms": 1799.92,
+    "k4_dispersed_medoid_indices": [
+      49,
+      1,
+      2,
+      3
+    ],
+    "k4_dispersed_medoid_taxa": [
+      "HLdauMad2",
+      "HLblaBrev1",
+      "HLpsaObe1",
+      "eleEdw1"
+    ],
+    "acl_permutation_invariance_err": 1.4432899320127035e-15,
+    "global_plus_potts_61L_db": {
+      "n_moves": 200,
+      "move_hamming_counts": {
+        "1": 15,
+        "2": 86,
+        "3": 99
+      },
+      "max_incremental_U_err": 2.2737367544323206e-13,
+      "max_61L_detailed_balance_err": 3.694822225952521e-13
+    }
+  }
+}
