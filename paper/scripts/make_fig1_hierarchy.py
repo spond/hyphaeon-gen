@@ -5,6 +5,7 @@ with automatic overlay of {tpk1,foxp3}_v4_rungs3_4.json upon v4_locked corpus co
 """
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -12,6 +13,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import numpy as np
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+from _paper_contracts import build_provenance_banner  # noqa: E402
 
 # Locked Nature Desaturated 5-Hue Semantic Palette
 INK = "#1E293B"
@@ -87,9 +93,21 @@ def main():
     tpk34_path = DATA / "tpk1/tpk1_v4_rungs3_4.json"
     fox34_path = DATA / "foxp3/foxp3_v4_rungs3_4.json"
     has_r34 = tpk34_path.exists() and fox34_path.exists()
+    prov_sources = [
+        ("tpk1_r0_2", tpk_d.get("framework_version", "legacy")),
+        ("foxp3_r0_2", fox_d.get("framework_version", "legacy")),
+        ("anc_denovo", "v4_locked"),
+    ]
     if has_r34:
-        tpk_r.update(json.loads(tpk34_path.read_text())["rungs"])
-        fox_r.update(json.loads(fox34_path.read_text())["rungs"])
+        tpk34_raw = json.loads(tpk34_path.read_text(encoding="utf-8"))
+        fox34_raw = json.loads(fox34_path.read_text(encoding="utf-8"))
+        tpk_r.update(tpk34_raw["rungs"])
+        fox_r.update(fox34_raw["rungs"])
+        prov_sources.append(("tpk1_r3_4", "v4_locked" if "v4" in str(tpk34_raw.get("framework_version", "")) else "legacy"))
+        prov_sources.append(("foxp3_r3_4", "v4_locked" if "v4" in str(fox34_raw.get("framework_version", "")) else "legacy"))
+    else:
+        prov_sources.append(("r3_4", "pending_v4"))
+    banner = build_provenance_banner(prov_sources)
 
     fox_npz = np.load(DATA / "foxp3/foxp3_bundle.npz")
     fox_meta = json.loads((DATA / "foxp3/foxp3_meta.json").read_text())
@@ -109,6 +127,8 @@ def main():
         3, 1, height_ratios=[1.08, 1.00, 1.32], hspace=0.58,
         left=0.075, right=0.985, top=0.935, bottom=0.115,
     )
+    if banner:
+        fig.text(0.985, 0.995, banner, fontsize=5.2, style="italic", color=MUTED, ha="right", va="top")
 
     # =========================================================================
     # PANEL A: 1x4 Borderless Aligned Tufte Small Multiples Across Four Pillars

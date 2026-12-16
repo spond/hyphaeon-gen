@@ -15,6 +15,7 @@ PAPER_SCRIPTS = Path(__file__).resolve().parent
 DATA_ROOT = PAPER_SCRIPTS.parent / "data"
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import dump_strict_json, preflight_require_paths  # noqa: E402
 from run_exact_path_integral_check import evaluate_gene_cherries_pi  # noqa: E402
 from run_mg94_rungs3_4 import ASSETS, load_mg94_model  # noqa: E402
 
@@ -24,8 +25,10 @@ def main():
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     r3_ckpt = ASSETS / "hyphaeon_gen_mg94_site_best.pt"
     pi_ckpt = ASSETS / "hyphaeon_gen_mg94_pathint_best.pt"
-    if not pi_ckpt.exists():
-        raise FileNotFoundError(f"Missing {pi_ckpt}")
+    preflight_require_paths(
+        [("legacy_mg94_site_checkpoint", r3_ckpt), ("legacy_mg94_pathint_checkpoint", pi_ckpt)],
+        script_name="run_exact_path_integral_check_pathint.py",
+    )
 
     gen3, _, _, pi_cf3, pi_aa_cf3, Q_syn3, Q_nsyn3 = load_mg94_model(r3_ckpt, device)
     gen4, _, _, pi_cf4, _, Q_syn4, Q_nsyn4 = load_mg94_model(pi_ckpt, device)
@@ -49,7 +52,7 @@ def main():
         "foxp3": foxp3_res,
     }
     out_path = DATA_ROOT / "exact_path_integral_check_pathint.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, out_path)
     print(f"\nSAVED {out_path} in {out['elapsed_sec']}s", flush=True)
 
     for gname in ("tpk1", "foxp3"):

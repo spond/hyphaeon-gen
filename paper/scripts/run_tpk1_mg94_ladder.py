@@ -4,13 +4,29 @@
 import argparse
 import json
 import math
+import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import chi2, rankdata, spearmanr, wasserstein_distance
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _SCRIPTS_DIR.parent.parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+if str(_REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "src"))
+
+from _paper_contracts import (  # noqa: E402
+    auroc_score_strict,
+    average_precision_tie_aware,
+    dump_strict_json,
+    sample_stratified_unique_tip_pairs,
+)
+from hyphaeon_gen.inference import parse_newick as _strict_parse_newick  # noqa: E402
 
 AA_ORDER = "ACDEFGHIKLMNPQRSTVWY"
 AA_TO_IDX = {aa: i for i, aa in enumerate(AA_ORDER)}
@@ -178,63 +194,32 @@ class TreeNode:
         self.children: List["TreeNode"] = []
 
 
-def parse_newick(newick: str) -> Tuple[TreeNode, List[TreeNode]]:
-    s = newick.strip().rstrip(";")
-    nodes: List[TreeNode] = []
-    root = TreeNode(0)
-    nodes.append(root)
-    stack = [root]
-    curr = root
-    i, n = 0, len(s)
-    while i < n:
-        ch = s[i]
-        if ch == "(":
-            c = TreeNode(len(nodes))
-            nodes.append(c)
-            curr.children.append(c)
-            stack.append(c)
-            curr = c
-            i += 1
-        elif ch == ",":
-            stack.pop()
-            c = TreeNode(len(nodes))
-            nodes.append(c)
-            stack[-1].children.append(c)
-            stack.append(c)
-            curr = c
-            i += 1
-        elif ch == ")":
-            stack.pop()
-            curr = stack[-1]
-            i += 1
-        elif ch == ":":
-            i += 1
-            j = i
-            while j < n and s[j] not in ",()":
-                j += 1
-            try:
-                curr.length = max(0.0, float(s[i:j]))
-            except ValueError:
-                curr.length = 0.0
-            i = j
-        elif ch in " \t\r\n":
-            i += 1
-        else:
-            j = i
-            while j < n and s[j] not in ":,()":
-                j += 1
-            curr.name = s[i:j].strip().strip("'\"")
-            i = j
+def parse_newick(newick: str, *, require_branch_lengths: bool = True) -> Tuple[TreeNode, List[TreeNode]]:
+    """Parse Newick string strictly and iteratively using `hyphaeon_gen.inference.parse_newick` (P03/C09)."""
+    strict_root = _strict_parse_newick(newick, require_branch_lengths=require_branch_lengths)
 
-    postorder: List[TreeNode] = []
+    # Convert iteratively into nid-indexed TreeNode objects and postorder list without recursion
+    pre_nodes = []
+    stack = [(strict_root, None)]
+    converted: List[TreeNode] = []
+    parent_idx: List[Optional[int]] = []
+    while stack:
+        src, p_idx = stack.pop()
+        my_idx = len(converted)
+        nd = TreeNode(my_idx, name=src.name, length=max(0.0, float(src.length)))
+        converted.append(nd)
+        parent_idx.append(p_idx)
+        pre_nodes.append(my_idx)
+        for ch in reversed(src.children):
+            stack.append((ch, my_idx))
 
-    def dfs(u: TreeNode):
-        for ch in u.children:
-            dfs(ch)
-        postorder.append(u)
+    for idx_n in range(1, len(converted)):
+        p_i = parent_idx[idx_n]
+        if p_i is not None:
+            converted[p_i].children.append(converted[idx_n])
 
-    dfs(root)
-    return root, postorder
+    postorder = [converted[i] for i in reversed(pre_nodes)]
+    return converted[0], postorder
 
 
 def compute_site_eigh(Q_batch: np.ndarray, pi_batch: np.ndarray):
@@ -355,31 +340,39 @@ def felsenstein_site_lls(
 
 
 def sample_codon_cherries(enc_codons: np.ndarray, dist_mat: np.ndarray, n_cherries: int = 16):
-    """Deterministically sample 16 stratified (shallow/medium/deep) codon pairs across 64 taxa."""
-    L, N = enc_codons.shape
-    pairs = []
-    for i in range(N):
-        for j in range(i + 1, N):
-            pairs.append((float(dist_mat[i, j]), i, j))
-    pairs.sort()
-    qs = [p for p in pairs if p[0] <= 0.15]
-    qm = [p for p in pairs if 0.15 < p[0] <= 0.35]
-    qd = [p for p in pairs if p[0] > 0.35]
-    picked = []
-    for grp, need in ((qs, 5), (qm, 6), (qd, 5)):
-        if not grp:
-            continue
-        step = max(1, len(grp) // need)
-        for k in range(need):
-            picked.append(grp[min(len(grp) - 1, k * step)])
+    """Deterministically sample unique distance-stratified tip pairs without duplication (R02/S02)."""
+    if n_cherries <= 0:
+        return []
+    if n_cherries == 16:
+        strata = ((0.0, 0.15, 5), (0.15, 0.35, 6), (0.35, float("inf"), 5))
+    else:
+        q1 = max(1, n_cherries // 3)
+        q3 = max(1, n_cherries // 3)
+        q2 = max(1, n_cherries - q1 - q3)
+        strata = ((0.0, 0.15, q1), (0.15, 0.35, q2), (0.35, float("inf"), q3))
+    picked, _ = sample_stratified_unique_tip_pairs(enc_codons, dist_mat, strata=strata)
     return picked
 
 
 def cherry_codon_decomposition(Q_batch: np.ndarray, pi_batch: np.ndarray, c_tree: float, enc_codons: np.ndarray, dist_mat: np.ndarray) -> dict:
-    cherries = sample_codon_cherries(enc_codons, dist_mat)
+    cherries, sel_meta = sample_stratified_unique_tip_pairs(enc_codons, dist_mat)
+    if not cherries:
+        return {
+            "selection_rule": sel_meta["selection_rule"],
+            "direction_protocol": "single_directed_ti_to_tj",
+            "n_unique_taxon_pairs": 0,
+            "n_site_pair_obs": 0,
+            "n_pairs": 0,
+            "joint_ll_per_codon": None,
+            "stationary_ll_per_codon": None,
+            "cond_ll_per_codon": None,
+            "var_codon_cond_ll": None,
+            "n_var_codon_pairs": 0,
+            "var_aa_cond_ll": None,
+            "n_var_aa_pairs": 0,
+        }
     ts = np.array([c_tree * p[0] for p in cherries], dtype=np.float64)
     P_all = compute_branch_probs_batch(Q_batch, pi_batch, ts)  # [L, M, 61, 61]
-    L = Q_batch.shape[0]
     joint, stat, cond = [], [], []
     var_cod_cond, var_aa_cond = [], []
     for m, (_, ti, tj) in enumerate(cherries):
@@ -399,13 +392,17 @@ def cherry_codon_decomposition(Q_batch: np.ndarray, pi_batch: np.ndarray, c_tree
         if np.any(da):
             var_aa_cond.extend(ltr[da].tolist())
     return {
+        "selection_rule": sel_meta["selection_rule"],
+        "direction_protocol": "single_directed_ti_to_tj",
+        "n_unique_taxon_pairs": len(cherries),
+        "n_site_pair_obs": len(joint),
         "n_pairs": len(joint),
-        "joint_ll_per_codon": float(np.mean(joint)),
-        "stationary_ll_per_codon": float(np.mean(stat)),
-        "cond_ll_per_codon": float(np.mean(cond)),
-        "var_codon_cond_ll": float(np.mean(var_cod_cond)),
+        "joint_ll_per_codon": float(np.mean(joint)) if joint else None,
+        "stationary_ll_per_codon": float(np.mean(stat)) if stat else None,
+        "cond_ll_per_codon": float(np.mean(cond)) if cond else None,
+        "var_codon_cond_ll": float(np.mean(var_cod_cond)) if var_cod_cond else None,
         "n_var_codon_pairs": len(var_cod_cond),
-        "var_aa_cond_ll": float(np.mean(var_aa_cond)),
+        "var_aa_cond_ll": float(np.mean(var_aa_cond)) if var_aa_cond else None,
         "n_var_aa_pairs": len(var_aa_cond),
     }
 
@@ -543,20 +540,12 @@ def evaluate_codon_simulation(root: TreeNode, enc_taxa: List[str], true_codons: 
     }
 
 
-def auroc_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    n1, n0 = int(np.sum(y_true == 1)), int(np.sum(y_true == 0))
-    if n1 == 0 or n0 == 0:
-        return float("nan")
-    ranks = rankdata(y_score, method="average")
-    return (float(np.sum(ranks[y_true == 1])) - n1 * (n1 + 1) / 2.0) / (n1 * n0)
+def auroc_score(y_true: np.ndarray, y_score: np.ndarray) -> Optional[float]:
+    return auroc_score_strict(y_true, y_score)
 
 
-def auprc_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    n1 = int(np.sum(y_true == 1))
-    order = np.argsort(-y_score, kind="mergesort")
-    ys = y_true[order]
-    prec = np.cumsum(ys) / np.arange(1, len(ys) + 1)
-    return float(np.sum(prec[ys == 1]) / max(n1, 1))
+def auprc_score(y_true: np.ndarray, y_score: np.ndarray) -> Optional[float]:
+    return average_precision_tie_aware(y_true, y_score)
 
 
 def score_variants(u_aa: np.ndarray, enc_codons: np.ndarray, clinvar_rows: list, pg_rows: list) -> dict:
@@ -766,8 +755,7 @@ def main():
     out["rungs"]["Rung2a_MG94_ESM2"]["omega_e"] = omega_e_2a
 
     out_path = data_dir / f"{args.prefix}_mg94_rungs0_2.json"
-    with open(out_path, "w") as f:
-        json.dump(out, f, indent=2)
+    dump_strict_json(out, out_path)
     print(f"SAVED {out_path} in {time.time()-t0:.1f}s", flush=True)
 
 

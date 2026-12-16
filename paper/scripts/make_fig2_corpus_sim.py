@@ -6,6 +6,7 @@ Auto-loads results_v4_locked/ when available (falling back with an explicit prel
 """
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -13,6 +14,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import numpy as np
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+from _paper_contracts import build_provenance_banner, preflight_require_paths  # noqa: E402
 
 INK = "#1E293B"
 SUBINK = "#475569"
@@ -53,8 +59,10 @@ plt.rcParams.update({
 })
 
 BASE_PAPER = Path(__file__).resolve().parent.parent
-V4_DIR = Path("../../hyphaeon_gen_toga/results_v4_locked")
-V3_DIR = Path("../../hyphaeon_gen_toga/results_v3_mg94")
+REPO_ROOT = BASE_PAPER.parent
+TOGA_ROOT = REPO_ROOT.parent / "hyphaeon_gen_toga"
+V4_DIR = TOGA_ROOT / "results_v4_locked"
+V3_DIR = TOGA_ROOT / "results_v3_mg94"
 FIG_DIR = BASE_PAPER / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -65,11 +73,28 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
-    use_v4 = (V4_DIR / "test1_physics_sim.json").exists()
-    r_dir = V4_DIR if use_v4 else V3_DIR
-    t1 = json.loads((r_dir / "test1_physics_sim.json").read_text())
-    t4_path = r_dir / "test4_rung4_second_order.json"
-    t4 = json.loads(t4_path.read_text()) if t4_path.exists() else json.loads((V3_DIR / "test4_rung4_second_order.json").read_text())
+    t1_v4 = V4_DIR / "test1_physics_sim.json"
+    t1_v3 = V3_DIR / "test1_physics_sim.json"
+    t4_v4 = V4_DIR / "test4_rung4_second_order.json"
+    t4_v3 = V3_DIR / "test4_rung4_second_order.json"
+    t1_sel = t1_v4 if t1_v4.exists() else t1_v3
+    t4_sel = t4_v4 if t4_v4.exists() else t4_v3
+    preflight_require_paths(
+        [("test1_physics_sim_json", t1_sel), ("test4_rung4_second_order_json", t4_sel)],
+        script_name="make_fig2_corpus_sim.py",
+        note=(
+            "Pre-rendered paper/figures/fig2_corpus_physics_sim.{pdf,png} is checked into the repository; "
+            "regenerating corpus-scale panels requires external hyphaeon_gen_toga benchmark outputs."
+        ),
+    )
+    t1 = json.loads(t1_sel.read_text(encoding="utf-8"))
+    t4 = json.loads(t4_sel.read_text(encoding="utf-8"))
+    banner = build_provenance_banner(
+        [
+            ("test1_physics_sim", "v4_locked" if t1_sel == t1_v4 else "v3_mg94"),
+            ("test4_second_order", "v4_locked" if t4_sel == t4_v4 else "v3_mg94"),
+        ]
+    )
 
     dec = t1["decomposition"]
     sim = t1["invariants_and_gillespie"]
@@ -87,9 +112,8 @@ def main():
         left=0.09, right=0.985, top=0.915, bottom=0.105,
     )
 
-    if not use_v4:
-        fig.text(0.985, 0.992, "Preliminary v3_mg94 corpus trace \u2014 auto-updates upon v4_locked completion",
-                 fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
+    if banner:
+        fig.text(0.985, 0.992, banner, fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
 
     # =========================================================================
     # TOP ROW: Panel A (1,129-gene LogL Decomposition) + Panel B (Divergence Strata)
@@ -165,7 +189,7 @@ def main():
     panels_c = [
         (r"Site JSD ($\leftarrow$ lower)", [mod_stats[k]["mean_site_jsd"] for _, k, _, _ in sim_models], None, (0.015, 0.125), "{:.3f}"),
         ("Pairwise AA div.", [mod_stats[k]["mean_pairwise_aa_div"] for _, k, _, _ in sim_models], true_ref["mean_pairwise_aa_div"], (0.072, 0.165), "{:.3f}"),
-        ("Grantham step", [mod_stats[k]["mean_grantham_from_hg38"] for _, k, _, _ in sim_models], true_ref["mean_grantham_from_hg38"], (1.03, 1.62), "{:.2f}"),
+        ("Grantham from hg38", [mod_stats[k]["mean_grantham_from_hg38"] for _, k, _, _ in sim_models], true_ref["mean_grantham_from_hg38"], (1.03, 1.62), "{:.2f}"),
         (r"3D contact $C_{ij}$ corr. ($\rightarrow$)", [coev_models[ck]["Cij_pearson_act_esm_lr"] for _, _, ck, _ in sim_models], 0.0, (-0.01, 0.155), "{:.3f}"),
     ]
 

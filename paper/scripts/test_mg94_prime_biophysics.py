@@ -15,9 +15,10 @@ from scipy.optimize import minimize, minimize_scalar
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 DATA_ROOT = SCRIPTS_DIR.parent / "data"
-ASSETS = Path("../../checkpoints")
+ASSETS = SCRIPTS_DIR.parent.parent / "checkpoints"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+from _paper_contracts import dump_strict_json
 from run_tpk1_mg94_ladder import (
     AA_ORDER,
     CODON_TO_AA_IDX,
@@ -308,7 +309,7 @@ def main():
         print(f"\n=== {g.upper()} ===")
         res[g] = evaluate_gene(g, device)
     out_path = DATA_ROOT / "prime_biophysics_ablation.json"
-    out_path.write_text(json.dumps(res, indent=2))
+    dump_strict_json(res, out_path)
     print(f"\nSAVED {out_path}")
 
 

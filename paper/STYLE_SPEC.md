@@ -18,7 +18,8 @@ Synthesized from `clear_compelling_paper_writing_prompt.md`, `nature_biology_fir
 - **No Defensive Openers & Zero Engineering Telemetry in `main.tex`:** Never open sections defensively with `"Unlike..."` or `"Without..."`, and omit GPU driver stats, CLI flags, or file-format names from narrative hooks.
 
 ## 2. Prose Cadence & Automated Style Gate (`lint_manuscript_style.py`)
-Every commit to `main.tex`, `supplement.tex`, or `abstract.txt` must pass `python3 lint_manuscript_style.py` with **`0 errors, 0 warnings [CLEAN]`**:
+*(Note: `lint_manuscript_style.py` is an external author-side editorial script not bundled in this repository; verify sentence length, citation completeness, and clean `pdflatex` + `bibtex` compilation locally when `lint_manuscript_style.py` is unavailable.)*
+Every commit to `main.tex`, `supplement.tex`, or `abstract.txt` must pass `python3 lint_manuscript_style.py` (when available) with **`0 errors, 0 warnings [CLEAN]`**:
 - Sentence ceiling `<= 55` words (`<= 42` in Abstract), mean sentence length `~24–30` words, burstiness `std >= 6.5` words, `>= 10%` short punchy sentences (`<= 18` words), never `3` consecutive `< 15`-word sentences.
 - Cohesive paragraphs (`>= 145` words mean across body paragraphs; `~170–250` words per paragraph).
 - Zero trailing participial clauses (`, confirming...`, `, revealing...`, `, showing...`), zero banned editorial fillers (`crucially`, `importantly`, `notably`, `remarkably`, `pivotal`, `paramount`, `unprecedented`, `delve`, `underscore`, `exposes`, `unlocks`, `illuminates`), zero anthropomorphic tool verbs, `0–2` em-dashes max, compact `< 12`-word pre-verbal subject spans, and zero single-use acronyms.

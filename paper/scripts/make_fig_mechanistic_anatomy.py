@@ -19,10 +19,12 @@ import torch
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PAPER_DIR = SCRIPTS_DIR.parent
+REPO_ROOT = PAPER_DIR.parent
 FIG_DIR = PAPER_DIR / "figures"
-ASSETS = Path("../../checkpoints")
+ASSETS = REPO_ROOT / "checkpoints"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+from _paper_contracts import build_provenance_banner, preflight_require_paths  # noqa: E402
 from run_tpk1_mg94_ladder import AA_ORDER
 from run_mg94_rungs3_4 import load_mg94_model
 
@@ -124,16 +126,40 @@ def run_gene_models(gene: str, gen3, gen4, device):
 
 
 def main():
+    ckpt_site_p = ASSETS / "hyphaeon_gen_mg94_site_best.pt"
+    ckpt_full_p = ASSETS / "hyphaeon_gen_mg94_best.pt"
+    tpk_pdb_p = PAPER_DIR / "data/esmfold_cache/f0559a57916fe347.pdb"
+    pi_chk_p = PAPER_DIR / "data/exact_path_integral_check.json"
+    preflight_require_paths(
+        [
+            ("legacy_mg94_site_checkpoint", ckpt_site_p),
+            ("legacy_mg94_full_checkpoint", ckpt_full_p),
+            ("tpk1_wt_esmfold_pdb", tpk_pdb_p),
+            ("exact_path_integral_check_json", pi_chk_p),
+        ],
+        script_name="make_fig_mechanistic_anatomy.py",
+        note=(
+            "Pre-rendered paper/figures/fig_mechanistic_anatomy.{pdf,png} is checked into the repository; "
+            "regenerating this archival v3_mg94 figure requires legacy MG94 checkpoints and cached ESMFold PDBs."
+        ),
+    )
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    gen3, _, _, _, _, _, _ = load_mg94_model(ASSETS / "hyphaeon_gen_mg94_site_best.pt", device)
-    gen4, _, _, _, _, _, _ = load_mg94_model(ASSETS / "hyphaeon_gen_mg94_best.pt", device)
+    gen3, _, _, _, _, _, _ = load_mg94_model(ckpt_site_p, device)
+    gen4, _, _, _, _, _, _ = load_mg94_model(ckpt_full_p, device)
 
     fox = run_gene_models("foxp3", gen3, gen4, device)
     tpk = run_gene_models("tpk1", gen3, gen4, device)
-    dist3d = load_wt_tpk1_ca(PAPER_DIR / "data/esmfold_cache/f0559a57916fe347.pdb")
-    pi_chk = json.loads((PAPER_DIR / "data/exact_path_integral_check.json").read_text())
+    dist3d = load_wt_tpk1_ca(tpk_pdb_p)
+    pi_chk = json.loads(pi_chk_p.read_text(encoding="utf-8"))
 
-    v4_done = (PAPER_DIR / "data/foxp3/foxp3_v4_rungs3_4.json").exists()
+    # Derive banner strictly from the actual inputs loaded above (all v3_mg94 archival checkpoints/checks, R11)!
+    banner = build_provenance_banner(
+        [
+            ("site_ckpt", "v3_mg94"),
+            ("full_ckpt", "v3_mg94"),
+            ("path_integral_json", "v3_mg94"),
+        ]
+    )
 
     fig = plt.figure(figsize=(7.25, 5.05), dpi=300, facecolor="white")
     outer = gridspec.GridSpec(
@@ -141,9 +167,8 @@ def main():
         left=0.075, right=0.985, top=0.920, bottom=0.095,
     )
 
-    if not v4_done:
-        fig.text(0.985, 0.992, "Preliminary v3 checkpoint profiles \u2014 auto-updates upon v4_locked completion",
-                 fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
+    if banner:
+        fig.text(0.985, 0.992, banner, fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
 
     # =========================================================================
     # PANEL A: 1x3 Pure Centered Log-Fitness Shifts on FOXP3 ClinVar Sites

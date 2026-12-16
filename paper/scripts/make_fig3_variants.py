@@ -6,6 +6,7 @@ Auto-loads results_v4_locked/ when available.
 """
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -52,9 +53,16 @@ plt.rcParams.update({
     "text.color": INK,
 })
 
-BASE_PAPER = Path(__file__).resolve().parent.parent
-V4_DIR = Path("../../hyphaeon_gen_toga/results_v4_locked")
-V3_DIR = Path("../../hyphaeon_gen_toga/results_v3_mg94")
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+from _paper_contracts import build_provenance_banner, preflight_require_paths  # noqa: E402
+
+BASE_PAPER = SCRIPTS_DIR.parent
+REPO_ROOT = BASE_PAPER.parent
+TOGA_ROOT = REPO_ROOT.parent / "hyphaeon_gen_toga"
+V4_DIR = TOGA_ROOT / "results_v4_locked"
+V3_DIR = TOGA_ROOT / "results_v3_mg94"
 FIG_DIR = BASE_PAPER / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -65,19 +73,36 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
-    use_v4 = (V4_DIR / "test2_clinvar.json").exists()
-    r_dir = V4_DIR if use_v4 else V3_DIR
-    t2 = json.loads((r_dir / "test2_clinvar.json").read_text())
-    t3 = json.loads((r_dir / "test3_proteingym.json").read_text())
-    t4_path = r_dir / "test4_rung4_second_order.json"
-    t4 = json.loads(t4_path.read_text()) if t4_path.exists() else json.loads((V3_DIR / "test4_rung4_second_order.json").read_text())
+    t2_v4, t2_v3 = V4_DIR / "test2_clinvar.json", V3_DIR / "test2_clinvar.json"
+    t3_v4, t3_v3 = V4_DIR / "test3_proteingym.json", V3_DIR / "test3_proteingym.json"
+    t4_v4, t4_v3 = V4_DIR / "test4_rung4_second_order.json", V3_DIR / "test4_rung4_second_order.json"
+    t2_sel = t2_v4 if t2_v4.exists() else t2_v3
+    t3_sel = t3_v4 if t3_v4.exists() else t3_v3
+    t4_sel = t4_v4 if t4_v4.exists() else t4_v3
+    preflight_require_paths(
+        [("test2_clinvar_json", t2_sel), ("test3_proteingym_json", t3_sel), ("test4_rung4_second_order_json", t4_sel)],
+        script_name="make_fig3_variants.py",
+        note=(
+            "Pre-rendered paper/figures/fig3_variants_clinvar_dms.{pdf,png} is checked into the repository; "
+            "regenerating corpus-scale variant panels requires external hyphaeon_gen_toga benchmark outputs."
+        ),
+    )
+    t2 = json.loads(t2_sel.read_text(encoding="utf-8"))
+    t3 = json.loads(t3_sel.read_text(encoding="utf-8"))
+    t4 = json.loads(t4_sel.read_text(encoding="utf-8"))
+    banner = build_provenance_banner(
+        [
+            ("test2_clinvar", "v4_locked" if t2_sel == t2_v4 else "v3_mg94"),
+            ("test3_proteingym", "v4_locked" if t3_sel == t3_v4 else "v3_mg94"),
+            ("test4_second_order", "v4_locked" if t4_sel == t4_v4 else "v3_mg94"),
+        ]
+    )
 
     fig = plt.figure(figsize=(7.25, 3.25), dpi=300, facecolor="white")
     gs = gridspec.GridSpec(1, 2, width_ratios=[1.15, 1.0], wspace=0.42, left=0.175, right=0.985, top=0.84, bottom=0.22)
 
-    if not use_v4:
-        fig.text(0.985, 0.99, "Preliminary v3_mg94 corpus trace \u2014 auto-updates upon v4_locked completion",
-                 fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
+    if banner:
+        fig.text(0.985, 0.99, banner, fontsize=5.3, style="italic", color=MUTED, ha="right", va="top")
 
     # =========================================================================
     # PANEL A: ClinVar GRCh38 Horizontal Cleveland Dot Plot

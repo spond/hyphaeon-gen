@@ -13,15 +13,22 @@ import numpy as np
 import torch
 
 PAPER_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = PAPER_ROOT.parent
 DATA_ROOT = PAPER_ROOT / "data"
 SCRIPTS_DIR = PAPER_ROOT / "scripts"
+TOGA_ROOT = REPO_ROOT.parent / "hyphaeon_gen_toga"
 sys.path.insert(0, str(SCRIPTS_DIR))
-sys.path.insert(0, "../../src/hyphaeon_gen")
-sys.path.insert(0, "../../hyphaeon_gen_toga/v4")
-sys.path.insert(0, "../../hyphaeon_gen_toga/v4_overnight/m3")
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from m3_eval_sparsej_all import infer_full_gene_sparsej_landscape  # noqa: E402
-from sparsej_primitives import SparseJRung4Head  # noqa: E402
+from _paper_contracts import (  # noqa: E402
+    dump_strict_json,
+    preflight_require_paths,
+    resolve_r3_checkpoint_payload,
+    sample_stratified_unique_tip_pairs,
+)
+from hyphaeon_gen.aeon_backbone import PhyloAxialTransformer  # noqa: E402
+from hyphaeon_gen.primitives import CODON_TO_AA_NP, HyphAeonGenV4Rung3, install_numpy_pickle_shim, phi_cap_np  # noqa: E402
+from hyphaeon_gen.sparsej import SparseJRung4Head  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
     cherry_codon_decomposition,
@@ -31,7 +38,6 @@ from run_tpk1_mg94_ladder import (  # noqa: E402
     prepare_tree_arrays,
     sample_codon_cherries,
 )
-from v4_primitives import CODON_TO_AA_NP, HyphAeonGenV4Rung3, install_numpy_pickle_shim, phi_cap_np  # noqa: E402
 
 install_numpy_pickle_shim()
 
@@ -78,7 +84,22 @@ def coupled_cherry_codon_decomposition(
     m_max: float = 15.0,
 ) -> dict:
     """Exact sister-background-conditioned 61x61 CTMC decomposition across sample_codon_cherries."""
-    cherries = sample_codon_cherries(enc_codons, dist_mat)
+    cherries, sel_meta = sample_stratified_unique_tip_pairs(enc_codons, dist_mat)
+    if not cherries:
+        return {
+            "selection_rule": sel_meta["selection_rule"],
+            "direction_protocol": "symmetric_avg_ti_tj_conditioned_on_source_context",
+            "n_unique_taxon_pairs": 0,
+            "n_site_pair_obs": 0,
+            "n_pairs": 0,
+            "joint_ll_per_codon": None,
+            "stationary_ll_per_codon": None,
+            "cond_ll_per_codon": None,
+            "var_codon_cond_ll": None,
+            "n_var_codon_pairs": 0,
+            "var_aa_cond_ll": None,
+            "n_var_aa_pairs": 0,
+        }
     L = w_unary.shape[0]
     joint, stat, cond = [], [], []
     var_cod_cond, var_aa_cond = [], []
@@ -121,30 +142,51 @@ def coupled_cherry_codon_decomposition(
                 var_aa_cond.extend(ltr[da].tolist())
 
     return {
+        "selection_rule": sel_meta["selection_rule"],
+        "direction_protocol": "symmetric_avg_ti_tj_conditioned_on_source_context",
+        "n_unique_taxon_pairs": len(cherries),
+        "n_site_pair_obs": len(joint) // 2,
         "n_pairs": len(joint) // 2,
-        "joint_ll_per_codon": float(np.mean(joint)),
-        "stationary_ll_per_codon": float(np.mean(stat)),
-        "cond_ll_per_codon": float(np.mean(cond)),
-        "var_codon_cond_ll": float(np.mean(var_cod_cond)),
+        "joint_ll_per_codon": float(np.mean(joint)) if joint else None,
+        "stationary_ll_per_codon": float(np.mean(stat)) if stat else None,
+        "cond_ll_per_codon": float(np.mean(cond)) if cond else None,
+        "var_codon_cond_ll": float(np.mean(var_cod_cond)) if var_cod_cond else None,
         "n_var_codon_pairs": len(var_cod_cond) // 2,
-        "var_aa_cond_ll": float(np.mean(var_aa_cond)),
+        "var_aa_cond_ll": float(np.mean(var_aa_cond)) if var_aa_cond else None,
         "n_var_aa_pairs": len(var_aa_cond) // 2,
     }
 
 
 def main():
-    ckpt3_p = Path("../../checkpoints/hyphaeon_gen_v4_sparsej.pt")
-    ckpt4_p = Path("../../checkpoints/hyphaeon_gen_v4_sparsej.pt")
-    dev = torch.device("cpu")
-    r3_ck = torch.load(ckpt3_p, map_location="cpu", weights_only=False)
-    r4_ck = torch.load(ckpt4_p, map_location="cpu", weights_only=False)
-    cal = dict(r4_ck.get("calib", r3_ck["calib"]))
-    cfg = r4_ck.get("cfg", r3_ck["cfg"])
-    m_max = float(r4_ck.get("m_max", r3_ck.get("m_max", 15.0)))
-    r4_cfg = r4_ck["r4_cfg"]
+    ckpt_p = REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"
+    eval_sparsej_json = TOGA_ROOT / "results_v4_overnight" / "eval_sparsej_all.json"
+    m3_mod_dir = TOGA_ROOT / "v4_overnight" / "m3"
+    preflight_require_paths(
+        [
+            ("v4_sparsej_checkpoint", ckpt_p),
+            ("overnight_eval_sparsej_all_json", eval_sparsej_json),
+            ("m3_eval_sparsej_module_dir", m3_mod_dir),
+        ],
+        script_name="export_v4_tpk1_foxp3_rungs3_4.py",
+        note=(
+            "Pre-exported {tpk1,foxp3}_v4_rungs3_4.json artifacts are already checked into paper/data/; "
+            "re-exporting requires the external hyphaeon_gen_toga overnight evaluation directory."
+        ),
+    )
+    sys.path.insert(0, str(m3_mod_dir))
+    from m3_eval_sparsej_all import infer_full_gene_sparsej_landscape  # noqa: E402
 
-    import model as aeon_model  # noqa: E402
-    aeon = aeon_model.PhyloAxialTransformer(
+    dev = torch.device("cpu")
+    raw_ck = torch.load(ckpt_p, map_location="cpu", weights_only=False)
+    resolved_ck = resolve_r3_checkpoint_payload(raw_ck)
+    if resolved_ck["r4_state_dict"] is None or resolved_ck["r4_cfg"] is None:
+        raise KeyError(f"Checkpoint {ckpt_p} lacks 'r4_state_dict' / 'r4_cfg' required for Rung 4 export.")
+    cal = resolved_ck["calib"]
+    cfg = resolved_ck["cfg"]
+    m_max = resolved_ck["m_max"]
+    r4_cfg = resolved_ck["r4_cfg"]
+
+    aeon = PhyloAxialTransformer(
         num_tokens=cfg["num_tokens"],
         embed_dim=cfg["embed_dim"],
         num_heads=cfg["num_heads"],
@@ -164,7 +206,7 @@ def main():
         delta_3h=cal["delta_3h"],
         m_max=m_max,
     ).to(dev)
-    r3_model.load_state_dict(r4_ck.get("r3_state_dict", r3_ck["state_dict"]), strict=True)
+    r3_model.load_state_dict(resolved_ck["state_dict"], strict=True)
     r3_model.eval()
 
     r4_head = SparseJRung4Head(
@@ -174,15 +216,13 @@ def main():
         rank=r4_cfg.get("rank", 4),
         init_gate_bias=r4_cfg.get("init_gate_bias", 0.25),
         rho_hidden=r4_cfg.get("rho_hidden", 32),
-        rho_min=r4_cfg.get("rho_min", 0.55),
         rho_max=r4_cfg.get("rho_max", 1.05),
+        rho_min=r4_cfg.get("rho_min", 0.55),
     ).to(dev)
-    r4_head.load_state_dict(r4_ck["r4_state_dict"], strict=True)
+    r4_head.load_state_dict(resolved_ck["r4_state_dict"], strict=True)
     r4_head.eval()
 
-    sp_all = json.loads(
-        Path("../../hyphaeon_gen_toga/results_v4_overnight/eval_sparsej_all.json").read_text()
-    )["part1_tpk1_foxp3"]
+    sp_all = json.loads(eval_sparsej_json.read_text(encoding="utf-8"))["part1_tpk1_foxp3"]
 
     for prefix in ("tpk1", "foxp3"):
         b = np.load(DATA_ROOT / prefix / f"{prefix}_bundle.npz")
@@ -273,6 +313,8 @@ def main():
                     "tree_ll_per_codon": float(lls3.mean()),
                     "aic": 2.0 * 1 - 2.0 * tot_ll3,
                     "bic": 1.0 * math.log(n_obs) - 2.0 * tot_ll3,
+                    "bic_sample_size": n_obs,
+                    "bic_sample_size_basis": "non_gap_sense_codons",
                     "cherry_decomp": ch3,
                     "simulation_64taxa": {
                         "mean_site_jsd": float(sim3_raw["mean_site_jsd"]),
@@ -285,11 +327,18 @@ def main():
                 },
                 "Rung4_HyphAeon_Full": {
                     "n_params": 1,
-                    "tree_total_ll": tot_ll4,
+                    "tree_likelihood_status": "unsupported",
+                    "tree_likelihood_unsupported_reason": (
+                        "Exact 61^L Felsenstein pruning across the coupled Sparse-J graph is intractable; "
+                        "Rung 3 tree_total_ll + pairwise Hobolth-Stone tip-pair delta is recorded separately "
+                        "as composite_diagnostic_nats and must not be ranked as a tree log-likelihood."
+                    ),
+                    "tree_total_ll": None,
+                    "tree_ll_per_codon": None,
+                    "aic": None,
+                    "bic": None,
                     "hobolth_stone_delta_nats": delta_hs,
-                    "tree_ll_per_codon": tot_ll4 / float(L),
-                    "aic": 2.0 * 1 - 2.0 * tot_ll4,
-                    "bic": 1.0 * math.log(n_obs) - 2.0 * tot_ll4,
+                    "composite_diagnostic_nats": tot_ll4,
                     "cherry_decomp": ch4,
                     "simulation_64taxa": {
                         "mean_site_jsd": float(sim4_raw["mean_site_jsd"]),
@@ -312,7 +361,7 @@ def main():
             }
 
         out_p = DATA_ROOT / prefix / f"{prefix}_v4_rungs3_4.json"
-        out_p.write_text(json.dumps(out_doc, indent=2))
+        dump_strict_json(out_doc, out_p)
         print(
             f"[{prefix.upper()}] R3 TreeLL={tot_ll3:.1f} varAA={ch3['var_aa_cond_ll']:.3f} JSD={sim3_raw['mean_site_jsd']:.4f} Gran={sim3_raw['grantham_from_root']:.3f} | "
             f"R4(+HS)={tot_ll4:.1f} (+{delta_hs:.1f}) varAA={ch4['var_aa_cond_ll']:.3f} JSD={sim4_raw['mean_site_jsd']:.4f} Gran={sim4_raw['grantham_from_root']:.3f}"

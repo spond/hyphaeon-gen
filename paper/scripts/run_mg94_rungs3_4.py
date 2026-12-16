@@ -18,19 +18,14 @@ from scipy.optimize import minimize_scalar
 from scipy.stats import spearmanr, wasserstein_distance
 
 PAPER_SCRIPTS = Path(__file__).resolve().parent
-TOGA_SCRIPTS = Path("../../hyphaeon_gen_toga")
-ASSETS = Path("../../checkpoints")
+REPO_ROOT = PAPER_SCRIPTS.parent.parent
+TOGA_SCRIPTS = REPO_ROOT.parent / "hyphaeon_gen_toga"
+ASSETS = REPO_ROOT / "checkpoints"
 
 sys.path.insert(0, str(PAPER_SCRIPTS))
-sys.path.insert(0, str(TOGA_SCRIPTS))
-sys.path.insert(0, str(ASSETS / "aeon_src"))
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-import model as aeon_model  # noqa: E402
-from m3_step2_train_mg94_mps import (  # noqa: E402
-    MG94_TOPO,
-    HyphAeonGenMG94,
-    make_hky_mutation_matrices,
-)
+from _paper_contracts import dump_strict_json, preflight_require_paths  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
     GRANTHAM_MAT,
@@ -89,33 +84,53 @@ def build_mg94_from_fields(
     return Q_b, pi_b
 
 
-def make_hky_f64(pi_pos: np.ndarray, kappa: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def make_hky_f64(pi_pos: np.ndarray, kappa: float, mg94_topo: dict) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Exact float64 CF3x4 pi_cf and HKY Q_syn, Q_nsyn (neutral rate = 3.0 subst/codon)."""
     pi_p = pi_pos.astype(np.float64)
     codon_nuc = np.array([[MG94_TOPO_NUC[c[0]], MG94_TOPO_NUC[c[1]], MG94_TOPO_NUC[c[2]]] for c in SENSE_CODONS], dtype=np.int64)
     pi_cf = np.array([pi_p[0, codon_nuc[c, 0]] * pi_p[1, codon_nuc[c, 1]] * pi_p[2, codon_nuc[c, 2]] for c in range(61)], dtype=np.float64)
     pi_cf /= pi_cf.sum()
-    pi_tgt = pi_p[MG94_TOPO["tgt_pos"], MG94_TOPO["tgt_nuc"]]
-    Q_mut = (kappa * MG94_TOPO["ti_mask"].astype(np.float64) + MG94_TOPO["tv_mask"].astype(np.float64)) * pi_tgt
+    pi_tgt = pi_p[mg94_topo["tgt_pos"], mg94_topo["tgt_nuc"]]
+    Q_mut = (kappa * mg94_topo["ti_mask"].astype(np.float64) + mg94_topo["tv_mask"].astype(np.float64)) * pi_tgt
     mean_rate = float(np.sum(pi_cf * Q_mut.sum(axis=1)))
     Q_mut *= 3.0 / max(mean_rate, 1e-12)
-    Q_syn = Q_mut * MG94_TOPO["syn_mask"].astype(np.float64)
-    Q_nsyn = Q_mut * MG94_TOPO["nsyn_mask"].astype(np.float64)
+    Q_syn = Q_mut * mg94_topo["syn_mask"].astype(np.float64)
+    Q_nsyn = Q_mut * mg94_topo["nsyn_mask"].astype(np.float64)
     return pi_cf, Q_syn, Q_nsyn
 
 
 def load_mg94_model(ckpt_path: Path, device: torch.device):
+    preflight_require_paths(
+        [
+            ("legacy_mg94_checkpoint", ckpt_path),
+            ("external_toga_training_dir", TOGA_SCRIPTS),
+        ],
+        script_name="run_mg94_rungs3_4.py",
+        note="Legacy v3 MG94 checkpoints and external hyphaeon_gen_toga scripts are archival training prerequisites.",
+    )
+    if str(TOGA_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(TOGA_SCRIPTS))
+    if (ASSETS / "aeon_src").exists() and str(ASSETS / "aeon_src") not in sys.path:
+        sys.path.insert(0, str(ASSETS / "aeon_src"))
+
+    from hyphaeon_gen.aeon_backbone import PhyloAxialTransformer as _PhyloAxialTransformer
+    from m3_step2_train_mg94_mps import (
+        MG94_TOPO,
+        HyphAeonGenMG94,
+        make_hky_mutation_matrices,
+    )
+
     install_numpy_pickle_shim()
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg = ckpt["cfg"]
     epi_cfg = ckpt["epi_cfg"]
     pi_pos = ckpt["pi_pos"].astype(np.float64)
     pi_cf_ckpt = ckpt["pi_cf"].astype(np.float64)
-    pi_cf, Q_syn_f64, Q_nsyn_f64 = make_hky_f64(pi_pos, float(ckpt["kappa"]))
+    pi_cf, Q_syn_f64, Q_nsyn_f64 = make_hky_f64(pi_pos, float(ckpt["kappa"]), MG94_TOPO)
     pi_aa_cf = np.bincount(CODON_TO_AA_IDX, weights=pi_cf, minlength=20).astype(np.float64)
     Q_syn_np, Q_nsyn_np = make_hky_mutation_matrices(pi_pos.astype(np.float32), pi_cf_ckpt.astype(np.float32), float(ckpt["kappa"]))
 
-    aeon = aeon_model.PhyloAxialTransformer(
+    aeon = _PhyloAxialTransformer(
         num_tokens=cfg["num_tokens"], embed_dim=cfg["embed_dim"], num_heads=cfg["num_heads"],
         num_layers=cfg["num_layers"], window_size=cfg["window_size"], max_species=cfg["max_species"],
         dropout=0.0, max_k=cfg["max_k"], num_thresholds=cfg["num_thresholds"],
@@ -655,7 +670,7 @@ def main():
         },
     }
     out_path = data_dir / f"{args.prefix}_mg94_rungs3_4.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, out_path)
     print(f"[{args.prefix.upper()} Rung 4 Full] edges={active_edges}/{n_undir} ({sparse_zero_frac*100:.1f}% zero) sym={max_sym_err:.2e} db={full_db_err:.2e} | cherry_var_aa={cherry4['var_aa_cond_ll']:.4f} (StageB_J0={cherry4_j0['var_aa_cond_ll']:.4f}) | JSD={sim4['mean_site_jsd']:.4f} (StageB_J0={sim4_j0['mean_site_jsd']:.4f}) | var={var4}")
     print(f"SAVED {out_path} in {out['elapsed_sec']}s")
 

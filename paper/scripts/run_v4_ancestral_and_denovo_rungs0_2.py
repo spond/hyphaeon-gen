@@ -36,6 +36,11 @@ OUT_SUMMARY_JSON = DATA_ROOT / "v4_ancestral_and_denovo_rungs0_2.json"
 
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import (  # noqa: E402
+    dump_strict_json,
+    preflight_require_paths,
+    preserve_legacy_root_sim_update,
+)
 from run_foldability_benchmark import (  # noqa: E402
     codons_to_aa_str,
     compute_structure_metrics,
@@ -151,16 +156,15 @@ def evaluate_ancestral_root_simulation(
         a_root_draw = CODON_TO_AA_IDX[c_root_draw]
 
         leaves: Dict[str, np.ndarray] = {}
-
-        def dfs_sim(nd: TreeNode, c_anc: np.ndarray):
+        sim_stack = [(root, c_root_draw)]
+        while sim_stack:
+            nd, c_anc = sim_stack.pop()
             if not nd.children:
                 leaves[nd.name] = c_anc
-                return
-            for ch in nd.children:
+                continue
+            for ch in reversed(nd.children):
                 c_ch, _, _ = simulate_branch_codon_gillespie(c_anc, c_tree * ch.length, Q_batch, rng)
-                dfs_sim(ch, c_ch)
-
-        dfs_sim(root, c_root_draw)
+                sim_stack.append((ch, c_ch))
         sim_cod = np.stack([leaves[t] for t in enc_taxa], axis=0)
         sim_aa = CODON_TO_AA_IDX[sim_cod]
         s_id, s_aadiv, s_neff, s_gran = aa_stats_vs_ref(sim_aa, a_root_draw)
@@ -367,13 +371,27 @@ def run_prep_and_ancestral(n_denovo: int = 6):
         "denovo_records": denovo_records,
         "unique_fold_targets": list(unique_targets.values()),
     }
-    DENOVO_TARGETS_JSON.write_text(json.dumps(payload, indent=2))
+    dump_strict_json(payload, DENOVO_TARGETS_JSON)
     print(f"\nSaved {DENOVO_TARGETS_JSON} ({len(unique_targets)} unique fold targets) in {payload['elapsed_prep_sec']}s", flush=True)
 
 
 def run_score_denovo():
-    payload = json.loads(DENOVO_TARGETS_JSON.read_text())
+    preflight_require_paths(
+        [("denovo_targets_json", DENOVO_TARGETS_JSON), ("esmfold_pdb_cache_dir", CACHE_DIR)],
+        script_name="run_v4_ancestral_and_denovo_rungs0_2.py",
+        note="Run --stage prep_and_ancestral and populate paper/data/esmfold_cache/*.pdb before --stage score_denovo.",
+    )
+    payload = json.loads(DENOVO_TARGETS_JSON.read_text(encoding="utf-8"))
     denovo = payload["denovo_records"]
+    req_pdbs = []
+    for region_key, groups in denovo.items():
+        req_pdbs.append((f"{region_key}_wt_pdb", CACHE_DIR / f"{groups['wt']['sha16']}.pdb"))
+        for eq_name, samples in groups.items():
+            if eq_name == "wt":
+                continue
+            for idx_s, s in enumerate(samples):
+                req_pdbs.append((f"{region_key}_{eq_name}_{idx_s}_pdb", CACHE_DIR / f"{s['sha16']}.pdb"))
+    preflight_require_paths(req_pdbs, script_name="run_v4_ancestral_and_denovo_rungs0_2.py")
     scored_denovo = {}
 
     for region_key, groups in denovo.items():
@@ -418,23 +436,22 @@ def run_score_denovo():
                 flush=True,
             )
 
-    # Also update tpk1_v4_rungs0_2.json and foxp3_v4_rungs0_2.json simulation_64taxa with ancestral-root numbers!
+    # Idempotently update {tpk1,foxp3}_v4_rungs0_2.json without overwriting simulation_64taxa_hg38_root_legacy (R17)!
     anc = payload["ancestral_root_simulations"]
     for prefix in ("tpk1", "foxp3"):
         p_json = DATA_ROOT / prefix / f"{prefix}_v4_rungs0_2.json"
-        d = json.loads(p_json.read_text())
+        d = json.loads(p_json.read_text(encoding="utf-8"))
         for rname, sim_anc in anc[prefix].items():
-            d["rungs"][rname]["simulation_64taxa_hg38_root_legacy"] = d["rungs"][rname]["simulation_64taxa"]
-            d["rungs"][rname]["simulation_64taxa"] = sim_anc
+            d["rungs"][rname] = preserve_legacy_root_sim_update(d["rungs"][rname], sim_anc)
         region_key = "tpk1" if prefix == "tpk1" else "foxp3_forkhead"
         d["denovo_equilibrium_foldability"] = scored_denovo[region_key]
-        p_json.write_text(json.dumps(d, indent=2))
+        dump_strict_json(d, p_json)
 
     final_out = {
         "ancestral_root_simulations": anc,
         "denovo_equilibrium_foldability": scored_denovo,
     }
-    OUT_SUMMARY_JSON.write_text(json.dumps(final_out, indent=2))
+    dump_strict_json(final_out, OUT_SUMMARY_JSON)
     print(f"\nSAVED {OUT_SUMMARY_JSON} and updated {{tpk1,foxp3}}_v4_rungs0_2.json!", flush=True)
 
 
