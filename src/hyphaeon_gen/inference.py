@@ -3,21 +3,27 @@ forward coupled Gillespie simulation, de novo Boltzmann sampling, and multi-muta
 """
 
 import csv
+import datetime
+import hashlib
 import json
 import math
+import os
 import re
+import shutil
 import time
+import uuid
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import torch
+from scipy.linalg import eigh as scipy_eigh
 from scipy.optimize import minimize, minimize_scalar
 from scipy.special import logsumexp as scipy_logsumexp
 from scipy.stats import chi2, fisher_exact
 
 from . import aeon_backbone as aeon_model
-from .esm2_priors import extract_k4_esm2_and_graph
+from .esm2_priors import extract_k4_esm2_and_graph, normalize_npz_path
 from .primitives import (
     AA_ORDER,
     AA_TO_IDX,
@@ -25,6 +31,8 @@ from .primitives import (
     CODON_TO_AA_NP,
     CODON_TO_AA_ONEHOT,
     CODON_TO_IDX,
+    HAMMING_NT_NP,
+    MIN_REL_LOG_FITNESS,
     SENSE_CODONS,
     HyphAeonGenV4Rung3,
     SymTreeFelsensteinFn,
@@ -48,23 +56,108 @@ from .sparsej import (
     tighten_candidate_graph,
 )
 
+SUMMARY_SCHEMA = "hyphaeon_gen_summary_v2"
+LANDSCAPE_NPZ_SCHEMA = "hyphaeon_landscape_npz_v2"
 STOP_CODONS = {"TAA", "TAG", "TGA"}
+VALID_IUPAC_NUC_CHARS = set("ACGTUNRYSWKMBDHV-")
 GAP_CODON = 64
 GAP_AA = 20
 
+EPISTATIC_PAIR_COLUMNS = [
+    "rank",
+    "idx_i_0based",
+    "idx_j_0based",
+    "codon_i_1based",
+    "codon_j_1based",
+    "ref_aa_i",
+    "ref_aa_j",
+    "seq_sep",
+    "idx_sep_compact",
+    "J_frobenius",
+    "J_ref_pair",
+    "esm2_contact_prob",
+    "aeon_coevo_z",
+    "phylo_coevo_z",
+    "coevo_z_is_clipped",
+    "n_branches_total",
+    "n_branches_mut_i",
+    "n_branches_mut_j",
+    "n_same_branch_co_mut",
+    "n_parent_child_only_co_mut",
+    "n_same_or_parent_child_co_mut",
+    "same_branch_fisher_p_unadjusted",
+    "branch_co_mut_fisher_p",
+    "top_favorable_pairs",
+    "top_clash_pairs",
+]
+
+
+def _sha256_file(path: Optional[Union[str, Path]]) -> Optional[str]:
+    if path is None:
+        return None
+    p = Path(path)
+    if not p.is_file():
+        return None
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _safe_eigh_np_f64(S_np: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Symmetric eigendecomposition in float64 rejecting non-finite inputs and checking outputs."""
+    arr = np.asarray(S_np, dtype=np.float64)
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("Non-finite entries (NaN/Inf) encountered in codon rate matrix.")
+    try:
+        evals, evecs = np.linalg.eigh(arr)
+        if not (np.all(np.isfinite(evals)) and np.all(np.isfinite(evecs))):
+            raise np.linalg.LinAlgError("Non-finite eigensystem from np.linalg.eigh")
+        return evals, evecs
+    except np.linalg.LinAlgError:
+        if arr.ndim == 2:
+            w, v = scipy_eigh(0.5 * (arr + arr.T), driver="evr", check_finite=True)
+            return w, v
+        L_b, K_b, _ = arr.shape
+        ev_out = np.empty((L_b, K_b), dtype=np.float64)
+        vec_out = np.empty((L_b, K_b, K_b), dtype=np.float64)
+        for idx_s in range(L_b):
+            mat = 0.5 * (arr[idx_s] + arr[idx_s].T)
+            try:
+                w_s, v_s = scipy_eigh(mat, driver="evr", check_finite=True)
+            except Exception:
+                w_s, v_s = scipy_eigh(mat, driver="ev", check_finite=True)
+            if not (np.all(np.isfinite(w_s)) and np.all(np.isfinite(v_s))):
+                raise RuntimeError(f"Non-finite eigendecomposition at site slice {idx_s}.")
+            ev_out[idx_s] = w_s
+            vec_out[idx_s] = v_s
+        return ev_out, vec_out
+
 
 def default_checkpoint_path() -> Path:
-    """Locate the bundled locked HyphAeon-Gen v4 Sparse-J checkpoint."""
+    """Locate the locked HyphAeon-Gen v4 Sparse-J checkpoint via $HYPHAEON_GEN_CHECKPOINT or source tree."""
+    env_ckpt = os.environ.get("HYPHAEON_GEN_CHECKPOINT", "").strip()
+    if env_ckpt:
+        env_p = Path(env_ckpt).expanduser()
+        if not env_p.is_file():
+            raise FileNotFoundError(
+                f"Environment variable HYPHAEON_GEN_CHECKPOINT points to a missing file: {env_p}"
+            )
+        return env_p
+
     pkg_dir = Path(__file__).resolve().parent
     candidates = [
         pkg_dir.parent.parent / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt",
         pkg_dir / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt",
     ]
     for p in candidates:
-        if p.exists():
+        if p.is_file():
             return p
     raise FileNotFoundError(
-        "Could not locate hyphaeon_gen_v4_sparsej.pt; pass --checkpoint explicitly."
+        "Could not locate hyphaeon_gen_v4_sparsej.pt. Code-only wheel/sdist installations omit "
+        "CC-BY-NC-4.0 model weights; run from a repository checkout, pass --checkpoint "
+        "/path/to/hyphaeon_gen_v4_sparsej.pt, or set $HYPHAEON_GEN_CHECKPOINT."
     )
 
 
@@ -143,129 +236,326 @@ def load_hyphaeon_gen(
 
 
 class TreeNode:
-    __slots__ = ("name", "length", "children", "parent")
+    __slots__ = ("name", "length", "length_missing", "children", "parent")
 
-    def __init__(self, name: str = "", length: float = 0.0):
+    def __init__(self, name: str = "", length: float = 0.0, length_missing: bool = False):
         self.name = name
         self.length = length
+        self.length_missing = length_missing
         self.children: List["TreeNode"] = []
         self.parent: Optional["TreeNode"] = None
 
 
-def parse_newick(newick: str) -> TreeNode:
-    """Parse binary or multifurcating Newick strings (supporting Beast/NHX [...] comments & internal supports)."""
-    s = re.sub(r"\[[^\]]*\]", "", newick).strip()
-    if s.endswith(";"):
-        s = s[:-1].strip()
-    root = TreeNode()
+def _strip_newick_comments(raw: str) -> str:
+    """Strip NHX/BEAST [...] comments outside quotes while rejecting unbalanced brackets or quotes."""
+    out: List[str] = []
+    in_quote: Optional[str] = None
+    bracket_depth = 0
+    i, n = 0, len(raw)
+    while i < n:
+        ch = raw[i]
+        if in_quote is not None:
+            out.append(ch)
+            if ch == in_quote:
+                if i + 1 < n and raw[i + 1] == in_quote:
+                    out.append(raw[i + 1])
+                    i += 2
+                    continue
+                in_quote = None
+            i += 1
+            continue
+        if bracket_depth > 0:
+            if ch == "[":
+                bracket_depth += 1
+            elif ch == "]":
+                bracket_depth -= 1
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            in_quote = ch
+            out.append(ch)
+        elif ch == "[":
+            bracket_depth = 1
+        elif ch == "]":
+            raise ValueError(f"Unmatched closing ']' in Newick string at index {i}.")
+        else:
+            out.append(ch)
+        i += 1
+    if in_quote is not None:
+        raise ValueError(f"Unclosed quote ({in_quote}) in Newick string.")
+    if bracket_depth != 0:
+        raise ValueError("Unclosed '[' comment in Newick string.")
+    return "".join(out)
+
+
+def parse_newick(newick: str, *, require_branch_lengths: bool = False) -> TreeNode:
+    """Strictly parse binary or multifurcating Newick strings with quote unescaping and length validation."""
+    if not isinstance(newick, str):
+        raise ValueError("Newick input must be a string.")
+    s = _strip_newick_comments(newick).strip()
+    if not s:
+        raise ValueError("Empty Newick tree string.")
+    if ";" in s:
+        semi_idx = s.find(";")
+        # Ignore semicolons inside quotes: scan outside quotes
+        in_q: Optional[str] = None
+        semi_pos: Optional[int] = None
+        k = 0
+        while k < len(s):
+            c = s[k]
+            if in_q is not None:
+                if c == in_q:
+                    if k + 1 < len(s) and s[k + 1] == in_q:
+                        k += 2
+                        continue
+                    in_q = None
+            elif c in ("'", '"'):
+                in_q = c
+            elif c == ";":
+                semi_pos = k
+                break
+            k += 1
+        if semi_pos is not None:
+            trailing = s[semi_pos + 1 :].strip()
+            if trailing:
+                raise ValueError(f"Unexpected trailing content after ';' in Newick string: {trailing[:40]!r}")
+            s = s[:semi_pos].strip()
+    if not s:
+        raise ValueError("Empty Newick tree before ';'.")
+
+    root = TreeNode(length_missing=True)
     stack: List[TreeNode] = []
     curr = root
+    expect_node = True
+    has_label = False
     i, n = 0, len(s)
+
     while i < n:
         ch = s[i]
+        if ch in " \t\r\n":
+            i += 1
+            continue
         if ch == "(":
-            child = TreeNode()
+            if not expect_node:
+                raise ValueError(f"Unexpected '(' at index {i} in Newick string.")
+            child = TreeNode(length_missing=True)
             child.parent = curr
             curr.children.append(child)
             stack.append(curr)
             curr = child
+            expect_node = True
+            has_label = False
             i += 1
         elif ch == ",":
+            if expect_node or not stack:
+                raise ValueError(f"Unexpected ',' at index {i} in Newick string.")
             parent = stack[-1]
-            sib = TreeNode()
+            sib = TreeNode(length_missing=True)
             sib.parent = parent
             parent.children.append(sib)
             curr = sib
+            expect_node = True
+            has_label = False
             i += 1
         elif ch == ")":
+            if expect_node or not stack:
+                raise ValueError(f"Unmatched or empty ')' at index {i} in Newick string.")
             curr = stack.pop()
+            expect_node = False
+            has_label = False
             i += 1
         elif ch == ":":
+            if expect_node or not curr.length_missing:
+                raise ValueError(f"Unexpected ':' at index {i} in Newick string.")
             i += 1
             j = i
             while j < n and s[j] not in ",()":
                 j += 1
             tok = s[i:j].strip()
+            if not tok:
+                raise ValueError(f"Missing branch length after ':' at index {i}.")
             try:
-                curr.length = max(0.0, float(tok))
-            except ValueError:
-                curr.length = 0.0
+                bl = float(tok)
+            except ValueError as exc:
+                raise ValueError(f"Invalid branch length {tok!r} in Newick string.") from exc
+            if not math.isfinite(bl) or bl < 0.0:
+                raise ValueError(f"Branch length must be finite and >= 0, got {tok!r}.")
+            curr.length = bl
+            curr.length_missing = False
             i = j
         elif ch in ("'", '"'):
+            if not expect_node and has_label:
+                raise ValueError(f"Unexpected quoted label at index {i} in Newick string.")
+            if not curr.length_missing:
+                raise ValueError(f"Label cannot appear after branch length at index {i}.")
             quote = ch
             i += 1
-            j = i
-            while j < n and s[j] != quote:
-                j += 1
-            curr.name = s[i:j]
-            i = min(j + 1, n)
-        elif ch in " \t\r\n":
-            i += 1
+            chars: List[str] = []
+            closed = False
+            while i < n:
+                if s[i] == quote:
+                    if i + 1 < n and s[i + 1] == quote:
+                        chars.append(quote)
+                        i += 2
+                        continue
+                    i += 1
+                    closed = True
+                    break
+                chars.append(s[i])
+                i += 1
+            if not closed:
+                raise ValueError(f"Unclosed {quote} quote in Newick string.")
+            curr.name = "".join(chars)
+            expect_node = False
+            has_label = True
         else:
+            if not expect_node and has_label:
+                raise ValueError(f"Unexpected token at index {i} in Newick string.")
+            if not curr.length_missing:
+                raise ValueError(f"Token cannot appear after branch length at index {i}.")
             j = i
-            while j < n and s[j] not in ":,()":
+            while j < n and s[j] not in ":,() \t\r\n'\"":
                 j += 1
-            curr.name = s[i:j].strip().strip("'\"")
+            tok = s[i:j].strip()
+            if not tok:
+                raise ValueError(f"Unexpected character {s[i]!r} at index {i} in Newick string.")
+            curr.name = tok
+            expect_node = False
+            has_label = True
             i = j
+
+    if stack:
+        raise ValueError(f"Unclosed '(' in Newick string ({len(stack)} open group(s)).")
+    if expect_node:
+        raise ValueError("Incomplete Newick tree expression.")
+
+    # Iterative validation of leaves, duplicates, and branch lengths
+    seen_leaves = set()
+    check_stack = [root]
+    while check_stack:
+        u = check_stack.pop()
+        if not u.children:
+            if not u.name:
+                raise ValueError("Newick tree contains an unnamed leaf node.")
+            if u.name in seen_leaves:
+                raise ValueError(f"Duplicate leaf name '{u.name}' in Newick tree.")
+            seen_leaves.add(u.name)
+        if require_branch_lengths and u is not root and u.length_missing:
+            lbl = u.name or "<internal>"
+            raise ValueError(
+                f"Missing branch length on node '{lbl}' in Newick tree "
+                "(pass --allow-missing-branch-lengths if zero-length topology branches are intended)."
+            )
+        for c in u.children:
+            check_stack.append(c)
     return root
 
 
-def tree_to_newick(node: TreeNode) -> str:
-    def _fmt(u: TreeNode, is_root: bool = False) -> str:
-        if not u.children:
-            return f"{u.name}:{u.length:.6f}"
-        inner = ",".join(_fmt(c, False) for c in u.children)
-        if is_root:
-            return f"({inner});"
-        return f"({inner}):{u.length:.6f}"
+def _quote_newick_label(name: str) -> str:
+    if not name:
+        return ""
+    if any(c.isspace() or c in "():,;[]'\"" for c in name):
+        return "'" + name.replace("'", "''") + "'"
+    return name
 
-    return _fmt(node, is_root=True)
+
+def _fmt_newick_len(length: float) -> str:
+    val = float(length)
+    if val == 0.0:
+        return "0"
+    return f"{val:.12g}"
+
+
+def tree_to_newick(node: TreeNode) -> str:
+    """Serialize `TreeNode` losslessly and iteratively (preserving quotes, internal labels, and small lengths)."""
+    postorder: List[TreeNode] = []
+    stack = [node]
+    while stack:
+        u = stack.pop()
+        postorder.append(u)
+        for c in u.children:
+            stack.append(c)
+
+    rendered: Dict[int, str] = {}
+    for u in reversed(postorder):
+        qname = _quote_newick_label(u.name)
+        if not u.children:
+            if u is node:
+                rendered[id(u)] = f"{qname};"
+            else:
+                rendered[id(u)] = f"{qname}:{_fmt_newick_len(u.length)}"
+        else:
+            inner = ",".join(rendered[id(c)] for c in u.children)
+            if u is node:
+                rendered[id(u)] = f"({inner}){qname};"
+            else:
+                rendered[id(u)] = f"({inner}){qname}:{_fmt_newick_len(u.length)}"
+    return rendered[id(node)]
 
 
 def prune_tree_to_taxa(root: TreeNode, keep_set: set) -> Optional[TreeNode]:
-    """Prune a Newick tree to `keep_set` leaves, collapsing degree-1 internal nodes while summing branch lengths."""
-    if not root.children:
-        if root.name in keep_set:
-            leaf = TreeNode(name=root.name, length=root.length)
-            return leaf
-        return None
-    kept_ch = []
-    for c in root.children:
-        pc = prune_tree_to_taxa(c, keep_set)
-        if pc is not None:
-            kept_ch.append(pc)
-    if not kept_ch:
-        return None
-    if len(kept_ch) == 1:
-        only = kept_ch[0]
-        only.length += root.length
-        return only
-    out = TreeNode(name=root.name, length=root.length)
-    for kc in kept_ch:
-        kc.parent = out
-        out.children.append(kc)
-    return out
+    """Iteratively prune a Newick tree to `keep_set` leaves, collapsing degree-1 internal nodes."""
+    postorder: List[TreeNode] = []
+    stack = [root]
+    while stack:
+        u = stack.pop()
+        postorder.append(u)
+        for c in u.children:
+            stack.append(c)
+
+    pruned_map: Dict[int, Optional[TreeNode]] = {}
+    for u in reversed(postorder):
+        if not u.children:
+            if u.name in keep_set:
+                pruned_map[id(u)] = TreeNode(
+                    name=u.name, length=float(u.length), length_missing=u.length_missing
+                )
+            else:
+                pruned_map[id(u)] = None
+        else:
+            kept_ch = [pruned_map[id(c)] for c in u.children if pruned_map[id(c)] is not None]
+            if not kept_ch:
+                pruned_map[id(u)] = None
+            elif len(kept_ch) == 1:
+                only = kept_ch[0]
+                only.length += float(u.length)
+                only.length_missing = only.length_missing and u.length_missing
+                pruned_map[id(u)] = only
+            else:
+                out = TreeNode(name=u.name, length=float(u.length), length_missing=u.length_missing)
+                for kc in kept_ch:
+                    kc.parent = out
+                    out.children.append(kc)
+                pruned_map[id(u)] = out
+    res = pruned_map[id(root)]
+    if res is not None:
+        res.parent = None
+    return res
 
 
 def compute_patristic_matrix(root: TreeNode, taxa_order: List[str]) -> np.ndarray:
-    """Exact pairwise patristic tree distances D[i, j] in O(N^2) via root-ancestor paths."""
+    """Exact pairwise patristic tree distances D[i, j] iteratively (recursion-free)."""
     leaves: Dict[str, TreeNode] = {}
     depths: Dict[int, float] = {}
 
-    def _dfs(u: TreeNode, d_acc: float):
+    root.parent = None
+    stack: List[Tuple[TreeNode, float]] = [(root, 0.0)]
+    while stack:
+        u, d_acc = stack.pop()
         depths[id(u)] = d_acc
         if not u.children:
+            if u.name in leaves:
+                raise ValueError(f"Duplicate leaf '{u.name}' encountered in tree.")
             leaves[u.name] = u
         for c in u.children:
             c.parent = u
-            _dfs(c, d_acc + float(c.length))
-
-    root.parent = None
-    _dfs(root, 0.0)
+            stack.append((c, d_acc + float(c.length)))
 
     anc_chains: List[Dict[int, float]] = []
     leaf_depths = np.zeros(len(taxa_order), dtype=np.float64)
     for ti, tname in enumerate(taxa_order):
+        if tname not in leaves:
+            raise ValueError(f"Taxon '{tname}' not found among tree leaves.")
         u = leaves[tname]
         leaf_depths[ti] = depths[id(u)]
         chain: Dict[int, float] = {}
@@ -295,7 +585,7 @@ def compute_patristic_matrix(root: TreeNode, taxa_order: List[str]) -> np.ndarra
 
 
 def compile_tree_node_to_level_tree(raw_root: TreeNode, taxa_order: List[str]) -> dict:
-    """Compile binary or multifurcating TreeNode into balanced binary compile_level_tree spec."""
+    """Iteratively compile binary or multifurcating TreeNode into balanced binary compile_level_tree spec."""
     taxon_to_idx = {t: i for i, t in enumerate(taxa_order)}
     n_leaves = len(taxa_order)
     next_id = [n_leaves]
@@ -318,62 +608,51 @@ def compile_tree_node_to_level_tree(raw_root: TreeNode, taxa_order: List[str]) -
         children_map[uid] = [items[0], items[1]]
         return uid, 0.0
 
-    def convert(u: TreeNode) -> Tuple[int, float]:
-        if not u.children:
-            assert u.name in taxon_to_idx, f"Unknown leaf in tree: {u.name}"
-            return taxon_to_idx[u.name], float(u.length)
-        conv_ch = [convert(c) for c in u.children]
-        if len(conv_ch) == 1:
-            cid, clen = conv_ch[0]
-            return cid, clen + float(u.length)
-        uid, _ = merge_balanced(conv_ch)
-        return uid, float(u.length)
+    postorder: List[TreeNode] = []
+    stack = [raw_root]
+    while stack:
+        u = stack.pop()
+        postorder.append(u)
+        for c in u.children:
+            stack.append(c)
 
-    root_id, _ = convert(raw_root)
+    conv_map: Dict[int, Tuple[int, float]] = {}
+    seen_leaf_indices = set()
+    for u in reversed(postorder):
+        if not u.children:
+            if u.name not in taxon_to_idx:
+                raise ValueError(f"Unknown leaf in tree: {u.name!r}")
+            t_idx = taxon_to_idx[u.name]
+            if t_idx in seen_leaf_indices:
+                raise ValueError(f"Duplicate leaf '{u.name}' in compiled tree.")
+            seen_leaf_indices.add(t_idx)
+            conv_map[id(u)] = (t_idx, float(u.length))
+        else:
+            conv_ch = [conv_map[id(c)] for c in u.children]
+            if len(conv_ch) == 1:
+                cid, clen = conv_ch[0]
+                conv_map[id(u)] = (cid, clen + float(u.length))
+            else:
+                uid, _ = merge_balanced(conv_ch)
+                conv_map[id(u)] = (uid, float(u.length))
+
+    root_id, _ = conv_map[id(raw_root)]
     return compile_level_tree(root_id, children_map, n_leaves, next_id[0])
 
 
-def read_codon_fasta(fasta_path: str, strip_all_gap_cols: bool = True) -> dict:
-    """Read an aligned coding nucleotide FASTA (DNA/RNA) into [L, N] enc_codons and enc_aas."""
-    records: List[Tuple[str, str]] = []
-    cur_name: Optional[str] = None
-    cur_chunks: List[str] = []
-    with open(fasta_path, "r", encoding="utf-8") as fh:
-        for raw_line in fh:
-            line = raw_line.strip()
-            if not line:
-                continue
-            if line.startswith(">"):
-                if cur_name is not None:
-                    records.append((cur_name, "".join(cur_chunks)))
-                header = line[1:].strip()
-                cur_name = header.split()[0]
-                cur_chunks = []
-            else:
-                cur_chunks.append(re.sub(r"\s+", "", line))
-    if cur_name is not None:
-        records.append((cur_name, "".join(cur_chunks)))
-
-    if len(records) < 4:
-        raise ValueError(f"Expected at least 4 aligned coding sequences in {fasta_path}, got {len(records)}.")
-
-    # Deduplicate identical headers if needed
-    seen_names: Dict[str, int] = {}
-    taxa: List[str] = []
-    seqs: List[str] = []
-    for name, seq in records:
-        if name in seen_names:
-            seen_names[name] += 1
-            name = f"{name}_dup{seen_names[name]}"
-        else:
-            seen_names[name] = 1
-        taxa.append(name)
-        seqs.append(seq.upper().replace("U", "T"))
-
+def _encode_and_filter_codon_matrix(
+    taxa: List[str],
+    seqs: List[str],
+    strip_all_gap_cols: bool = True,
+    filter_columns: bool = True,
+) -> dict:
+    """Validate IUPAC coding alphabet and encode [L, N] sense codons / amino acids on the active taxon set."""
     lengths = {len(s) for s in seqs}
     if len(lengths) != 1:
         raise ValueError(f"FASTA sequences are not aligned to equal nucleotide length: {sorted(lengths)}")
     nt_len = next(iter(lengths))
+    if nt_len == 0:
+        raise ValueError("Aligned FASTA sequences are empty (0 nucleotides).")
     if nt_len % 3 != 0:
         raise ValueError(
             f"Aligned nucleotide length ({nt_len}) is not divisible by 3. Provide an in-frame codon alignment."
@@ -384,9 +663,19 @@ def read_codon_fasta(fasta_path: str, strip_all_gap_cols: bool = True) -> dict:
     enc_cod = np.full((n_cod_raw, N), GAP_CODON, dtype=np.int64)
     enc_aa = np.full((n_cod_raw, N), GAP_AA, dtype=np.int64)
     stop_counts = np.zeros(n_cod_raw, dtype=np.int64)
-    internal_stops = 0
+    gap_counts = np.zeros(n_cod_raw, dtype=np.int64)
+    ambig_counts = np.zeros(n_cod_raw, dtype=np.int64)
 
     for ti, s in enumerate(seqs):
+        bad_chars = set(s) - VALID_IUPAC_NUC_CHARS
+        if bad_chars:
+            for c in range(n_cod_raw):
+                tri = s[3 * c : 3 * c + 3]
+                if set(tri) - VALID_IUPAC_NUC_CHARS:
+                    raise ValueError(
+                        f"Sequence '{taxa[ti]}' contains invalid non-IUPAC character(s) {sorted(set(tri) - VALID_IUPAC_NUC_CHARS)} "
+                        f"in codon {c + 1} ({tri!r})."
+                    )
         for c in range(n_cod_raw):
             tri = s[3 * c : 3 * c + 3]
             ci = CODON_TO_IDX.get(tri)
@@ -395,35 +684,131 @@ def read_codon_fasta(fasta_path: str, strip_all_gap_cols: bool = True) -> dict:
                 enc_aa[c, ti] = AA_TO_IDX[CODON_TO_AA[tri]]
             elif tri in STOP_CODONS:
                 stop_counts[c] += 1
+            elif tri == "---":
+                gap_counts[c] += 1
+            else:
+                ambig_counts[c] += 1
 
-    # Strip terminal stop codon column if final codon is predominantly stop codons
+    if not filter_columns:
+        return {
+            "taxa": taxa,
+            "seqs": seqs,
+            "enc_codons": enc_cod,
+            "enc_aas": enc_aa,
+            "orig_codon_pos_1based": np.arange(1, n_cod_raw + 1, dtype=np.int64),
+            "stripped_terminal_stop": False,
+            "internal_stop_triplets_masked": int(stop_counts.sum()),
+            "ambiguous_triplets_masked": int(ambig_counts.sum()),
+            "gap_triplets_count": int(gap_counts.sum()),
+        }
+
     keep_cols = np.ones(n_cod_raw, dtype=bool)
     stripped_terminal_stop = False
     if n_cod_raw > 1 and stop_counts[-1] > 0 and enc_cod[-1].min() == GAP_CODON:
         keep_cols[-1] = False
         stripped_terminal_stop = True
 
-    internal_stops = int(stop_counts[keep_cols].sum())
     if strip_all_gap_cols:
         has_sense = np.any(enc_cod < 61, axis=1)
         keep_cols = keep_cols & has_sense
 
     orig_pos_1based = (np.nonzero(keep_cols)[0] + 1).astype(np.int64)
-    enc_cod = enc_cod[keep_cols]
-    enc_aa = enc_aa[keep_cols]
+    if orig_pos_1based.size == 0:
+        raise ValueError("Alignment contains zero retained sense-codon columns after filtering.")
 
+    internal_stops = int(stop_counts[keep_cols].sum())
+    ambig_masked = int(ambig_counts[keep_cols].sum())
+    gaps_kept = int(gap_counts[keep_cols].sum())
     return {
         "taxa": taxa,
-        "enc_codons": enc_cod,
-        "enc_aas": enc_aa,
+        "enc_codons": enc_cod[keep_cols],
+        "enc_aas": enc_aa[keep_cols],
         "orig_codon_pos_1based": orig_pos_1based,
         "stripped_terminal_stop": stripped_terminal_stop,
         "internal_stop_triplets_masked": internal_stops,
+        "ambiguous_triplets_masked": ambig_masked,
+        "gap_triplets_count": gaps_kept,
     }
 
 
-def compute_pairwise_codon_distances(enc_codons: np.ndarray) -> np.ndarray:
-    """Compute symmetric pairwise nucleotide p-distance matrix (JC69-corrected) across sense codons."""
+def read_codon_fasta(
+    fasta_path: str,
+    strip_all_gap_cols: bool = True,
+    *,
+    allow_duplicate_headers: bool = False,
+    filter_columns: bool = True,
+) -> dict:
+    """Read and strictly validate an aligned coding nucleotide FASTA (DNA/RNA) into [L, N] arrays."""
+    records: List[Tuple[str, str]] = []
+    cur_name: Optional[str] = None
+    cur_chunks: List[str] = []
+    with open(fasta_path, "r", encoding="utf-8") as fh:
+        for line_no, raw_line in enumerate(fh, 1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith(">"):
+                if cur_name is not None:
+                    records.append((cur_name, "".join(cur_chunks)))
+                header = line[1:].strip()
+                if not header:
+                    raise ValueError(f"Empty FASTA header '>' at line {line_no} in {fasta_path}.")
+                cur_name = header.split()[0]
+                cur_chunks = []
+            else:
+                if cur_name is None:
+                    raise ValueError(
+                        f"Unexpected content before first '>' FASTA header at line {line_no} in {fasta_path}."
+                    )
+                cur_chunks.append(re.sub(r"\s+", "", line))
+    if cur_name is not None:
+        records.append((cur_name, "".join(cur_chunks)))
+
+    if len(records) < 4:
+        raise ValueError(f"Expected at least 4 aligned coding sequences in {fasta_path}, got {len(records)}.")
+
+    raw_names = [nm for nm, _ in records]
+    if not allow_duplicate_headers:
+        seen_check = set()
+        for nm in raw_names:
+            if nm in seen_check:
+                raise ValueError(
+                    f"Duplicate FASTA taxon header '{nm}' in {fasta_path}. "
+                    "Ensure unique taxon identifiers (first whitespace-delimited token)."
+                )
+            seen_check.add(nm)
+
+    reserved_names = set(raw_names)
+    used_names = set()
+    dup_counters: Dict[str, int] = {}
+    taxa: List[str] = []
+    seqs: List[str] = []
+    for name, seq in records:
+        if name in used_names:
+            k = dup_counters.get(name, 2)
+            cand = f"{name}_dup{k}"
+            while cand in reserved_names or cand in used_names:
+                k += 1
+                cand = f"{name}_dup{k}"
+            dup_counters[name] = k + 1
+            name = cand
+        used_names.add(name)
+        taxa.append(name)
+        seqs.append(seq.upper().replace("U", "T"))
+
+    return _encode_and_filter_codon_matrix(
+        taxa, seqs, strip_all_gap_cols=strip_all_gap_cols, filter_columns=filter_columns
+    )
+
+
+def compute_pairwise_codon_distances(
+    enc_codons: np.ndarray,
+    *,
+    taxa: Optional[List[str]] = None,
+    allow_disjoint_pairs: bool = False,
+    return_meta: bool = False,
+) -> Union[np.ndarray, Tuple[np.ndarray, dict]]:
+    """Compute symmetric pairwise nucleotide JC69 distance matrix across sense codons."""
     from .primitives import CODON_NUC
 
     L, N = enc_codons.shape
@@ -432,6 +817,9 @@ def compute_pairwise_codon_distances(enc_codons: np.ndarray) -> np.ndarray:
     nucs = CODON_NUC[safe_c]  # [L, N, 3]
 
     D = np.zeros((N, N), dtype=np.float64)
+    n_disjoint = 0
+    n_floored = 0
+    n_clipped = 0
     for i in range(N):
         vi = valid[:, i]
         ni = nucs[:, i, :]
@@ -439,12 +827,34 @@ def compute_pairwise_codon_distances(enc_codons: np.ndarray) -> np.ndarray:
             v_both = vi & valid[:, j]
             n_sites = int(v_both.sum())
             if n_sites == 0:
+                if not allow_disjoint_pairs:
+                    li = taxa[i] if taxa is not None else f"taxon_{i}"
+                    lj = taxa[j] if taxa is not None else f"taxon_{j}"
+                    raise ValueError(
+                        f"Taxa '{li}' and '{lj}' have zero shared non-gap sense codons for NJ tree inference. "
+                        "Provide a phylogeny via --tree, remove fragmentary sequences, or pass --allow-disjoint-pairs."
+                    )
+                n_disjoint += 1
                 d_jc = 0.5
             else:
                 diffs = float(np.sum(ni[v_both] != nucs[v_both, j, :]))
-                p = min(diffs / float(3 * n_sites), 0.72)
-                d_jc = max(1e-5, -0.75 * math.log(max(1.0 - (4.0 / 3.0) * p, 1e-6)))
+                raw_p = diffs / float(3 * n_sites)
+                if raw_p > 0.72:
+                    n_clipped += 1
+                p = min(raw_p, 0.72)
+                raw_jc = -0.75 * math.log(max(1.0 - (4.0 / 3.0) * p, 1e-6))
+                if raw_jc < 1e-5:
+                    n_floored += 1
+                d_jc = max(1e-5, raw_jc)
             D[i, j] = D[j, i] = d_jc
+
+    meta = {
+        "n_disjoint_pairs": n_disjoint,
+        "n_zero_diff_floored_pairs": n_floored,
+        "n_saturated_clipped_pairs": n_clipped,
+    }
+    if return_meta:
+        return D, meta
     return D
 
 
@@ -453,60 +863,106 @@ def build_tree_node_from_children_map(
     children_map: Dict[int, List[Tuple[int, float]]],
     taxa: List[str],
 ) -> TreeNode:
+    """Iteratively construct a `TreeNode` hierarchy from `neighbor_joining_from_dist` output."""
     n_leaves = len(taxa)
+    postorder: List[Tuple[int, float]] = []
+    stack: List[Tuple[int, float]] = [(root_id, 0.0)]
+    while stack:
+        uid, blen = stack.pop()
+        postorder.append((uid, blen))
+        if uid >= n_leaves:
+            for cid, clen in children_map[uid]:
+                stack.append((cid, clen))
 
-    def _build(uid: int, blen: float) -> TreeNode:
+    built: Dict[int, TreeNode] = {}
+    for uid, blen in reversed(postorder):
         if uid < n_leaves:
-            return TreeNode(name=taxa[uid], length=blen)
-        node = TreeNode(name="", length=blen)
-        for cid, clen in children_map[uid]:
-            ch = _build(cid, clen)
-            ch.parent = node
-            node.children.append(ch)
-        return node
-
-    return _build(root_id, 0.0)
+            built[uid] = TreeNode(name=taxa[uid], length=float(blen))
+        else:
+            node = TreeNode(name="", length=float(blen))
+            for cid, _ in children_map[uid]:
+                ch = built[cid]
+                ch.parent = node
+                node.children.append(ch)
+            built[uid] = node
+    return built[root_id]
 
 
 def prepare_alignment_bundle(
     fasta_path: str,
     tree_path: Optional[str] = None,
     gene_id: Optional[str] = None,
+    *,
+    ref_taxon: Optional[str] = None,
+    allow_duplicate_headers: bool = False,
+    allow_missing_branch_lengths: bool = False,
+    allow_disjoint_pairs: bool = False,
 ) -> dict:
-    """Load FASTA + optional Newick tree (or recover deterministic Saitou-Nei NJ tree) into a clean bundle."""
-    aln = read_codon_fasta(fasta_path)
-    taxa = list(aln["taxa"])
-    enc_cod = aln["enc_codons"]
-    enc_aa = aln["enc_aas"]
-    orig_pos = aln["orig_codon_pos_1based"]
+    """Load FASTA + optional Newick tree into a validated bundle with consistent retained-taxon filtering."""
+    raw_aln = read_codon_fasta(
+        fasta_path,
+        allow_duplicate_headers=allow_duplicate_headers,
+        filter_columns=False,
+    )
+    raw_taxa = list(raw_aln["taxa"])
+    raw_seqs = list(raw_aln["seqs"])
     gid = gene_id or Path(fasta_path).stem
+
+    ref_taxon_name = ref_taxon if ref_taxon is not None else raw_taxa[0]
+    if ref_taxon_name not in raw_taxa:
+        raise ValueError(
+            f"Requested reference taxon '{ref_taxon_name}' not found in FASTA ({len(raw_taxa)} taxa; "
+            f"first 3: {raw_taxa[:3]})."
+        )
+
+    dropped_fasta_taxa: List[str] = []
+    dropped_tree_taxa: List[str] = []
+    raw_tree_taxa_count: Optional[int] = None
+    distance_diagnostics = None
 
     if tree_path is not None:
         nwk_raw = Path(tree_path).read_text(encoding="utf-8").strip()
-        raw_root = parse_newick(nwk_raw)
+        raw_root = parse_newick(nwk_raw, require_branch_lengths=not allow_missing_branch_lengths)
 
-        tree_leaves = set()
-
-        def _collect(u: TreeNode):
+        tree_leaves_list: List[str] = []
+        t_stack = [raw_root]
+        while t_stack:
+            u = t_stack.pop()
             if not u.children:
-                tree_leaves.add(u.name)
+                tree_leaves_list.append(u.name)
             for c in u.children:
-                _collect(c)
+                t_stack.append(c)
+        raw_tree_taxa_count = len(tree_leaves_list)
+        tree_leaves = set(tree_leaves_list)
 
-        _collect(raw_root)
-        shared = [t for t in taxa if t in tree_leaves]
+        if ref_taxon_name not in tree_leaves:
+            shared_preview = [t for t in raw_taxa if t in tree_leaves][:3]
+            raise ValueError(
+                f"Reference taxon '{ref_taxon_name}' is absent from Newick tree {tree_path} and would be pruned. "
+                f"Pass --ref-taxon <name> for a shared taxon (e.g. {shared_preview})."
+            )
+
+        shared = [t for t in raw_taxa if t in tree_leaves]
         if len(shared) < 4:
             raise ValueError(
-                f"Only {len(shared)} taxa match between FASTA ({len(taxa)}) and Newick ({len(tree_leaves)}). "
-                f"Check leaf names (example FASTA: {taxa[:3]}, example Newick: {sorted(tree_leaves)[:3]})."
+                f"Only {len(shared)} taxa match between FASTA ({len(raw_taxa)}) and Newick ({len(tree_leaves)}). "
+                f"Check leaf names (example FASTA: {raw_taxa[:3]}, example Newick: {sorted(tree_leaves)[:3]})."
             )
-        if len(shared) < len(taxa):
-            idx_keep = np.array([taxa.index(t) for t in shared], dtype=np.int64)
-            taxa = shared
-            enc_cod = enc_cod[:, idx_keep]
-            enc_aa = enc_aa[:, idx_keep]
+        shared_set = set(shared)
+        dropped_fasta_taxa = [t for t in raw_taxa if t not in shared_set]
+        dropped_tree_taxa = sorted(t for t in tree_leaves if t not in shared_set)
+
+        taxon_to_seq = dict(zip(raw_taxa, raw_seqs))
+        kept_seqs = [taxon_to_seq[t] for t in shared]
+        aln = _encode_and_filter_codon_matrix(shared, kept_seqs, strip_all_gap_cols=True, filter_columns=True)
+        taxa = aln["taxa"]
+        enc_cod = aln["enc_codons"]
+        enc_aa = aln["enc_aas"]
+        orig_pos = aln["orig_codon_pos_1based"]
+
         pruned_root = prune_tree_to_taxa(raw_root, set(taxa))
-        assert pruned_root is not None
+        if pruned_root is None:
+            raise ValueError("Pruned Newick tree is empty.")
         pruned_root.length = 0.0
         dist_mat = compute_patristic_matrix(pruned_root, taxa)
         tree_spec = compile_tree_node_to_level_tree(pruned_root, taxa)
@@ -514,7 +970,15 @@ def prepare_alignment_bundle(
         tree_source = "user_newick"
         root_node = pruned_root
     else:
-        d_obs = compute_pairwise_codon_distances(enc_cod)
+        aln = _encode_and_filter_codon_matrix(raw_taxa, raw_seqs, strip_all_gap_cols=True, filter_columns=True)
+        taxa = aln["taxa"]
+        enc_cod = aln["enc_codons"]
+        enc_aa = aln["enc_aas"]
+        orig_pos = aln["orig_codon_pos_1based"]
+
+        d_obs, distance_diagnostics = compute_pairwise_codon_distances(
+            enc_cod, taxa=taxa, allow_disjoint_pairs=allow_disjoint_pairs, return_meta=True
+        )
         root_id, children_map, n_nodes = neighbor_joining_from_dist(d_obs, enc_codons=enc_cod)
         tree_spec = compile_level_tree(root_id, children_map, len(taxa), n_nodes)
         root_node = build_tree_node_from_children_map(root_id, children_map, taxa)
@@ -522,19 +986,31 @@ def prepare_alignment_bundle(
         newick_str = tree_to_newick(root_node)
         tree_source = "saitou_nei_nj"
 
+    ref_taxon_idx = taxa.index(ref_taxon_name)
     return {
         "gene_id": gid,
         "taxa": taxa,
+        "ref_taxon_name": ref_taxon_name,
+        "ref_taxon_idx": int(ref_taxon_idx),
+        "raw_fasta_taxa_count": len(raw_taxa),
+        "raw_tree_taxa_count": raw_tree_taxa_count,
+        "dropped_fasta_taxa": dropped_fasta_taxa,
+        "dropped_tree_taxa": dropped_tree_taxa,
         "enc_codons": enc_cod,
         "enc_aas": enc_aa,
         "orig_codon_pos_1based": orig_pos,
         "dist_mat": dist_mat,
+        "distance_diagnostics": distance_diagnostics,
         "tree_spec": tree_spec,
         "tree_root": root_node,
         "newick": newick_str,
         "tree_source": tree_source,
         "stripped_terminal_stop": aln["stripped_terminal_stop"],
         "internal_stop_triplets_masked": aln["internal_stop_triplets_masked"],
+        "ambiguous_triplets_masked": aln["ambiguous_triplets_masked"],
+        "gap_triplets_count": aln["gap_triplets_count"],
+        "fasta_path": str(Path(fasta_path).resolve()),
+        "tree_path": str(Path(tree_path).resolve()) if tree_path is not None else None,
     }
 
 
@@ -573,7 +1049,8 @@ def infer_sparsej_landscape(
     Q_mut, Q_syn, Q_nsyn, qmut_db = build_multihit_qmut(
         pi_pos, pi_cf, kappa=cal["kappa_0"], delta_2h=cal["delta_2h"], delta_3h=cal["delta_3h"]
     )
-    assert qmut_db < 1e-13, f"Neutral Q_mut detailed balance violation: {qmut_db}"
+    if qmut_db >= 1e-13:
+        raise RuntimeError(f"Neutral Q_mut detailed balance violation: {qmut_db}")
 
     f_esm_t = torch.from_numpy(k4_priors["f_esm"].astype(np.float32))
     sig_t = torch.from_numpy(k4_priors["sigma_esm"].astype(np.float32))
@@ -653,17 +1130,20 @@ def infer_sparsej_landscape(
                 ctx_med_bar[ii] += Jm[:, int(m_aa[jj])] / float(len(med_idxs))
     w_eff_medoid = w_r4_unary + ctx_med_bar
 
-    ref_raw_aa = aas[:, 0].copy()
+    ref_idx = int(bundle.get("ref_taxon_idx", 0))
+    ref_taxon_name = str(bundle.get("ref_taxon_name", bundle["taxa"][ref_idx]))
+    ref_raw_aa = aas[:, ref_idx].copy()
+    ref_imputed_mask = ref_raw_aa >= 20
     med0_aa = aas[:, med_idxs[0]].copy()
     if np.any(med0_aa >= 20):
         med0_aa[med0_aa >= 20] = np.argmax(pi_site_np[med0_aa >= 20], axis=-1)
     ref_complete_aa = np.where(ref_raw_aa < 20, ref_raw_aa, med0_aa)
 
+    # Consistent background local field using ref_complete_aa (matching e_wt_ref)
     ctx_ref = np.zeros((L, 20), dtype=np.float64)
     for ii in range(L):
         for jj, Jm in nbrs[ii]:
-            if ref_raw_aa[jj] < 20:
-                ctx_ref[ii] += Jm[:, int(ref_raw_aa[jj])]
+            ctx_ref[ii] += Jm[:, int(ref_complete_aa[jj])]
     w_loc_ref = w_r4_unary + ctx_ref
     e_wt_ref = float(np.sum(w_r4_unary[np.arange(L), ref_complete_aa])) + sum(
         0.5 * float(Jm[int(ref_complete_aa[ii]), int(ref_complete_aa[jj])])
@@ -673,6 +1153,9 @@ def infer_sparsej_landscape(
 
     land = {
         "L_core": L,
+        "m_max": m_max,
+        "m_max_provenance": "checkpoint",
+        "calib": {k: float(v) for k, v in cal.items()},
         "pi_pos": pi_pos,
         "pi_cf": pi_cf,
         "pi_aa": pi_aa,
@@ -685,6 +1168,7 @@ def infer_sparsej_landscape(
         "w_esm": w_esm,
         "w_r2a": w_r2a,
         "w_r3": w_r3,
+        "r3_sites_clamped_at_floor": int(np.sum(np.ptp(w_r3, axis=-1) > abs(MIN_REL_LOG_FITNESS))),
         "dh_r3": dh_r3,
         "t_eff": t_eff,
         "rho_i": rho_i,
@@ -706,27 +1190,41 @@ def infer_sparsej_landscape(
         "active_undir_per_site": n_active_undir / float(max(L, 1)),
         "active_partners_per_site": 2.0 * n_active_undir / float(max(L, 1)),
         "sparse_zero_frac": 1.0 - (n_active_undir / float(max(n_cand_u, 1))),
+        "overall_zero_frac_vs_initial_graph": 1.0 - (n_active_undir / float(max(n_orig_u, 1))),
         "mean_J_fro_active": float(np.mean(j_fros_act)) if j_fros_act else 0.0,
         "mean_rho_all": float(np.mean(rho_i)),
         "mean_rho_coupled": float(np.mean(rho_i[deg_act > 0])) if np.any(deg_act > 0) else 1.0,
         "max_sym_err": max_sym_err,
+        "ref_taxon_name": ref_taxon_name,
+        "ref_taxon_idx": ref_idx,
         "ref_raw_aa": ref_raw_aa,
+        "ref_imputed_mask": ref_imputed_mask,
+        "ref_imputed_count": int(np.sum(ref_imputed_mask)),
         "ref_complete_aa": ref_complete_aa,
         "w_loc_ref": w_loc_ref,
         "e_wt_ref": e_wt_ref,
     }
-    land["db_61L_err"] = verify_61L_detailed_balance_sparsej(land, m_max=m_max)
+    land["db_61L_err"] = verify_61L_detailed_balance_sparsej(land, m_max=m_max, tol=1e-12)
     return land
 
 
-def verify_61L_detailed_balance_sparsej(land: dict, m_max: float = 15.0, seed: int = 2027, n_moves: int = 40) -> float:
-    """Verify exact 61^L MultiHit microscopic detailed balance (<1e-12) under Rung 4 Sparse-J."""
+def verify_61L_detailed_balance_sparsej(
+    land: dict,
+    m_max: float = 15.0,
+    seed: int = 2027,
+    n_moves: int = 40,
+    tol: float = 1e-12,
+) -> float:
+    """Verify 61^L MultiHit microscopic detailed balance (< tol) across 1H/2H/3H and syn moves."""
     rng = np.random.default_rng(seed)
-    L = land["L_core"]
+    L = int(land["L_core"])
+    if L < 1:
+        raise ValueError("Cannot verify detailed balance on empty landscape (L_core < 1).")
     w_u = land["w_r4_unary"]
     a_v = land["alpha_r3"]
     o_v = land["omega_r3"]
     nbrs = land["nbrs"]
+    Q_syn = land["Q_syn"]
     Q_nsyn = land["Q_nsyn"]
     log_pi_cf = np.log(np.maximum(land["pi_cf"], 1e-300))
 
@@ -739,6 +1237,7 @@ def verify_61L_detailed_balance_sparsej(land: dict, m_max: float = 15.0, seed: i
                 e += 0.5 * float(Jm[ai, int(aa[jj])])
         return e
 
+    # First run the legacy 40-move trajectory for deterministic error comparability, then audit 1H/2H/3H/syn explicitly
     nsyn_targets = [np.nonzero(Q_nsyn[c] > 0.0)[0] for c in range(61)]
     c_seq = rng.integers(0, 61, size=L)
     e_cur = full_E(c_seq)
@@ -760,7 +1259,48 @@ def verify_61L_detailed_balance_sparsej(land: dict, m_max: float = 15.0, seed: i
         max_err = max(max_err, err)
         c_seq = c_alt
         e_cur = e_new
-    assert max_err < 1e-10, f"61^L detailed balance violation: {max_err}"
+
+    # Explicit stratified audit across 1H, 2H, 3H nonsynonymous and synonymous moves
+    for h_dist in (1, 2, 3):
+        pairs_h = np.argwhere((HAMMING_NT_NP == h_dist) & (Q_nsyn > 0.0))
+        if pairs_h.size > 0:
+            idx_p = int(rng.integers(0, len(pairs_h)))
+            co, cn = int(pairs_h[idx_p, 0]), int(pairs_h[idx_p, 1])
+            pos = int(rng.integers(0, L))
+            c_base = c_seq.copy()
+            c_base[pos] = co
+            c_alt = c_base.copy()
+            c_alt[pos] = cn
+            eb, ea = full_E(c_base), full_E(c_alt)
+            de = ea - eb
+            qf = a_v[pos] * o_v[pos] * Q_nsyn[co, cn] * float(phi_cap_np(de, m_max=m_max))
+            qb = a_v[pos] * o_v[pos] * Q_nsyn[cn, co] * float(phi_cap_np(-de, m_max=m_max))
+            err = abs(
+                (float(np.sum(log_pi_cf[c_base])) + eb + math.log(max(qf, 1e-300)))
+                - (float(np.sum(log_pi_cf[c_alt])) + ea + math.log(max(qb, 1e-300)))
+            )
+            max_err = max(max_err, err)
+
+    syn_pairs = np.argwhere(Q_syn > 0.0)
+    if syn_pairs.size > 0:
+        idx_s = int(rng.integers(0, len(syn_pairs)))
+        co, cn = int(syn_pairs[idx_s, 0]), int(syn_pairs[idx_s, 1])
+        pos = int(rng.integers(0, L))
+        c_base = c_seq.copy()
+        c_base[pos] = co
+        c_alt = c_base.copy()
+        c_alt[pos] = cn
+        eb, ea = full_E(c_base), full_E(c_alt)
+        qf = a_v[pos] * Q_syn[co, cn]
+        qb = a_v[pos] * Q_syn[cn, co]
+        err = abs(
+            (float(np.sum(log_pi_cf[c_base])) + eb + math.log(max(qf, 1e-300)))
+            - (float(np.sum(log_pi_cf[c_alt])) + ea + math.log(max(qb, 1e-300)))
+        )
+        max_err = max(max_err, err)
+
+    if max_err >= float(tol):
+        raise RuntimeError(f"61^L detailed balance violation: max_err={max_err:.3e} >= tol={tol:.3e}")
     return max_err
 
 
@@ -1067,6 +1607,20 @@ def eval_hobolth_stone_sparsej(
     n_bridges: int = 64,
 ) -> dict:
     """Exact 61-state MultiHit Hobolth-Stone coupled path-integral across 16 stratified cherries for Sparse-J."""
+    if int(n_bridges) < 0:
+        raise ValueError(f"n_bridges must be >= 0, got {n_bridges}.")
+    if int(n_bridges) == 0:
+        return {
+            "status": "not_requested",
+            "n_cherries": 0,
+            "n_bridges": 0,
+            "n_cherry_codon_obs": 0,
+            "r3_cherry_cond_ll_per_codon": 0.0,
+            "r4_hobolth_stone_delta_total_nats": 0.0,
+            "r4_hobolth_stone_delta_per_codon": 0.0,
+            "r4_cherry_cond_ll_per_codon": 0.0,
+            "mean_ESS": 0.0,
+        }
     L, N = enc_codons.shape
     iu, ju = np.triu_indices(N, k=1)
     dists = dist_mat[iu, ju]
@@ -1583,16 +2137,20 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
                 "ref_aa_i": rai,
                 "ref_aa_j": raj,
                 "seq_sep": abs(pi_1b - pj_1b),
+                "idx_sep_compact": abs(int(i) - int(j)),
                 "J_frobenius": round(fro, 5),
                 "J_ref_pair": round(float(Jm[int(ref_aa[i]), int(ref_aa[j])]), 5),
                 "esm2_contact_prob": round(float(ef[0]), 4),
                 "aeon_coevo_z": round(float(ef[3]) * 5.0, 3),
                 "phylo_coevo_z": round(float(ef[4]) * 5.0, 3),
+                "coevo_z_is_clipped": bool(round(float(ef[3]) * 5.0, 3) >= 9.999),
                 "n_branches_total": int(B),
                 "n_branches_mut_i": n_bi,
                 "n_branches_mut_j": n_bj,
                 "n_same_branch_co_mut": n_same,
+                "n_parent_child_only_co_mut": max(0, n_adj - n_same),
                 "n_same_or_parent_child_co_mut": n_adj,
+                "same_branch_fisher_p_unadjusted": float(f"{p_fish:.4e}"),
                 "branch_co_mut_fisher_p": float(f"{p_fish:.4e}"),
                 "top_favorable_pairs": fav_str,
                 "top_clash_pairs": clash_str,
@@ -1600,10 +2158,7 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
         )
 
     rows.sort(key=lambda r: -r["J_frobenius"])
-    for rank_idx, r in enumerate(rows, 1):
-        r["rank"] = rank_idx
-    return rows
-
+    return [{"rank": rank_idx, **r} for rank_idx, r in enumerate(rows, 1)]
 
 def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
     """Assemble comprehensive 1-based site table across Rungs 1, 2b, 3, and 4."""
@@ -1611,6 +2166,7 @@ def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
     cod = bundle["enc_codons"]
     aas = bundle["enc_aas"]
     L = cod.shape[0]
+    ref_idx = int(bundle.get("ref_taxon_idx", land.get("ref_taxon_idx", 0)))
     fel = ladder_res.get("fel_info")
     efel = ladder_res.get("efel_info")
 
@@ -1626,7 +2182,7 @@ def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
         else:
             h_obs, neff_obs = 0.0, 1.0
 
-        ref_c = int(cod[i, 0])
+        ref_c = int(cod[i, ref_idx])
         ref_cod_str = SENSE_CODONS[ref_c] if ref_c < 61 else "---"
         ref_aa_str = AA_ORDER[int(land["ref_complete_aa"][i])]
         pi_s = land["pi_site"][i]
@@ -1637,6 +2193,7 @@ def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
             "codon_1based": int(pos_1b[i]),
             "ref_codon": ref_cod_str,
             "ref_aa": ref_aa_str,
+            "ref_is_imputed": bool(ref_c >= 61),
             "obs_n_taxa": int(obs_aa.size),
             "obs_neff_aa": round(neff_obs, 3),
             "t_eff": round(float(land["t_eff"][i]), 4),
@@ -1660,8 +2217,6 @@ def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
             row["excess_fel_lrt_pval"] = float(f"{efel['pval'][i]:.4e}")
         rows.append(row)
     return rows
-
-
 def compute_felsenstein_root_posterior_tree(
     root: TreeNode,
     taxa: List[str],
@@ -1889,20 +2444,32 @@ def simulate_coupled_tree(
         "root_mh": mh_info,
     }
 
-
 def sample_denovo_equilibrium(
     land: dict,
     n_samples: int = 5,
     mh_steps_per_site: int = 40,
     seed: int = 101,
 ) -> List[dict]:
-    """Sample unconditioned de novo stationary codon/AA sequences s ~ pi_theta(s) via coupled MH."""
+    """Sample finite-burn-in coupled Metropolis-Hastings sequences targeting pi_theta(s)."""
+    if int(n_samples) < 1:
+        raise ValueError(f"n_samples must be >= 1, got {n_samples}.")
+    if int(mh_steps_per_site) < 0:
+        raise ValueError(f"mh_steps_per_site must be >= 0, got {mh_steps_per_site}.")
+    n_samples = int(n_samples)
+    mh_steps_per_site = int(mh_steps_per_site)
+
     rng = np.random.default_rng(seed)
     L = land["L_core"]
-    w_c = land["w_r4_unary"][:, CODON_TO_AA_NP]
-    pi_indep = land["pi_cf"][None, :] * np.exp(w_c - np.max(w_c, axis=-1, keepdims=True))
+    w_c_raw = land["w_r4_unary"][:, CODON_TO_AA_NP]
+    w_c = np.maximum(w_c_raw - np.max(w_c_raw, axis=-1, keepdims=True), MIN_REL_LOG_FITNESS)
+    pi_indep = land["pi_cf"][None, :] * np.exp(w_c)
     pi_indep /= pi_indep.sum(axis=-1, keepdims=True)
 
+    regime = (
+        "finite_coupled_mh_from_unary_boltzmann_init"
+        if mh_steps_per_site > 0
+        else "unary_independent_init_zero_mh_steps"
+    )
     out = []
     for k in range(n_samples):
         c_init = _sample_categorical_rows(pi_indep, rng)
@@ -1919,6 +2486,8 @@ def sample_denovo_equilibrium(
                 "nt_seq": nt_str,
                 "aa_seq": aa_str,
                 "aa_identity_vs_ref": round(aa_id_vs_ref, 4),
+                "sampling_regime": regime,
+                "convergence_verified": False,
                 **stats,
             }
         )
@@ -1929,14 +2498,16 @@ def score_mutation_specs(
     pos_1based: np.ndarray,
     land: dict,
     mutation_specs: List[str],
+    *,
+    allow_imputed_ref: bool = False,
 ) -> List[dict]:
-    """Score single or multi-mutant specs (e.g. 'A45V' or 'K120E:D214N' / 'K120E+D214N') using 1-based codon positions.
-
-    Reports Rung 3 additive Delta E, Rung 4 Sparse-J total Delta E, additive single-mutant sum, and pure
-    pairwise epistatic interaction DeltaDelta E = Delta E_R4(multi) - sum_m Delta E_R4(single_m).
-    """
+    """Score single or multi-mutant specs (e.g. 'A45V' or 'K120E:D214N') with strict coordinate & reference checks."""
+    if not mutation_specs:
+        raise ValueError("mutation_specs must contain at least one mutation specification.")
     pos_to_idx = {int(p): idx for idx, p in enumerate(pos_1based.tolist())}
     wt_aa = land["ref_complete_aa"].copy()
+    ref_imp_mask = land.get("ref_imputed_mask")
+    ref_name = str(land.get("ref_taxon_name", "reference taxon"))
     L = land["L_core"]
 
     def energy_r4(aa_seq: np.ndarray) -> float:
@@ -1956,11 +2527,19 @@ def score_mutation_specs(
     results: List[dict] = []
     mut_re = re.compile(r"^([ACDEFGHIKLMNPQRSTVWY])?(\d+)([ACDEFGHIKLMNPQRSTVWY])$")
     for spec in mutation_specs:
-        spec_clean = spec.strip()
+        spec_clean = spec.strip() if isinstance(spec, str) else ""
         if not spec_clean:
-            continue
-        parts = [p.strip() for p in re.split(r"[:+/;]", spec_clean) if p.strip()]
+            raise ValueError("Empty or whitespace-only mutation specification encountered.")
+        raw_parts = re.split(r"[:+/;]", spec_clean)
+        if not raw_parts or any(not p.strip() for p in raw_parts):
+            raise ValueError(
+                f"Malformed mutation specification '{spec_clean}': empty mutation token around separator."
+            )
+        parts = [p.strip() for p in raw_parts]
         parsed_steps: List[Tuple[int, int, int, int]] = []
+        seen_positions = set()
+        any_imputed = False
+
         for part in parts:
             m = mut_re.match(part.upper())
             if not m:
@@ -1971,11 +2550,25 @@ def score_mutation_specs(
             p1 = int(pos_str)
             if p1 not in pos_to_idx:
                 raise ValueError(f"1-based codon position {p1} (in '{spec_clean}') is not in alignment core positions.")
+            if p1 in seen_positions:
+                raise ValueError(
+                    f"Duplicate codon position {p1} in multi-mutant specification '{spec_clean}'."
+                )
+            seen_positions.add(p1)
+
             idx = pos_to_idx[p1]
+            if ref_imp_mask is not None and bool(ref_imp_mask[idx]):
+                if not allow_imputed_ref:
+                    raise ValueError(
+                        f"Reference sequence '{ref_name}' is gapped/ambiguous (imputed) at codon {p1} in '{spec_clean}'. "
+                        "Select an observed reference via --ref-taxon or pass --allow-imputed-ref."
+                    )
+                any_imputed = True
+
             cur_wt = int(wt_aa[idx])
             if wt_ch is not None and AA_ORDER[cur_wt] != wt_ch:
                 raise ValueError(
-                    f"Reference AA mismatch at codon {p1}: alignment taxon 0 has '{AA_ORDER[cur_wt]}', mutation specified '{wt_ch}'."
+                    f"Reference AA mismatch at codon {p1}: '{ref_name}' has '{AA_ORDER[cur_wt]}', mutation specified '{wt_ch}'."
                 )
             parsed_steps.append((idx, p1, cur_wt, AA_TO_IDX[alt_ch]))
 
@@ -1999,9 +2592,206 @@ def score_mutation_specs(
                 "sum_single_delta_E_rung4": round(float(single_r4_sum), 5),
                 "epistatic_ddE_rung4": round(float(dde_epi), 5),
                 "predicted_damage_score": round(float(-de_r4), 5),
+                "ref_sites_imputed": bool(any_imputed),
             }
         )
     return results
+
+
+def _write_landscape_files_to_dir(
+    target_dir: Path,
+    bundle: dict,
+    k4_priors: dict,
+    land: dict,
+    ladder_res: dict,
+    site_rows: List[dict],
+    pair_rows: List[dict],
+    *,
+    models: Optional[dict] = None,
+    provenance_extra: Optional[dict] = None,
+    run_id: Optional[str] = None,
+) -> dict:
+    """Write summary.json, tree.nwk, sites.csv, epistatic_pairs.csv, and v2 landscape.npz into `target_dir`."""
+    from . import __version__ as pkg_version
+
+    target_dir = Path(target_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    rid = run_id or uuid.uuid4().hex[:12]
+
+    m_max_val = float(models["m_max"]) if (models and "m_max" in models) else float(land.get("m_max", 15.0))
+    calib_dict = (
+        {k: float(v) for k, v in models["calib"].items()}
+        if (models and "calib" in models)
+        else dict(land.get("calib", {}))
+    )
+    ckpt_path = models.get("checkpoint_path") if models else None
+
+    prov = {
+        "run_id": rid,
+        "package_version": pkg_version,
+        "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fasta_path": bundle.get("fasta_path"),
+        "fasta_sha256": _sha256_file(bundle.get("fasta_path")),
+        "tree_path": bundle.get("tree_path"),
+        "tree_sha256": _sha256_file(bundle.get("tree_path")),
+        "checkpoint_path": ckpt_path,
+        "checkpoint_sha256": _sha256_file(ckpt_path),
+        "ref_taxon_name": bundle.get("ref_taxon_name", land.get("ref_taxon_name")),
+        "ref_taxon_idx": int(bundle.get("ref_taxon_idx", land.get("ref_taxon_idx", 0))),
+        "ref_imputed_count": int(land.get("ref_imputed_count", 0)),
+        "raw_fasta_taxa_count": bundle.get("raw_fasta_taxa_count"),
+        "raw_tree_taxa_count": bundle.get("raw_tree_taxa_count"),
+        "dropped_fasta_taxa": bundle.get("dropped_fasta_taxa", []),
+        "dropped_tree_taxa": bundle.get("dropped_tree_taxa", []),
+        "ambiguous_triplets_masked": bundle.get("ambiguous_triplets_masked", 0),
+        "gap_triplets_count": bundle.get("gap_triplets_count", 0),
+        "distance_diagnostics": bundle.get("distance_diagnostics"),
+        "m_max": m_max_val,
+    }
+    if provenance_extra:
+        prov.update(provenance_extra)
+
+    summary_doc = {
+        "schema": SUMMARY_SCHEMA,
+        "run_id": rid,
+        "gene_id": ladder_res["gene_id"],
+        "L_codons": ladder_res["L_codons"],
+        "N_taxa": ladder_res["N_taxa"],
+        "n_observed_codons": ladder_res["n_observed_codons"],
+        "tree_source": ladder_res["tree_source"],
+        "stripped_terminal_stop": bundle["stripped_terminal_stop"],
+        "internal_stop_triplets_masked": bundle["internal_stop_triplets_masked"],
+        "ambiguous_triplets_masked": bundle.get("ambiguous_triplets_masked", 0),
+        "runtime_sec": ladder_res["runtime_sec"],
+        "stage_timings_sec": prov.get("stage_timings_sec", {"evaluate_ladder_sec": ladder_res["runtime_sec"]}),
+        "provenance": prov,
+        "rungs": ladder_res["rungs"],
+        "top_10_epistatic_pairs": pair_rows[:10],
+    }
+    (target_dir / "summary.json").write_text(json.dumps(summary_doc, indent=2, allow_nan=False), encoding="utf-8")
+    (target_dir / "tree.nwk").write_text(bundle["newick"] + "\n", encoding="utf-8")
+
+    if site_rows:
+        with open(target_dir / "sites.csv", "w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(site_rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(site_rows)
+
+    with open(target_dir / "epistatic_pairs.csv", "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=EPISTATIC_PAIR_COLUMNS)
+        writer.writeheader()
+        writer.writerows(pair_rows)
+
+    act_pairs = sorted((i, j) for (i, j) in land["pair_map"].keys() if i < j)
+    j_src = np.array([i for i, _ in act_pairs], dtype=np.int32)
+    j_dst = np.array([j for _, j in act_pairs], dtype=np.int32)
+    j_mats = (
+        np.stack([land["pair_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float32)
+        if act_pairs
+        else np.zeros((0, 20, 20), dtype=np.float32)
+    )
+    alpha_sym_arr = (
+        np.stack([land["alpha_sym_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float64)
+        if (act_pairs and "alpha_sym_map" in land)
+        else np.zeros((len(act_pairs), 4), dtype=np.float64)
+    )
+    edge_meta_arr = (
+        np.stack([land["edge_meta_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float32)
+        if (act_pairs and "edge_meta_map" in land)
+        else np.zeros((len(act_pairs), 6), dtype=np.float32)
+    )
+
+    np.savez_compressed(
+        target_dir / "landscape.npz",
+        artifact_schema=np.array(LANDSCAPE_NPZ_SCHEMA),
+        gene_id=np.array(str(bundle["gene_id"])),
+        tree_source=np.array(str(bundle.get("tree_source", "user_newick"))),
+        taxa=np.array(bundle["taxa"]),
+        ref_taxon_name=np.array(str(bundle.get("ref_taxon_name", bundle["taxa"][0]))),
+        ref_taxon_idx=np.array(int(bundle.get("ref_taxon_idx", 0)), dtype=np.int32),
+        newick=np.array(bundle["newick"]),
+        enc_codons=bundle["enc_codons"].astype(np.int16),
+        enc_aas=bundle["enc_aas"].astype(np.int16),
+        orig_codon_pos_1based=bundle["orig_codon_pos_1based"].astype(np.int32),
+        stripped_terminal_stop=np.array(bool(bundle.get("stripped_terminal_stop", False))),
+        internal_stop_triplets_masked=np.array(int(bundle.get("internal_stop_triplets_masked", 0)), dtype=np.int32),
+        ambiguous_triplets_masked=np.array(int(bundle.get("ambiguous_triplets_masked", 0)), dtype=np.int32),
+        dist_mat=bundle["dist_mat"].astype(np.float64),
+        m_max=np.array(m_max_val, dtype=np.float64),
+        calib_json=np.array(json.dumps(calib_dict, sort_keys=True)),
+        pi_pos=land["pi_pos"].astype(np.float64),
+        pi_cf=land["pi_cf"].astype(np.float64),
+        pi_aa=land["pi_aa"].astype(np.float64),
+        Q_syn=land["Q_syn"].astype(np.float64),
+        Q_nsyn=land["Q_nsyn"].astype(np.float64),
+        f_esm=k4_priors["f_esm"].astype(np.float32),
+        sigma_esm=k4_priors["sigma_esm"].astype(np.float32),
+        w_esm=land["w_esm"].astype(np.float32),
+        w_r3=land["w_r3"].astype(np.float64),
+        t_eff=land["t_eff"].astype(np.float64),
+        rho_i=land["rho_i"].astype(np.float64),
+        w_r4_unary=land["w_r4_unary"].astype(np.float64),
+        w_eff_medoid=land["w_eff_medoid"].astype(np.float64),
+        alpha_r3=land["alpha_r3"].astype(np.float64),
+        omega_r3=land["omega_r3"].astype(np.float64),
+        beta_i=land["beta_i"].astype(np.float64),
+        eta_i=land["eta_i"].astype(np.float64),
+        pi_site=land["pi_site"].astype(np.float64),
+        u_fac=land["u_fac"].astype(np.float64),
+        ref_raw_aa=land["ref_raw_aa"].astype(np.int16),
+        ref_imputed_mask=land["ref_imputed_mask"].astype(bool),
+        ref_complete_aa=land["ref_complete_aa"].astype(np.int16),
+        c_r3=np.array(ladder_res["c_r3"], dtype=np.float64),
+        c_r4=np.array(ladder_res["c_r4"], dtype=np.float64),
+        j_src=j_src,
+        j_dst=j_dst,
+        j_mats=j_mats,
+        alpha_sym_arr=alpha_sym_arr,
+        edge_meta_arr=edge_meta_arr,
+    )
+    return summary_doc
+
+
+def _commit_staged_directory(
+    staging_dir: Path,
+    out_dir: Path,
+    run_id: str,
+    extra_staged_moves: Optional[List[Tuple[Path, Path]]] = None,
+):
+    """Atomically move staged files into destination(s) and publish `run_manifest.json` last."""
+    moves: List[Tuple[Path, Path]] = []
+    for p in sorted(staging_dir.iterdir()):
+        if p.name.startswith("_external_"):
+            continue
+        moves.append((p, out_dir / p.name))
+    if extra_staged_moves:
+        moves.extend(extra_staged_moves)
+
+    artifact_hashes: Dict[str, str] = {}
+    for src_p, dst_p in moves:
+        dst_p.parent.mkdir(parents=True, exist_ok=True)
+        h_val = _sha256_file(src_p)
+        if h_val is None:
+            raise RuntimeError(f"Missing staged artifact {src_p} before commit.")
+        artifact_hashes[str(dst_p.name if dst_p.parent == out_dir else dst_p)] = h_val
+
+    for src_p, dst_p in moves:
+        os.replace(src_p, dst_p)
+
+    manifest = {
+        "schema": "hyphaeon_gen_run_manifest_v1",
+        "status": "complete",
+        "run_id": run_id,
+        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "artifacts_sha256": artifact_hashes,
+    }
+    tmp_manifest = out_dir / f".tmp_manifest_{run_id}.json"
+    try:
+        tmp_manifest.write_text(json.dumps(manifest, indent=2, allow_nan=False), encoding="utf-8")
+        os.replace(tmp_manifest, out_dir / "run_manifest.json")
+    finally:
+        if tmp_manifest.exists():
+            tmp_manifest.unlink(missing_ok=True)
 
 
 def save_landscape_artifact(
@@ -2012,105 +2802,32 @@ def save_landscape_artifact(
     ladder_res: dict,
     site_rows: List[dict],
     pair_rows: List[dict],
+    *,
+    models: Optional[dict] = None,
+    provenance_extra: Optional[dict] = None,
 ):
-    """Write summary.json, sites.csv, epistatic_pairs.csv, tree.nwk, and landscape.npz to `out_dir`."""
+    """Atomically stage and publish summary.json, sites.csv, epistatic_pairs.csv, tree.nwk, landscape.npz, and run_manifest.json."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    summary_doc = {
-        "gene_id": ladder_res["gene_id"],
-        "L_codons": ladder_res["L_codons"],
-        "N_taxa": ladder_res["N_taxa"],
-        "n_observed_codons": ladder_res["n_observed_codons"],
-        "tree_source": ladder_res["tree_source"],
-        "stripped_terminal_stop": bundle["stripped_terminal_stop"],
-        "internal_stop_triplets_masked": bundle["internal_stop_triplets_masked"],
-        "runtime_sec": ladder_res["runtime_sec"],
-        "rungs": ladder_res["rungs"],
-        "top_10_epistatic_pairs": pair_rows[:10],
-    }
-    (out_dir / "summary.json").write_text(json.dumps(summary_doc, indent=2), encoding="utf-8")
-    (out_dir / "tree.nwk").write_text(bundle["newick"] + "\n", encoding="utf-8")
-
-    if site_rows:
-        with open(out_dir / "sites.csv", "w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(site_rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(site_rows)
-
-    pair_fields = (
-        list(pair_rows[0].keys())
-        if pair_rows
-        else [
-            "rank",
-            "idx_i_0based",
-            "idx_j_0based",
-            "codon_i_1based",
-            "codon_j_1based",
-            "ref_aa_i",
-            "ref_aa_j",
-            "seq_sep",
-            "J_frobenius",
-            "J_ref_pair",
-            "esm2_contact_prob",
-            "aeon_coevo_z",
-            "phylo_coevo_z",
-            "n_branches_total",
-            "n_branches_mut_i",
-            "n_branches_mut_j",
-            "n_same_branch_co_mut",
-            "n_same_or_parent_child_co_mut",
-            "branch_co_mut_fisher_p",
-            "top_favorable_pairs",
-            "top_clash_pairs",
-        ]
-    )
-    with open(out_dir / "epistatic_pairs.csv", "w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=pair_fields)
-        writer.writeheader()
-        writer.writerows(pair_rows)
-
-    # Serialize active undirected J_ij tensors cleanly into landscape.npz for fast downstream simulation / variant scoring
-    act_pairs = sorted((i, j) for (i, j) in land["pair_map"].keys() if i < j)
-    j_src = np.array([i for i, _ in act_pairs], dtype=np.int32)
-    j_dst = np.array([j for _, j in act_pairs], dtype=np.int32)
-    j_mats = (
-        np.stack([land["pair_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float32)
-        if act_pairs
-        else np.zeros((0, 20, 20), dtype=np.float32)
-    )
-
-    np.savez_compressed(
-        out_dir / "landscape.npz",
-        taxa=np.array(bundle["taxa"]),
-        newick=np.array(bundle["newick"]),
-        enc_codons=bundle["enc_codons"].astype(np.int16),
-        enc_aas=bundle["enc_aas"].astype(np.int16),
-        orig_codon_pos_1based=bundle["orig_codon_pos_1based"].astype(np.int32),
-        dist_mat=bundle["dist_mat"].astype(np.float32),
-        pi_pos=land["pi_pos"].astype(np.float64),
-        pi_cf=land["pi_cf"].astype(np.float64),
-        pi_aa=land["pi_aa"].astype(np.float64),
-        Q_syn=land["Q_syn"].astype(np.float64),
-        Q_nsyn=land["Q_nsyn"].astype(np.float64),
-        f_esm=k4_priors["f_esm"].astype(np.float32),
-        sigma_esm=k4_priors["sigma_esm"].astype(np.float32),
-        w_esm=land["w_esm"].astype(np.float32),
-        w_r3=land["w_r3"].astype(np.float64),
-        rho_i=land["rho_i"].astype(np.float64),
-        w_r4_unary=land["w_r4_unary"].astype(np.float64),
-        alpha_r3=land["alpha_r3"].astype(np.float64),
-        omega_r3=land["omega_r3"].astype(np.float64),
-        beta_i=land["beta_i"].astype(np.float64),
-        eta_i=land["eta_i"].astype(np.float64),
-        pi_site=land["pi_site"].astype(np.float64),
-        ref_complete_aa=land["ref_complete_aa"].astype(np.int16),
-        c_r3=np.array(ladder_res["c_r3"], dtype=np.float64),
-        c_r4=np.array(ladder_res["c_r4"], dtype=np.float64),
-        j_src=j_src,
-        j_dst=j_dst,
-        j_mats=j_mats,
-    )
+    run_id = uuid.uuid4().hex[:12]
+    staging_dir = out_dir / f".staging_{os.getpid()}_{run_id}"
+    try:
+        _write_landscape_files_to_dir(
+            staging_dir,
+            bundle,
+            k4_priors,
+            land,
+            ladder_res,
+            site_rows,
+            pair_rows,
+            models=models,
+            provenance_extra=provenance_extra,
+            run_id=run_id,
+        )
+        _commit_staged_directory(staging_dir, out_dir, run_id)
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir, ignore_errors=True)
 
 
 def export_hyphy3_landscape_json(
@@ -2121,11 +2838,12 @@ def export_hyphy3_landscape_json(
     c_r3: Optional[float] = None,
     c_r4: Optional[float] = None,
 ):
-    """Export compact C++20 `nlohmann::json`-ready `hyphy3_landscape_v1` schema (superset of `hyphy3_site_priors_v1`).
-
-    Uses the exact rank-4 factorization J_{ij}(a, b) = sum_{r=0}^3 alpha_sym[r] * u_fac[i, r, a] * u_fac[j, r, b]
-    (storing 4 floats per active edge instead of 400 -> ~20x smaller JSON with <1e-7 reconstruction parity).
-    """
+    """Atomically export compact C++20 `hyphy3_landscape_v1` JSON schema."""
+    missing_keys = [k for k in ("u_fac", "alpha_sym_map", "edge_meta_map", "pi_pos", "w_esm", "w_eff_medoid", "beta_i", "eta_i") if k not in land]
+    if missing_keys:
+        raise ValueError(
+            f"Cannot export hyphy3_landscape_v1 from incomplete legacy landscape dict (missing {missing_keys})."
+        )
     act_pairs = sorted((i, j) for (i, j) in land["pair_map"].keys() if i < j)
     edges_payload = []
     for i, j in act_pairs:
@@ -2146,6 +2864,12 @@ def export_hyphy3_landscape_json(
             }
         )
 
+    cal_src = models.get("calib", land.get("calib", {}))
+    m_max_val = float(models.get("m_max", land.get("m_max", 15.0)))
+    default_ct = float(cal_src.get("c_tree", 1.0))
+    c3_val = float(c_r3 if c_r3 is not None else default_ct)
+    c4_val = float(c_r4 if c_r4 is not None else default_ct)
+
     ref_aa_str = "".join(AA_ORDER[int(a)] for a in land["ref_complete_aa"])
     doc = {
         "schema": "hyphy3_landscape_v1",
@@ -2153,16 +2877,23 @@ def export_hyphy3_landscape_json(
         "model_name": "hyphaeon_gen_v4_sparsej",
         "aa_alphabet": AA_ORDER,
         "sense_codons": SENSE_CODONS,
-        "gene_id": bundle["gene_id"],
+        "gene_id": bundle.get("gene_id", "unknown_gene"),
         "num_sites": int(land["L_core"]),
         "num_taxa": int(len(bundle["taxa"])),
         "rank": int(land["u_fac"].shape[1]),
         "orig_codon_pos_1based": [int(x) for x in bundle["orig_codon_pos_1based"].tolist()],
+        "reference_taxon": bundle.get("ref_taxon_name", bundle["taxa"][int(bundle.get("ref_taxon_idx", 0))]),
         "reference_sequence_aa": ref_aa_str,
-        "calib": {k: float(v) for k, v in models["calib"].items()},
-        "m_max": float(models["m_max"]),
-        "c_tree_r3": float(c_r3 if c_r3 is not None else models["calib"]["c_tree"]),
-        "c_tree_r4": float(c_r4 if c_r4 is not None else models["calib"]["c_tree"]),
+        "reference_imputed_positions_1based": [
+            int(bundle["orig_codon_pos_1based"][idx])
+            for idx in np.nonzero(land.get("ref_imputed_mask", np.zeros(land["L_core"], dtype=bool)))[0].tolist()
+        ],
+        "calib": {k: float(v) for k, v in cal_src.items()},
+        "m_max": m_max_val,
+        "c_tree_r3": c3_val,
+        "c_tree_r4": c4_val,
+        "c_tree_bridge_eval": c3_val,
+        "c_tree_r4_role": "medoid_context_site_independent_proxy",
         "pi_pos_3x4_TCAG": [[round(float(v), 10) for v in row] for row in land["pi_pos"].tolist()],
         "pi_cf_61": [round(float(v), 10) for v in land["pi_cf"].tolist()],
         "log_potentials": [[round(float(v), 7) for v in row] for row in land["w_r3"].tolist()],
@@ -2185,48 +2916,204 @@ def export_hyphy3_landscape_json(
     }
     out_p = Path(out_json_path)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(json.dumps(doc), encoding="utf-8")
+    tmp_p = out_p.parent / f".tmp_{os.getpid()}_{uuid.uuid4().hex[:8]}_{out_p.name}"
+    try:
+        tmp_p.write_text(json.dumps(doc, allow_nan=False), encoding="utf-8")
+        os.replace(tmp_p, out_p)
+    finally:
+        if tmp_p.exists():
+            tmp_p.unlink(missing_ok=True)
 
 
 def load_saved_landscape(landscape_npz_path: str) -> Tuple[dict, dict, float, float]:
-    """Reload a saved `landscape.npz` into `(bundle, land, c_r3, c_r4)` without needing GPU or checkpoints."""
-    z = np.load(landscape_npz_path, allow_pickle=False)
-    taxa = [str(x) for x in z["taxa"].tolist()]
-    nwk = str(z["newick"].item())
-    root = parse_newick(nwk)
-    L = int(z["w_r3"].shape[0])
+    """Reload and strictly validate a saved `landscape.npz` into `(bundle, land, c_r3, c_r4)`."""
+    with np.load(landscape_npz_path, allow_pickle=False) as z:
+        files = set(z.files)
+        req_keys = {
+            "taxa",
+            "newick",
+            "enc_codons",
+            "enc_aas",
+            "orig_codon_pos_1based",
+            "dist_mat",
+            "pi_cf",
+            "Q_syn",
+            "Q_nsyn",
+            "w_r3",
+            "rho_i",
+            "w_r4_unary",
+            "alpha_r3",
+            "omega_r3",
+            "pi_site",
+            "ref_complete_aa",
+            "c_r3",
+            "c_r4",
+            "j_src",
+            "j_dst",
+            "j_mats",
+        }
+        missing = req_keys - files
+        if missing:
+            raise ValueError(f"Saved landscape archive is missing required arrays: {sorted(missing)}.")
 
-    nbrs: List[List[Tuple[int, np.ndarray]]] = [[] for _ in range(L)]
-    pair_map: Dict[Tuple[int, int], np.ndarray] = {}
-    for i, j, jm in zip(z["j_src"].tolist(), z["j_dst"].tolist(), z["j_mats"]):
-        J_sym = jm.astype(np.float64)
-        nbrs[int(i)].append((int(j), J_sym))
-        nbrs[int(j)].append((int(i), J_sym.T))
-        pair_map[(int(i), int(j))] = J_sym
-        pair_map[(int(j), int(i))] = J_sym.T
+        taxa = [str(x) for x in z["taxa"].tolist()]
+        N = len(taxa)
+        if N < 1 or len(set(taxa)) != N:
+            raise ValueError("Saved landscape archive has empty or duplicate taxa.")
 
-    bundle = {
-        "taxa": taxa,
-        "newick": nwk,
-        "tree_root": root,
-        "enc_codons": z["enc_codons"].astype(np.int64),
-        "enc_aas": z["enc_aas"].astype(np.int64),
-        "orig_codon_pos_1based": z["orig_codon_pos_1based"].astype(np.int64),
-        "dist_mat": z["dist_mat"].astype(np.float64),
-    }
-    land = {
-        "L_core": L,
-        "pi_cf": z["pi_cf"].astype(np.float64),
-        "Q_syn": z["Q_syn"].astype(np.float64),
-        "Q_nsyn": z["Q_nsyn"].astype(np.float64),
-        "w_r3": z["w_r3"].astype(np.float64),
-        "rho_i": z["rho_i"].astype(np.float64),
-        "w_r4_unary": z["w_r4_unary"].astype(np.float64),
-        "alpha_r3": z["alpha_r3"].astype(np.float64),
-        "omega_r3": z["omega_r3"].astype(np.float64),
-        "pi_site": z["pi_site"].astype(np.float64),
-        "ref_complete_aa": z["ref_complete_aa"].astype(np.int64),
-        "nbrs": nbrs,
-        "pair_map": pair_map,
-    }
-    return bundle, land, float(z["c_r3"]), float(z["c_r4"])
+        nwk = str(z["newick"].item())
+        root = parse_newick(nwk)
+
+        w_r3 = z["w_r3"].astype(np.float64)
+        if w_r3.ndim != 2 or w_r3.shape[1] != 20 or w_r3.shape[0] < 1:
+            raise ValueError(f"Invalid w_r3 shape {w_r3.shape}; expected (L>=1, 20).")
+        L = int(w_r3.shape[0])
+
+        enc_codons = z["enc_codons"].astype(np.int64)
+        enc_aas = z["enc_aas"].astype(np.int64)
+        orig_pos = z["orig_codon_pos_1based"].astype(np.int64)
+        dist_mat = z["dist_mat"].astype(np.float64)
+        pi_cf = z["pi_cf"].astype(np.float64)
+        Q_syn = z["Q_syn"].astype(np.float64)
+        Q_nsyn = z["Q_nsyn"].astype(np.float64)
+        rho_i = z["rho_i"].astype(np.float64)
+        w_r4_unary = z["w_r4_unary"].astype(np.float64)
+        alpha_r3 = z["alpha_r3"].astype(np.float64)
+        omega_r3 = z["omega_r3"].astype(np.float64)
+        pi_site = z["pi_site"].astype(np.float64)
+        ref_complete_aa = z["ref_complete_aa"].astype(np.int64)
+
+        if (
+            enc_codons.shape != (L, N)
+            or enc_aas.shape != (L, N)
+            or orig_pos.shape != (L,)
+            or dist_mat.shape != (N, N)
+            or pi_cf.shape != (61,)
+            or Q_syn.shape != (61, 61)
+            or Q_nsyn.shape != (61, 61)
+            or rho_i.shape != (L,)
+            or w_r4_unary.shape != (L, 20)
+            or alpha_r3.shape != (L,)
+            or omega_r3.shape != (L,)
+            or pi_site.shape != (L, 20)
+            or ref_complete_aa.shape != (L,)
+        ):
+            raise ValueError("Incompatible array dimensions in saved landscape archive.")
+
+        if np.any(orig_pos < 1) or len(set(orig_pos.tolist())) != L:
+            raise ValueError("Invalid or duplicate orig_codon_pos_1based in saved landscape archive.")
+        if np.any((ref_complete_aa < 0) | (ref_complete_aa >= 20)):
+            raise ValueError("Out-of-range amino-acid indices in ref_complete_aa.")
+
+        j_src = z["j_src"].astype(np.int64)
+        j_dst = z["j_dst"].astype(np.int64)
+        j_mats = z["j_mats"].astype(np.float64)
+        if j_src.ndim != 1 or j_dst.ndim != 1 or j_src.shape != j_dst.shape:
+            raise ValueError(f"Mismatched edge index shapes: j_src={j_src.shape}, j_dst={j_dst.shape}.")
+        E_act = int(j_src.size)
+        if j_mats.ndim != 3 or j_mats.shape != (E_act, 20, 20):
+            raise ValueError(
+                f"Mismatched edge matrix array shape: expected ({E_act}, 20, 20) to match j_src length {E_act}, got {j_mats.shape}."
+            )
+
+        c_r3 = float(z["c_r3"])
+        c_r4 = float(z["c_r4"])
+        m_max_val = float(z["m_max"]) if "m_max" in files else 15.0
+        m_max_prov = "persisted" if "m_max" in files else "legacy_default_assumed"
+
+        for arr_name, arr in (
+            ("dist_mat", dist_mat),
+            ("pi_cf", pi_cf),
+            ("Q_syn", Q_syn),
+            ("Q_nsyn", Q_nsyn),
+            ("w_r3", w_r3),
+            ("rho_i", rho_i),
+            ("w_r4_unary", w_r4_unary),
+            ("alpha_r3", alpha_r3),
+            ("omega_r3", omega_r3),
+            ("pi_site", pi_site),
+            ("j_mats", j_mats),
+        ):
+            if not np.all(np.isfinite(arr)):
+                raise ValueError(f"Non-finite values in '{arr_name}' of saved landscape archive.")
+        if not (math.isfinite(c_r3) and c_r3 > 0.0 and math.isfinite(c_r4) and c_r4 > 0.0 and math.isfinite(m_max_val) and m_max_val > 0.0):
+            raise ValueError("Invalid non-positive or non-finite scalar scale/m_max in saved landscape archive.")
+
+        nbrs: List[List[Tuple[int, np.ndarray]]] = [[] for _ in range(L)]
+        pair_map: Dict[Tuple[int, int], np.ndarray] = {}
+        seen_edges = set()
+        for idx_e in range(E_act):
+            i = int(j_src[idx_e])
+            j = int(j_dst[idx_e])
+            if not (0 <= i < j < L):
+                raise ValueError(f"Invalid active edge ({i}, {j}) in saved landscape archive for L={L}.")
+            if (i, j) in seen_edges:
+                raise ValueError(f"Duplicate active edge ({i}, {j}) in saved landscape archive.")
+            seen_edges.add((i, j))
+            J_sym = j_mats[idx_e]
+            nbrs[i].append((j, J_sym))
+            nbrs[j].append((i, J_sym.T))
+            pair_map[(i, j)] = J_sym
+            pair_map[(j, i)] = J_sym.T
+
+        ref_idx = int(z["ref_taxon_idx"]) if "ref_taxon_idx" in files else 0
+        ref_name = str(z["ref_taxon_name"].item()) if "ref_taxon_name" in files else taxa[ref_idx]
+        ref_raw_aa = z["ref_raw_aa"].astype(np.int64) if "ref_raw_aa" in files else enc_aas[:, ref_idx].copy()
+        ref_imp_mask = (
+            z["ref_imputed_mask"].astype(bool) if "ref_imputed_mask" in files else (ref_raw_aa >= 20)
+        )
+
+        tree_spec = compile_tree_node_to_level_tree(root, taxa)
+        bundle = {
+            "gene_id": str(z["gene_id"].item()) if "gene_id" in files else Path(landscape_npz_path).stem,
+            "tree_source": str(z["tree_source"].item()) if "tree_source" in files else "saved_npz",
+            "taxa": taxa,
+            "ref_taxon_name": ref_name,
+            "ref_taxon_idx": ref_idx,
+            "newick": nwk,
+            "tree_root": root,
+            "tree_spec": tree_spec,
+            "enc_codons": enc_codons,
+            "enc_aas": enc_aas,
+            "orig_codon_pos_1based": orig_pos,
+            "stripped_terminal_stop": bool(z["stripped_terminal_stop"]) if "stripped_terminal_stop" in files else False,
+            "internal_stop_triplets_masked": int(z["internal_stop_triplets_masked"]) if "internal_stop_triplets_masked" in files else 0,
+            "ambiguous_triplets_masked": int(z["ambiguous_triplets_masked"]) if "ambiguous_triplets_masked" in files else 0,
+            "dist_mat": dist_mat,
+        }
+        land = {
+            "L_core": L,
+            "m_max": m_max_val,
+            "m_max_provenance": m_max_prov,
+            "pi_cf": pi_cf,
+            "Q_syn": Q_syn,
+            "Q_nsyn": Q_nsyn,
+            "w_r3": w_r3,
+            "rho_i": rho_i,
+            "w_r4_unary": w_r4_unary,
+            "alpha_r3": alpha_r3,
+            "omega_r3": omega_r3,
+            "pi_site": pi_site,
+            "ref_taxon_name": ref_name,
+            "ref_taxon_idx": ref_idx,
+            "ref_raw_aa": ref_raw_aa,
+            "ref_imputed_mask": ref_imp_mask,
+            "ref_imputed_count": int(np.sum(ref_imp_mask)),
+            "ref_complete_aa": ref_complete_aa,
+            "nbrs": nbrs,
+            "pair_map": pair_map,
+        }
+        # Restore optional v2 fields for full table/JSON round-trip
+        for opt_arr in ("pi_pos", "pi_aa", "f_esm", "sigma_esm", "w_esm", "t_eff", "w_eff_medoid", "beta_i", "eta_i", "u_fac"):
+            if opt_arr in files:
+                land[opt_arr] = z[opt_arr].astype(np.float64)
+        if "calib_json" in files:
+            land["calib"] = json.loads(str(z["calib_json"].item()))
+        if "alpha_sym_arr" in files and z["alpha_sym_arr"].shape == (E_act, 4):
+            asym_arr = z["alpha_sym_arr"].astype(np.float64)
+            land["alpha_sym_map"] = {(int(j_src[e]), int(j_dst[e])): asym_arr[e] for e in range(E_act)}
+        if "edge_meta_arr" in files and z["edge_meta_arr"].shape == (E_act, 6):
+            em_arr = z["edge_meta_arr"].astype(np.float32)
+            land["edge_meta_map"] = {(int(j_src[e]), int(j_dst[e])): em_arr[e] for e in range(E_act)}
+
+    return bundle, land, c_r3, c_r4
