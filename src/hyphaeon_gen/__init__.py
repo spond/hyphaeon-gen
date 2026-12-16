@@ -28,6 +28,7 @@ __all__ = [
     "extract_epistatic_pairs",
     "build_site_table",
     "save_landscape_artifact",
+    "export_hyphy3_landscape_json",
     "load_saved_landscape",
     "simulate_coupled_tree",
     "sample_denovo_equilibrium",

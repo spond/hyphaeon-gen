@@ -188,30 +188,47 @@ def log_phi_cap_np(delta: np.ndarray, m_max: float = 15.0) -> np.ndarray:
     return np.minimum(d, 0.0) - 0.5 * np.log(a_val * a_val + b_val * b_val)
 
 
+MIN_REL_LOG_FITNESS = -70.0
+
+
 def phi_cap_torch(delta: torch.Tensor, m_max: float = 15.0) -> torch.Tensor:
-    """Differentiable PyTorch overflow-free 4th-order capped Kimura-HB link."""
-    u = 0.5 * torch.abs(delta)
+    """Differentiable PyTorch overflow-free 4th-order capped Kimura-HB link (exact slope 0.5 at delta == 0)."""
+    s = 0.5 * delta
+    u = torch.abs(s)
     small = u < 1e-3
+
+    # Kink-free C^inf form around delta == 0 (canceling e^{-|d|/2} analytically before autograd):
+    s2 = s * s
+    a_tilde = 1.0 + s2 / 6.0 + (s2 * s2) / 120.0
+    b_tilde = (4.0 * torch.sinh(0.5 * torch.clamp(s, -1.0, 1.0)) ** 2) / float(m_max)
+    phi_small = torch.exp(torch.clamp(s, -1.0, 1.0)) / torch.sqrt(a_tilde * a_tilde + b_tilde * b_tilde)
+
+    # Overflow-free exact form away from 0:
     u_safe = torch.where(small, torch.ones_like(u), u)
-    a_taylor = torch.exp(-u) * (1.0 + (u * u) / 6.0 + (u ** 4) / 120.0)
     a_exact = -torch.expm1(-2.0 * u_safe) / (2.0 * u_safe)
-    a_val = torch.where(small, a_taylor, a_exact)
-    b_val = ((-torch.expm1(-u)) ** 2) / float(m_max)
-    denom = torch.sqrt(a_val * a_val + b_val * b_val)
-    numer = torch.where(delta >= 0.0, torch.ones_like(delta), torch.exp(torch.clamp(delta, max=0.0)))
-    return numer / denom
+    b_exact = ((-torch.expm1(-u_safe)) ** 2) / float(m_max)
+    denom_large = torch.sqrt(a_exact * a_exact + b_exact * b_exact)
+    numer_large = torch.where(delta >= 0.0, torch.ones_like(delta), torch.exp(torch.clamp(delta, max=0.0)))
+    phi_large = numer_large / denom_large
+    return torch.where(small, phi_small, phi_large)
 
 
 def log_phi_cap_torch(delta: torch.Tensor, m_max: float = 15.0) -> torch.Tensor:
-    """Differentiable overflow/underflow-free log(phi_cap(delta)) everywhere on (-inf, +inf)."""
-    u = 0.5 * torch.abs(delta)
+    """Differentiable overflow/underflow-free log(phi_cap(delta)) everywhere on (-inf, +inf) (slope 0.5 at 0)."""
+    s = 0.5 * delta
+    u = torch.abs(s)
     small = u < 1e-3
+
+    s2 = s * s
+    a_tilde = 1.0 + s2 / 6.0 + (s2 * s2) / 120.0
+    b_tilde = (4.0 * torch.sinh(0.5 * torch.clamp(s, -1.0, 1.0)) ** 2) / float(m_max)
+    log_small = s - 0.5 * torch.log(a_tilde * a_tilde + b_tilde * b_tilde)
+
     u_safe = torch.where(small, torch.ones_like(u), u)
-    a_taylor = torch.exp(-u) * (1.0 + (u * u) / 6.0 + (u ** 4) / 120.0)
     a_exact = -torch.expm1(-2.0 * u_safe) / (2.0 * u_safe)
-    a_val = torch.where(small, a_taylor, a_exact)
-    b_val = ((-torch.expm1(-u)) ** 2) / float(m_max)
-    return torch.clamp(delta, max=0.0) - 0.5 * torch.log(a_val * a_val + b_val * b_val)
+    b_exact = ((-torch.expm1(-u_safe)) ** 2) / float(m_max)
+    log_large = torch.clamp(delta, max=0.0) - 0.5 * torch.log(a_exact * a_exact + b_exact * b_exact)
+    return torch.where(small, log_small, log_large)
 
 
 # ---------------------------------------------------------------------------
@@ -302,26 +319,34 @@ def compile_level_tree(
     n_leaves: int,
     n_nodes: int,
 ) -> dict:
-    """Compile binary NJ tree into topological height levels + clade table for fast batched Felsenstein."""
+    """Compile binary NJ tree into topological height levels + clade table iteratively (recursion-free)."""
     height: Dict[int, int] = {}
     sub_leaves: Dict[int, List[int]] = {}
 
-    def dfs(u: int) -> int:
+    # Iterative postorder traversal to support arbitrarily deep trees without RecursionError
+    postorder: List[int] = []
+    stack = [root_id]
+    while stack:
+        u = stack.pop()
+        postorder.append(u)
+        for c, _ in children_map.get(u, []):
+            stack.append(c)
+
+    for u in reversed(postorder):
         chs = children_map.get(u, [])
         if not chs:
             height[u] = 0
             sub_leaves[u] = [u]
-            return 0
-        h = 0
-        leaves_u: List[int] = []
-        for c, _ in chs:
-            h = max(h, 1 + dfs(c))
-            leaves_u.extend(sub_leaves[c])
-        height[u] = h
-        sub_leaves[u] = sorted(leaves_u)
-        return h
+        else:
+            h = 0
+            leaves_u: List[int] = []
+            for c, _ in chs:
+                h = max(h, 1 + height[c])
+                leaves_u.extend(sub_leaves[c])
+            height[u] = h
+            sub_leaves[u] = sorted(leaves_u)
 
-    max_h = dfs(root_id)
+    max_h = height.get(root_id, 0)
     levels = []
     edge_leaf_masks = []
     edge_blens = []
@@ -330,7 +355,8 @@ def compile_level_tree(
         chL, chR, tL, tR = [], [], [], []
         for u in nodes_h:
             chs = children_map[u]
-            assert len(chs) == 2, f"Expected binary NJ node, got {len(chs)} children"
+            if len(chs) != 2:
+                raise ValueError(f"Expected binary tree node in compile_level_tree, got {len(chs)} children at node {u}.")
             chL.append(chs[0][0])
             tL.append(chs[0][1])
             chR.append(chs[1][0])
@@ -385,14 +411,19 @@ def compute_site_teff(dist_mat: np.ndarray, valid_LxN: np.ndarray, enc_codons: O
 
 
 def _safe_eigh_cpu_f64(S_cpu_f64: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Guaranteed-convergent batched 61x61 symmetric eigendecomposition in float64 on CPU.
+    """Guaranteed-convergent batched symmetric eigendecomposition in float64 on CPU.
 
-    Uses LAPACK dsyevd via torch.linalg.eigh first (~15ms for L=400), with automatic per-slice fallback
-    to scipy.linalg.eigh(driver='evr') (MRRR dsyevr) and driver='ev' (QR dsyev) if dsyevd ever fails
-    to converge on repeated/clustered eigenvalues.
+    Rejects non-finite (NaN/Inf) inputs strictly instead of substituting zeros.
+    Uses LAPACK dsyevd via torch.linalg.eigh first, with per-slice fallback to
+    scipy.linalg.eigh(driver='evr') and driver='ev' if dsyevd fails on clustered eigenvalues.
     """
+    if not torch.isfinite(S_cpu_f64).all():
+        raise ValueError("Non-finite entries (NaN/Inf) encountered in symmetric codon rate matrix S.")
     try:
-        return torch.linalg.eigh(S_cpu_f64)
+        evals, evecs = torch.linalg.eigh(S_cpu_f64)
+        if not (torch.isfinite(evals).all() and torch.isfinite(evecs).all()):
+            raise RuntimeError("Non-finite eigensystem returned by torch.linalg.eigh.")
+        return evals, evecs
     except RuntimeError:
         S_np = S_cpu_f64.detach().numpy()
         L_b, K_b, _ = S_np.shape
@@ -400,12 +431,12 @@ def _safe_eigh_cpu_f64(S_cpu_f64: torch.Tensor) -> Tuple[torch.Tensor, torch.Ten
         vec_out = np.empty((L_b, K_b, K_b), dtype=np.float64)
         for idx_s in range(L_b):
             mat = 0.5 * (S_np[idx_s] + S_np[idx_s].T)
-            if not np.all(np.isfinite(mat)):
-                mat = np.nan_to_num(mat, nan=0.0, posinf=0.0, neginf=0.0)
             try:
-                w_s, v_s = scipy_eigh(mat, driver="evr", check_finite=False)
+                w_s, v_s = scipy_eigh(mat, driver="evr", check_finite=True)
             except Exception:
-                w_s, v_s = scipy_eigh(mat, driver="ev", check_finite=False)
+                w_s, v_s = scipy_eigh(mat, driver="ev", check_finite=True)
+            if not (np.all(np.isfinite(w_s)) and np.all(np.isfinite(v_s))):
+                raise RuntimeError(f"Non-finite eigendecomposition at slice {idx_s}.")
             ev_out[idx_s] = w_s
             vec_out[idx_s] = v_s
         return torch.from_numpy(ev_out), torch.from_numpy(vec_out)
@@ -458,14 +489,22 @@ class SymTreeFelsensteinFn(torch.autograd.Function):
             dec = (Vt * exp_tl.unsqueeze(-1)).reshape(L, K, E_h * B)
             back = torch.bmm(evecs, dec).reshape(L, K, E_h, B).permute(2, 3, 0, 1)
             raw_msg = isq_t.view(1, 1, L, K) * back
-            msg = torch.clamp(raw_msg, min=min_floor)
+            zero_t = (t_all <= 0.0).view(E_h, 1, 1, 1)
+            # At t == 0, P(0) = I exactly; for t > 0, clamp tiny negative eigendecomposition roundoff to 0.0.
+            msg = torch.where(zero_t, lik_ch, torch.clamp(raw_msg, min=0.0))
             msgL, msgR = msg[:M_h], msg[M_h:]
             acc = msgL * msgR
-            mx = torch.clamp(acc.max(dim=-1, keepdim=True).values.detach(), min=min_floor)
-            lik_p = acc / mx
+            raw_mx = acc.max(dim=-1, keepdim=True).values.detach()
+            mx = torch.clamp(raw_mx, min=min_floor)
+            lik_p = torch.where(raw_mx > 0.0, acc / mx, torch.zeros_like(acc))
             lsc_L = torch.stack([lscs[c] for c in chL], dim=0)
             lsc_R = torch.stack([lscs[c] for c in chR], dim=0)
-            lsc_p = lsc_L + lsc_R + torch.log(mx.squeeze(-1))
+            step_log = torch.where(
+                raw_mx.squeeze(-1) > 0.0,
+                torch.log(mx.squeeze(-1)),
+                torch.full_like(lsc_L, -float("inf")),
+            )
+            lsc_p = lsc_L + lsc_R + step_log
             for idx_m, u in enumerate(nodes_h):
                 liks[u] = lik_p[idx_m]
                 lscs[u] = lsc_p[idx_m]
@@ -474,7 +513,11 @@ class SymTreeFelsensteinFn(torch.autograd.Function):
         lik_root = liks[root_id]
         raw_rp = (lik_root * pi_t.unsqueeze(0)).sum(dim=-1)
         rp = torch.clamp(raw_rp, min=min_floor)
-        out_ll = torch.log(rp) + lscs[root_id]  # [B, L]
+        out_ll = torch.where(
+            (raw_rp > 0.0) & torch.isfinite(lscs[root_id]),
+            torch.log(rp) + lscs[root_id],
+            torch.full_like(raw_rp, -float("inf")),
+        )  # [B, L]
         ctx.save_for_backward(evals64, evecs64, evals, evecs, pi_t, sq_t, isq_t, lik_root, raw_rp, rp)
         ctx.saved_levels = saved_levels
         ctx.n_nodes = n_nodes
@@ -510,7 +553,8 @@ class SymTreeFelsensteinFn(torch.autograd.Function):
             gl_p = torch.stack([g_lik[u] for u in nodes_h], dim=0)
             g_acc = gl_p / mx
             g_msg = torch.cat([g_acc * msgR, g_acc * msgL], dim=0)
-            g_raw_msg = g_msg * (raw_msg >= min_floor).to(g_msg.dtype)
+            zero_t = (t_all <= 0.0).view(E_h, 1, 1, 1)
+            g_raw_msg = torch.where(zero_t, torch.zeros_like(g_msg), g_msg * (raw_msg > 0.0).to(g_msg.dtype))
 
             back = raw_msg / isq_t.view(1, 1, L, K)
             g_inv_sqrt_pi = g_inv_sqrt_pi + (g_raw_msg * back).sum(dim=(0, 1))
@@ -534,7 +578,7 @@ class SymTreeFelsensteinFn(torch.autograd.Function):
             g_Vt = Ge
             g_v_ch = torch.bmm(evecs, g_Vt).reshape(L, K, E_h, B).permute(2, 3, 0, 1)
             g_sqrt_pi = g_sqrt_pi + (g_v_ch * lik_ch).sum(dim=(0, 1))
-            g_lik_ch = g_v_ch * sq_t.view(1, 1, L, K)
+            g_lik_ch = torch.where(zero_t, g_msg, g_v_ch * sq_t.view(1, 1, L, K))
             c_all = np.concatenate([chL, chR])
             for idx_e, c in enumerate(c_all):
                 g_lik[c] = g_lik_ch[idx_e]
@@ -596,9 +640,9 @@ def build_reversible_codon_q_and_sym_torch(
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Build differentiable reversible [L, 61, 61] Q_b, pi_b, sqrt_pi, inv_sqrt_pi, and symmetrized S."""
     w_c = w_site[:, codon_to_aa]  # [L, 61]
-    # Soft-floor relative site log-fitness at -70 nats (exp(-70) = 4e-31) consistently in both pi_b and delta
-    # so detailed balance holds to machine precision (<1e-15) and sqrt_pi (>=1e-17) never underflows float32.
-    w_shift = torch.clamp(w_c - w_c.max(dim=-1, keepdim=True).values, min=-70.0)
+    # Soft-floor relative site log-fitness at MIN_REL_LOG_FITNESS (-70 nats) consistently across
+    # all sitewise generators and equilibrium marginals so detailed balance and marginals agree everywhere.
+    w_shift = torch.clamp(w_c - w_c.max(dim=-1, keepdim=True).values, min=MIN_REL_LOG_FITNESS)
     pi_b = pi_cf.unsqueeze(0) * torch.exp(w_shift)
     pi_b = pi_b / pi_b.sum(dim=-1, keepdim=True)
 
@@ -792,20 +836,39 @@ def sample_lco_clade_split(
     n_out_min: int = 12,
     n_out_max: int = 16,
     two_subclades: bool = False,
+    require_true_clade: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Sample disjoint context clade sub_in_idx (size N_in in [16, 48]) and held-out clade out_idx."""
-    N = dist_mat.shape[0]
+    """Sample disjoint context clade sub_in_idx (size N_in in [n_in_min, n_in_max]) and held-out out_idx.
+
+    Validates that `N` is large enough to provide non-empty disjoint context and target sets, and
+    optionally rejects distance-kNN fallbacks when `require_true_clade=True`.
+    """
+    N = int(dist_mat.shape[0])
+    if n_in_min < 1 or n_out_min < 1 or n_in_max < n_in_min or n_out_max < n_out_min:
+        raise ValueError(
+            f"Invalid split bounds: n_in=[{n_in_min}, {n_in_max}], n_out=[{n_out_min}, {n_out_max}]."
+        )
+    min_required = n_in_min + (14 if two_subclades else n_out_min)
+    if N < min_required:
+        raise ValueError(
+            f"Alignment taxon count N={N} is too small for disjoint split (requires at least {min_required} taxa)."
+        )
+
     if not two_subclades:
-        cands = [c for c in tree_spec["clades"] if n_out_min <= c.size <= n_out_max]
+        max_out_allowed = min(int(n_out_max), N - int(n_in_min))
+        cands = [c for c in tree_spec["clades"] if n_out_min <= c.size <= max_out_allowed]
         if cands:
             out_idx = cands[int(rng.integers(0, len(cands)))].copy()
         else:
-            n_out = int(rng.integers(n_out_min, n_out_max + 1))
+            if require_true_clade:
+                raise ValueError(
+                    f"No true tree clade of size [{n_out_min}, {max_out_allowed}] found for N={N}."
+                )
+            n_out = int(rng.integers(n_out_min, max_out_allowed + 1))
             seed_leaf = int(rng.integers(0, N))
             out_idx = np.argsort(dist_mat[seed_leaf])[:n_out].astype(np.int64)
     else:
-        # Pick 2 disjoint held-out subclades (~8-10 leaves each -> ~16-20 held-out leaves spanning shallow+deep!)
-        cands = [c for c in tree_spec["clades"] if 7 <= c.size <= 11]
+        cands = [c for c in tree_spec["clades"] if 7 <= c.size <= 11 and (2 * c.size) <= (N - int(n_in_min))]
         picked_out = None
         if len(cands) >= 2:
             order_c = rng.permutation(len(cands))
@@ -813,21 +876,26 @@ def sample_lco_clade_split(
             s1 = set(c1.tolist())
             for k in order_c[1:]:
                 c2 = cands[int(k)]
-                if s1.isdisjoint(c2.tolist()):
+                if s1.isdisjoint(c2.tolist()) and (c1.size + c2.size) <= (N - int(n_in_min)):
                     picked_out = np.concatenate([c1, c2]).astype(np.int64)
                     break
         if picked_out is None:
+            if require_true_clade:
+                raise ValueError(f"Could not find two disjoint true subclades for N={N}.")
+            sub_sz = min(10, (N - int(n_in_min)) // 2)
             s_a = int(rng.integers(0, N))
-            c1 = np.argsort(dist_mat[s_a])[:10]
+            c1 = np.argsort(dist_mat[s_a])[:sub_sz]
             rem_tmp = np.setdiff1d(np.arange(N), c1)
             s_b = int(rem_tmp[int(np.argmax(dist_mat[s_a, rem_tmp]))])
-            c2 = rem_tmp[np.argsort(dist_mat[s_b, rem_tmp])[:10]]
+            c2 = rem_tmp[np.argsort(dist_mat[s_b, rem_tmp])[:sub_sz]]
             picked_out = np.concatenate([c1, c2]).astype(np.int64)
         out_idx = picked_out
 
     rem = np.setdiff1d(np.arange(N, dtype=np.int64), out_idx, assume_unique=False)
+    if rem.size < n_in_min:
+        raise ValueError(f"Remaining context pool ({rem.size}) smaller than n_in_min={n_in_min}.")
     hi = min(int(n_in_max), int(rem.size))
-    lo = min(int(n_in_min), hi)
+    lo = int(n_in_min)
     n_in = int(rng.integers(lo, hi + 1))
     in_idx = rng.choice(rem, size=n_in, replace=False).astype(np.int64)
     return in_idx, out_idx
@@ -845,7 +913,13 @@ def load_pretrained_aeon(
     from . import aeon_backbone as aeon_model
 
     if cfg is None or wt_path is None:
-        from huggingface_hub import hf_hub_download
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError as exc:
+            raise ImportError(
+                'Optional dependency "huggingface-hub" is required to download standalone aeon weights; '
+                'install with `pip install "hyphaeon-gen[pretrained]"`.'
+            ) from exc
         if cfg is None:
             cfg_path = hf_hub_download("datamonkey/hyphaeon", "config.json")
             cfg = json.loads(Path(cfg_path).read_text())
@@ -864,9 +938,16 @@ def load_pretrained_aeon(
         num_thresholds=cfg["num_thresholds"],
     )
     if wt_path is not None:
-        from safetensors.torch import load_file
+        try:
+            from safetensors.torch import load_file
+        except ImportError as exc:
+            raise ImportError(
+                'Optional dependency "safetensors" is required to load standalone aeon weights; '
+                'install with `pip install "hyphaeon-gen[pretrained]"`.'
+            ) from exc
         missing, unexpected = aeon.load_state_dict(load_file(wt_path), strict=True)
-        assert len(missing) == 0 and len(unexpected) == 0
+        if len(missing) != 0 or len(unexpected) != 0:
+            raise RuntimeError(f"Aeon state_dict mismatch: missing={missing}, unexpected={unexpected}")
     for p in aeon.parameters():
         p.requires_grad_(False)
     if unfreeze_top_layers:
@@ -1072,10 +1153,16 @@ def compute_equilibrium_aa_marginal_torch(
     codon_to_aa: torch.Tensor,
 ) -> torch.Tensor:
     """Compute exact Rung 3 equilibrium AA marginal pi_i(a) = sum_{c: aa(c)=a} pi_{i,cod}(c) [L, 20]."""
-    w_c = w_site.float()[:, codon_to_aa]  # [L, 61]
-    w_shift = w_c - w_c.max(dim=-1, keepdim=True).values
-    pi_cod = pi_cf_g.float().unsqueeze(0) * torch.exp(w_shift)
-    pi_cod = pi_cod / torch.clamp(pi_cod.sum(dim=-1, keepdim=True), min=1e-30)
+    orig_dev, orig_dt = w_site.device, w_site.dtype
+    # Separate device transfer and float64 cast so backward never creates an mps:float64 tensor
+    w_cpu64 = w_site.to(device="cpu").to(dtype=torch.float64) if orig_dev.type == "mps" else w_site.double()
+    pi_cf64 = pi_cf_g.to(device="cpu").to(dtype=torch.float64) if pi_cf_g.device.type == "mps" else pi_cf_g.double()
+    c2a_idx = codon_to_aa.to(device=w_cpu64.device)
+    w_c = w_cpu64[:, c2a_idx]  # [L, 61]
+    w_shift = torch.clamp(w_c - w_c.max(dim=-1, keepdim=True).values, min=MIN_REL_LOG_FITNESS)
+    pi_cod = pi_cf64.to(device=w_cpu64.device).unsqueeze(0) * torch.exp(w_shift)
+    pi_cod = pi_cod / torch.clamp(pi_cod.sum(dim=-1, keepdim=True), min=1e-300)
     c2a_oh = torch.as_tensor(CODON_TO_AA_ONEHOT, dtype=pi_cod.dtype, device=pi_cod.device)  # [61, 20]
     pi_aa = pi_cod @ c2a_oh
-    return pi_aa / torch.clamp(pi_aa.sum(dim=-1, keepdim=True), min=1e-12)
+    pi_aa = pi_aa / torch.clamp(pi_aa.sum(dim=-1, keepdim=True), min=1e-12)
+    return pi_aa.to(dtype=orig_dt).to(device=orig_dev)
