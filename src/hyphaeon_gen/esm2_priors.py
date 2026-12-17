@@ -1,8 +1,12 @@
 """Phylogenetically dispersed K=4 ESM-2 (650M) priors and tree-whitened co-evolution graph builder."""
 
+import hashlib
+import json
 import math
+import os
+import uuid
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -14,7 +18,113 @@ from .primitives import (
     select_k_dispersed_medoids,
 )
 
+K4_CACHE_SCHEMA = "hyphaeon_k4_esm2_cache_v2"
+
+# Explicit allowlist of pinned v0.4.0 bundled offline example caches:
+# file_sha256 -> expected input_sha256 (verified bit-for-bit against bundled FASTA + Newick + v4 checkpoint).
+VERIFIED_BUNDLED_EXAMPLE_CACHES: Dict[str, str] = {
+    "b261fd2eb2f918b383d6a7f834b3adfa73367e6b1c8c138552f5537a14f5abf6": "4340f07b1214bdafffd1dff85451b99f7858af2224ab44835c95b1a1322d6fd8",
+    "e97ba758774c948ef85956851812729818b6de41cde829c69fb80fe66b2f7bd6": "e1f853160278bd3be0f84fd278201262d15fb7da8b3ded34ac9b5f21b8a3bb99",
+}
+
 _ESM2_CACHE: Dict[str, dict] = {}
+
+
+def normalize_npz_path(path: Union[str, Path]) -> Path:
+    """Normalize a `.npz` path so save and lookup always address the exact same filename."""
+    p = Path(path)
+    if p.suffix.lower() != ".npz":
+        return Path(f"{p}.npz")
+    return p
+
+
+def compute_k4_cache_fingerprint(
+    enc_codons: np.ndarray,
+    enc_aas: np.ndarray,
+    dist_mat: np.ndarray,
+    r3_model,
+    k_medoids: int = 4,
+    k_long: int = 16,
+    k_coevo: int = 8,
+    z_thresh: float = 1.5,
+) -> str:
+    """Compute deterministic SHA-256 binding K=4 priors & graph to input alignment, tree, options, and backbone."""
+    if enc_codons is None or enc_aas is None or dist_mat is None:
+        raise ValueError("enc_codons, enc_aas, and dist_mat are required to verify K=4 cache identity.")
+    ec = np.ascontiguousarray(np.asarray(enc_codons, dtype=np.int64))
+    ea = np.ascontiguousarray(np.asarray(enc_aas, dtype=np.int64))
+    dm = np.ascontiguousarray(np.round(np.asarray(dist_mat, dtype=np.float64), 9))
+    h = hashlib.sha256()
+    meta = {
+        "schema": "hyphaeon_k4_esm2_input_v2",
+        "ec_shape": list(ec.shape),
+        "ea_shape": list(ea.shape),
+        "dm_shape": list(dm.shape),
+        "k_medoids": int(k_medoids),
+        "k_long": int(k_long),
+        "k_coevo": int(k_coevo),
+        "z_thresh": round(float(z_thresh), 8),
+        "esm_backbone": "esm2_t33_650M_UR50D_fp32_mask6",
+    }
+    h.update(json.dumps(meta, sort_keys=True).encode("utf-8"))
+    h.update(ec.tobytes())
+    h.update(ea.tobytes())
+    h.update(dm.tobytes())
+    if r3_model is not None and hasattr(r3_model, "aeon"):
+        for name, param in r3_model.aeon.named_parameters():
+            h.update(name.encode("utf-8"))
+            arr = np.ascontiguousarray(param.detach().cpu().float().numpy())
+            h.update(arr.tobytes())
+    else:
+        h.update(b"no_r3_model")
+    return h.hexdigest()
+
+
+def save_verified_k4_cache(
+    cache_path: Union[str, Path],
+    payload: dict,
+    enc_codons: np.ndarray,
+    enc_aas: np.ndarray,
+    dist_mat: np.ndarray,
+    r3_model,
+    k_medoids: int = 4,
+    k_long: int = 16,
+    k_coevo: int = 8,
+    z_thresh: float = 1.5,
+) -> Path:
+    """Atomically write a v2-versioned, input-bound K=4 ESM-2 cache archive."""
+    norm_p = normalize_npz_path(cache_path)
+    norm_p.parent.mkdir(parents=True, exist_ok=True)
+    fp = compute_k4_cache_fingerprint(
+        enc_codons,
+        enc_aas,
+        dist_mat,
+        r3_model,
+        k_medoids=k_medoids,
+        k_long=k_long,
+        k_coevo=k_coevo,
+        z_thresh=z_thresh,
+    )
+    to_save = {
+        "cache_schema": np.array(K4_CACHE_SCHEMA),
+        "input_sha256": np.array(fp),
+        "f_esm": np.asarray(payload["f_esm"], dtype=np.float32),
+        "sigma_esm": np.asarray(payload["sigma_esm"], dtype=np.float32),
+        "medoid_idx": np.asarray(payload["medoid_idx"], dtype=np.int16),
+        "medoid_weights": np.asarray(payload["medoid_weights"], dtype=np.float32),
+        "edge_src": np.asarray(payload["edge_src"], dtype=np.int32),
+        "edge_dst": np.asarray(payload["edge_dst"], dtype=np.int32),
+        "edge_rev": np.asarray(payload["edge_rev"], dtype=np.int32),
+        "edge_feat": np.asarray(payload["edge_feat"], dtype=np.float32).reshape(-1, 6),
+    }
+    tmp_p = norm_p.parent / f".tmp_{os.getpid()}_{uuid.uuid4().hex[:8]}.npz"
+    try:
+        np.savez_compressed(tmp_p, **to_save)
+        os.replace(tmp_p, norm_p)
+    finally:
+        if tmp_p.exists():
+            tmp_p.unlink(missing_ok=True)
+    return norm_p
 
 
 def load_esm2_650m_context(device: torch.device) -> dict:
@@ -274,18 +384,112 @@ def extract_k4_esm2_and_graph(
     dist_mat: np.ndarray,
     r3_model,
     device: torch.device,
-    cache_path: Optional[Path] = None,
+    cache_path: Optional[Union[str, Path]] = None,
     k_medoids: int = 4,
     k_long: int = 16,
     k_coevo: int = 8,
     z_thresh: float = 1.5,
+    overwrite_cache: bool = False,
 ) -> dict:
-    """Compute (or load cached) K=4 dispersed float32 ESM-2 priors & 6-feature symmetric contact/coevo graph."""
-    if cache_path is not None and Path(cache_path).exists():
-        npz = np.load(cache_path)
-        return {k: npz[k] for k in npz.files}
-
+    """Compute (or load verified cached) K=4 dispersed float32 ESM-2 priors & 6-feature symmetric graph."""
+    if enc_codons is None or enc_aas is None or dist_mat is None:
+        raise ValueError("enc_codons, enc_aas, and dist_mat must be provided.")
     L, N = enc_aas.shape
+    if enc_codons.shape != (L, N) or dist_mat.shape != (N, N) or L < 1 or N < 1:
+        raise ValueError(
+            f"Incompatible shapes for extract_k4_esm2_and_graph: enc_codons={enc_codons.shape}, "
+            f"enc_aas={enc_aas.shape}, dist_mat={dist_mat.shape}."
+        )
+
+    norm_cache_p = normalize_npz_path(cache_path) if cache_path is not None else None
+    expected_fp = compute_k4_cache_fingerprint(
+        enc_codons,
+        enc_aas,
+        dist_mat,
+        r3_model,
+        k_medoids=k_medoids,
+        k_long=k_long,
+        k_coevo=k_coevo,
+        z_thresh=z_thresh,
+    )
+
+    if norm_cache_p is not None and norm_cache_p.exists() and not overwrite_cache:
+        file_sha = hashlib.sha256(norm_cache_p.read_bytes()).hexdigest()
+        with np.load(norm_cache_p, allow_pickle=False) as npz:
+            files = set(npz.files)
+            req = {"f_esm", "sigma_esm", "edge_src", "edge_dst", "edge_rev", "edge_feat"}
+            if not req.issubset(files):
+                raise ValueError(
+                    f"Invalid K=4 cache archive at {norm_cache_p}: missing required arrays {sorted(req - files)}."
+                )
+            if "cache_schema" in files and "input_sha256" in files:
+                schema_val = str(npz["cache_schema"].item())
+                cached_fp = str(npz["input_sha256"].item())
+                if schema_val != K4_CACHE_SCHEMA:
+                    raise ValueError(
+                        f"Unsupported K=4 cache schema '{schema_val}' at {norm_cache_p} (expected '{K4_CACHE_SCHEMA}')."
+                    )
+                if cached_fp != expected_fp:
+                    raise ValueError(
+                        f"K=4 cache input mismatch at {norm_cache_p}: cached archive belongs to a different "
+                        f"alignment, tree, option set, or model. Pass a fresh --out-dir/--k4-cache or --overwrite-cache."
+                    )
+            else:
+                # Unversioned legacy cache: accept ONLY if pinned bundled example digest matches both file & input.
+                pinned_input = VERIFIED_BUNDLED_EXAMPLE_CACHES.get(file_sha)
+                if pinned_input is None or pinned_input != expected_fp:
+                    raise ValueError(
+                        f"Unversioned or mismatched legacy K=4 cache at {norm_cache_p} does not match the current "
+                        f"alignment/tree/options. Pass a fresh --out-dir/--k4-cache or --overwrite-cache."
+                    )
+
+            f_esm = npz["f_esm"].astype(np.float32)
+            sigma_esm = npz["sigma_esm"].astype(np.float32)
+            es = npz["edge_src"].astype(np.int32)
+            ed = npz["edge_dst"].astype(np.int32)
+            er = npz["edge_rev"].astype(np.int32)
+            ef = npz["edge_feat"].astype(np.float32)
+
+            if f_esm.shape != (L, 20) or sigma_esm.shape != (L, 20):
+                raise ValueError(
+                    f"K=4 cache shape mismatch at {norm_cache_p}: expected ({L}, 20), got {f_esm.shape} / {sigma_esm.shape}."
+                )
+            E_dir = int(es.size)
+            if ed.shape != (E_dir,) or er.shape != (E_dir,) or ef.shape != (E_dir, 6):
+                raise ValueError(f"Corrupt K=4 cache edge arrays at {norm_cache_p}.")
+            if not (np.all(np.isfinite(f_esm)) and np.all(np.isfinite(sigma_esm)) and np.all(np.isfinite(ef))):
+                raise ValueError(f"Non-finite values in K=4 cache at {norm_cache_p}.")
+            if E_dir > 0:
+                if np.min(es) < 0 or np.max(es) >= L or np.min(ed) < 0 or np.max(ed) >= L:
+                    raise ValueError(f"Out-of-bounds edge indices in K=4 cache at {norm_cache_p}.")
+                if np.min(er) < 0 or np.max(er) >= E_dir or not np.array_equal(er[er], np.arange(E_dir, dtype=np.int32)):
+                    raise ValueError(f"Invalid reverse-edge map in K=4 cache at {norm_cache_p}.")
+
+            if "medoid_idx" in files and "medoid_weights" in files:
+                med_idx = npz["medoid_idx"].astype(np.int16)
+                med_w = npz["medoid_weights"].astype(np.float32)
+            else:
+                chosen_legacy = select_k_dispersed_medoids(
+                    dist_mat.astype(np.float64), enc_codons.astype(np.int64), k=min(k_medoids, max(N, 1))
+                )
+                dist_sub_l = dist_mat[np.ix_(chosen_legacy, chosen_legacy)].astype(np.float64)
+                cod_sub_l = enc_codons[:, chosen_legacy].astype(np.int64)
+                med_idx = np.asarray(chosen_legacy, dtype=np.int16)
+                med_w = compute_site_acl_tree_weights(
+                    dist_sub_l, np.ones((1, len(chosen_legacy)), dtype=bool), eps_rel=0.02, enc_codons=cod_sub_l
+                )[0].astype(np.float32)
+
+            return {
+                "f_esm": f_esm,
+                "sigma_esm": sigma_esm,
+                "medoid_idx": med_idx,
+                "medoid_weights": med_w,
+                "edge_src": es,
+                "edge_dst": ed,
+                "edge_rev": er,
+                "edge_feat": ef,
+            }
+
     core_pos = np.arange(L, dtype=np.int64)
     chosen = select_k_dispersed_medoids(
         dist_mat.astype(np.float64), enc_codons.astype(np.int64), k=min(k_medoids, max(N, 1))
@@ -394,7 +598,17 @@ def extract_k4_esm2_and_graph(
         "edge_rev": np.asarray(rev_list, dtype=np.int32),
         "edge_feat": np.asarray(feat_list, dtype=np.float32).reshape(-1, 6),
     }
-    if cache_path is not None:
-        Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(cache_path, **out)
+    if norm_cache_p is not None:
+        save_verified_k4_cache(
+            norm_cache_p,
+            out,
+            enc_codons,
+            enc_aas,
+            dist_mat,
+            r3_model,
+            k_medoids=k_medoids,
+            k_long=k_long,
+            k_coevo=k_coevo,
+            z_thresh=z_thresh,
+        )
     return out
