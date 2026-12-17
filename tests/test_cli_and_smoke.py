@@ -224,6 +224,41 @@ def test_b11_b14_g04_g06_cli_simulate_counts_collisions_and_atomic_staging(tpk1_
     assert not list(saved_dir.glob(".staging_*"))
 
 
+def test_g01_g02_g10_exports_checkpoint_env_and_python_optimized_smoke_gate(tpk1_fixture, tmp_path: Path, monkeypatch):
+    """G01/G02/G10: __all__ complete; $HYPHAEON_GEN_CHECKPOINT honored; smoke gate fails closed even under python -O."""
+    assert "export_hyphy3_landscape_json" in hyphaeon_gen.__all__
+
+    fake_ckpt = tmp_path / "custom.pt"
+    fake_ckpt.write_bytes(b"placeholder")
+    monkeypatch.setenv("HYPHAEON_GEN_CHECKPOINT", str(fake_ckpt))
+    assert default_checkpoint_path() == fake_ckpt
+
+    missing_ckpt = tmp_path / "missing.pt"
+    monkeypatch.setenv("HYPHAEON_GEN_CHECKPOINT", str(missing_ckpt))
+    with pytest.raises(FileNotFoundError, match="HYPHAEON_GEN_CHECKPOINT"):
+        default_checkpoint_path()
+    monkeypatch.delenv("HYPHAEON_GEN_CHECKPOINT", raising=False)
+
+    # G02: Perturbed smoke results must raise RuntimeError even under python -O!
+    code = (
+        "from hyphaeon_gen.cli import validate_smoke_test_results\n"
+        "bad_ladder = {'rungs': {\n"
+        "  'Rung0_MG94_CF3x4_MultiHit': {'tree_total_ll': -99999.0},\n"
+        "  'Rung2a_Dispersed_K4_ESM2': {'tree_total_ll': -13013.24, 'fit_status': 'converged'},\n"
+        "  'Rung3_HyphAeon_Site': {'tree_total_ll': -12374.29},\n"
+        "  'Rung4_HyphAeon_SparseJ': {'tree_total_ll': None, 'hobolth_stone_status': 'ok', "
+        "    'hobolth_stone_delta_nats': 145.0, 'hobolth_stone_mean_ESS': 20.0, 'n_active_undir_edges': 807}\n"
+        "}}\n"
+        "try:\n"
+        "    validate_smoke_test_results(1e-13, bad_ladder, [{'codon_i_1based': 196, 'codon_j_1based': 204, 'J_frobenius': 2.28937}], "
+        "      (243, 64), (243, 64), {'mean_site_jsd': 0.055}, [{'delta_E_rung4_sparsej': -12.1016, 'epistatic_ddE_rung4': 0.19317}])\n"
+        "except RuntimeError:\n"
+        "    raise SystemExit(0)\n"
+        "raise SystemExit(1)\n"
+    )
+    proc = subprocess.run([sys.executable, "-O", "-c", code], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+
 
 def test_g01_g11_sdist_and_wheel_manifest_and_example_env(tmp_path: Path, monkeypatch):
     """G01/G11: sdist/wheel ship both license notices + tests/docs while pruning weights/examples/paper."""

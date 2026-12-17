@@ -2,24 +2,26 @@
 
 **Amortized reversible codon-level epistatic evolutionary landscapes (`Rungs 0–4 Sparse-J`).**
 
-`HyphAeon-Gen` (~`1.4M` trainable parameters) maps any homologous in-frame coding nucleotide alignment and phylogeny—in a single zero-shot forward pass, without per-gene retraining—to an explicit, microscopically reversible continuous-time Markov generator over all $61^L$ sense-codon sequences:
+`HyphAeon-Gen` (`2.33M` stored float32 parameters across the Rung-3 `PhyloAxialTransformer` backbone and Rung-4 `Sparse-J` head; `~1.31M` in the Rung-4 head + backbone interface; exact Stage-A/B freeze manifest pending archival confirmation) maps any homologous in-frame coding nucleotide alignment and phylogeny—in a single zero-shot forward pass, without per-gene neural retraining—to an explicit, microscopically reversible continuous-time Markov generator over all $61^L$ sense-codon sequences:
 
 $$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_i(a_i) + \sum_{(i,j)\in\mathcal{E},\,i<j} J_{ij}(a_i, a_j)$$
 
-paired with an empirical per-gene `CF3x4 + 1H/2H/3H MultiHit` neutral DNA mutation baseline and a smoothly bounded fourth-order Kimura–Halpern–Bruno fixation law $\phi(\Delta E)$.
+paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema identifier) `+ 1H/2H/3H MultiHit` neutral DNA mutation baseline (normalized to `3.0` expected codon jump events per codon per unit branch length) and a smoothly bounded fourth-order Kimura–Halpern–Bruno fixation law $\phi(\Delta E)$.
 
 ---
 
-## Nested 6-Rung Evolutionary Hierarchy
+## 6-Rung Evolutionary Ladder
 
-| Rung | Model | Free Tree Params | Biological Processes Captured |
+*(Inclusion relations: `Rung 0` $\subset$ `Rung 1` and `Rung 2a` $\subset$ `Rung 2b`. `Rung 2a` is non-nested with respect to `Rung 1`; `Rung 3` and `Rung 4` fit 1 gene-specific tree-scale scalar `c_tree` conditional on frozen pretrained weights and per-gene empirical `CF3x4` frequencies. At `Rung 4`, exact $61^L$ whole-tree Felsenstein pruning is intractable, so `tree_total_ll`, `AIC`, and `BIC` are reported as `null` (`unsupported`) and coupled branch fit is evaluated via a separate Hobolth–Stone path-integral diagnostic.)*
+
+| Rung | Model | Free Gene Params | Biological Processes Captured |
 | :--- | :--- | :---: | :--- |
 | **Rung 0** | `MG94 + CF3x4 + MultiHit` | $2$ (`c_tree, omega_0`) | Nucleotide mutation bias, genetic-code degeneracy, multi-nucleotide hits, uniform $\omega_0$ |
 | **Rung 1** | `+ Sitewise FEL` | $2L + 1$ | Per-site synonymous rate $\alpha_i$ and nonsynonymous/synonymous ratio $\omega_i$ |
 | **Rung 2a** | `+ K=4 Dispersed ESM-2` | $3$ (`c_tree, beta_0, omega`) | Phylogenetically dispersed (`K=4` medoid, ACL tree-weighted) `ESM-2 (650M)` amino-acid preferences |
 | **Rung 2b** | `+ Sitewise ExcessFEL` | $2L + 2$ | Per-site residual turnover $\omega_{\mathrm{excess},i}$ after factoring out `ESM-2` purifying constraints |
 | **Rung 3** | `HyphAeon-Gen Site` | $1$ (`c_tree`) | Zero-shot Empirical-Bayes update of site fields $w_i(a)$, rates $\alpha_i$, and excess diversifying turnover $\omega_{e,i} \ge 1$ |
-| **Rung 4** | `HyphAeon-Gen Sparse-J` | $1$ (`c_tree`) | Zero-shot sparse symmetric $\pi_i$-centered rank-4 Potts couplings $J_{ij}(a,b)$, site attenuation $\rho_i$, and exact 61-state Hobolth–Stone coupled path-integral likelihood |
+| **Rung 4** | `HyphAeon-Gen Sparse-J` | $1$ (`c_tree`, proxy) | Zero-shot sparse symmetric $\pi_i$-centered rank-4 Potts couplings $J_{ij}(a,b)$, site attenuation $\rho_i$, and 61-state Hobolth–Stone coupled path-integral diagnostic across distance-stratified tip pairs |
 
 ---
 
@@ -30,14 +32,15 @@ paired with an empirical per-gene `CF3x4 + 1H/2H/3H MultiHit` neutral DNA mutati
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -U pip
-pip install -e .
+pip install -e ".[pretrained,test]"
 ```
+*(Source checkouts bundle `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/`; wheel/sdist builds distribute Python code only so code (`LICENSE`) and non-commercial weight (`LICENSE-WEIGHTS`) terms stay cleanly separated. When running outside a source checkout, set `HYPHAEON_GEN_CHECKPOINT=/path/to/hyphaeon_gen_v4_sparsej.pt` or pass `--checkpoint`.)*
 
-### 2. Offline 3-Second Smoke Test (No External Downloads Needed)
+### 2. Offline Smoke & Numerical Regression Test (No External Downloads Needed)
 ```bash
 hyphaeon-gen smoke-test
 ```
-Verifies checkpoint loading (`checkpoints/hyphaeon_gen_v4_sparsej.pt`), $61^L$ microscopic detailed balance (`< 1e-12`), exact Felsenstein tree log-likelihoods on `examples/tpk1`, Hobolth–Stone coupled path-integral gain, coupled 64-taxon Gillespie simulation, and multi-mutant epistatic $\Delta\Delta E$ scoring.
+Verifies checkpoint loading (`checkpoints/hyphaeon_gen_v4_sparsej.pt`), sampled 40-move $61^L$ microscopic detailed balance (`< 1e-12`), exact Felsenstein tree log-likelihoods on `examples/tpk1` (`Rungs 0, 2a, 3`), 64-bridge Hobolth–Stone coupled path-integral gain (`Rung 4`), coupled 64-taxon Gillespie simulation, and multi-mutant epistatic $\Delta\Delta E$ scoring (~15–45 s on CPU; works identically under `python -O`).
 
 ### 3. Run on Any Coding Alignment (`FASTA` + Optional `Newick`)
 ```bash
@@ -46,20 +49,20 @@ hyphaeon-gen analyze \
   --tree path/to/tree.nwk \
   --out-dir runs/my_gene
 ```
-*(If `--tree` is omitted, `hyphaeon-gen` deterministically recovers a Saitou–Nei Neighbor-Joining phylogeny from pairwise JC69 codon distances. Add `--skip-fel` to skip classical per-site `FEL`/`ExcessFEL` optimization for `< 3 s` inference once `ESM-2` priors are cached.)*
+*(If `--tree` is omitted, `hyphaeon-gen` deterministically recovers a Saitou–Nei Neighbor-Joining phylogeny from pairwise JC69 codon distances. Add `--skip-fel --n-bridges 0` to skip per-site `FEL`/`ExcessFEL` optimization and bridge sampling for `< 3 s` cached Rung 3/4 inference after model load.)*
 
-Outputs written to `runs/my_gene/`:
-- `summary.json` — Complete 6-rung log-likelihood, `LL/codon`, `AIC`, `BIC`, Hobolth–Stone coupled path-integral gain, $61^L$ detailed-balance check, and top epistatic pairs.
-- `sites.csv` — 1-based codon coordinates, observed AA diversity ($N_{\mathrm{eff}}$), effective tree depth $T_{\mathrm{eff},i}$, `FEL` / `ExcessFEL` $(\alpha_i, \omega_i, p_i)$, `Rung 3` $(\alpha_i, \omega_{e,i}, \gamma_i, \eta_i)$, and `Rung 4` attenuation $\rho_i$ & active partner count.
-- `epistatic_pairs.csv` — All active `Sparse-J` coupled pairs ranked by $\|J_{ij}\|_F$, with `ESM-2` contact score, tree-whitened co-evolution $z$-scores, compensatory & clash amino-acid state pairs, and Fitch phylogenetic multi-origin branch co-substitution counts + Fisher exact p-values.
-- `landscape.npz` & `tree.nwk` — Serialized $(w_i, \rho_i, J_{ij}, Q_{\mathrm{syn}}, Q_{\mathrm{nsyn}}, \pi_{\mathrm{CF}})$ landscape for instant downstream simulation and variant scoring.
+Outputs atomically staged and published to `runs/my_gene/`:
+- `summary.json` (`hyphaeon_gen_summary_v2`) & `run_manifest.json` — Versioned 6-rung log-likelihoods (`Rungs 0–3`), `LL/codon`, `AIC`, `BIC`, Rung-4 Hobolth–Stone coupled path-integral diagnostic (with explicit `not_requested`/`no_observations`/`ok` status), sampled $61^L$ detailed-balance check, input/cache SHA-256 provenance, stage timings, and top epistatic pairs.
+- `sites.csv` — 1-based original alignment codon coordinates, observed AA diversity ($N_{\mathrm{eff}}$), effective tree depth $T_{\mathrm{eff},i}$, `FEL` / `ExcessFEL` $(\alpha_i, \omega_i, p_i)$, `Rung 3` $(\alpha_i, \omega_{e,i}, \gamma_i, \eta_i)$, and `Rung 4` attenuation $\rho_i$ & active partner count.
+- `epistatic_pairs.csv` — All active `Sparse-J` coupled pairs ranked by $\|J_{ij}\|_F$, with `ESM-2` contact score, tree-whitened co-evolution $z$-scores (capped at `10.0`, flagged via `aeon_coevo_z_clipped`), compensatory & clash amino-acid state pairs, and child-order-invariant plurality Fitch branch co-substitution counts + nominal same-branch Fisher exact p-values.
+- `landscape.npz` (`hyphaeon_landscape_npz_v2`), `landscape.hyphy3.json` (`hyphy3_landscape_v1`), & `tree.nwk` — Serialized $(w_i, \rho_i, J_{ij}, Q_{\mathrm{syn}}, Q_{\mathrm{nsyn}}, \pi_{\mathrm{CF}}, M_{\max})$ landscape for downstream simulation and variant scoring.
 
-### 4. Simulate Alignments or Sample *De Novo* Equilibrium Sequences
+### 4. Simulate Alignments or Sample *De Novo* Sequences via Coupled MH
 ```bash
-# Coupled 61^L continuous-time Gillespie simulation down the phylogeny
+# Coupled 61^L continuous-time Gillespie simulation down the phylogeny (initialized from coupled MH over a unary root surrogate)
 hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode tree --out-fasta runs/my_gene/sim_tree.fasta
 
-# Unconditioned stationary Boltzmann sampling s ~ pi_theta(s)
+# Finite-budget single-site Metropolis-Hastings sampling targeting pi_theta(s) (default 80 sweeps/site from decoupled marginals)
 hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --n-samples 10 --out-fasta runs/my_gene/denovo.fasta
 ```
 
@@ -74,8 +77,9 @@ hyphaeon-gen score-variants \
 
 ---
 
-## Licensing
+## Licensing & Distribution Boundaries
 
-- **Source Code (`LICENSE`):** [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/) (free for academic, university, non-profit, and peer-review research).
-- **Trained Model Checkpoints (`LICENSE-WEIGHTS`):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use).
+- **Source Code & Tests (`src/`, `tests/`, `docs/` — `LICENSE`):** [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/) (academic, university, non-profit, and peer-review research). Distributed in both `sdist` and `wheel` builds along with `LICENSE` and `LICENSE-WEIGHTS` notices.
+- **Trained Model Checkpoints (`checkpoints/*.pt` — `LICENSE-WEIGHTS`):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use). Omitted from `sdist` and `wheel` archives so Python software distribution remains decoupled from weight redistribution; point installed wheels at a local checkout via `HYPHAEON_GEN_CHECKPOINT` / `--checkpoint` (and `HYPHAEON_GEN_EXAMPLE_DIR` / `--example-dir` for `smoke-test`).
+- **Source-Checkout Examples & Manuscript Assets (`examples/`, `paper/`):** Retained in the Git repository only (pruned from `sdist`/`wheel` via `MANIFEST.in`). Note that `examples/*/*_landscape.hyphy3.json` and `*_k4_esm2_cache.npz` contain model/checkpoint-derived parameters, and `LICENSE-WEIGHTS` includes upstream non-commercial usage language covering model weights and outputs; consult the upstream rights holder before redistributing `examples/`, `paper/`, or commercializing outputs.
 - **Commercial Licensing:** Available upon request — contact Sergei L. Kosakovsky Pond (`spond@temple.edu`).

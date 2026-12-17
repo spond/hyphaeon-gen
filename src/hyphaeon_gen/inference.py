@@ -1313,13 +1313,13 @@ def eval_single_q_felsenstein_f64(
     leaf_liks_N_L_61: np.ndarray,
     tree_spec: dict,
 ) -> float:
-    """Exact float64 Felsenstein Tree LogL for site-homogeneous Rung 0."""
+    """Exact float64 Felsenstein Tree LogL for site-homogeneous Rung 0 (returns -inf on zero-length conflicts)."""
     Q_off = Q_syn + float(omega_0) * Q_nsyn
     Q_0 = Q_off - np.diag(Q_off.sum(axis=-1))
     sq = np.sqrt(np.maximum(pi_cf, 1e-300))
     isq = 1.0 / sq
     S0 = 0.5 * ((sq[:, None] * Q_0 * isq[None, :]) + (sq[:, None] * Q_0 * isq[None, :]).T)
-    evals, evecs = np.linalg.eigh(S0)
+    evals, evecs = _safe_eigh_np_f64(S0)
     evals = np.minimum(evals, 0.0)
     U_T = evecs.T
 
@@ -1341,9 +1341,13 @@ def eval_single_q_felsenstein_f64(
         vt = (v_ch @ evecs).reshape(2 * M_h, L, 61)
         exp_tl = np.exp(t_all[:, None] * evals[None, :])[:, None, :]
         back = ((vt * exp_tl).reshape(-1, 61) @ U_T).reshape(2 * M_h, L, 61)
-        msg = np.maximum(back * isq_v, 1e-300)
+        zero_t = (t_all <= 0.0)[:, None, None]
+        msg = np.where(zero_t, lik_ch, np.maximum(back * isq_v, 0.0))
         acc = msg[:M_h] * msg[M_h:]
-        mx = np.maximum(np.max(acc, axis=-1, keepdims=True), 1e-300)
+        raw_mx = np.max(acc, axis=-1, keepdims=True)
+        if np.any(raw_mx <= 0.0):
+            return -float("inf")
+        mx = np.maximum(raw_mx, 1e-300)
         lik_p = acc / mx
         lsc_p = (
             np.stack([lscs[c] for c in chL], axis=0)
@@ -1354,8 +1358,10 @@ def eval_single_q_felsenstein_f64(
             liks[u] = lik_p[idx_m]
             lscs[u] = lsc_p[idx_m]
 
-    rp = np.maximum(np.sum(liks[tree_spec["root_id"]] * pi_cf[None, :], axis=-1), 1e-300)
-    return float(np.sum(np.log(rp) + lscs[tree_spec["root_id"]]))
+    raw_rp = np.sum(liks[tree_spec["root_id"]] * pi_cf[None, :], axis=-1)
+    if np.any(raw_rp <= 0.0):
+        return -float("inf")
+    return float(np.sum(np.log(raw_rp) + lscs[tree_spec["root_id"]]))
 
 
 @torch.no_grad()
@@ -1398,21 +1404,33 @@ def _forward_felsenstein_given_eigen(
         Vt = torch.bmm(U_T, V_mat)
         exp_tl = torch.exp(scaled_evals.unsqueeze(-1) * t_all.view(1, 1, E_h))
         back = torch.bmm(evecs, Vt * exp_tl).permute(2, 0, 1)
-        msg = torch.clamp(isq_v * back, min=min_floor)
+        zero_eff = (t_all.view(E_h, 1, 1) <= 0.0) | (alpha_vec.view(1, L, 1) <= 0.0)
+        msg = torch.where(zero_eff, lik_ch, torch.clamp(isq_v * back, min=0.0))
         acc = msg[:M_h] * msg[M_h:]
-        mx = torch.clamp(acc.max(dim=-1, keepdim=True).values, min=min_floor)
-        lik_p = acc / mx
+        raw_mx = acc.max(dim=-1, keepdim=True).values
+        mx = torch.clamp(raw_mx, min=min_floor)
+        lik_p = torch.where(raw_mx > 0.0, acc / mx, torch.zeros_like(acc))
+        step_log = torch.where(
+            raw_mx.squeeze(-1) > 0.0,
+            torch.log(mx.squeeze(-1)),
+            torch.full((M_h, L), -float("inf"), dtype=dt, device=dev),
+        )
         lsc_p = (
             torch.stack([lscs[c] for c in chL], dim=0)
             + torch.stack([lscs[c] for c in chR], dim=0)
-            + torch.log(mx.squeeze(-1))
+            + step_log
         )
         for idx_m, u in enumerate(nodes_h):
             liks[u] = lik_p[idx_m]
             lscs[u] = lsc_p[idx_m]
 
-    rp = torch.clamp((liks[root_id] * pi_t).sum(dim=-1), min=min_floor)
-    return torch.log(rp) + lscs[root_id]
+    raw_rp = (liks[root_id] * pi_t).sum(dim=-1)
+    rp = torch.clamp(raw_rp, min=min_floor)
+    return torch.where(
+        (raw_rp > 0.0) & torch.isfinite(lscs[root_id]),
+        torch.log(rp) + lscs[root_id],
+        torch.full_like(raw_rp, -float("inf")),
+    )
 
 
 @torch.no_grad()
@@ -1501,7 +1519,8 @@ def fit_batched_site_rates(
                 best_ll_null = torch.where(imp_n, lls, best_ll_null)
                 best_a_null = torch.where(imp_n, a_vec, best_a_null)
 
-    assert eig_null is not None
+    if eig_null is None:
+        raise RuntimeError("Null omega=1.0 grid point missing in fit_batched_site_rates.")
     for mult in (1.35, 1.15, 1.05):
         for fac in (1.0 / mult, mult):
             cand_a = torch.clamp(best_a_null * fac, 3.35e-4, 54.5)
@@ -1562,7 +1581,16 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
     R = np.maximum(np.eye(61, dtype=np.float64) + Q0 / mu, 0.0)
     R /= R.sum(axis=1, keepdims=True)
     muT = mu * float(T)
-    n_steps = min(384, max(16, int(math.ceil(muT + 12.0 * math.sqrt(muT + 1.0))) + 8))
+    uncapped_steps = max(16, int(math.ceil(muT + 12.0 * math.sqrt(muT + 1.0))) + 8)
+    n_steps = min(384, uncapped_steps)
+
+    lmuT = math.log(max(muT, 1e-300))
+    log_pois_all = np.array(
+        [-muT if k == 0 else (-muT + k * lmuT - math.lgamma(k + 1)) for k in range(n_steps)],
+        dtype=np.float64,
+    )
+    retained_pois_mass = float(np.sum(np.exp(np.minimum(log_pois_all, 0.0))))
+    omitted_pois_mass = max(0.0, 1.0 - retained_pois_mass)
 
     u_vecs = np.empty((n_steps, 61), dtype=np.float64)
     u = np.zeros(61, dtype=np.float64)
@@ -1578,11 +1606,7 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
         nz = np.array([0], dtype=np.int64)
         pn = np.array([1.0], dtype=np.float64)
     else:
-        lmuT = math.log(max(muT, 1e-300))
-        lts = np.array(
-            [(-muT if int(k) == 0 else (-muT + k * lmuT - math.lgamma(int(k) + 1))) + math.log(ua[k]) for k in nz],
-            dtype=np.float64,
-        )
+        lts = log_pois_all[nz] + np.log(ua[nz])
         lts -= scipy_logsumexp(lts)
         pn = np.exp(lts)
         pn /= pn.sum()
@@ -1595,7 +1619,33 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
         "pn": pn,
         "R": R,
         "u_vecs": u_vecs[: int(nz[-1]) + 1],
+        "n_steps_cap": int(n_steps),
+        "was_cap_hit": bool(uncapped_steps > 384),
+        "omitted_poisson_mass": float(omitted_pois_mass),
     }
+
+
+def _count_true_sister_pairs(
+    root: Optional[TreeNode], taxa: Optional[List[str]], pairs: List[Tuple[float, int, int]]
+) -> Optional[int]:
+    if root is None or taxa is None:
+        return None
+    leaf_parent: Dict[str, int] = {}
+    stack = [root]
+    while stack:
+        u = stack.pop()
+        if not u.children:
+            leaf_parent[u.name] = id(u.parent) if u.parent is not None else -1
+        for c in u.children:
+            c.parent = u
+            stack.append(c)
+    cnt = 0
+    for _, ti, tj in pairs:
+        pi = leaf_parent.get(taxa[ti], -2)
+        pj = leaf_parent.get(taxa[tj], -3)
+        if pi >= 0 and pi == pj:
+            cnt += 1
+    return cnt
 
 
 def eval_hobolth_stone_sparsej(
@@ -1605,22 +1655,41 @@ def eval_hobolth_stone_sparsej(
     c_tree: float,
     m_max: float = 15.0,
     n_bridges: int = 64,
+    *,
+    tree_root: Optional[TreeNode] = None,
+    taxa: Optional[List[str]] = None,
 ) -> dict:
-    """Exact 61-state MultiHit Hobolth-Stone coupled path-integral across 16 stratified cherries for Sparse-J."""
+    """Evaluate 61-state MultiHit Hobolth-Stone bridge path-integral diagnostic across distance-stratified tip pairs."""
     if int(n_bridges) < 0:
-        raise ValueError(f"n_bridges must be >= 0, got {n_bridges}.")
-    if int(n_bridges) == 0:
+        raise ValueError(f"n_bridges must be >= 0 (use 0 to skip bridge evaluation), got {n_bridges}.")
+    n_bridges = int(n_bridges)
+    if n_bridges == 0:
         return {
             "status": "not_requested",
+            "sampling_protocol": "distance_stratified_upper_triangle_tip_pairs",
+            "order_dependent_selection": True,
+            "conditioning_direction": "ti_to_tj_unidirectional",
+            "missing_data_handling": "pairwise_site_deletion_induced_subgraph",
             "n_cherries": 0,
+            "n_pairs_selected": 0,
+            "n_pairs_contributing": 0,
+            "n_unique_tips": 0,
+            "n_true_sister_pairs": 0,
             "n_bridges": 0,
             "n_cherry_codon_obs": 0,
-            "r3_cherry_cond_ll_per_codon": 0.0,
-            "r4_hobolth_stone_delta_total_nats": 0.0,
-            "r4_hobolth_stone_delta_per_codon": 0.0,
-            "r4_cherry_cond_ll_per_codon": 0.0,
-            "mean_ESS": 0.0,
+            "n_sites_deleted_missing": 0,
+            "r3_cherry_cond_ll_per_codon": None,
+            "r4_hobolth_stone_delta_total_nats": None,
+            "r4_hobolth_stone_delta_se_nats": None,
+            "r4_hobolth_stone_delta_per_codon": None,
+            "r4_cherry_cond_ll_per_codon": None,
+            "mean_ESS": None,
+            "min_ESS": None,
+            "median_ESS": None,
+            "n_truncated_site_caches": 0,
+            "max_omitted_poisson_mass": 0.0,
         }
+
     L, N = enc_codons.shape
     iu, ju = np.triu_indices(N, k=1)
     dists = dist_mat[iu, ju]
@@ -1641,6 +1710,9 @@ def eval_hobolth_stone_sparsej(
             for p in rng_p.choice(pos_pool, size=min(16, pos_pool.size), replace=False).tolist():
                 cherries.append((float(c_tree * max(dists[p], 1e-5)), int(iu[p]), int(ju[p])))
 
+    n_sister = _count_true_sister_pairs(tree_root, taxa, cherries)
+    uniq_tips = len({idx for _, ti, tj in cherries for idx in (ti, tj)})
+
     w0 = land["w_r3"]
     w_att = land["w_r4_unary"]
     a0 = land["alpha_r3"]
@@ -1650,14 +1722,16 @@ def eval_hobolth_stone_sparsej(
     q_nsyn_aa = Q_nsyn @ CODON_TO_AA_ONEHOT
     nbrs = land["nbrs"]
 
-    w_c = w0[:, CODON_TO_AA_NP]
-    pi_b = land["pi_cf"][None, :] * np.exp(w_c - np.max(w_c, axis=-1, keepdims=True))
+    w_c_raw = w0[:, CODON_TO_AA_NP]
+    w_c = np.maximum(w_c_raw - np.max(w_c_raw, axis=-1, keepdims=True), MIN_REL_LOG_FITNESS)
+    pi_b = land["pi_cf"][None, :] * np.exp(w_c)
     pi_b /= pi_b.sum(axis=-1, keepdims=True)
     delta_c = w_c[:, None, :] - w_c[:, :, None]
     Q0_b = a0[:, None, None] * (
         Q_syn[None, :, :] + o0[:, None, None] * Q_nsyn[None, :, :] * phi_cap_np(delta_c, m_max=m_max)
     )
     idx61 = np.arange(61)
+    Q0_b[:, idx61, idx61] = 0.0
     Q0_b[:, idx61, idx61] = -Q0_b.sum(axis=-1)
     sq_pi = np.sqrt(np.maximum(pi_b, 1e-300))
     isq_pi = 1.0 / sq_pi
@@ -1665,23 +1739,32 @@ def eval_hobolth_stone_sparsej(
         (sq_pi[:, :, None] * Q0_b * isq_pi[:, None, :])
         + (sq_pi[:, :, None] * Q0_b * isq_pi[:, None, :]).transpose(0, 2, 1)
     )
-    evals0_b, evecs0_b = np.linalg.eigh(S0_b)
+    evals0_b, evecs0_b = _safe_eigh_np_f64(S0_b)
     evals0_b = np.minimum(evals0_b, 0.0)
 
     rng_hs = np.random.default_rng(2027)
     ll_r3_cond = 0.0
     ll_r3_stat = 0.0
     delta_pi_tot = 0.0
+    var_delta_tot = 0.0
     n_pairs_obs = 0
-    ess_list = []
+    n_sites_deleted = 0
+    n_contributing = 0
+    n_trunc_caches = 0
+    max_omitted_mass = 0.0
+    ess_list: List[float] = []
+
+    w0_shifted_aa = np.maximum(w0 - np.max(w0, axis=-1, keepdims=True), MIN_REL_LOG_FITNESS)
 
     for T, ti, tj in cherries:
         cx_all = enc_codons[:, ti]
         cy_all = enc_codons[:, tj]
         valid = np.nonzero((cx_all < 61) & (cy_all < 61))[0]
         Lv = len(valid)
+        n_sites_deleted += int(L - Lv)
         if Lv == 0:
             continue
+        n_contributing += 1
         n_pairs_obs += Lv
         g2v = {int(g): v for v, g in enumerate(valid.tolist())}
         nbr_v: List[List[Tuple[int, np.ndarray]]] = [[] for _ in range(Lv)]
@@ -1690,7 +1773,7 @@ def eval_hobolth_stone_sparsej(
                 if nb in g2v:
                     nbr_v[vi].append((g2v[nb], Jm))
 
-        w0_v, watt_v, a_v, o_v = w0[valid], w_att[valid], a0[valid], o0[valid]
+        w0_v, watt_v, a_v, o_v = w0_shifted_aa[valid], w_att[valid], a0[valid], o0[valid]
         ao_v = a_v * o_v
         lv_ar = np.arange(Lv)
         cx_v, cy_v = cx_all[valid].astype(np.int64), cy_all[valid].astype(np.int64)
@@ -1705,6 +1788,11 @@ def eval_hobolth_stone_sparsej(
             for vi in range(Lv)
         ]
         ll_r3_cond += sum(c["log_p_ab"] for c in caches)
+        for ca in caches:
+            if ca["was_cap_hit"]:
+                n_trunc_caches += 1
+            if ca["omitted_poisson_mass"] > max_omitted_mass:
+                max_omitted_mass = float(ca["omitted_poisson_mass"])
 
         phi_dw0_all = phi_cap_np(w0_v[:, None, :] - w0_v[:, :, None], m_max=m_max)
         aa_init = CODON_TO_AA_NP[cx_v]
@@ -1783,20 +1871,66 @@ def eval_hobolth_stone_sparsej(
                 lw -= (T - t_prev) * dlam
             lws[m] = lw
 
-        d_est = float(scipy_logsumexp(lws) - math.log(n_bridges))
+        lse = float(scipy_logsumexp(lws))
+        d_est = float(lse - math.log(n_bridges))
         delta_pi_tot += d_est
-        wn = np.exp(lws - scipy_logsumexp(lws))
-        ess_list.append(float(1.0 / np.sum(wn * wn)))
+        wn = np.exp(lws - lse)
+        ess_pair = float(1.0 / np.sum(wn * wn))
+        ess_list.append(ess_pair)
+        # Delta-method Monte Carlo variance of log(mean(W)): sum((w_m - 1/M)^2)
+        var_delta_tot += float(np.sum((wn - (1.0 / n_bridges)) ** 2))
+
+    if n_pairs_obs == 0 or not ess_list:
+        return {
+            "status": "no_observations",
+            "sampling_protocol": "distance_stratified_upper_triangle_tip_pairs",
+            "order_dependent_selection": True,
+            "conditioning_direction": "ti_to_tj_unidirectional",
+            "missing_data_handling": "pairwise_site_deletion_induced_subgraph",
+            "n_cherries": len(cherries),
+            "n_pairs_selected": len(cherries),
+            "n_pairs_contributing": 0,
+            "n_unique_tips": uniq_tips,
+            "n_true_sister_pairs": n_sister,
+            "n_bridges": n_bridges,
+            "n_cherry_codon_obs": 0,
+            "n_sites_deleted_missing": n_sites_deleted,
+            "r3_cherry_cond_ll_per_codon": None,
+            "r4_hobolth_stone_delta_total_nats": None,
+            "r4_hobolth_stone_delta_se_nats": None,
+            "r4_hobolth_stone_delta_per_codon": None,
+            "r4_cherry_cond_ll_per_codon": None,
+            "mean_ESS": None,
+            "min_ESS": None,
+            "median_ESS": None,
+            "n_truncated_site_caches": n_trunc_caches,
+            "max_omitted_poisson_mass": max_omitted_mass,
+        }
 
     return {
+        "status": "ok",
+        "sampling_protocol": "distance_stratified_upper_triangle_tip_pairs",
+        "order_dependent_selection": True,
+        "conditioning_direction": "ti_to_tj_unidirectional",
+        "missing_data_handling": "pairwise_site_deletion_induced_subgraph",
         "n_cherries": len(cherries),
+        "n_pairs_selected": len(cherries),
+        "n_pairs_contributing": n_contributing,
+        "n_unique_tips": uniq_tips,
+        "n_true_sister_pairs": n_sister,
         "n_bridges": n_bridges,
         "n_cherry_codon_obs": n_pairs_obs,
-        "r3_cherry_cond_ll_per_codon": ll_r3_cond / max(n_pairs_obs, 1),
+        "n_sites_deleted_missing": n_sites_deleted,
+        "r3_cherry_cond_ll_per_codon": ll_r3_cond / n_pairs_obs,
         "r4_hobolth_stone_delta_total_nats": delta_pi_tot,
-        "r4_hobolth_stone_delta_per_codon": delta_pi_tot / max(n_pairs_obs, 1),
-        "r4_cherry_cond_ll_per_codon": (ll_r3_cond + delta_pi_tot) / max(n_pairs_obs, 1),
-        "mean_ESS": float(np.mean(ess_list)) if ess_list else float(n_bridges),
+        "r4_hobolth_stone_delta_se_nats": math.sqrt(max(var_delta_tot, 0.0)),
+        "r4_hobolth_stone_delta_per_codon": delta_pi_tot / n_pairs_obs,
+        "r4_cherry_cond_ll_per_codon": (ll_r3_cond + delta_pi_tot) / n_pairs_obs,
+        "mean_ESS": float(np.mean(ess_list)),
+        "min_ESS": float(np.min(ess_list)),
+        "median_ESS": float(np.median(ess_list)),
+        "n_truncated_site_caches": n_trunc_caches,
+        "max_omitted_poisson_mass": max_omitted_mass,
     }
 
 
@@ -1806,14 +1940,21 @@ def evaluate_alignment_ladder(
     models: dict,
     run_fel: bool = True,
     n_bridges: int = 64,
+    *,
+    strict_convergence: bool = True,
 ) -> dict:
-    """Evaluate exact nested evolutionary ladder Rung 0 -> Rung 4 Sparse-J on `bundle`."""
+    """Evaluate evolutionary ladder Rung 0 -> Rung 4 Sparse-J under Report v2 diagnostic contracts."""
+    if int(n_bridges) < 0:
+        raise ValueError(f"n_bridges must be >= 0 (use 0 to skip bridge evaluation), got {n_bridges}.")
+    n_bridges = int(n_bridges)
     t0 = time.time()
     cod = bundle["enc_codons"].astype(np.int64)
     dmat = bundle["dist_mat"].astype(np.float64)
     tspec = bundle["tree_spec"]
     L, N = cod.shape
-    n_obs = max(int(np.sum(cod < 61)), 1)
+    n_obs = int(np.sum(cod < 61))
+    if n_obs < 1:
+        raise ValueError("Alignment has zero observed sense codons.")
     m_max = float(models["m_max"])
     cal = models["calib"]
     dev = models["device"]
@@ -1822,15 +1963,50 @@ def evaluate_alignment_ladder(
     leaf_cpu64_t = build_leaf_liks(torch.from_numpy(cod), [np.ones(N, dtype=bool)], torch.float64, cpu)
     leaf_f64_np = leaf_cpu64_t[0].numpy()
 
-    # 1. Rung 0: MG94 + Empirical CF3x4 + MultiHit (2 params: c_0, omega_0)
+    # Preflight zero-length branch conflict check
+    ll_init_chk = eval_single_q_felsenstein_f64(
+        land["Q_syn"],
+        land["Q_nsyn"],
+        land["pi_cf"],
+        max(float(cal["omega_0"]), 0.05),
+        max(float(cal["c_0"]), 0.05),
+        leaf_f64_np,
+        tspec,
+    )
+    if not math.isfinite(ll_init_chk):
+        raise ValueError(
+            "Alignment has zero likelihood (-inf logL), indicating incompatible codon states across zero-length tree branches."
+        )
+
+    def _check_opt(res, rname: str, bounds_log: Optional[Tuple[float, float]] = None) -> Tuple[str, bool]:
+        val = float(res.fun)
+        if not math.isfinite(val):
+            raise RuntimeError(f"{rname} optimization produced non-finite objective ({val}).")
+        conv = bool(getattr(res, "success", True))
+        if not conv and strict_convergence:
+            msg = getattr(res, "message", "optimizer did not converge")
+            raise RuntimeError(
+                f"{rname} optimizer failed to converge ({msg}). Pass --allow-unconverged to record approximate output."
+            )
+        at_bounds = False
+        if bounds_log is not None:
+            xv = float(res.x)
+            at_bounds = (abs(xv - bounds_log[0]) < 2e-3) or (abs(xv - bounds_log[1]) < 2e-3)
+        status = "converged" if conv else "unconverged_warning"
+        return status, at_bounds
+
+    # 1. Rung 0: MG94 + Empirical F3x4-style + MultiHit (2 free tree/rate params: c_0, omega_0)
+    x0_r0 = np.array([math.log(max(cal["c_0"], 0.05)), math.log(max(cal["omega_0"], 0.05))], dtype=np.float64)
+    simp_r0 = np.vstack([x0_r0, x0_r0 + [0.25, 0.0], x0_r0 + [0.0, 0.25]])
     res_r0 = minimize(
         lambda th: -eval_single_q_felsenstein_f64(
             land["Q_syn"], land["Q_nsyn"], land["pi_cf"], math.exp(th[1]), math.exp(th[0]), leaf_f64_np, tspec
         ),
-        x0=np.array([math.log(max(cal["c_0"], 0.05)), math.log(max(cal["omega_0"], 0.05))], dtype=np.float64),
+        x0=x0_r0,
         method="Nelder-Mead",
-        options={"xatol": 1e-3, "fatol": 1e-2, "maxiter": 120},
+        options={"initial_simplex": simp_r0, "xatol": 1e-3, "fatol": 1e-2, "maxiter": 400},
     )
+    r0_status, _ = _check_opt(res_r0, "Rung0_MG94_CF3x4_MultiHit")
     c_r0 = math.exp(float(res_r0.x[0]))
     om_r0 = math.exp(float(res_r0.x[1]))
     ll_r0 = -float(res_r0.fun)
@@ -1856,19 +2032,29 @@ def evaluate_alignment_ladder(
             )[0]
         return lls.numpy()
 
-    # 2. Rung 2a: + K=4 Dispersed ESM-2 Prior (2 params: c_2a, beta_0_fit; plus uniform omega_2a = 3 params or locked 2-param)
+    # 2. Rung 2a: + K=4 Dispersed ESM-2 Prior (non-degenerate initial simplex initialized from Rung 0 c_r0, om_r0)
     ones_L = np.ones(L, dtype=np.float64)
+    x0_r2a = np.array(
+        [math.log(max(c_r0, 0.05)), math.log(max(cal["beta_0"], 0.05)), math.log(max(om_r0, 0.05))],
+        dtype=np.float64,
+    )
+    simp_r2a = np.vstack(
+        [
+            x0_r2a,
+            x0_r2a + [0.25, 0.0, 0.0],
+            x0_r2a + [0.0, 0.25, 0.0],
+            x0_r2a + [0.0, 0.0, 0.25],
+        ]
+    )
     res_r2a = minimize(
         lambda th: -float(
             _f64_site_lls(math.exp(th[1]) * land["w_esm"], ones_L, ones_L * math.exp(th[2]), math.exp(th[0])).sum()
         ),
-        x0=np.array(
-            [math.log(max(cal["c_tree"], 0.05)), math.log(max(cal["beta_0"], 0.05)), math.log(0.30)],
-            dtype=np.float64,
-        ),
+        x0=x0_r2a,
         method="Nelder-Mead",
-        options={"xatol": 2e-3, "fatol": 5e-2, "maxiter": 90},
+        options={"initial_simplex": simp_r2a, "xatol": 1e-3, "fatol": 1e-2, "maxiter": 400},
     )
+    r2a_status, _ = _check_opt(res_r2a, "Rung2a_Dispersed_K4_ESM2")
     c_r2a = math.exp(float(res_r2a.x[0]))
     beta_r2a = math.exp(float(res_r2a.x[1]))
     om_r2a = math.exp(float(res_r2a.x[2]))
@@ -1876,44 +2062,71 @@ def evaluate_alignment_ladder(
     ll_r2a = float(lls_r2a.sum())
 
     # 3. Rung 3: HyphAeon-Gen Site (1 scalar tree scale c_r3)
+    bnds_c = (math.log(0.05), math.log(20.0))
     res_r3 = minimize_scalar(
         lambda lc: -float(_f64_site_lls(land["w_r3"], land["alpha_r3"], land["omega_r3"], math.exp(lc)).sum()),
-        bounds=(math.log(0.05), math.log(20.0)),
+        bounds=bnds_c,
         method="bounded",
         options={"xatol": 1e-3},
     )
+    r3_status, r3_at_bounds = _check_opt(res_r3, "Rung3_HyphAeon_Site", bounds_log=bnds_c)
     c_r3 = math.exp(float(res_r3.x))
     lls_r3 = _f64_site_lls(land["w_r3"], land["alpha_r3"], land["omega_r3"], c_r3)
     ll_r3 = float(lls_r3.sum())
 
-    # 4. Rung 4: HyphAeon-Gen Sparse-J (1 scalar tree scale c_r4 + exact Hobolth-Stone coupled path integral)
+    # 4. Rung 4: Medoid-context site-independent proxy scale c_r4 + separate Hobolth-Stone pair diagnostic at c_r3
     res_r4_c = minimize_scalar(
         lambda lc: -float(
             _f64_site_lls(land["w_eff_medoid"], land["alpha_r3"], land["omega_r3"], math.exp(lc)).sum()
         ),
-        bounds=(math.log(0.05), math.log(20.0)),
+        bounds=bnds_c,
         method="bounded",
         options={"xatol": 1e-3},
     )
+    r4_proxy_status, r4_at_bounds = _check_opt(res_r4_c, "Rung4_MedoidProxy_c_tree", bounds_log=bnds_c)
     c_r4 = math.exp(float(res_r4_c.x))
-    hs_r4 = eval_hobolth_stone_sparsej(land, cod, dmat, c_tree=c_r3, m_max=m_max, n_bridges=n_bridges)
-    delta_hs = float(hs_r4["r4_hobolth_stone_delta_total_nats"])
-    ll_r4 = ll_r3 + delta_hs
+    hs_r4 = eval_hobolth_stone_sparsej(
+        land,
+        cod,
+        dmat,
+        c_tree=c_r3,
+        m_max=m_max,
+        n_bridges=n_bridges,
+        tree_root=bundle.get("tree_root"),
+        taxa=bundle.get("taxa"),
+    )
 
-    def _pack_rung(ll_tot: float, k_params: int, extra: Optional[dict] = None) -> dict:
+    def _pack_site_rung(
+        ll_tot: float,
+        k_params: int,
+        fit_status: str,
+        uses_amortized_fields: bool,
+        extra: Optional[dict] = None,
+    ) -> dict:
+        valid_mle = fit_status in ("converged", "approximate_grid") and math.isfinite(ll_tot)
         d = {
+            "fit_status": fit_status,
             "n_params": int(k_params),
-            "tree_total_ll": round(float(ll_tot), 4),
-            "tree_ll_per_codon": round(float(ll_tot) / float(max(L, 1)), 5),
-            "aic": round(2.0 * k_params - 2.0 * float(ll_tot), 3),
-            "bic": round(float(k_params) * math.log(n_obs) - 2.0 * float(ll_tot), 3),
+            "uses_alignment_conditioned_neural_fields": bool(uses_amortized_fields),
+            "bic_n_obs_basis": "non_gap_sense_codons",
+            "bic_n_obs": int(n_obs),
+            "tree_total_ll": round(float(ll_tot), 4) if math.isfinite(ll_tot) else None,
+            "tree_ll_per_codon": round(float(ll_tot) / float(max(L, 1)), 5) if math.isfinite(ll_tot) else None,
+            "aic": round(2.0 * k_params - 2.0 * float(ll_tot), 3) if valid_mle else None,
+            "bic": round(float(k_params) * math.log(n_obs) - 2.0 * float(ll_tot), 3) if valid_mle else None,
         }
         if extra:
             d.update(extra)
         return d
 
     rungs_out = {
-        "Rung0_MG94_CF3x4_MultiHit": _pack_rung(ll_r0, 2, {"c_tree": round(c_r0, 5), "omega_0": round(om_r0, 5)}),
+        "Rung0_MG94_CF3x4_MultiHit": _pack_site_rung(
+            ll_r0,
+            2,
+            r0_status,
+            False,
+            {"c_tree": round(c_r0, 5), "omega_0": round(om_r0, 5), "optimizer_nit": int(res_r0.nit)},
+        ),
     }
 
     fel_info = None
@@ -1934,17 +2147,33 @@ def evaluate_alignment_ladder(
         ll_fel = float(lls_fel.sum())
         n_pos_fel = int(np.sum((om_fel > 1.0) & (p_fel <= 0.10)))
         n_neg_fel = int(np.sum((om_fel < 1.0) & (p_fel <= 0.10)))
-        rungs_out["Rung1_Sitewise_FEL"] = _pack_rung(
+        n_bound_fel = int(np.sum((a_fel <= 3.4e-4) | (a_fel >= 54.4) | (om_fel <= 3.4e-4) | (om_fel >= 54.4)))
+        rungs_out["Rung1_Sitewise_FEL"] = _pack_site_rung(
             ll_fel,
             2 * L + 1,
-            {"n_diversifying_p010": n_pos_fel, "n_purifying_p010": n_neg_fel},
+            "approximate_grid",
+            False,
+            {
+                "estimation_method": "coarse_f32_grid_plus_3step_refinement_f64_eval",
+                "p_value_adjustment": "nominal_unadjusted_chi2_df1",
+                "n_sites_at_rate_bounds": n_bound_fel,
+                "n_diversifying_p010": n_pos_fel,
+                "n_purifying_p010": n_neg_fel,
+            },
         )
         fel_info = {"alpha": a_fel, "omega": om_fel, "lls": lls_fel, "pval": p_fel}
 
-    rungs_out["Rung2a_Dispersed_K4_ESM2"] = _pack_rung(
+    rungs_out["Rung2a_Dispersed_K4_ESM2"] = _pack_site_rung(
         ll_r2a,
         3,
-        {"c_tree": round(c_r2a, 5), "beta_0": round(beta_r2a, 5), "omega_2a": round(om_r2a, 5)},
+        r2a_status,
+        False,
+        {
+            "c_tree": round(c_r2a, 5),
+            "beta_0": round(beta_r2a, 5),
+            "omega_2a": round(om_r2a, 5),
+            "optimizer_nit": int(res_r2a.nit),
+        },
     )
 
     if run_fel:
@@ -1963,41 +2192,97 @@ def evaluate_alignment_ladder(
         ll_ef = float(lls_ef.sum())
         n_pos_ef = int(np.sum((om_ef > 1.0) & (p_ef <= 0.10)))
         n_neg_ef = int(np.sum((om_ef < 1.0) & (p_ef <= 0.10)))
-        rungs_out["Rung2b_Sitewise_ExcessFEL"] = _pack_rung(
+        n_bound_ef = int(np.sum((a_ef <= 3.4e-4) | (a_ef >= 54.4) | (om_ef <= 3.4e-4) | (om_ef >= 54.4)))
+        rungs_out["Rung2b_Sitewise_ExcessFEL"] = _pack_site_rung(
             ll_ef,
             2 * L + 2,
-            {"n_diversifying_excess_p010": n_pos_ef, "n_purifying_excess_p010": n_neg_ef},
+            "approximate_grid",
+            False,
+            {
+                "estimation_method": "coarse_f32_grid_plus_3step_refinement_f64_eval",
+                "p_value_adjustment": "nominal_unadjusted_chi2_df1",
+                "n_sites_at_rate_bounds": n_bound_ef,
+                "n_diversifying_excess_p010": n_pos_ef,
+                "n_purifying_excess_p010": n_neg_ef,
+            },
         )
         efel_info = {"alpha": a_ef, "omega": om_ef, "lls": lls_ef, "pval": p_ef}
 
-    rungs_out["Rung3_HyphAeon_Site"] = _pack_rung(
+    rungs_out["Rung3_HyphAeon_Site"] = _pack_site_rung(
         ll_r3,
         1,
+        r3_status,
+        True,
         {
             "c_tree": round(c_r3, 5),
+            "optimizer_at_bounds": bool(r3_at_bounds),
             "n_sites_omega_e_gt_1_05": int(np.sum(land["omega_r3"] > 1.05)),
-        },
-    )
-    rungs_out["Rung4_HyphAeon_SparseJ"] = _pack_rung(
-        ll_r4,
-        1,
-        {
-            "c_tree": round(c_r4, 5),
-            "hobolth_stone_delta_nats": round(delta_hs, 3),
-            "hobolth_stone_mean_ESS": round(float(hs_r4["mean_ESS"]), 2),
-            "n_active_undir_edges": int(land["n_active_undir_edges"]),
-            "active_partners_per_site": round(float(land["active_partners_per_site"]), 3),
-            "mean_rho_coupled": round(float(land["mean_rho_coupled"]), 4),
-            "db_61L_max_error": float(land["db_61L_err"]),
+            "model_selection_note": "1 free scalar c_tree fitted on target alignment; neural site fields/rates predicted zero-shot from alignment.",
         },
     )
 
+    hs_status = hs_r4["status"]
+    delta_hs = hs_r4["r4_hobolth_stone_delta_total_nats"]
+    delta_se = hs_r4["r4_hobolth_stone_delta_se_nats"]
+    mean_ess = hs_r4["mean_ESS"]
+    composite_diag = round(float(ll_r3 + delta_hs), 4) if (hs_status == "ok" and delta_hs is not None) else None
+
+    rungs_out["Rung4_HyphAeon_SparseJ"] = {
+        "fit_status": r4_proxy_status,
+        "n_params": 1,
+        "uses_alignment_conditioned_neural_fields": True,
+        "tree_likelihood_status": "unsupported",
+        "tree_likelihood_reason": (
+            "Exact 61^L coupled Felsenstein tree marginalization is intractable; "
+            "sampled tip-pair Hobolth-Stone bridge gains are reported separately as a pair diagnostic."
+        ),
+        "tree_total_ll": None,
+        "tree_ll_per_codon": None,
+        "aic": None,
+        "bic": None,
+        "c_tree_bridge_eval": round(c_r3, 5),
+        "c_tree_medoid_proxy": round(c_r4, 5),
+        "medoid_proxy_at_bounds": bool(r4_at_bounds),
+        "hobolth_stone_status": hs_status,
+        "hobolth_stone_delta_nats": round(float(delta_hs), 3) if delta_hs is not None else None,
+        "hobolth_stone_delta_se_nats": round(float(delta_se), 3) if delta_se is not None else None,
+        "hobolth_stone_mean_ESS": round(float(mean_ess), 2) if mean_ess is not None else None,
+        "coupled_pair_diagnostic": {
+            "status": hs_status,
+            "sampling_protocol": hs_r4["sampling_protocol"],
+            "c_tree_used": round(c_r3, 5),
+            "n_bridges": int(n_bridges),
+            "n_pairs_selected": hs_r4["n_pairs_selected"],
+            "n_pairs_contributing": hs_r4["n_pairs_contributing"],
+            "n_unique_tips": hs_r4["n_unique_tips"],
+            "n_true_sister_pairs": hs_r4["n_true_sister_pairs"],
+            "n_pair_codon_obs": hs_r4["n_cherry_codon_obs"],
+            "n_sites_deleted_missing": hs_r4["n_sites_deleted_missing"],
+            "delta_total_nats": round(float(delta_hs), 4) if delta_hs is not None else None,
+            "delta_se_nats": round(float(delta_se), 4) if delta_se is not None else None,
+            "composite_r3_plus_sampled_pair_delta_nats": composite_diag,
+            "mean_ESS": round(float(mean_ess), 2) if mean_ess is not None else None,
+            "min_ESS": round(float(hs_r4["min_ESS"]), 2) if hs_r4["min_ESS"] is not None else None,
+            "n_truncated_site_caches": hs_r4["n_truncated_site_caches"],
+            "max_omitted_poisson_mass": hs_r4["max_omitted_poisson_mass"],
+        },
+        "n_active_undir_edges": int(land["n_active_undir_edges"]),
+        "n_candidate_undir_edges_post_prune": int(land["n_undir_edges"]),
+        "n_initial_undir_edges_pre_prune": int(land["n_orig_undir_edges"]),
+        "active_partners_per_site": round(float(land["active_partners_per_site"]), 3),
+        "gated_zero_frac_of_pruned_candidates": round(float(land["sparse_zero_frac"]), 4),
+        "mean_rho_coupled": round(float(land["mean_rho_coupled"]), 4),
+        "db_61L_max_error": float(land["db_61L_err"]),
+    }
+
     return {
+        "schema": SUMMARY_SCHEMA,
         "gene_id": bundle["gene_id"],
         "L_codons": int(L),
         "N_taxa": int(N),
         "n_observed_codons": int(n_obs),
         "tree_source": bundle["tree_source"],
+        "ladder_eval_runtime_sec": round(time.time() - t0, 2),
         "runtime_sec": round(time.time() - t0, 2),
         "rungs": rungs_out,
         "c_r3": c_r3,
@@ -2010,24 +2295,24 @@ def evaluate_alignment_ladder(
 
 
 def _fitch_branch_substitutions(root: TreeNode, taxa: List[str], enc_aas: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """Exact Fitch parsimony across `root` returning:
+    """Iterative child-order-invariant plurality Fitch parsimony across `root` returning:
       - branch_mut_mask [L, B]: True when branch b had an amino-acid state change at site i
       - parent_edge_idx [B]: index of parent branch (-1 if attached directly to root)
     """
     L = enc_aas.shape[0]
     taxon_to_idx = {t: i for i, t in enumerate(taxa)}
-    postorder: List[TreeNode] = []
-
-    def _post(u: TreeNode):
-        for c in u.children:
-            c.parent = u
-            _post(c)
-        postorder.append(u)
 
     root.parent = None
-    _post(root)
+    preorder: List[TreeNode] = []
+    stack = [root]
+    while stack:
+        u = stack.pop()
+        preorder.append(u)
+        for c in reversed(u.children):
+            c.parent = u
+            stack.append(c)
+    postorder = list(reversed(preorder))
 
-    # Bitmask Fitch sets over 20 amino acids (bits 0..19; missing/gap -> (1<<20)-1 all states allowed)
     ALL_20 = (1 << 20) - 1
     fitch_sets: Dict[int, np.ndarray] = {}
     for u in postorder:
@@ -2037,21 +2322,29 @@ def _fitch_branch_substitutions(root: TreeNode, taxa: List[str], enc_aas: np.nda
             fitch_sets[id(u)] = bits
         else:
             ch_sets = [fitch_sets[id(c)] for c in u.children]
-            inter = ch_sets[0].copy()
-            for cs in ch_sets[1:]:
-                both = inter & cs
-                union = inter | cs
-                inter = np.where(both != 0, both, union)
-            fitch_sets[id(u)] = inter
+            if len(ch_sets) == 1:
+                fitch_sets[id(u)] = ch_sets[0].copy()
+            elif len(ch_sets) == 2:
+                both = ch_sets[0] & ch_sets[1]
+                fitch_sets[id(u)] = np.where(both != 0, both, ch_sets[0] | ch_sets[1])
+            else:
+                # Exact unordered plurality Fitch set across multifurcating children (permutation-invariant)
+                counts = np.zeros((L, 20), dtype=np.int16)
+                for cs in ch_sets:
+                    for a in range(20):
+                        counts[:, a] += ((cs >> a) & 1).astype(np.int16)
+                max_c = np.max(counts, axis=1, keepdims=True)
+                plurality = np.zeros(L, dtype=np.int64)
+                for a in range(20):
+                    plurality |= np.where(counts[:, a] == max_c[:, 0], 1 << a, 0).astype(np.int64)
+                fitch_sets[id(u)] = plurality
 
-    # Top-down assignment picking lowest-index AA bit in parent match or node's Fitch set
     assigned: Dict[int, np.ndarray] = {}
     branches: List[TreeNode] = []
     node_to_bidx: Dict[int, int] = {}
-    for u in reversed(postorder):
+    for u in preorder:
         fset = fitch_sets[id(u)]
         if u.parent is None:
-            # Lowest set bit 0..19
             st = np.zeros(L, dtype=np.int64)
             for a in range(19, -1, -1):
                 st = np.where((fset & (1 << a)) != 0, a, st)
@@ -2075,7 +2368,8 @@ def _fitch_branch_substitutions(root: TreeNode, taxa: List[str], enc_aas: np.nda
     mut_mask = np.zeros((L, B), dtype=bool)
     parent_bidx = np.full(B, -1, dtype=np.int64)
     for bi, u in enumerate(branches):
-        assert u.parent is not None
+        if u.parent is None:
+            raise RuntimeError("Internal branch missing parent node.")
         mut_mask[:, bi] = assigned[id(u)] != assigned[id(u.parent)]
         if id(u.parent) in node_to_bidx:
             parent_bidx[bi] = node_to_bidx[id(u.parent)]
@@ -2085,6 +2379,11 @@ def _fitch_branch_substitutions(root: TreeNode, taxa: List[str], enc_aas: np.nda
 
 def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
     """Rank all active Rung-4 Sparse-J coupled pairs (i < j) with compensatory states & branch co-substitutions."""
+    if "edge_meta_map" not in land:
+        raise ValueError(
+            "Landscape dictionary lacks 'edge_meta_map' (legacy v1 NPZ archive); "
+            "re-run `hyphaeon-gen analyze` to produce a v2 archive for full pair table reconstruction."
+        )
     pos_1b = bundle["orig_codon_pos_1based"]
     ref_aa = land["ref_complete_aa"]
     mut_mask, parent_bidx = _fitch_branch_substitutions(bundle["tree_root"], bundle["taxa"], bundle["enc_aas"])
@@ -2092,14 +2391,13 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
     has_p = parent_bidx >= 0
     safe_p = np.maximum(parent_bidx, 0)
 
-    rows: List[dict] = []
+    raw_rows: List[dict] = []
     for (i, j), ef in land["edge_meta_map"].items():
         Jm = land["pair_map"][(i, j)]
         fro = float(np.linalg.norm(Jm))
         pi_1b, pj_1b = int(pos_1b[i]), int(pos_1b[j])
         rai, raj = AA_ORDER[int(ref_aa[i])], AA_ORDER[int(ref_aa[j])]
 
-        # Top 3 favorable (J > 0) and top 2 clash (J < 0) amino-acid combinations
         flat = Jm.ravel()
         top_pos = np.argsort(-flat)[:3]
         top_neg = np.argsort(flat)[:2]
@@ -2118,7 +2416,7 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
         if B > 0:
             adj_co = (mi & mj) | (has_p & mi & mj[safe_p]) | (has_p & mj & mi[safe_p])
             n_adj = int(np.sum(adj_co))
-            # 2x2 Fisher exact test for branch co-substitution across B tree branches
+            # 2x2 one-sided Fisher exact test specifically for same-branch co-substitution (n11 = n_same), unadjusted
             n11 = n_same
             n10 = max(0, n_bi - n11)
             n01 = max(0, n_bj - n11)
@@ -2128,7 +2426,14 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
             n_adj = 0
             p_fish = 1.0
 
-        rows.append(
+        ae_raw = float(ef[3])
+        ph_raw = float(ef[4])
+        is_clipped = bool(
+            ae_raw <= -0.999999 or ae_raw >= 1.999999 or ph_raw <= -0.999999 or ph_raw >= 1.999999
+        )
+        p_fish_val = float(f"{p_fish:.4e}")
+
+        raw_rows.append(
             {
                 "idx_i_0based": int(i),
                 "idx_j_0based": int(j),
@@ -2141,24 +2446,31 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
                 "J_frobenius": round(fro, 5),
                 "J_ref_pair": round(float(Jm[int(ref_aa[i]), int(ref_aa[j])]), 5),
                 "esm2_contact_prob": round(float(ef[0]), 4),
-                "aeon_coevo_z": round(float(ef[3]) * 5.0, 3),
-                "phylo_coevo_z": round(float(ef[4]) * 5.0, 3),
-                "coevo_z_is_clipped": bool(round(float(ef[3]) * 5.0, 3) >= 9.999),
+                "aeon_coevo_z": round(ae_raw * 5.0, 3),
+                "phylo_coevo_z": round(ph_raw * 5.0, 3),
+                "coevo_z_is_clipped": is_clipped,
                 "n_branches_total": int(B),
                 "n_branches_mut_i": n_bi,
                 "n_branches_mut_j": n_bj,
                 "n_same_branch_co_mut": n_same,
                 "n_parent_child_only_co_mut": max(0, n_adj - n_same),
                 "n_same_or_parent_child_co_mut": n_adj,
-                "same_branch_fisher_p_unadjusted": float(f"{p_fish:.4e}"),
-                "branch_co_mut_fisher_p": float(f"{p_fish:.4e}"),
+                "same_branch_fisher_p_unadjusted": p_fish_val,
+                "branch_co_mut_fisher_p": p_fish_val,
                 "top_favorable_pairs": fav_str,
                 "top_clash_pairs": clash_str,
             }
         )
 
-    rows.sort(key=lambda r: -r["J_frobenius"])
-    return [{"rank": rank_idx, **r} for rank_idx, r in enumerate(rows, 1)]
+    raw_rows.sort(key=lambda r: (-r["J_frobenius"], r["idx_i_0based"], r["idx_j_0based"]))
+    rows: List[dict] = []
+    for rank_idx, r in enumerate(raw_rows, 1):
+        ordered = {"rank": rank_idx}
+        for col in EPISTATIC_PAIR_COLUMNS[1:]:
+            ordered[col] = r[col]
+        rows.append(ordered)
+    return rows
+
 
 def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
     """Assemble comprehensive 1-based site table across Rungs 1, 2b, 3, and 4."""
@@ -2217,6 +2529,8 @@ def build_site_table(bundle: dict, land: dict, ladder_res: dict) -> List[dict]:
             row["excess_fel_lrt_pval"] = float(f"{efel['pval'][i]:.4e}")
         rows.append(row)
     return rows
+
+
 def compute_felsenstein_root_posterior_tree(
     root: TreeNode,
     taxa: List[str],
@@ -2230,10 +2544,11 @@ def compute_felsenstein_root_posterior_tree(
     Q_nsyn: np.ndarray,
     m_max: float = 15.0,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Compute exact sitewise Felsenstein root posterior P(c_root,i = c | Y_i, T) [L, 61] and stationary pi_b [L, 61]."""
+    """Iteratively compute sitewise Felsenstein root posterior P(c_root,i = c | Y_i, T) [L, 61] and pi_b [L, 61]."""
     L = enc_codons_LxN.shape[0]
-    w_c = w_site.astype(np.float64)[:, CODON_TO_AA_NP]
-    pi_b = pi_cf.astype(np.float64)[None, :] * np.exp(w_c - np.max(w_c, axis=-1, keepdims=True))
+    w_c_raw = w_site.astype(np.float64)[:, CODON_TO_AA_NP]
+    w_c = np.maximum(w_c_raw - np.max(w_c_raw, axis=-1, keepdims=True), MIN_REL_LOG_FITNESS)
+    pi_b = pi_cf.astype(np.float64)[None, :] * np.exp(w_c)
     pi_b /= np.sum(pi_b, axis=-1, keepdims=True)
 
     delta_c = w_c[:, None, :] - w_c[:, :, None]
@@ -2249,13 +2564,24 @@ def compute_felsenstein_root_posterior_tree(
 
     sq_pi = np.sqrt(np.maximum(pi_b, 1e-300))
     isq_pi = 1.0 / sq_pi
-    S_b = 0.5 * ((sq_pi[:, :, None] * Q_b * isq_pi[:, None, :]) + (sq_pi[:, :, None] * Q_b * isq_pi[:, None, :]).transpose(0, 2, 1))
-    evals, evecs = np.linalg.eigh(S_b)
+    S_b = 0.5 * (
+        (sq_pi[:, :, None] * Q_b * isq_pi[:, None, :])
+        + (sq_pi[:, :, None] * Q_b * isq_pi[:, None, :]).transpose(0, 2, 1)
+    )
+    evals, evecs = _safe_eigh_np_f64(S_b)
     evals = np.minimum(evals, 0.0)
 
     taxa_to_idx = {t: idx for idx, t in enumerate(taxa)}
+    postorder: List[TreeNode] = []
+    stack = [root]
+    while stack:
+        u = stack.pop()
+        postorder.append(u)
+        for c in u.children:
+            stack.append(c)
 
-    def prune(node: TreeNode) -> np.ndarray:
+    lik_map: Dict[int, np.ndarray] = {}
+    for node in reversed(postorder):
         if not node.children:
             t_idx = taxa_to_idx[node.name]
             col = enc_codons_LxN[:, t_idx]
@@ -2263,23 +2589,24 @@ def compute_felsenstein_root_posterior_tree(
             obs = (col >= 0) & (col < 61)
             lik[obs, col[obs]] = 1.0
             lik[~obs, :] = 1.0
-            return lik
-        lik = np.ones((L, 61), dtype=np.float64)
-        for ch in node.children:
-            ch_lik = prune(ch)
-            tb = float(c_scale * max(ch.length, 0.0))
-            if tb <= 1e-12:
-                msg = ch_lik
-            else:
-                v = sq_pi * ch_lik
-                proj = np.einsum("lca,lc->la", evecs, v) * np.exp(tb * evals)
-                msg = np.maximum(isq_pi * np.einsum("lca,la->lc", evecs, proj), 0.0)
-            lik *= msg
-            mx = np.max(lik, axis=1, keepdims=True)
-            lik = lik / np.where(mx > 1e-300, mx, 1.0)
-        return lik
+            lik_map[id(node)] = lik
+        else:
+            lik = np.ones((L, 61), dtype=np.float64)
+            for ch in node.children:
+                ch_lik = lik_map[id(ch)]
+                tb = float(c_scale * max(ch.length, 0.0))
+                if tb <= 1e-12:
+                    msg = ch_lik
+                else:
+                    v = sq_pi * ch_lik
+                    proj = np.einsum("lca,lc->la", evecs, v) * np.exp(tb * evals)
+                    msg = np.maximum(isq_pi * np.einsum("lca,la->lc", evecs, proj), 0.0)
+                lik *= msg
+                mx = np.max(lik, axis=1, keepdims=True)
+                lik = lik / np.where(mx > 1e-300, mx, 1.0)
+            lik_map[id(node)] = lik
 
-    root_lik = prune(root)
+    root_lik = lik_map[id(root)]
     unnorm = pi_b * root_lik
     Z = np.sum(unnorm, axis=1, keepdims=True)
     P_root = np.where(Z > 1e-300, unnorm / np.maximum(Z, 1e-300), pi_b)
@@ -2300,10 +2627,11 @@ def simulate_coupled_tree(
     enc_codons_obs: np.ndarray,
     land: dict,
     c_scale: float,
-    m_max: float = 15.0,
+    m_max: Optional[float] = None,
     seed: int = 42,
 ) -> Tuple[np.ndarray, dict]:
-    """Exact 61^L continuous-time coupled Gillespie simulation across `root` under Rung 4 Sparse-J."""
+    """Continuous-time coupled Gillespie simulation across `root` initialized from surrogate root MH."""
+    eff_m_max = float(m_max if m_max is not None else land.get("m_max", 15.0))
     rng = np.random.default_rng(seed)
     L = land["L_core"]
     P_root_r3, _ = compute_felsenstein_root_posterior_tree(
@@ -2317,7 +2645,7 @@ def simulate_coupled_tree(
         land["pi_cf"],
         land["Q_syn"],
         land["Q_nsyn"],
-        m_max=m_max,
+        m_max=eff_m_max,
     )
     c_init = _sample_categorical_rows(P_root_r3, rng)
     c_root, mh_info = run_ancestral_posterior_coupled_mh(
@@ -2349,7 +2677,7 @@ def simulate_coupled_tree(
     def compute_rates(c_s: np.ndarray, a_s: np.ndarray, w_l: np.ndarray):
         r_syn = alpha_vec * q_syn_sum[c_s]
         de = w_l - w_l[l_ar, a_s][:, None]
-        r_nsyn_mat = ao_scale[:, None] * q_nsyn_aa[c_s] * phi_cap_np(de, m_max=m_max)
+        r_nsyn_mat = ao_scale[:, None] * q_nsyn_aa[c_s] * phi_cap_np(de, m_max=eff_m_max)
         d_tot = r_syn + r_nsyn_mat.sum(axis=1)
         return d_tot, r_syn, r_nsyn_mat, de
 
@@ -2384,7 +2712,7 @@ def simulate_coupled_tree(
                 c_s[i] = c_new
                 syn_cnt[0] += 1
                 r_syn[i] = alpha_vec[i] * q_syn_sum[c_new]
-                r_nsyn_mat[i] = ao_scale[i] * q_nsyn_aa[c_new] * phi_cap_np(de_mat[i], m_max=m_max)
+                r_nsyn_mat[i] = ao_scale[i] * q_nsyn_aa[c_new] * phi_cap_np(de_mat[i], m_max=eff_m_max)
                 d_tot[i] = r_syn[i] + float(r_nsyn_mat[i].sum())
                 R_tot = float(d_tot.sum())
             else:
@@ -2405,44 +2733,66 @@ def simulate_coupled_tree(
                 t_arr = np.asarray(touched, dtype=np.int64)
                 r_syn[t_arr] = alpha_vec[t_arr] * q_syn_sum[c_s[t_arr]]
                 de_mat[t_arr] = w_l[t_arr] - w_l[t_arr, a_s[t_arr]][:, None]
-                r_nsyn_mat[t_arr] = ao_scale[t_arr, None] * q_nsyn_aa[c_s[t_arr]] * phi_cap_np(de_mat[t_arr], m_max=m_max)
+                r_nsyn_mat[t_arr] = ao_scale[t_arr, None] * q_nsyn_aa[c_s[t_arr]] * phi_cap_np(de_mat[t_arr], m_max=eff_m_max)
                 d_tot[t_arr] = r_syn[t_arr] + r_nsyn_mat[t_arr].sum(axis=1)
                 R_tot = float(d_tot.sum())
         return c_s, a_s, w_l
 
-    def dfs(node: TreeNode, c_p: np.ndarray, a_p: np.ndarray, w_p: np.ndarray):
+    # Iterative preorder branch simulation preserving exact left-to-right RNG draw order
+    sim_stack: List[Tuple[TreeNode, np.ndarray, np.ndarray, np.ndarray]] = [(root, c_root, aa0, w0)]
+    while sim_stack:
+        node, c_p, a_p, w_p = sim_stack.pop()
         if not node.children:
             leaf_seqs[node.name] = c_p
-            return
+            continue
+        child_states = []
         for ch in node.children:
             c_n, a_n, w_n = sim_branch(c_p, a_p, w_p, c_scale * ch.length)
-            dfs(ch, c_n, a_n, w_n)
+            child_states.append((ch, c_n, a_n, w_n))
+        for item in reversed(child_states):
+            sim_stack.append(item)
 
-    dfs(root, c_root, aa0, w0)
     sim_LxN = np.stack([leaf_seqs[t] for t in taxa], axis=1)
 
-    # Compare sitewise AA JSD against observed alignment
     sim_aa = CODON_TO_AA_NP[sim_LxN]
     eps = 1e-3
-    jsds = []
+    jsds: List[float] = []
+    jsds_unmatched: List[float] = []
     for i in range(L):
-        obs = CODON_TO_AA_NP[enc_codons_obs[i, enc_codons_obs[i] < 61]]
+        obs_mask = enc_codons_obs[i] < 61
+        obs = CODON_TO_AA_NP[enc_codons_obs[i, obs_mask]]
         if obs.size >= 4:
             pt = np.bincount(obs, minlength=20).astype(np.float64) + eps
             pt /= pt.sum()
-            ps = np.bincount(sim_aa[i], minlength=20).astype(np.float64) + eps
-            ps /= ps.sum()
-            m = 0.5 * (pt + ps)
-            jsds.append(float(0.5 * np.sum(pt * np.log(pt / m)) + 0.5 * np.sum(ps * np.log(ps / m))))
+            ps_mat = np.bincount(sim_aa[i, obs_mask], minlength=20).astype(np.float64) + eps
+            ps_mat /= ps_mat.sum()
+            m_mat = 0.5 * (pt + ps_mat)
+            jsds.append(float(0.5 * np.sum(pt * np.log(pt / m_mat)) + 0.5 * np.sum(ps_mat * np.log(ps_mat / m_mat))))
 
+            ps_all = np.bincount(sim_aa[i], minlength=20).astype(np.float64) + eps
+            ps_all /= ps_all.sum()
+            m_all = 0.5 * (pt + ps_all)
+            jsds_unmatched.append(
+                float(0.5 * np.sum(pt * np.log(pt / m_all)) + 0.5 * np.sum(ps_all * np.log(ps_all / m_all)))
+            )
+
+    has_jsd = len(jsds) > 0
     return sim_LxN, {
-        "mean_site_jsd": round(float(np.mean(jsds)) if jsds else 0.0, 5),
-        "median_site_jsd": round(float(np.median(jsds)) if jsds else 0.0, 5),
+        "jsd_status": "ok" if has_jsd else "no_observations",
+        "jsd_tip_support": "matched_non_gap_observed_taxa",
+        "n_jsd_eligible_sites": len(jsds),
+        "n_jsd_excluded_sparse_sites": int(L - len(jsds)),
+        "mean_site_jsd": round(float(np.mean(jsds)), 5) if has_jsd else None,
+        "median_site_jsd": round(float(np.median(jsds)), 5) if has_jsd else None,
+        "mean_site_jsd_all_tips_unmatched": round(float(np.mean(jsds_unmatched)), 5) if has_jsd else None,
         "n_synonymous_jumps": int(syn_cnt[0]),
         "n_nonsynonymous_jumps": int(nsyn_cnt[0]),
         "nsyn_to_syn_jump_ratio": round(float(nsyn_cnt[0] / max(syn_cnt[0], 1)), 4),
+        "m_max_used": eff_m_max,
+        "root_sampling_regime": "rung3_felsenstein_root_reweighted_by_root_potts_surrogate",
         "root_mh": mh_info,
     }
+
 
 def sample_denovo_equilibrium(
     land: dict,
