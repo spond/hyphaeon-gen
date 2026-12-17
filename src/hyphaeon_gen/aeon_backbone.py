@@ -32,6 +32,45 @@ def _coral_cutoffs(b0, theta_steps):
 # Default per-structure RAM budget (MB) for the precomputed tree attention bias
 # cache. Overridable per call via max_memory_mb / the shared --max-memory-mb flag.
 DEFAULT_MAX_MEMORY_MB = 1024.0
+MAX_ATTENTION_ELEMENTS = 4_000_000
+
+
+def _normalize_species_dist_matrix(dist_matrix, batch_size, num_species, device):
+    """Validate and normalize unaugmented pairwise species distance tensor to [B_or_1, N, N] float32."""
+    if dist_matrix is None:
+        raise ValueError("dist_matrix is required when tree_cache is not provided.")
+    if not isinstance(dist_matrix, torch.Tensor):
+        d = torch.as_tensor(dist_matrix, dtype=torch.float32, device=device)
+    else:
+        d = dist_matrix.to(device=device, dtype=torch.float32)
+
+    if d.ndim == 2:
+        if d.shape != (num_species, num_species):
+            raise ValueError(f"Expected 2D dist_matrix shape {(num_species, num_species)}, got {tuple(d.shape)}.")
+        d = d.unsqueeze(0)
+    elif d.ndim == 3:
+        if d.shape[1:] == (num_species, num_species) and d.shape[0] in (1, batch_size):
+            pass
+        elif d.shape[:2] == (num_species, num_species) and batch_size != num_species:
+            d = d[..., 0].unsqueeze(0)
+        else:
+            raise ValueError(
+                f"Incompatible 3D dist_matrix shape {tuple(d.shape)} for batch_size={batch_size}, num_species={num_species}."
+            )
+    elif d.ndim == 4:
+        if d.shape[1:3] != (num_species, num_species) or d.shape[0] not in (1, batch_size) or d.shape[3] < 1:
+            raise ValueError(
+                f"Incompatible 4D dist_matrix shape {tuple(d.shape)} for batch_size={batch_size}, num_species={num_species}."
+            )
+        d = d[..., 0]
+    else:
+        raise ValueError(f"Expected 2D, 3D, or 4D dist_matrix, got {d.ndim}D shape {tuple(d.shape)}.")
+
+    if not torch.isfinite(d).all():
+        raise ValueError("dist_matrix contains non-finite (NaN/Inf) entries.")
+    if (d < 0.0).any():
+        raise ValueError("dist_matrix contains negative distances.")
+    return d
 
 
 def _resolve_budget_bytes(max_memory_mb):
@@ -228,7 +267,29 @@ class PhyloRowAttention(nn.Module):
         # transient scales with the chunk, not the cohort.
         dist_1d = None
         if phylo_bias is None and dist_matrix is not None:
-            dist_1d = dist_matrix[..., 0] if dist_matrix.dim() == 4 or (dist_matrix.dim() == 3 and dist_matrix.shape[-1] == 3) else dist_matrix
+            if dist_matrix.dim() == 4:
+                if dist_matrix.shape[1:3] != (num_species, num_species) or dist_matrix.shape[0] not in (1, batch_size):
+                    raise ValueError(
+                        f"Incompatible 4D row-attention dist_matrix shape {tuple(dist_matrix.shape)} "
+                        f"for batch_size={batch_size}, num_nodes={num_species}."
+                    )
+                dist_1d = dist_matrix[..., 0]
+            elif dist_matrix.dim() == 3:
+                if dist_matrix.shape[1:] != (num_species, num_species) or dist_matrix.shape[0] not in (1, batch_size):
+                    raise ValueError(
+                        f"Incompatible 3D row-attention dist_matrix shape {tuple(dist_matrix.shape)} "
+                        f"for batch_size={batch_size}, num_nodes={num_species}."
+                    )
+                dist_1d = dist_matrix
+            elif dist_matrix.dim() == 2:
+                if dist_matrix.shape != (num_species, num_species):
+                    raise ValueError(
+                        f"Incompatible 2D row-attention dist_matrix shape {tuple(dist_matrix.shape)} "
+                        f"for num_nodes={num_species}."
+                    )
+                dist_1d = dist_matrix
+            else:
+                raise ValueError(f"Unsupported row-attention dist_matrix shape {tuple(dist_matrix.shape)}.")
 
         row_starts = range(0, num_species, row_chunk) if row_chunk is not None and row_chunk < num_species else (0,)
         out_heads = torch.empty(batch_size, self.num_heads, num_species, self.head_dim,
@@ -319,7 +380,8 @@ def decode_soft_ordinal_lrt(logits_lrt_ordinal):
     """
     Log-Space Soft-Bin Survival Integral Decoder:
     E[log(1+LRT)] = sum_{k=0}^{K-1} P(log(1+LRT) > Z_k) * delta_Z_k
-    E[LRT] = exp(E[log(1+LRT)]) - 1
+    Returns expm1(E[log(1+LRT)]), the inverse-log expectation on the LRT scale
+    (which is <= E[LRT] by Jensen's inequality for non-degenerate distributions).
     """
     if logits_lrt_ordinal.dim() == 1 or logits_lrt_ordinal.shape[-1] not in (8, 12, 16, 24):
         return logits_lrt_ordinal, logits_lrt_ordinal
@@ -469,20 +531,20 @@ class PhyloAxialTransformer(nn.Module):
             dist_bytes = (dist_matrix.shape[-1] + 1) ** 2 * 4
             if dist_bytes * 2.5 > torch.cuda.mem_get_info(device)[0]:
                 dist_device = torch.device("cpu")
-        if not isinstance(dist_matrix, torch.Tensor):
-            dist_matrix = torch.tensor(dist_matrix, dtype=torch.float32, device=dist_device)
-        else:
-            dist_matrix = dist_matrix.to(dist_device)
-
         if not isinstance(mds_coords, torch.Tensor):
-            mds_coords = torch.tensor(mds_coords, dtype=torch.float32, device=device)
+            mds_coords = torch.as_tensor(mds_coords, dtype=torch.float32, device=device)
         else:
-            mds_coords = mds_coords.to(device)
+            mds_coords = mds_coords.to(device=device, dtype=torch.float32)
 
-        if dist_matrix.dim() == 2:
-            dist_matrix = dist_matrix.unsqueeze(0)  # [1, N, N]
         if mds_coords.dim() == 2:
             mds_coords = mds_coords.unsqueeze(0)  # [1, N, 4]
+        if mds_coords.dim() != 3 or mds_coords.shape[0] != 1 or mds_coords.shape[2] != 4 or mds_coords.shape[1] < 1:
+            raise ValueError(f"Expected mds_coords shape [N, 4] or [1, N, 4] with N>=1, got {tuple(mds_coords.shape)}.")
+        if not torch.isfinite(mds_coords).all():
+            raise ValueError("mds_coords contains non-finite (NaN/Inf) entries.")
+
+        num_sp = int(mds_coords.shape[1])
+        dist_matrix = _normalize_species_dist_matrix(dist_matrix, 1, num_sp, dist_device)
 
         # 1. Augment with [ROOT] Token at tree origin [0, 0, 0, 0]
         root_mds = torch.zeros(1, 1, 4, dtype=mds_coords.dtype, device=mds_coords.device)
@@ -505,8 +567,7 @@ class PhyloAxialTransformer(nn.Module):
         dist_full[0, 1:, 0] = rd   # symmetric root column
         dist_full[0, 1:, 1:] = dist_matrix[0]
 
-        dist_1d = dist_full[..., 0] if dist_full.dim() == 4 or (dist_full.dim() == 3 and dist_full.shape[-1] == 3) else dist_full
-        dist_tensor = dist_1d.unsqueeze(1) if dist_1d.dim() == 3 else dist_1d.unsqueeze(0).unsqueeze(1)
+        dist_tensor = dist_full.unsqueeze(1)  # [1, 1, N+1, N+1]
 
         static_phylo_biases = [] if use_static_biases else None
         static_rope_coss = []
@@ -546,37 +607,35 @@ class PhyloAxialTransformer(nn.Module):
         when sequence depth N > 1000 to prevent O(B * H * N^2) accelerator buffer overflow.
         """
         batch_size, num_species, window_size = msa_codons.shape
+        if num_species < 1 or msa_aas.shape != msa_codons.shape:
+            raise ValueError(
+                f"Expected matching msa_codons/msa_aas shapes [B, N>=1, W], got {tuple(msa_codons.shape)} and {tuple(msa_aas.shape)}."
+            )
+        if tree_cache.get("num_species") is not None and int(tree_cache["num_species"]) != num_species:
+            raise ValueError(
+                f"tree_cache num_species={tree_cache['num_species']} does not match input num_species={num_species}."
+            )
         central_idx = window_size // 2
 
         # Automatic memory-safe micro-batching for large alignments
-        max_attention_elements = 4_000_000 # ~16 MB per attention tensor
+        max_attention_elements = MAX_ATTENTION_ELEMENTS
         if batch_size > 1 and (batch_size * (num_species ** 2)) > max_attention_elements:
             micro_b = max(1, int(max_attention_elements / max(1, num_species ** 2)))
-            all_lrt_soft = []
-            all_logits = []
-            all_extra = []
+            outs = []
             for b_start in range(0, batch_size, micro_b):
                 b_end = min(b_start + micro_b, batch_size)
                 p_sub = padding_mask[b_start:b_end] if padding_mask is not None else None
-                out = self.forward_cached(
-                    msa_codons[b_start:b_end],
-                    msa_aas[b_start:b_end],
-                    tree_cache,
-                    padding_mask=p_sub,
-                    return_attentions=return_attentions,
-                    return_hidden=return_hidden
+                outs.append(
+                    self.forward_cached(
+                        msa_codons[b_start:b_end],
+                        msa_aas[b_start:b_end],
+                        tree_cache,
+                        padding_mask=p_sub,
+                        return_attentions=return_attentions,
+                        return_hidden=return_hidden,
+                    )
                 )
-                all_lrt_soft.append(out[0])
-                all_logits.append(out[1])
-                if return_hidden or return_attentions:
-                    all_extra.append(out[2])
-                    
-            cat_lrt_soft = torch.cat(all_lrt_soft, dim=0)
-            cat_logits = torch.cat(all_logits, dim=0)
-            if return_hidden or return_attentions:
-                cat_extra = torch.cat(all_extra, dim=0)
-                return cat_lrt_soft, cat_logits, cat_extra
-            return cat_lrt_soft, cat_logits
+            return tuple(torch.cat([o[k] for o in outs], dim=0) for k in range(len(outs[0])))
 
         # 1. Embeddings
         codon_emb = self.codon_embedding(msa_codons)
@@ -662,95 +721,115 @@ class PhyloAxialTransformer(nn.Module):
         logits_lrt_ordinal = self.lrt_ordinal_head(root_repr)
         y_lrt_soft, _ = decode_soft_ordinal_lrt(logits_lrt_ordinal)
 
+        mean_root_attns = None
+        if return_attentions:
+            all_attns = torch.stack(layer_attns, dim=0)  # [num_layers, B*W, num_heads, num_species]
+            mean_root_attns = all_attns.view(len(layer_attns), batch_size, window_size, self._num_row_heads, num_species)[
+                :, :, central_idx, :, :
+            ].mean(dim=(0, 2))
+
+        if return_hidden and return_attentions:
+            return y_lrt_soft.view(batch_size), logits_lrt_ordinal, root_repr, mean_root_attns
         if return_hidden:
             return y_lrt_soft.view(batch_size), logits_lrt_ordinal, root_repr
-
         if return_attentions:
-            all_attns = torch.stack(layer_attns, dim=0) # [num_layers, B*W, num_heads, num_species]
-            mean_root_attns = all_attns.mean(dim=(0, 2)).view(batch_size, num_species) # [batch_size, num_species]
             return y_lrt_soft.view(batch_size), logits_lrt_ordinal, mean_root_attns
-            
         return y_lrt_soft.view(batch_size), logits_lrt_ordinal
 
     def forward(self, msa_codons, msa_aas, dist_matrix=None, mds_coords=None, padding_mask=None, tree_cache=None, return_attentions=False, return_hidden=False, max_memory_mb=None):
         if tree_cache is not None:
             return self.forward_cached(msa_codons, msa_aas, tree_cache, padding_mask=padding_mask, return_attentions=return_attentions, return_hidden=return_hidden)
 
+        if msa_codons.dim() != 3 or msa_aas.shape != msa_codons.shape or msa_codons.shape[1] < 1:
+            raise ValueError(
+                f"Expected matching 3D msa_codons/msa_aas [B, N>=1, W], got {tuple(msa_codons.shape)} and {tuple(msa_aas.shape)}."
+            )
         batch_size, num_species, window_size = msa_codons.shape
         central_idx = window_size // 2
 
+        dist_norm = _normalize_species_dist_matrix(dist_matrix, batch_size, num_species, msa_codons.device)
+        if mds_coords is None:
+            raise ValueError("mds_coords is required when tree_cache is not provided.")
+        if not isinstance(mds_coords, torch.Tensor):
+            mds_norm = torch.as_tensor(mds_coords, dtype=torch.float32, device=msa_codons.device)
+        else:
+            mds_norm = mds_coords.to(device=msa_codons.device, dtype=torch.float32)
+        if mds_norm.dim() == 2:
+            mds_norm = mds_norm.unsqueeze(0)
+        if mds_norm.dim() != 3 or mds_norm.shape[1:] != (num_species, 4) or mds_norm.shape[0] not in (1, batch_size):
+            raise ValueError(
+                f"Incompatible mds_coords shape {tuple(mds_norm.shape)} for batch_size={batch_size}, num_species={num_species}."
+            )
+        if not torch.isfinite(mds_norm).all():
+            raise ValueError("mds_coords contains non-finite (NaN/Inf) entries.")
+
         # Automatic memory-safe micro-batching for large alignments
-        max_attention_elements = 4_000_000
+        max_attention_elements = MAX_ATTENTION_ELEMENTS
         if batch_size > 1 and (batch_size * (num_species ** 2)) > max_attention_elements:
             micro_b = max(1, int(max_attention_elements / max(1, num_species ** 2)))
-            all_lrt_soft = []
-            all_logits = []
-            all_extra = []
+            outs = []
             for b_start in range(0, batch_size, micro_b):
                 b_end = min(b_start + micro_b, batch_size)
                 p_sub = padding_mask[b_start:b_end] if padding_mask is not None else None
-                d_sub = (
-                    dist_matrix[b_start:b_end]
-                    if dist_matrix is not None and dist_matrix.shape[0] == batch_size
-                    else dist_matrix
+                d_sub = dist_norm[b_start:b_end] if dist_norm.shape[0] == batch_size else dist_norm
+                z_sub = mds_norm[b_start:b_end] if mds_norm.shape[0] == batch_size else mds_norm
+                outs.append(
+                    self.forward(
+                        msa_codons[b_start:b_end],
+                        msa_aas[b_start:b_end],
+                        dist_matrix=d_sub,
+                        mds_coords=z_sub,
+                        padding_mask=p_sub,
+                        tree_cache=None,
+                        return_attentions=return_attentions,
+                        return_hidden=return_hidden,
+                        max_memory_mb=max_memory_mb,
+                    )
                 )
-                z_sub = (
-                    mds_coords[b_start:b_end]
-                    if mds_coords is not None and mds_coords.shape[0] == batch_size
-                    else mds_coords
-                )
-                out = self.forward(
-                    msa_codons[b_start:b_end],
-                    msa_aas[b_start:b_end],
-                    dist_matrix=d_sub,
-                    mds_coords=z_sub,
-                    padding_mask=p_sub,
-                    tree_cache=None,
-                    return_attentions=return_attentions,
-                    return_hidden=return_hidden,
-                    max_memory_mb=max_memory_mb,
-                )
-                all_lrt_soft.append(out[0])
-                all_logits.append(out[1])
-                if return_hidden or return_attentions:
-                    all_extra.append(out[2])
-                    
-            cat_lrt_soft = torch.cat(all_lrt_soft, dim=0)
-            cat_logits = torch.cat(all_logits, dim=0)
-            if return_hidden or return_attentions:
-                cat_extra = torch.cat(all_extra, dim=0)
-                return cat_lrt_soft, cat_logits, cat_extra
-            return cat_lrt_soft, cat_logits
-        
+            return tuple(torch.cat([o[k] for o in outs], dim=0) for k in range(len(outs[0])))
+
         # Ensure padding_mask is always a canonical boolean tensor to keep XLA graph topology static
         if padding_mask is None:
             padding_mask = torch.zeros(batch_size, num_species, dtype=torch.bool, device=msa_codons.device)
+        elif padding_mask.shape != (batch_size, num_species):
+            raise ValueError(
+                f"Expected padding_mask shape {(batch_size, num_species)}, got {tuple(padding_mask.shape)}."
+            )
+
+        if dist_norm.shape[0] == 1 and batch_size > 1:
+            dist_matrix_b = dist_norm.expand(batch_size, -1, -1)
+        else:
+            dist_matrix_b = dist_norm
+        if mds_norm.shape[0] == 1 and batch_size > 1:
+            mds_coords_b = mds_norm.expand(batch_size, -1, -1)
+        else:
+            mds_coords_b = mds_norm
 
         codon_emb = self.codon_embedding(msa_codons)
         aa_emb = self.aa_embedding(msa_aas)
-        
+
         x = torch.cat([codon_emb, aa_emb], dim=-1)
         x = x + self.pos_embedding.unsqueeze(1)
-        
-        phylo_pos = self.mds_proj(mds_coords)
+
+        phylo_pos = self.mds_proj(mds_coords_b)
         x = x + phylo_pos.unsqueeze(2)
-        
+
         # 1. Prepend [ROOT] Token at Index 0
         root_x = self.root_token.expand(batch_size, 1, window_size, -1)
         x_full = torch.cat([root_x, x], dim=1)  # [batch_size, num_species + 1, window_size, embed_dim]
-        
+
         # 2. Augment Padding Mask (Root token is never padded)
         root_mask = torch.zeros(batch_size, 1, dtype=torch.bool, device=msa_codons.device)
         padding_mask_full = torch.cat([root_mask, padding_mask], dim=1)  # [batch_size, num_species + 1]
-        
+
         # 3. Augment MDS Coords (Root is at tree origin [0, 0, 0, 0])
-        root_mds = torch.zeros(batch_size, 1, 4, dtype=mds_coords.dtype, device=mds_coords.device)
-        mds_full = torch.cat([root_mds, mds_coords], dim=1)  # [batch_size, num_species + 1, 4]
-        
+        root_mds = torch.zeros(batch_size, 1, 4, dtype=mds_coords_b.dtype, device=mds_coords_b.device)
+        mds_full = torch.cat([root_mds, mds_coords_b], dim=1)  # [batch_size, num_species + 1, 4]
+
         # 4. Augment Distance Matrix (Root-to-taxa distance is norm in MDS space)
-        root_dist = torch.norm(mds_coords, dim=-1, keepdim=True)  # [batch_size, num_species, 1]
-        dist_top = torch.cat([torch.zeros(batch_size, 1, 1, device=dist_matrix.device), root_dist.transpose(1, 2)], dim=2)  # [batch_size, 1, num_species + 1]
-        dist_bot = torch.cat([root_dist, dist_matrix], dim=2)  # [batch_size, num_species, num_species + 1]
+        root_dist = torch.norm(mds_coords_b, dim=-1, keepdim=True)  # [batch_size, num_species, 1]
+        dist_top = torch.cat([torch.zeros(batch_size, 1, 1, device=dist_matrix_b.device), root_dist.transpose(1, 2)], dim=2)
+        dist_bot = torch.cat([root_dist, dist_matrix_b], dim=2)
         dist_full = torch.cat([dist_top, dist_bot], dim=1)  # [batch_size, num_species + 1, num_species + 1]
 
         num_nodes = num_species + 1
@@ -762,42 +841,63 @@ class PhyloAxialTransformer(nn.Module):
             col_out = self.col_layers[i](col_in)
             x_full = col_out.reshape(batch_size, num_nodes, window_size, self.embed_dim)
 
-        # 7. Deep Phylogenetic Tree Attention along Row Axis across all N+1 nodes
-        # window_size == 1 passes dist_full/mds_full directly — the
-        # expand+contiguous duplication materializes B*W*(N+1)^2 which does
-        # not fit at cohort scale; it only matters for W > 1 (one copy per
-        # window position in the flattened batch dim).
         if window_size == 1:
             dist_dup = dist_full
             mds_dup = mds_full
         else:
-            if dist_full.dim() == 4:
-                dist_dup = dist_full.unsqueeze(1).expand(-1, window_size, -1, -1, -1).contiguous().view(batch_size * window_size, num_nodes, num_nodes, dist_full.shape[-1])
-            else:
-                dist_dup = dist_full.unsqueeze(1).expand(-1, window_size, -1, -1).contiguous().view(batch_size * window_size, num_nodes, num_nodes)
+            dist_dup = dist_full.unsqueeze(1).expand(-1, window_size, -1, -1).contiguous().view(batch_size * window_size, num_nodes, num_nodes)
             mds_dup = mds_full.unsqueeze(1).expand(-1, window_size, -1, -1).contiguous().view(batch_size * window_size, num_nodes, 4)
 
-        # Bound the O(B*W*H*(N+1)^2) attention transient by the caller budget.
         budget_bytes = _resolve_budget_bytes(max_memory_mb)
         num_heads = self._num_row_heads
-        row_chunk = _attn_row_chunk(budget_bytes, batch_size * window_size, num_heads, num_nodes,
-                                    device=x_full.device)
+        row_chunk = _attn_row_chunk(budget_bytes, batch_size * window_size, num_heads, num_nodes, device=x_full.device)
 
+        layer_attns = [] if return_attentions else None
         x0_dup = x_full.transpose(1, 2).contiguous().view(batch_size * window_size, num_nodes, self.embed_dim)
         for i in range(len(self.row_layers)):
             row_in = x_full.transpose(1, 2).contiguous().view(batch_size * window_size, num_nodes, self.embed_dim)
-            row_out = self.row_layers[i](row_in, dist_dup, mds_coords=mds_dup, padding_mask=padding_mask_dup, x0=x0_dup, row_chunk=row_chunk)
+            if return_attentions:
+                row_out, root_attn = self.row_layers[i](
+                    row_in,
+                    dist_dup,
+                    mds_coords=mds_dup,
+                    padding_mask=padding_mask_dup,
+                    x0=x0_dup,
+                    row_chunk=row_chunk,
+                    return_root_attn=True,
+                )
+                layer_attns.append(root_attn)
+            else:
+                row_out = self.row_layers[i](
+                    row_in,
+                    dist_dup,
+                    mds_coords=mds_dup,
+                    padding_mask=padding_mask_dup,
+                    x0=x0_dup,
+                    row_chunk=row_chunk,
+                )
             row_out = self.row_norms[i](row_in + row_out)
             x_full = row_out.reshape(batch_size, window_size, num_nodes, self.embed_dim).transpose(1, 2)
-            
+
         # 8. Extract the Learned [ROOT] Token at Central Codon Site
         root_repr = x_full[:, 0, central_idx, :]  # [batch_size, embed_dim]
-        
-        # 16-Bin Ordinal LRT Logits directly from [ROOT] representation
+
         logits_lrt_ordinal = self.lrt_ordinal_head(root_repr)
         y_lrt_soft, _ = decode_soft_ordinal_lrt(logits_lrt_ordinal)
+
+        mean_root_attns = None
+        if return_attentions:
+            all_attns = torch.stack(layer_attns, dim=0)  # [num_layers, B*W, num_heads, num_species]
+            mean_root_attns = all_attns.view(len(layer_attns), batch_size, window_size, num_heads, num_species)[
+                :, :, central_idx, :, :
+            ].mean(dim=(0, 2))
+
+        if return_hidden and return_attentions:
+            return y_lrt_soft.view(batch_size), logits_lrt_ordinal, root_repr, mean_root_attns
         if return_hidden:
             return y_lrt_soft.view(batch_size), logits_lrt_ordinal, root_repr
+        if return_attentions:
+            return y_lrt_soft.view(batch_size), logits_lrt_ordinal, mean_root_attns
         return y_lrt_soft.view(batch_size), logits_lrt_ordinal
 
 

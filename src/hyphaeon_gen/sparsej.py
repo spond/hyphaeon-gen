@@ -216,7 +216,8 @@ class SiteFieldAttenuationHead(nn.Module):
         init_delta_rho: float = -0.10,
     ):
         super().__init__()
-        assert rho_min < 1.0 < rho_max
+        if not (rho_min < 1.0 < rho_max):
+            raise ValueError(f"Expected rho_min < 1.0 < rho_max, got rho_min={rho_min}, rho_max={rho_max}.")
         self.in_dim = in_dim
         self.hidden_dim = hidden_dim
         self.rho_min = float(rho_min)
@@ -433,7 +434,8 @@ def run_stationary_coupled_mh_sparsej(
     e_chk = float(np.sum(w_s[np.arange(L), a_seq])) + sum(
         0.5 * float(Jm[int(a_seq[ii]), int(a_seq[jj])]) for ii in range(L) for jj, Jm in nbrs[ii]
     )
-    assert abs(e_cur - e_chk) < 1e-7, f"Coupled MH incremental E drift: {e_cur} vs {e_chk}"
+    if abs(e_cur - e_chk) >= 1e-7:
+        raise RuntimeError(f"Coupled MH incremental E drift: {e_cur} vs {e_chk}")
     return c_seq, {
         "n_steps": int(n_steps),
         "acc_rate": float(n_acc / max(n_steps, 1)),

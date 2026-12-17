@@ -19,6 +19,15 @@ dependencies = [
   "fair-esm>=2.0.0",
 ]
 
+[project.optional-dependencies]
+pretrained = [
+  "huggingface-hub>=0.20",
+  "safetensors>=0.4",
+]
+test = [
+  "pytest>=7.0",
+]
+
 [project.scripts]
 hyphaeon-gen = "hyphaeon_gen.cli:main"
 
@@ -27,3 +36,6 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
