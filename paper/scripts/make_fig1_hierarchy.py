@@ -259,7 +259,7 @@ def main():
     # =========================================================================
     draw_panel_header(
         fig, 0.015, 0.656, "B",
-        "Unconditioned de novo stationary foldability (0 natural residues copied) and removal of human-root simulation bias",
+        "Unconditioned de novo stationary foldability (unseeded Boltzmann draws) and removal of human-root simulation bias",
     )
     gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1], width_ratios=[1.12, 1.0], wspace=0.46)
 

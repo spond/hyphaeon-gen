@@ -43,7 +43,7 @@ from hyphaeon_gen import (  # noqa: E402
     prepare_alignment_bundle,
     simulate_coupled_tree,
 )
-from hyphaeon_gen.primitives import CODON_TO_AA_NP, phi_cap_np  # noqa: E402
+from hyphaeon_gen.primitives import CODON_TO_AA_NP, build_multihit_qmut, compute_empirical_cf3x4, phi_cap_np  # noqa: E402
 
 # Nature Desaturated 5-Hue Semantic Palette
 INK = "#1E293B"
@@ -140,17 +140,16 @@ def collect_var_aa_cherry_lls(Q_b, pi_b, c_scale, enc_codons, dist_mat):
     for d_raw, ti, tj in cherries:
         t_br = float(c_scale) * float(d_raw)
         P_b = compute_branch_probs_batch(Q_b, pi_b, np.array([t_br], dtype=np.float64))[:, 0, :, :]
-        for s_t, d_t in ((ti, tj), (tj, ti)):
-            cx = enc_codons[:, s_t]
-            cy = enc_codons[:, d_t]
-            v_idx = np.nonzero((cx < 61) & (cy < 61))[0]
-            if v_idx.size == 0:
-                continue
-            da = CODON_TO_AA_IDX[cx[v_idx]] != CODON_TO_AA_IDX[cy[v_idx]]
-            idx = v_idx[da]
-            if idx.size > 0:
-                ltr = np.log(np.maximum(P_b[idx, cx[idx], cy[idx]], 1e-12))
-                lls.extend(ltr.tolist())
+        cx = enc_codons[:, ti]
+        cy = enc_codons[:, tj]
+        v_idx = np.nonzero((cx < 61) & (cy < 61))[0]
+        if v_idx.size == 0:
+            continue
+        da = CODON_TO_AA_IDX[cx[v_idx]] != CODON_TO_AA_IDX[cy[v_idx]]
+        idx = v_idx[da]
+        if idx.size > 0:
+            ltr = np.log(np.maximum(P_b[idx, cx[idx], cy[idx]], 1e-12))
+            lls.extend(ltr.tolist())
     return np.array(lls, dtype=np.float64)
 
 
@@ -202,30 +201,44 @@ def main():
     pos1 = b_npz["core_hg38_pos"].astype(int) + 1
     L = len(pos1)
 
-    # 1) Authentic per-event variable-AA sister-species log-probabilities across rungs
+    # 1) Authentic per-event variable-AA sister-species log-probabilities across rungs (exact Table 2 protocol)
+    cod_b = b_npz["enc_codons"].astype(np.int64)
+    dmat_b = b_npz["dist_mat"].astype(np.float64)
+    pi_pos_b, pi_cf_b, _ = compute_empirical_cf3x4(cod_b, pseudocount=1e-3)
+    dna_mle = r02["dna_mutation_mle"]
+    _, Qs_mle, Qn_mle, _ = build_multihit_qmut(
+        pi_pos_b, pi_cf_b, kappa=dna_mle["kappa"], delta_2h=dna_mle["delta_2h"], delta_3h=dna_mle["delta_3h"]
+    )
     ones_L = np.ones(L, dtype=np.float64)
     zeros_w = np.zeros((L, 20), dtype=np.float64)
     c_r0 = float(r02["rungs"]["Rung0_MG94_MultiHit"]["biology"]["c_tree"])
     om_r0 = float(r02["rungs"]["Rung0_MG94_MultiHit"]["biology"]["omega"])
-    Q0, pi0 = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], land["pi_cf"], zeros_w, ones_L, ones_L * om_r0)
-    ll_ch_r0 = collect_var_aa_cherry_lls(Q0, pi0, c_r0, bundle["enc_codons"], bundle["dist_mat"])
+    Q0, pi0 = build_site_ctmc_batch(Qs_mle, Qn_mle, pi_cf_b, zeros_w, ones_L, ones_L * om_r0)
+    ll_ch_r0 = collect_var_aa_cherry_lls(Q0, pi0, c_r0, cod_b, dmat_b)
 
     a_fel = fel_npz["alphas1"].astype(np.float64)
     om_fel = fel_npz["omegas1"].astype(np.float64)
-    Q1, pi1 = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], land["pi_cf"], zeros_w, np.maximum(a_fel, 1e-4), om_fel)
-    ll_ch_r1 = collect_var_aa_cherry_lls(Q1, pi1, c_r0, bundle["enc_codons"], bundle["dist_mat"])
+    Q1, pi1 = build_site_ctmc_batch(Qs_mle, Qn_mle, pi_cf_b, zeros_w, a_fel, om_fel)
+    ll_ch_r1 = collect_var_aa_cherry_lls(Q1, pi1, c_r0, cod_b, dmat_b)
 
-    b0_fit = float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]["beta_0"])
-    om_2a = float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]["omega_e"])
-    c_2a = float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]["c_tree"])
+    dna_2a = r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]
+    _, Qs_2a, Qn_2a, _ = build_multihit_qmut(
+        pi_pos_b, pi_cf_b,
+        kappa=dna_2a.get("kappa", dna_mle["kappa"]),
+        delta_2h=dna_2a.get("delta_2h", dna_mle["delta_2h"]),
+        delta_3h=dna_2a.get("delta_3h", dna_mle["delta_3h"]),
+    )
+    b0_fit = float(dna_2a["beta_0"])
+    om_2a = float(dna_2a["omega_e"])
+    c_2a = float(dna_2a["c_tree"])
     k4_paper = np.load(DATA / "tpk1/tpk1_v4_k4_esm2.npz")
     w_2a = b0_fit * k4_paper["w_esm"].astype(np.float64)
-    Q2a, pi2a = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], land["pi_cf"], w_2a, ones_L, ones_L * om_2a)
-    ll_ch_r2a = collect_var_aa_cherry_lls(Q2a, pi2a, c_2a, bundle["enc_codons"], bundle["dist_mat"])
+    Q2a, pi2a = build_site_ctmc_batch(Qs_2a, Qn_2a, pi_cf_b, w_2a, ones_L, ones_L * om_2a)
+    ll_ch_r2a = collect_var_aa_cherry_lls(Q2a, pi2a, c_2a, cod_b, dmat_b)
 
     c_r3 = 2.02976
-    Q3, pi3 = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], land["pi_cf"], land["w_r3"], land["alpha_r3"], land["omega_r3"])
-    ll_ch_r3 = collect_var_aa_cherry_lls(Q3, pi3, c_r3, bundle["enc_codons"], bundle["dist_mat"])
+    Q3, pi3 = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], pi_cf_b, land["w_r3"], land["alpha_r3"], land["omega_r3"])
+    ll_ch_r3 = collect_var_aa_cherry_lls(Q3, pi3, c_r3, cod_b, dmat_b)
 
     # 2) Authentic 64-species ancestral-root simulation under Rung 0 (E=0) vs Rung 4 (Sparse-J)
     land_r0 = dict(land)
@@ -308,23 +321,21 @@ def main():
     ax_a = fig.add_subplot(gs[0, 0])
 
     models_a = [
-        ("R0: MG94\n(flat E = 0)", ll_ch_r0, MUTED),
-        ("R1: +FEL\n(site speed)", ll_ch_r1, OCHRE),
-        ("R2a: +K4 ESM-2\n(3D fold prior)", ll_ch_r2a, SAGE),
-        ("R3/R4: HyphAeon\n(updated + pair)", ll_ch_r3, INDIGO),
+        ("R0: MG94\n(flat E = 0)", ll_ch_r0, float(r02["rungs"]["Rung0_MG94_MultiHit"]["cherry_decomp"]["var_aa_cond_ll"]), MUTED),
+        ("R1: +FEL\n(site speed)", ll_ch_r1, float(r02["rungs"]["Rung1_MG94_MultiHit_FEL"]["cherry_decomp"]["var_aa_cond_ll"]), OCHRE),
+        ("R2a: +K4 ESM-2\n(3D fold prior)", ll_ch_r2a, float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["cherry_decomp"]["var_aa_cond_ll"]), SAGE),
+        ("R4: HyphAeon\n(updated + pair)", ll_ch_r3, float(r34["rungs"]["Rung4_HyphAeon_Full"]["cherry_decomp"]["var_aa_cond_ll"]), INDIGO),
     ]
     y_pos = np.arange(len(models_a))[::-1]
-    r4_mean_var_aa = float(r34["rungs"]["Rung4_HyphAeon_Full"]["cherry_decomp"]["var_aa_cond_ll"])
 
-    for idx_m, (lbl, arr, col) in enumerate(models_a):
+    for idx_m, (lbl, arr, mn, col) in enumerate(models_a):
         yp = y_pos[idx_m]
         q25, med, q75 = np.percentile(arr, [25, 50, 75])
-        mn = r4_mean_var_aa if idx_m == 3 else float(np.mean(arr))
         ax_a.plot([q25, q75], [yp, yp], color=col, lw=3.8, alpha=0.35, solid_capstyle="round", zorder=2)
         ax_a.scatter([mn], [yp], s=30, color=col, edgecolor="white", linewidth=0.7, zorder=4)
         ax_a.text(
             mn + 0.12, yp + 0.22,
-            f"mean = {mn:.2f} ({np.exp(mn) * 100:.1f}%/swap)",
+            f"mean = {mn:.3f} ({np.exp(mn) * 100:.1f}%/swap)",
             fontsize=5.0, fontweight="bold", color=col, va="center"
         )
 
@@ -337,7 +348,7 @@ def main():
     ax_a.set_xlabel(r"Log-probability $\log P(c_y \mid c_x, t)$ at variable-AA sister pairs", fontsize=5.8)
     ax_a.text(
         -0.95, 4.18,
-        f"n = {len(ll_ch_r0) // 2} variable-AA sister pairs:\nscores specific swaps, not stasis",
+        f"n = {len(ll_ch_r0)} variable-AA sister pairs:\nscores specific swaps, not stasis",
         fontsize=4.8, color=SUBINK, va="top", ha="right",
         bbox=dict(boxstyle="round,pad=0.22", facecolor=SURFACE, edgecolor=HAIR, lw=0.5),
     )
@@ -383,7 +394,7 @@ def main():
     # -------------------------------------------------------------------------
     # PANEL C: Test 3 — De novo equilibrium 3D foldability (ESMFold PDB traces)
     # -------------------------------------------------------------------------
-    draw_panel_header(fig, 0.014, 0.452, "C", r"Test 3: De novo equilibrium 3D folding ($\mathbf{s}\sim\pi(\mathbf{s})$, 0 residues copied)")
+    draw_panel_header(fig, 0.014, 0.452, "C", r"Test 3: De novo equilibrium 3D folding ($\mathbf{s}\sim\pi(\mathbf{s})$, unseeded draws)")
     gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[1, 0], wspace=0.08)
 
     for sub_i, (mob_2d, col_tr, title_c, stat_c) in enumerate([

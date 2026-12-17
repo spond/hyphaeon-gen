@@ -1,0 +1,218 @@
+{
+  "elapsed_sec": 929.51,
+  "checkpoint_constants": {
+    "calib": {
+      "kappa_0": 4.212237146737382,
+      "delta_2h": 0.022014396051911134,
+      "delta_3h": 0.00382314038863995,
+      "c_0": 1.001464119275021,
+      "omega_0": 0.3782026935726739,
+      "beta_0": 0.8409374999999983,
+      "c_tree": 1.0026094538495072,
+      "turnover_ratio_val": 0.9026189757935023
+    },
+    "m_max": 15.0,
+    "tau0_learned_rung3": 0.8381679654121399,
+    "r4_cfg": {
+      "variant": "sparsej_pure_pairwise",
+      "in_dim": 810,
+      "node_dim": 64,
+      "edge_feat_dim": 6,
+      "rank": 4,
+      "init_gate_bias": 0.25,
+      "rho_hidden": 32,
+      "rho_min": 0.55,
+      "rho_max": 1.05,
+      "k_esm_lr": 6,
+      "k_coevo_lr": 4,
+      "coevo_z_min": 2.0
+    }
+  },
+  "eb_calibration_train64_val64": {
+    "rung2a_train64_lco_ll": -0.7123376191752832,
+    "rung2a_val64_lco_ll": -0.7549737111172712,
+    "eb_2p_conjugate": {
+      "beta_prior": 0.8409374999999983,
+      "gamma_eb": 1.0,
+      "tau_eb": 0.01831563888873418,
+      "alpha_eb": 14.51,
+      "omega_eb": 1.0,
+      "additive_reviewer_form": false,
+      "train64_lco_ll": -0.6883772421480733,
+      "val64_lco_ll": -0.7363242964722717
+    },
+    "eb_2p_additive": {
+      "beta_prior": 0.8409374999999983,
+      "gamma_eb": 1.0,
+      "tau_eb": 9.488,
+      "alpha_eb": 1.0,
+      "omega_eb": 1.0,
+      "additive_reviewer_form": true,
+      "train64_lco_ll": -0.691391852786644,
+      "val64_lco_ll": -0.7383294626534354
+    },
+    "eb_5p_generalized": {
+      "beta_prior": 0.0820849986238988,
+      "gamma_eb": 0.7865890911927191,
+      "tau_eb": 0.018790303593221418,
+      "alpha_eb": 3.545563202048213,
+      "omega_eb": 1.252665104260282,
+      "additive_reviewer_form": false,
+      "train64_lco_ll": -0.6876261635090053,
+      "val64_lco_ll": -0.7350961420104452
+    }
+  },
+  "eb_test100_aggregate": {
+    "EB_Dirichlet_2p_ZS": {
+      "mean_free_params_per_gene": 1.0,
+      "total_tree_ll": -1930707.5723691168,
+      "corpus_tree_ll_per_codon": -46.542139487720675,
+      "total_bic": 3862417.4234723877,
+      "total_aicc": 3861615.165737722,
+      "delta_bic_r3_minus_eb": -257044.38524357695,
+      "delta_aicc_r3_minus_eb": -257044.38524357742,
+      "r3_wins_tree_ll_of_100": 100,
+      "r3_wins_bic_of_100": 100,
+      "r3_wins_aicc_of_100": 100,
+      "sister_cherry_all_cond_ll": -0.7549317043811363,
+      "sister_cherry_var_aa_cond_ll": -3.6301806000497048,
+      "mean_runtime_sec_per_gene": 1.4286409992300009
+    },
+    "EB_Dirichlet_5p_ZS": {
+      "mean_free_params_per_gene": 1.0,
+      "total_tree_ll": -1920155.6655445427,
+      "corpus_tree_ll_per_codon": -46.28777247413501,
+      "total_bic": 3841313.6098232414,
+      "total_aicc": 3840511.3520885743,
+      "delta_bic_r3_minus_eb": -235940.5715944306,
+      "delta_aicc_r3_minus_eb": -235940.57159442967,
+      "r3_wins_tree_ll_of_100": 100,
+      "r3_wins_bic_of_100": 100,
+      "r3_wins_aicc_of_100": 100,
+      "sister_cherry_all_cond_ll": -0.7463341998682895,
+      "sister_cherry_var_aa_cond_ll": -3.4851190994442605,
+      "mean_runtime_sec_per_gene": 1.4192324308700006
+    },
+    "EB_Dirichlet_Gamma4_2p": {
+      "mean_free_params_per_gene": 2.0,
+      "total_tree_ll": -1893877.6252461094,
+      "corpus_tree_ll_per_codon": -45.654307192009,
+      "total_bic": 3789759.8079605284,
+      "total_aicc": 3788155.3134953063,
+      "delta_bic_r3_minus_eb": -184386.76973171765,
+      "delta_aicc_r3_minus_eb": -183584.53300116165,
+      "r3_wins_tree_ll_of_100": 100,
+      "r3_wins_bic_of_100": 100,
+      "r3_wins_aicc_of_100": 100,
+      "sister_cherry_all_cond_ll": -0.7463436005819676,
+      "sister_cherry_var_aa_cond_ll": -3.498749576475946,
+      "mean_runtime_sec_per_gene": 18.73862113
+    }
+  },
+  "eb_vs_rung3_test100_disjoint_lco": {
+    "total_heldout_clade_codons": 543362,
+    "rung2a_lco_ll_per_codon": -0.7214224487257946,
+    "eb_dirichlet_2p_lco_ll_per_codon": -0.7160460838562899,
+    "eb_dirichlet_5p_lco_ll_per_codon": -0.7147375302354213,
+    "rung3_lco_ll_per_codon": -0.684119642405254,
+    "r3_beats_eb2_lco_genes_of_100": 99,
+    "r3_beats_eb5_lco_genes_of_100": 99
+  },
+  "rung4_test100_decomposition_and_stratum_ess": {
+    "n_genes": 100,
+    "n_cherries": 1947,
+    "n_cherry_codon_pairs": 792766,
+    "r4_total_delta_nats": 18477.97468846321,
+    "r4_total_delta_per_cherry_codon": 0.023308233058006035,
+    "onebody_mf_rho_delta_nats": -3808.778958595297,
+    "onebody_mf_rho_delta_per_cherry_codon": -0.0048044176447972,
+    "onebody_medoid_delta_nats": 16651.122791609832,
+    "onebody_medoid_delta_per_cherry_codon": 0.02100383062796567,
+    "dynamic_epistasis_over_mf_rho_nats": 22286.753647058507,
+    "dynamic_epistasis_over_mf_rho_per_cherry_codon": 0.02811265070280323,
+    "dynamic_epistasis_over_medoid_nats": 1826.851896853379,
+    "dynamic_epistasis_over_medoid_per_cherry_codon": 0.0023044024300403637,
+    "n_genes_r4_beats_r3": 98,
+    "n_genes_r4_beats_onebody_mf_rho": 100,
+    "n_genes_r4_beats_onebody_medoid": 94,
+    "ess_of_64_by_stratum": {
+      "all": {
+        "n_cherries": 1947,
+        "mean": 49.454012295406145,
+        "median": 54.32150312845854,
+        "p10": 26.86354930758963
+      },
+      "shallow_le_015": {
+        "n_cherries": 1759,
+        "mean": 52.45352592171516,
+        "median": 55.80009071948948,
+        "p10": 36.82579508616054
+      },
+      "medium_015_to_035": {
+        "n_cherries": 182,
+        "mean": 21.659425886217473,
+        "median": 20.7253496009645,
+        "p10": 6.427397857214414
+      },
+      "deep_gt_035": {
+        "n_cherries": 6,
+        "mean": 13.199055261202522,
+        "median": 4.796210211584276,
+        "p10": 2.5577382674453824
+      }
+    },
+    "sister_cherry_chimera_cosubstitution_work_W_cherry": {
+      "n_cosubstituting_active_edge_events": 82611,
+      "mean_nats": 0.01939092143464684,
+      "median_nats": 0.02013642071132942,
+      "frac_positive": 0.669717107891201,
+      "wilcoxon_two_sided_p": 0.0,
+      "ttest_two_sided_p": 0.0,
+      "permuted_partner_null_mean_nats": 1.0867703325668826e-05,
+      "permuted_partner_null_wilcoxon_p": 0.791074299550385
+    }
+  },
+  "hyphaeon_v1_pretraining_overlap_audit": {
+    "manifest_path": "/Users/sergei/Projects/full-sequence/hyphaeon-gen/paper/data/toga_v4_splits_manifest.json.gz",
+    "split_counts": {
+      "train": 12795,
+      "val": 1129,
+      "test": 1129
+    },
+    "test_total": 1129,
+    "test_absent_from_hyphaeon_v1_pretrain": 454,
+    "test_strict_lt30pct_to_all_hyphaeon_v1_pretrain": 251,
+    "test100_stratified_by_hyphaeon_v1_overlap": {
+      "all_100_test_genes": {
+        "n_genes": 100,
+        "total_codons_L": 41483,
+        "r3_bic_wins": 100,
+        "r3_aicc_wins": 100,
+        "r2a_gamma4_tree_ll_per_col": -45.70790983431451,
+        "r3_tree_ll_per_col": -43.443950045737466,
+        "delta_ll_per_col_over_r2a_gamma4": 2.263959788577047,
+        "delta_bic_over_r2a_gamma4": -193845.3602240123
+      },
+      "not_in_hyphaeon_v1_pretrain_51": {
+        "n_genes": 51,
+        "total_codons_L": 20293,
+        "r3_bic_wins": 51,
+        "r3_aicc_wins": 51,
+        "r2a_gamma4_tree_ll_per_col": -45.40536295733896,
+        "r3_tree_ll_per_col": -43.310887671665654,
+        "delta_ll_per_col_over_r2a_gamma4": 2.0944752856733047,
+        "delta_bic_over_r2a_gamma4": -88058.18766508193
+      },
+      "strict_lt30pct_to_all_hyphaeon_v1_pretrain_31": {
+        "n_genes": 31,
+        "total_codons_L": 12432,
+        "r3_bic_wins": 31,
+        "r3_aicc_wins": 31,
+        "r2a_gamma4_tree_ll_per_col": -46.509946688272194,
+        "r3_tree_ll_per_col": -44.3167231025931,
+        "delta_ll_per_col_over_r2a_gamma4": 2.1932235856790925,
+        "delta_bic_over_r2a_gamma4": -56389.82133424216
+      }
+    }
+  }
+}
