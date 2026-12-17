@@ -23,6 +23,7 @@ PAPER_SCRIPTS = Path(__file__).resolve().parent
 DATA_ROOT = PAPER_SCRIPTS.parent / "data"
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import dump_strict_json  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     AA_ORDER,
     CODON_TO_AA_IDX,
@@ -185,7 +186,8 @@ def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
     dist_mat = npz["dist_mat"].astype(np.float64)
     f_esm_hg38 = npz["f_esm"].astype(np.float64)
     L, N = enc_codons.shape
-    n_obs = L * N
+    n_obs = int(np.sum(enc_codons < 61))
+    n_obs_dense_LxN = int(L * N)
 
     pi_pos, pi_cf = compute_empirical_cf3x4(enc_codons)
     pi_aa_cf = np.bincount(CODON_TO_AA_IDX, weights=pi_cf, minlength=20).astype(np.float64)
@@ -366,7 +368,10 @@ def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
             "tree_total_ll": tot_ll,
             "tree_ll_per_codon": float(lls.mean()),
             "aic": 2.0 * n_p - 2.0 * tot_ll,
-            "bic": n_p * math.log(n_obs) - 2.0 * tot_ll,
+            "bic": n_p * math.log(max(n_obs, 1)) - 2.0 * tot_ll,
+            "bic_sample_size": n_obs,
+            "bic_sample_size_basis": "non_gap_sense_codons",
+            "bic_dense_LxN": n_p * math.log(max(n_obs_dense_LxN, 1)) - 2.0 * tot_ll,
             "cherry_decomp": ch,
             "simulation_64taxa": sim,
             "biology": bio,
@@ -417,7 +422,7 @@ def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
         },
     }
     out_path = gdir / f"{prefix}_v4_rungs0_2.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, out_path)
     print(f"SAVED {out_path} in {out['elapsed_sec']}s", flush=True)
     return out
 

@@ -40,7 +40,7 @@ pip install -e ".[pretrained,test]"
 ```bash
 hyphaeon-gen smoke-test
 ```
-Verifies checkpoint loading (`checkpoints/hyphaeon_gen_v4_sparsej.pt`), sampled 40-move $61^L$ microscopic detailed balance (`< 1e-12`), exact Felsenstein tree log-likelihoods on `examples/tpk1` (`Rungs 0, 2a, 3`), 64-bridge Hobolth–Stone coupled path-integral gain (`Rung 4`), coupled 64-taxon Gillespie simulation, and multi-mutant epistatic $\Delta\Delta E$ scoring (~15–45 s on CPU; works identically under `python -O`).
+Verifies checkpoint loading (`checkpoints/hyphaeon_gen_v4_sparsej.pt`), sampled 40-move $61^L$ microscopic detailed balance (`< 1e-12`), exact Felsenstein tree log-likelihoods on `examples/tpk1` (`Rungs 0, 2a, 3`), 32-bridge Hobolth–Stone coupled path-integral gain (`Rung 4`), coupled 64-taxon Gillespie simulation, and multi-mutant epistatic $\Delta\Delta E$ scoring (~10–25 s on CPU; works identically under `python -O`).
 
 ### 3. Run on Any Coding Alignment (`FASTA` + Optional `Newick`)
 ```bash

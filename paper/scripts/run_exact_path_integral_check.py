@@ -31,6 +31,7 @@ PAPER_SCRIPTS = Path(__file__).resolve().parent
 DATA_ROOT = PAPER_SCRIPTS.parent / "data"
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import dump_strict_json  # noqa: E402
 from run_mg94_rungs3_4 import ASSETS, build_mg94_from_fields, load_mg94_model  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
@@ -642,7 +643,7 @@ def main():
         "foxp3": foxp3_res,
     }
     out_path = DATA_ROOT / "exact_path_integral_check.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, out_path)
     print(f"\nSAVED {out_path} in {out['elapsed_sec']}s", flush=True)
 
     for gname in ("tpk1", "foxp3"):

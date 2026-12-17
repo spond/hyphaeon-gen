@@ -13,6 +13,7 @@
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -26,25 +27,26 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = ROOT.parent if (ROOT.parent / "src").is_dir() else (ROOT.parent / "hyphaeon-gen")
 DATA = ROOT / "data"
 FIGS = ROOT / "figures"
 SCRIPTS = ROOT / "scripts"
 
 sys.path.insert(0, str(SCRIPTS))
-sys.path.insert(0, "../../src/hyphaeon_gen")
-sys.path.insert(0, "../../hyphaeon_gen_toga/v4")
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from run_foldability_benchmark import parse_pdb_ca, seq_sha16  # noqa: E402
-from run_tpk1_mg94_ladder import AA_ORDER, parse_newick  # noqa: E402
-from v4_primitives import (  # noqa: E402
+from _paper_contracts import preflight_require_paths, resolve_r3_checkpoint_payload  # noqa: E402
+from hyphaeon_gen.aeon_backbone import PhyloAxialTransformer  # noqa: E402
+from hyphaeon_gen.primitives import (  # noqa: E402
     HyphAeonGenV4Rung3,
     compute_empirical_cf3x4,
     install_numpy_pickle_shim,
     phi_cap_np,
 )
+from run_foldability_benchmark import parse_pdb_ca, seq_sha16  # noqa: E402
+from run_tpk1_mg94_ladder import AA_ORDER, parse_newick  # noqa: E402
 
 install_numpy_pickle_shim()
-import model as aeon_model  # noqa: E402
 
 # Locked Nature Desaturated 5-Hue Semantic Palette
 INK = "#1E293B"
@@ -149,17 +151,18 @@ def load_foxp3_phe331_profiles():
     _, _, piaa = compute_empirical_cf3x4(cod)
     log_piaa = np.log(np.maximum(piaa, 1e-12))
 
-    ckpt_p = Path("../../checkpoints/hyphaeon_gen_v4_sparsej.pt")
-    ck3 = torch.load(ckpt_p, map_location="cpu", weights_only=False)
+    ckpt_p = REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"
+    raw_ck3 = torch.load(ckpt_p, map_location="cpu", weights_only=False)
+    ck3 = resolve_r3_checkpoint_payload(raw_ck3)
     cfg3, cal3 = ck3["cfg"], ck3["calib"]
-    aeon3 = aeon_model.PhyloAxialTransformer(
+    aeon3 = PhyloAxialTransformer(
         num_tokens=cfg3["num_tokens"], embed_dim=cfg3["embed_dim"], num_heads=cfg3["num_heads"],
         num_layers=cfg3["num_layers"], window_size=cfg3["window_size"], max_species=cfg3["max_species"],
         dropout=0.0, max_k=cfg3["max_k"], num_thresholds=cfg3["num_thresholds"],
     )
     r3 = HyphAeonGenV4Rung3(
         aeon3, beta_0=cal3["beta_0"], c_tree=cal3["c_tree"],
-        kappa_0=cal3["kappa_0"], delta_2h=cal3["delta_2h"], delta_3h=cal3["delta_3h"], m_max=float(ck3["m_max"]),
+        kappa_0=cal3["kappa_0"], delta_2h=cal3["delta_2h"], delta_3h=cal3["delta_3h"], m_max=ck3["m_max"],
     )
     r3.load_state_dict(ck3["state_dict"], strict=True)
     r3.eval()
@@ -179,6 +182,28 @@ def load_foxp3_phe331_profiles():
 
 
 def main():
+    wt_seq_tpk1 = "".join(
+        AA_ORDER[int(c)] for c in np.load(DATA / "tpk1" / "tpk1_bundle.npz")["enc_aas"][:, 0] if int(c) < 20
+    )
+    dn_targets_preview = json.loads((DATA / "v4_denovo_fold_targets.json").read_text(encoding="utf-8"))["denovo_records"]["tpk1"]
+    sha_flat_pre = dn_targets_preview["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
+    sha_k4_pre = dn_targets_preview["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
+    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
+    t4_p = ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json"
+    preflight_require_paths(
+        [
+            ("v4_sparsej_checkpoint", REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"),
+            ("tpk1_wt_esmfold_pdb", DATA / "esmfold_cache" / f"{seq_sha16(wt_seq_tpk1)}.pdb"),
+            ("tpk1_denovo_flat_pdb", DATA / "esmfold_cache" / f"{sha_flat_pre}.pdb"),
+            ("tpk1_denovo_k4_pdb", DATA / "esmfold_cache" / f"{sha_k4_pre}.pdb"),
+            ("test4_rung4_second_order_json", t4_p),
+        ],
+        script_name="make_fig0_conceptual_framework.py",
+        note=(
+            "Pre-rendered paper/figures/fig0_conceptual_framework.{pdf,png} is checked into the repository; "
+            "regenerating Panel C2 requires cached ESMFold PDB structures in paper/data/esmfold_cache/."
+        ),
+    )
     fig = plt.figure(figsize=(7.25, 3.42))
     outer = gridspec.GridSpec(1, 3, width_ratios=[0.94, 1.15, 1.18], wspace=0.28, left=0.045, right=0.99, top=0.87, bottom=0.10)
 
@@ -309,7 +334,7 @@ def main():
     ax_b4.set_xlim(0, 248)
     ax_b4.set_ylim(-0.46, 1.06)
     ax_b4.axis("off")
-    ax_b4.set_title("Rung 4 (HyphAeon-Pair):  $+\\,J_{ij}$ sparse 3D contacts  (bridge path integrals)", fontsize=5.7, fontweight="bold", loc="left", pad=2.0, color=INDIGO)
+    ax_b4.set_title("Rung 4 (HyphAeon-Pair):  $+\\,J_{ij}$ sparse 3D contacts (path bridges)", fontsize=5.5, fontweight="bold", loc="left", pad=2.0, color=INDIGO)
 
     # =========================================================================
     # PANEL C: Four Unified Evaluation Yardsticks (2x2 authentic empirical miniatures)
@@ -359,8 +384,7 @@ def main():
 
     # C3: 2nd-Order Co-Evolution across 3D contacts (simulated contact co-evol Cohen's d)
     ax_c3 = fig.add_subplot(gs_c[1, 0])
-    t4_p = Path("../../hyphaeon_gen_toga/results_v3_mg94_pathint/test4_rung4_second_order.json")
-    t4 = json.loads(t4_p.read_text())["part_b_sim_coevolution"]
+    t4 = json.loads(t4_p.read_text(encoding="utf-8"))["part_b_sim_coevolution"]
     cov_vals = [
         t4["models"]["Rung0_MG94"]["S_cohen_d_act_all_lr"],
         t4["models"]["Rung3_HyphAeon_SiteOnly"]["S_cohen_d_act_all_lr"],

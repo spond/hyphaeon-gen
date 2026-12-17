@@ -32,6 +32,7 @@ ESMATLAS_URL = "https://api.esmatlas.com/foldSequence/v1/pdb/"
 
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import dump_strict_json, preflight_require_paths  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     AA_ORDER,
     CODON_TO_AA_IDX,
@@ -967,7 +968,7 @@ def main():
                 }
             },
         }
-        SEQS_PLL_JSON.write_text(json.dumps(seqs_data, indent=2))
+        dump_strict_json(seqs_data, SEQS_PLL_JSON)
         print(
             f"\nSAVED {SEQS_PLL_JSON} | unique_fold_targets={len(unique_targets)} | "
             f"tpk1_pll={len(pll_map)} | elapsed={seqs_data['elapsed_stage1_sec']}s",
@@ -977,7 +978,11 @@ def main():
             return
 
     if args.stage == "score_pdbs":
-        seqs_data = json.loads(SEQS_PLL_JSON.read_text())
+        preflight_require_paths(
+            [("foldability_seqs_and_pll_json", SEQS_PLL_JSON), ("esmfold_pdb_cache_dir", CACHE_DIR)],
+            script_name="run_foldability_benchmark.py",
+        )
+        seqs_data = json.loads(SEQS_PLL_JSON.read_text(encoding="utf-8"))
 
     if args.stage == "all":
         for tgt in seqs_data["unique_fold_targets"]:
@@ -985,7 +990,7 @@ def main():
 
     out = score_from_cached_pdbs(seqs_data)
     out["elapsed_sec"] = round(time.time() - t_start, 2)
-    OUT_JSON.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, OUT_JSON)
     print(f"\nSAVED {OUT_JSON} ({out['n_unique_folded_sequences']} PDBs scored) in {out['elapsed_sec']}s", flush=True)
     print_summary_tables(out)
 

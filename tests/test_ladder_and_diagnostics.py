@@ -195,3 +195,69 @@ def test_s11_s12_s14_pair_fisher_root_surrogate_and_sparse_jsd():
     assert stats["jsd_status"] == "no_observations"
     assert stats["mean_site_jsd"] is None
     assert stats["root_sampling_regime"] == "rung3_felsenstein_root_reweighted_by_root_potts_surrogate"
+
+
+def test_batched_eigen_and_hobolth_stone_cache_parity():
+    """Verify [B, L] batched Felsenstein and vectorized Hobolth-Stone caches match 1D/per-site evaluation to 1e-12."""
+    from hyphaeon_gen.inference import (
+        _forward_felsenstein_given_eigen,
+        _hobolth_stone_pair_caches_batch,
+        _hobolth_stone_site_cache,
+    )
+    from hyphaeon_gen.primitives import CODON_TO_AA_NP, _safe_eigh_cpu_f64, build_reversible_codon_q_and_sym_torch
+
+    ex_tpk1 = REPO_ROOT / "examples" / "tpk1"
+    models = load_hyphaeon_gen(device="cpu")
+    bundle = prepare_alignment_bundle(
+        str(ex_tpk1 / "tpk1_64mammals.fasta"),
+        tree_path=str(ex_tpk1 / "tpk1_64mammals.nwk"),
+        gene_id="TPK1",
+    )
+    k4 = extract_k4_esm2_and_graph(
+        "TPK1",
+        bundle["enc_codons"],
+        bundle["enc_aas"],
+        bundle["dist_mat"],
+        models["r3_model"],
+        models["device"],
+        cache_path=ex_tpk1 / "tpk1_k4_esm2_cache.npz",
+    )
+    land = infer_sparsej_landscape(bundle, k4, models)
+    cod = bundle["enc_codons"][:16]  # 16 sites across 64 species
+    L, N = cod.shape
+    cpu = torch.device("cpu")
+    leaf64 = build_leaf_liks(torch.from_numpy(cod), [np.ones(N, dtype=bool)], torch.float64, cpu)
+    Q_b, pi_b, sq, isq, S = build_reversible_codon_q_and_sym_torch(
+        torch.from_numpy(land["Q_syn"]),
+        torch.from_numpy(land["Q_nsyn"]),
+        torch.from_numpy(land["pi_cf"]),
+        torch.from_numpy(land["w_r3"][:L]),
+        torch.from_numpy(land["alpha_r3"][:L]),
+        torch.from_numpy(land["omega_r3"][:L]),
+        torch.tensor(CODON_TO_AA_NP, dtype=torch.long),
+    )
+    ev, evec = _safe_eigh_cpu_f64(S)
+    ev = torch.clamp(ev, max=0.0)
+    ut = evec.transpose(1, 2).contiguous()
+    eig = (ev, evec, ut, pi_b, sq, isq)
+
+    alphas = torch.tensor([[0.25] * L, [1.0] * L, [3.5] * L], dtype=torch.float64)
+    batched_lls = _forward_felsenstein_given_eigen(*eig, leaf64, alphas, 2.1, bundle["tree_spec"])
+    for b_idx in range(3):
+        single_ll = _forward_felsenstein_given_eigen(*eig, leaf64, alphas[b_idx], 2.1, bundle["tree_spec"])
+        assert torch.allclose(batched_lls[b_idx], single_ll, rtol=0.0, atol=1e-12)
+
+    Q0_np = Q_b.numpy()
+    cx_v = np.where(cod[:, 0] < 61, cod[:, 0], 0)
+    cy_v = np.where(cod[:, 1] < 61, cod[:, 1], 0)
+    p_ab = np.full(L, 0.05, dtype=np.float64)
+    fast_c, ll_b, n_tr_b, omit_b = _hobolth_stone_pair_caches_batch(Q0_np, p_ab, 0.25, cx_v, cy_v)
+    ref_c = [_hobolth_stone_site_cache(Q0_np[i], float(p_ab[i]), 0.25, int(cx_v[i]), int(cy_v[i])) for i in range(L)]
+    assert abs(ll_b - sum(c["log_p_ab"] for c in ref_c)) < 1e-12
+    assert n_tr_b == sum(1 for c in ref_c if c["was_cap_hit"])
+    assert abs(omit_b - max(c["omitted_poisson_mass"] for c in ref_c)) < 1e-12
+    for fc, rc in zip(fast_c, ref_c):
+        assert np.array_equal(fc[2], rc["ns"])
+        assert np.allclose(fc[3], rc["cdf_pn"], rtol=0.0, atol=1e-12)
+        assert np.allclose(fc[7], rc["u_vecs"], rtol=0.0, atol=1e-12)
+

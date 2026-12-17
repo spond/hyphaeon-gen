@@ -33,6 +33,7 @@ PAPER_SCRIPTS = Path(__file__).resolve().parent
 DATA_ROOT = PAPER_SCRIPTS.parent / "data"
 sys.path.insert(0, str(PAPER_SCRIPTS))
 
+from _paper_contracts import dump_strict_json  # noqa: E402
 from run_mg94_rungs3_4 import ASSETS, load_mg94_model  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
@@ -753,7 +754,7 @@ def main():
         "foxp3": foxp3,
     }
     out_path = DATA_ROOT / "locked_v4_primitives_check.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    dump_strict_json(out, out_path)
     print(f"\nALL 5 LOCKED PRIMITIVE GATES PASSED! Saved {out_path} in {out['elapsed_sec']}s", flush=True)
 
 

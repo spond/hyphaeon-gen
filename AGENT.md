@@ -21,7 +21,7 @@ Follow the steps below in order. Do **not** skip Step 1 (`smoke-test`) or Step 2
    ```bash
    hyphaeon-gen smoke-test
    ```
-   **Expected regression gates on `TPK1_smoke` (`L=243, N=64`, ~15–45 s on CPU):**
+   **Expected regression gates on `TPK1_smoke` (`L=243, N=64`, ~10–25 s on CPU):**
    - Sampled 40-move `61^L` microscopic detailed balance max error `< 1e-12` (`~1.14e-13`).
    - `Rung0_MG94_CF3x4_MultiHit` Tree LogL `= -14576.99`.
    - `Rung2a_Dispersed_K4_ESM2` converged Tree LogL `= -13013.24` (`fit_status = "converged"`).

@@ -1377,34 +1377,49 @@ def _forward_felsenstein_given_eigen(
     c_tree: float,
     tree_spec: dict,
 ) -> torch.Tensor:
+    """Evaluate exact Felsenstein site log-likelihoods from a cached eigensystem.
+
+    Accepts either 1D `alpha_vec` of shape `[L]` (returning `[L]`) or batched 2D `alpha_vec`
+    of shape `[B, L]` (returning `[B, L]`) so grid/bracket rate evaluations share one BLAS bmm pass.
+    Preserves exact `P(0) = I` semantics and `-inf` conflict detection on zero-length branches.
+    """
     dev = leaf_1xNxLxK.device
     dt = leaf_1xNxLxK.dtype
     min_floor = 1e-30 if dt == torch.float32 else 1e-300
     n_leaves = tree_spec["n_leaves"]
     n_nodes = tree_spec["n_nodes"]
     root_id = tree_spec["root_id"]
-    L, _ = evals.shape
+    L, K = evals.shape
 
-    scaled_evals = evals * alpha_vec.unsqueeze(-1)
-    liks = [None] * n_nodes
-    lscs = [None] * n_nodes
+    squeeze_b = alpha_vec.ndim == 1
+    alpha_mat = alpha_vec.unsqueeze(0) if squeeze_b else alpha_vec  # [B, L]
+    B = alpha_mat.shape[0]
+
+    # evals: [L, K], alpha_mat: [B, L] -> evals_LK1B: [L, K, 1, B]
+    evals_lk1b = evals.unsqueeze(2).unsqueeze(3) * alpha_mat.T.view(L, 1, 1, B)
+
+    liks: List[Optional[torch.Tensor]] = [None] * n_nodes
+    lscs: List[Optional[torch.Tensor]] = [None] * n_nodes
     for u in range(n_leaves):
-        liks[u] = leaf_1xNxLxK[0, u]
-        lscs[u] = torch.zeros(L, dtype=dt, device=dev)
+        liks[u] = leaf_1xNxLxK[0, u].unsqueeze(0).expand(B, L, K)
+        lscs[u] = torch.zeros((B, L), dtype=dt, device=dev)
 
-    sq_v = sq_t.unsqueeze(0)
-    isq_v = isq_t.unsqueeze(0)
+    sq_v = sq_t.view(1, 1, L, K)
+    isq_v = isq_t.view(1, 1, L, K)
+    alpha_view = alpha_mat.view(1, B, L, 1)
     for nodes_h, chL, chR, tL_np, tR_np in tree_spec["levels"]:
         M_h = len(nodes_h)
         E_h = 2 * M_h
+        EB = E_h * B
         c_all = np.concatenate([chL, chR])
         t_all = torch.tensor(np.concatenate([tL_np, tR_np]) * float(c_tree), dtype=dt, device=dev)
-        lik_ch = torch.stack([liks[c] for c in c_all], dim=0)
-        V_mat = (lik_ch * sq_v).permute(1, 2, 0).contiguous()
-        Vt = torch.bmm(U_T, V_mat)
-        exp_tl = torch.exp(scaled_evals.unsqueeze(-1) * t_all.view(1, 1, E_h))
-        back = torch.bmm(evecs, Vt * exp_tl).permute(2, 0, 1)
-        zero_eff = (t_all.view(E_h, 1, 1) <= 0.0) | (alpha_vec.view(1, L, 1) <= 0.0)
+        lik_ch = torch.stack([liks[c] for c in c_all], dim=0)  # [E_h, B, L, K]
+        V_mat = (lik_ch * sq_v).permute(2, 3, 0, 1).reshape(L, K, EB)
+        Vt = torch.bmm(U_T, V_mat).view(L, K, E_h, B)
+        exp_tl = torch.exp(evals_lk1b * t_all.view(1, 1, E_h, 1))
+        dec = (Vt * exp_tl).reshape(L, K, EB)
+        back = torch.bmm(evecs, dec).view(L, K, E_h, B).permute(2, 3, 0, 1)
+        zero_eff = (t_all.view(E_h, 1, 1, 1) <= 0.0) | (alpha_view <= 0.0)
         msg = torch.where(zero_eff, lik_ch, torch.clamp(isq_v * back, min=0.0))
         acc = msg[:M_h] * msg[M_h:]
         raw_mx = acc.max(dim=-1, keepdim=True).values
@@ -1413,7 +1428,7 @@ def _forward_felsenstein_given_eigen(
         step_log = torch.where(
             raw_mx.squeeze(-1) > 0.0,
             torch.log(mx.squeeze(-1)),
-            torch.full((M_h, L), -float("inf"), dtype=dt, device=dev),
+            torch.full((M_h, B, L), -float("inf"), dtype=dt, device=dev),
         )
         lsc_p = (
             torch.stack([lscs[c] for c in chL], dim=0)
@@ -1424,13 +1439,14 @@ def _forward_felsenstein_given_eigen(
             liks[u] = lik_p[idx_m]
             lscs[u] = lsc_p[idx_m]
 
-    raw_rp = (liks[root_id] * pi_t).sum(dim=-1)
+    raw_rp = (liks[root_id] * pi_t.unsqueeze(0)).sum(dim=-1)  # [B, L]
     rp = torch.clamp(raw_rp, min=min_floor)
-    return torch.where(
+    out = torch.where(
         (raw_rp > 0.0) & torch.isfinite(lscs[root_id]),
         torch.log(rp) + lscs[root_id],
         torch.full_like(raw_rp, -float("inf")),
     )
+    return out[0] if squeeze_b else out
 
 
 @torch.no_grad()
@@ -1470,31 +1486,79 @@ def fit_batched_site_rates(
     leaf_dev = build_leaf_liks(torch.from_numpy(cod_use), [np.ones(N, dtype=bool)], torch.float32, dev)
     leaf_cpu64 = build_leaf_liks(torch.from_numpy(cod_use), [np.ones(N, dtype=bool)], torch.float64, cpu)
 
-    def eigh_at_omega(om_vec_64: torch.Tensor):
+    # When w_site == 0 (Rung 1 FEL), S depends only on scalar omega (never site index),
+    # so we cache 1x61x61 float64 eigensystems per distinct scalar omega across grid + refinement + f64 LRT.
+    zero_w_cache64: Dict[float, Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+    w_zero_1 = torch.zeros((1, 20), dtype=torch.float64)
+    one_1 = torch.ones(1, dtype=torch.float64)
+
+    def _get_zero_w_single_eig64(om_scalar: float):
+        key = float(om_scalar)
+        cached = zero_w_cache64.get(key)
+        if cached is not None:
+            return cached
+        om_1 = torch.tensor([key], dtype=torch.float64)
+        _, pi1, sq1, isq1, S1 = build_reversible_codon_q_and_sym_torch(
+            Qs_64, Qn_64, picf_64, w_zero_1, one_1, om_1, c2a_cpu, m_max=m_max
+        )
+        ev1, evec1 = torch.linalg.eigh(S1[0])
+        ev1 = torch.clamp(ev1, max=0.0)
+        entry = (ev1, evec1, pi1[0], sq1[0], isq1[0])
+        zero_w_cache64[key] = entry
+        return entry
+
+    def eigh_at_omega(om_vec_64: torch.Tensor, out_dtype: torch.dtype = torch.float32, out_dev: torch.device = dev):
+        if deduplicate_zero_w:
+            u_oms, inv_om = torch.unique(om_vec_64, return_inverse=True)
+            if u_oms.numel() == 1:
+                ev1, evec1, pi1, sq1, isq1 = _get_zero_w_single_eig64(float(u_oms[0].item()))
+                ev_d = ev1.to(device=out_dev, dtype=out_dtype).unsqueeze(0).expand(L, -1)
+                evec_d = evec1.to(device=out_dev, dtype=out_dtype).unsqueeze(0).expand(L, -1, -1)
+                ut_d = evec_d.transpose(1, 2).contiguous()
+                pi_d = pi1.to(device=out_dev, dtype=out_dtype).unsqueeze(0).expand(L, -1)
+                sq_d = sq1.to(device=out_dev, dtype=out_dtype).unsqueeze(0).expand(L, -1)
+                isq_d = isq1.to(device=out_dev, dtype=out_dtype).unsqueeze(0).expand(L, -1)
+                return ev_d, evec_d, ut_d, pi_d, sq_d, isq_d
+            entries = [_get_zero_w_single_eig64(float(v.item())) for v in u_oms]
+            ev_u = torch.stack([e[0] for e in entries], dim=0).to(device=out_dev, dtype=out_dtype)
+            evec_u = torch.stack([e[1] for e in entries], dim=0).to(device=out_dev, dtype=out_dtype)
+            pi1 = entries[0][2].to(device=out_dev, dtype=out_dtype)
+            sq1 = entries[0][3].to(device=out_dev, dtype=out_dtype)
+            isq1 = entries[0][4].to(device=out_dev, dtype=out_dtype)
+            idx_d = inv_om.to(device=out_dev)
+            ev_d = ev_u[idx_d]
+            evec_d = evec_u[idx_d]
+            ut_d = evec_d.transpose(1, 2).contiguous()
+            return (
+                ev_d,
+                evec_d,
+                ut_d,
+                pi1.unsqueeze(0).expand(L, -1),
+                sq1.unsqueeze(0).expand(L, -1),
+                isq1.unsqueeze(0).expand(L, -1),
+            )
+
         _, pi_b64, sq64, isq64, S64 = build_reversible_codon_q_and_sym_torch(
             Qs_64, Qn_64, picf_64, w_64, ones_64, om_vec_64, c2a_cpu, m_max=m_max
         )
-        if deduplicate_zero_w and float(om_vec_64.max() - om_vec_64.min()) == 0.0:
-            ev1, evec1 = torch.linalg.eigh(S64[:1])
-            ev64 = torch.clamp(ev1, max=0.0).expand(L, -1)
-            evec64 = evec1.expand(L, -1, -1)
-        else:
-            ev64, evec64 = torch.linalg.eigh(S64)
-            ev64 = torch.clamp(ev64, max=0.0)
-        ev_d = ev64.to(device=dev, dtype=torch.float32)
-        evec_d = evec64.to(device=dev, dtype=torch.float32)
+        ev64, evec64 = torch.linalg.eigh(S64)
+        ev64 = torch.clamp(ev64, max=0.0)
+        ev_d = ev64.to(device=out_dev, dtype=out_dtype)
+        evec_d = evec64.to(device=out_dev, dtype=out_dtype)
         ut_d = evec_d.transpose(1, 2).contiguous()
         return (
             ev_d,
             evec_d,
             ut_d,
-            pi_b64.to(device=dev, dtype=torch.float32),
-            sq64.to(device=dev, dtype=torch.float32),
-            isq64.to(device=dev, dtype=torch.float32),
+            pi_b64.to(device=out_dev, dtype=out_dtype),
+            sq64.to(device=out_dev, dtype=out_dtype),
+            isq64.to(device=out_dev, dtype=out_dtype),
         )
 
     alpha_grid = [0.001, 0.005, 0.015, 0.04, 0.10, 0.22, 0.45, 0.75, 1.0, 1.4, 2.0, 3.2, 5.5, 10.0, 22.0]
     omega_grid = [0.001, 0.005, 0.018, 0.05, 0.12, 0.25, 0.50, 0.75, 1.0, 1.4, 2.2, 4.0, 9.0, 20.0]
+    alpha_grid_t = torch.tensor(alpha_grid, dtype=torch.float32, device=dev)
+    alpha_grid_mat = alpha_grid_t.unsqueeze(1).expand(len(alpha_grid), L)  # [15, L]
 
     best_ll_null = torch.full((L,), -1e30, dtype=torch.float32, device=dev)
     best_a_null = torch.ones(L, dtype=torch.float32, device=dev)
@@ -1505,38 +1569,43 @@ def fit_batched_site_rates(
     eig_null = None
     for om_val in omega_grid:
         eig = eigh_at_omega(torch.full((L,), float(om_val), dtype=torch.float64))
+        lls_b = _forward_felsenstein_given_eigen(*eig, leaf_dev, alpha_grid_mat, c_tree, tree_spec)  # [15, L]
+        lls_mx, idx_mx = lls_b.max(dim=0)
+        a_mx = alpha_grid_t[idx_mx]
+        imp = lls_mx > best_ll_alt
+        best_ll_alt = torch.where(imp, lls_mx, best_ll_alt)
+        best_a_alt = torch.where(imp, a_mx, best_a_alt)
+        best_om_alt = torch.where(imp, torch.full_like(best_om_alt, float(om_val)), best_om_alt)
         if abs(om_val - 1.0) < 1e-12:
             eig_null = eig
-        for a_val in alpha_grid:
-            a_vec = torch.full((L,), float(a_val), dtype=torch.float32, device=dev)
-            lls = _forward_felsenstein_given_eigen(*eig, leaf_dev, a_vec, c_tree, tree_spec)
-            imp = lls > best_ll_alt
-            best_ll_alt = torch.where(imp, lls, best_ll_alt)
-            best_a_alt = torch.where(imp, a_vec, best_a_alt)
-            best_om_alt = torch.where(imp, torch.full_like(best_om_alt, float(om_val)), best_om_alt)
-            if abs(om_val - 1.0) < 1e-12:
-                imp_n = lls > best_ll_null
-                best_ll_null = torch.where(imp_n, lls, best_ll_null)
-                best_a_null = torch.where(imp_n, a_vec, best_a_null)
+            imp_n = lls_mx > best_ll_null
+            best_ll_null = torch.where(imp_n, lls_mx, best_ll_null)
+            best_a_null = torch.where(imp_n, a_mx, best_a_null)
 
     if eig_null is None:
         raise RuntimeError("Null omega=1.0 grid point missing in fit_batched_site_rates.")
     for mult in (1.35, 1.15, 1.05):
-        for fac in (1.0 / mult, mult):
-            cand_a = torch.clamp(best_a_null * fac, 3.35e-4, 54.5)
-            lls = _forward_felsenstein_given_eigen(*eig_null, leaf_dev, cand_a, c_tree, tree_spec)
-            imp_n = lls > best_ll_null
-            best_ll_null = torch.where(imp_n, lls, best_ll_null)
-            best_a_null = torch.where(imp_n, cand_a, best_a_null)
+        cand_pair = torch.stack(
+            [torch.clamp(best_a_null / mult, 3.35e-4, 54.5), torch.clamp(best_a_null * mult, 3.35e-4, 54.5)],
+            dim=0,
+        )  # [2, L]
+        lls_pair = _forward_felsenstein_given_eigen(*eig_null, leaf_dev, cand_pair, c_tree, tree_spec)
+        for idx_p in (0, 1):
+            imp_n = lls_pair[idx_p] > best_ll_null
+            best_ll_null = torch.where(imp_n, lls_pair[idx_p], best_ll_null)
+            best_a_null = torch.where(imp_n, cand_pair[idx_p], best_a_null)
 
     for mult in (1.35, 1.15, 1.06):
         eig_cur = eigh_at_omega(best_om_alt.cpu().double())
-        for fac in (1.0 / mult, mult):
-            cand_a = torch.clamp(best_a_alt * fac, 3.35e-4, 54.5)
-            lls = _forward_felsenstein_given_eigen(*eig_cur, leaf_dev, cand_a, c_tree, tree_spec)
-            imp = lls > best_ll_alt
-            best_ll_alt = torch.where(imp, lls, best_ll_alt)
-            best_a_alt = torch.where(imp, cand_a, best_a_alt)
+        cand_pair = torch.stack(
+            [torch.clamp(best_a_alt / mult, 3.35e-4, 54.5), torch.clamp(best_a_alt * mult, 3.35e-4, 54.5)],
+            dim=0,
+        )
+        lls_pair = _forward_felsenstein_given_eigen(*eig_cur, leaf_dev, cand_pair, c_tree, tree_spec)
+        for idx_p in (0, 1):
+            imp = lls_pair[idx_p] > best_ll_alt
+            best_ll_alt = torch.where(imp, lls_pair[idx_p], best_ll_alt)
+            best_a_alt = torch.where(imp, cand_pair[idx_p], best_a_alt)
         for fac in (1.0 / mult, mult):
             cand_om = torch.clamp(best_om_alt * fac, 3.35e-4, 54.5)
             eig_c = eigh_at_omega(cand_om.cpu().double())
@@ -1549,19 +1618,11 @@ def fit_batched_site_rates(
     a_alt_64 = best_a_alt.cpu().double()
     om_alt_64 = best_om_alt.cpu().double()
 
-    _, pi_n64, sq_n64, isq_n64, S_n64 = build_reversible_codon_q_and_sym_torch(
-        Qs_64, Qn_64, picf_64, w_64, a_null_64, ones_64, c2a_cpu, m_max=m_max
-    )
-    ll_null_64 = SymTreeFelsensteinFn.apply(
-        S_n64, pi_n64, sq_n64, isq_n64, leaf_cpu64, float(c_tree), tree_spec
-    )[0]
+    eig_n64 = eigh_at_omega(ones_64, out_dtype=torch.float64, out_dev=cpu)
+    ll_null_64 = _forward_felsenstein_given_eigen(*eig_n64, leaf_cpu64, a_null_64, float(c_tree), tree_spec)
 
-    _, pi_a64, sq_a64, isq_a64, S_a64 = build_reversible_codon_q_and_sym_torch(
-        Qs_64, Qn_64, picf_64, w_64, a_alt_64, om_alt_64, c2a_cpu, m_max=m_max
-    )
-    ll_alt_64 = SymTreeFelsensteinFn.apply(
-        S_a64, pi_a64, sq_a64, isq_a64, leaf_cpu64, float(c_tree), tree_spec
-    )[0]
+    eig_a64 = eigh_at_omega(om_alt_64, out_dtype=torch.float64, out_dev=cpu)
+    ll_alt_64 = _forward_felsenstein_given_eigen(*eig_a64, leaf_cpu64, a_alt_64, float(c_tree), tree_spec)
 
     better_alt = ll_alt_64 >= ll_null_64
     final_ll = torch.where(better_alt, ll_alt_64, ll_null_64).numpy()
@@ -1575,6 +1636,23 @@ def fit_batched_site_rates(
     return final_a, final_om, final_ll, pvals
 
 
+_LGAMMA_385 = np.array([math.lgamma(k + 1) for k in range(385)], dtype=np.float64)
+_STEPS_385 = np.arange(385, dtype=np.float64)
+
+
+def _log_phi_cap_scalar(d: float, m_max: float = 15.0) -> float:
+    """Fast scalar float64 log(phi_cap(d)) avoiding 0-D ndarray allocations inside jump loops."""
+    u = 0.5 * abs(d)
+    if u < 1e-4:
+        u2 = u * u
+        a_val = math.exp(-u) * (1.0 + u2 / 6.0 + (u2 * u2) / 120.0)
+    else:
+        a_val = -math.expm1(-2.0 * u) / (2.0 * u)
+    em1_u = -math.expm1(-u)
+    b_val = (em1_u * em1_u) / m_max
+    return (d if d < 0.0 else 0.0) - 0.5 * math.log(a_val * a_val + b_val * b_val)
+
+
 def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy: int) -> dict:
     diag = -np.diag(Q0)
     mu = max(float(np.max(diag)) * 1.05, 1e-6)
@@ -1585,10 +1663,8 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
     n_steps = min(384, uncapped_steps)
 
     lmuT = math.log(max(muT, 1e-300))
-    log_pois_all = np.array(
-        [-muT if k == 0 else (-muT + k * lmuT - math.lgamma(k + 1)) for k in range(n_steps)],
-        dtype=np.float64,
-    )
+    log_pois_all = -muT + _STEPS_385[:n_steps] * lmuT - _LGAMMA_385[:n_steps]
+    log_pois_all[0] = -muT
     retained_pois_mass = float(np.sum(np.exp(np.minimum(log_pois_all, 0.0))))
     omitted_pois_mass = max(0.0, 1.0 - retained_pois_mass)
 
@@ -1610,6 +1686,8 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
         lts -= scipy_logsumexp(lts)
         pn = np.exp(lts)
         pn /= pn.sum()
+    cdf_pn = np.cumsum(pn)
+    cdf_pn[-1] = 1.0
     return {
         "T": float(T),
         "cx": int(cx),
@@ -1617,12 +1695,88 @@ def _hobolth_stone_site_cache(Q0: np.ndarray, p_ab: float, T: float, cx: int, cy
         "log_p_ab": math.log(max(p_ab, 1e-300)),
         "ns": nz,
         "pn": pn,
+        "cdf_pn": cdf_pn,
         "R": R,
         "u_vecs": u_vecs[: int(nz[-1]) + 1],
         "n_steps_cap": int(n_steps),
         "was_cap_hit": bool(uncapped_steps > 384),
         "omitted_poisson_mass": float(omitted_pois_mass),
     }
+
+
+def _hobolth_stone_pair_caches_batch(
+    Q0_v: np.ndarray,
+    p_ab_vec: np.ndarray,
+    T: float,
+    cx_v: np.ndarray,
+    cy_v: np.ndarray,
+) -> Tuple[List[Tuple[int, int, np.ndarray, np.ndarray, float, int, np.ndarray, np.ndarray]], float, int, float]:
+    """Vectorized [Lv, 61, 61] uniformization cache builder across all non-gapped sites of a tip pair."""
+    Lv = Q0_v.shape[0]
+    lv_ar = np.arange(Lv)
+    diag = -np.diagonal(Q0_v, axis1=1, axis2=2)  # [Lv, 61]
+    mu = np.maximum(np.max(diag, axis=1) * 1.05, 1e-6)  # [Lv]
+    R_v = np.maximum(np.eye(61, dtype=np.float64)[None, :, :] + Q0_v / mu[:, None, None], 0.0)
+    R_v /= R_v.sum(axis=-1, keepdims=True)
+
+    muT = mu * float(T)
+    uncapped_steps = np.maximum(16, np.ceil(muT + 12.0 * np.sqrt(muT + 1.0)).astype(np.int64) + 8)
+    n_steps_v = np.minimum(384, uncapped_steps)
+    max_steps = int(np.max(n_steps_v))
+
+    lmuT = np.log(np.maximum(muT, 1e-300))  # [Lv]
+    k_vec = _STEPS_385[:max_steps][None, :]  # [1, max_steps]
+    log_pois_mat = -muT[:, None] + k_vec * lmuT[:, None] - _LGAMMA_385[:max_steps][None, :]  # [Lv, max_steps]
+    log_pois_mat[:, 0] = -muT
+
+    u_all = np.empty((max_steps, Lv, 61), dtype=np.float64)
+    u_cur = np.zeros((Lv, 61), dtype=np.float64)
+    u_cur[lv_ar, cy_v] = 1.0
+    u_all[0] = u_cur
+    for step_n in range(1, max_steps):
+        u_cur = (R_v @ u_cur[:, :, None])[..., 0]
+        u_all[step_n] = u_cur
+
+    ua_mat = u_all[:, lv_ar, cx_v].T  # [Lv, max_steps]
+    ll_cond_pair = float(np.sum(np.log(np.maximum(p_ab_vec, 1e-300))))
+    n_trunc = int(np.sum(uncapped_steps > 384))
+    max_omit = 0.0
+
+    fast_caches: List[Tuple[int, int, np.ndarray, np.ndarray, float, int, np.ndarray, np.ndarray]] = []
+    for vi in range(Lv):
+        nst = int(n_steps_v[vi])
+        lp = log_pois_mat[vi, :nst]
+        ret_mass = float(np.sum(np.exp(np.minimum(lp, 0.0))))
+        omit = max(0.0, 1.0 - ret_mass)
+        if omit > max_omit:
+            max_omit = omit
+
+        ua = ua_mat[vi, :nst]
+        nz = np.nonzero(ua > 1e-300)[0]
+        if nz.size == 0:
+            nz = np.array([0], dtype=np.int64)
+            cdf = np.array([1.0], dtype=np.float64)
+        else:
+            lts = lp[nz] + np.log(ua[nz])
+            lts -= float(np.max(lts))
+            pn = np.exp(lts)
+            pn /= pn.sum()
+            cdf = np.cumsum(pn)
+            cdf[-1] = 1.0
+        max_nz = int(nz[-1])
+        fast_caches.append(
+            (
+                int(cx_v[vi]),
+                int(cy_v[vi]),
+                nz,
+                cdf,
+                float(cdf[0]),
+                int(nz[0]),
+                R_v[vi],
+                u_all[: max_nz + 1, vi, :],
+            )
+        )
+    return fast_caches, ll_cond_pair, n_trunc, max_omit
 
 
 def _count_true_sister_pairs(
@@ -1783,16 +1937,13 @@ def eval_hobolth_stone_sparsej(
         u_cx = evecs0_b[valid, cx_v, :]
         u_cy = evecs0_b[valid, cy_v, :]
         p_ab_vec = isq_pi[valid, cx_v] * np.sum(u_cx * exp_tlam * u_cy, axis=-1) * sq_pi[valid, cy_v]
-        caches = [
-            _hobolth_stone_site_cache(Q0_b[int(valid[vi])], float(p_ab_vec[vi]), T, int(cx_v[vi]), int(cy_v[vi]))
-            for vi in range(Lv)
-        ]
-        ll_r3_cond += sum(c["log_p_ab"] for c in caches)
-        for ca in caches:
-            if ca["was_cap_hit"]:
-                n_trunc_caches += 1
-            if ca["omitted_poisson_mass"] > max_omitted_mass:
-                max_omitted_mass = float(ca["omitted_poisson_mass"])
+        fast_caches, ll_pair_c, n_tr_pair, omit_pair = _hobolth_stone_pair_caches_batch(
+            Q0_b[valid], p_ab_vec, T, cx_v, cy_v
+        )
+        ll_r3_cond += ll_pair_c
+        n_trunc_caches += n_tr_pair
+        if omit_pair > max_omitted_mass:
+            max_omitted_mass = omit_pair
 
         phi_dw0_all = phi_cap_np(w0_v[:, None, :] - w0_v[:, :, None], m_max=m_max)
         aa_init = CODON_TO_AA_NP[cx_v]
@@ -1806,28 +1957,49 @@ def eval_hobolth_stone_sparsej(
             axis=-1,
         )
         dlam_init = float(np.sum(site_dlam_init))
+        touched_lists = [[vi] + [jj for jj, _ in nbr_v[vi]] for vi in range(Lv)]
+        touched_arrs = [np.asarray(tl, dtype=np.int64) for tl in touched_lists]
+
+        is_uncoupled = np.array([len(nbr_v[vi]) == 0 for vi in range(Lv)], dtype=bool)
+        static_dlam_uncoupled = np.zeros((Lv, 61), dtype=np.float64)
+        unc_idx = np.nonzero(is_uncoupled)[0]
+        if unc_idx.size > 0:
+            # At uncoupled sites (deg == 0), w_loc[vi] == watt_v[vi] is invariant across the entire path
+            de_unc = watt_v[unc_idx, None, :] - watt_v[unc_idx, :, None]  # [Lu, 20_cur, 20_to]
+            dphi_unc = phi_cap_np(de_unc, m_max=m_max) - phi_dw0_all[unc_idx]  # [Lu, 20_cur, 20_to]
+            dphi_cod = dphi_unc[:, CODON_TO_AA_NP, :]  # [Lu, 61_cur, 20_to]
+            static_dlam_uncoupled[unc_idx] = ao_v[unc_idx, None] * np.sum(
+                q_nsyn_aa[None, :, :] * dphi_cod, axis=-1
+            )
 
         lws = np.zeros(n_bridges, dtype=np.float64)
+        rand_scalar = rng_hs.random
+        rand_unif = rng_hs.uniform
         for m in range(n_bridges):
             jmps = []
-            for vi, ca in enumerate(caches):
-                n = int(rng_hs.choice(ca["ns"], p=ca["pn"]))
+            for vi, (cx_i, cy_i, ns_i, cdf_i, cdf0_i, ns0_i, R_i, uvecs_i) in enumerate(fast_caches):
+                u_draw = rand_scalar()
+                if u_draw < cdf0_i:
+                    n = ns0_i
+                else:
+                    n = int(ns_i[int(np.searchsorted(cdf_i, u_draw, side="right"))])
                 if n == 0:
                     continue
-                ts = np.sort(rng_hs.uniform(0.0, T, size=n))
-                c_prev = ca["cx"]
+                ts = np.sort(rand_unif(0.0, T, size=n))
+                c_prev = cx_i
                 for sm in range(1, n):
-                    wv = ca["R"][c_prev, :] * ca["u_vecs"][n - sm]
+                    wv = R_i[c_prev] * uvecs_i[n - sm]
                     ws = float(wv.sum())
                     if ws <= 0.0:
-                        wv = ca["R"][c_prev, :].copy()
+                        wv = R_i[c_prev]
                         ws = float(wv.sum())
-                    c_nxt = int(rng_hs.choice(61, p=wv / ws))
+                    cw = np.cumsum(wv)
+                    c_nxt = min(60, int(np.searchsorted(cw, rand_scalar() * float(cw[-1]), side="right")))
                     if c_nxt != c_prev:
                         jmps.append((float(ts[sm - 1]), vi, c_prev, c_nxt))
                     c_prev = c_nxt
-                if ca["cy"] != c_prev:
-                    jmps.append((float(ts[n - 1]), vi, c_prev, ca["cy"]))
+                if cy_i != c_prev:
+                    jmps.append((float(ts[n - 1]), vi, c_prev, cy_i))
             jmps.sort(key=lambda z: z[0])
 
             c_cur = cx_v.copy()
@@ -1843,29 +2015,36 @@ def eval_hobolth_stone_sparsej(
                 ao, an = int(CODON_TO_AA_NP[co]), int(CODON_TO_AA_NP[cn])
                 c_cur[si] = cn
                 if ao == an:
-                    de_si = w_loc[si] - w_loc[si, ao]
-                    new_sd = float(
-                        ao_v[si] * np.sum(q_nsyn_aa[cn] * (phi_cap_np(de_si, m_max=m_max) - phi_dw0_all[si, ao]))
-                    )
+                    if is_uncoupled[si]:
+                        new_sd = float(static_dlam_uncoupled[si, cn])
+                    else:
+                        de_si = w_loc[si] - w_loc[si, ao]
+                        new_sd = float(
+                            ao_v[si] * np.sum(q_nsyn_aa[cn] * (phi_cap_np(de_si, m_max=m_max) - phi_dw0_all[si, ao]))
+                        )
                     dlam += new_sd - float(site_dlam[si])
                     site_dlam[si] = new_sd
                 else:
                     de_j = float(w_loc[si, an] - w_loc[si, ao])
                     dw0_j = float(w0_v[si, an] - w0_v[si, ao])
-                    lw += float(log_phi_cap_np(de_j, m_max=m_max)) - float(log_phi_cap_np(dw0_j, m_max=m_max))
+                    lw += _log_phi_cap_scalar(de_j, m_max) - _log_phi_cap_scalar(dw0_j, m_max)
                     aa_cur[si] = an
-                    for jj, Jm in nbr_v[si]:
-                        w_loc[jj] += Jm[an, :] - Jm[ao, :]
-                    touched = [si] + [jj for jj, _ in nbr_v[si]]
-                    t_arr = np.asarray(touched, dtype=np.int64)
-                    aa_t = aa_cur[t_arr]
-                    du_t = w_loc[t_arr] - w_loc[t_arr, aa_t][:, None]
-                    new_sds = ao_v[t_arr] * np.sum(
-                        q_nsyn_aa[c_cur[t_arr]] * (phi_cap_np(du_t, m_max=m_max) - phi_dw0_all[t_arr, aa_t]),
-                        axis=-1,
-                    )
-                    dlam += float(np.sum(new_sds - site_dlam[t_arr]))
-                    site_dlam[t_arr] = new_sds
+                    if is_uncoupled[si]:
+                        new_sd = float(static_dlam_uncoupled[si, cn])
+                        dlam += new_sd - float(site_dlam[si])
+                        site_dlam[si] = new_sd
+                    else:
+                        for jj, Jm in nbr_v[si]:
+                            w_loc[jj] += Jm[an, :] - Jm[ao, :]
+                        t_arr = touched_arrs[si]
+                        aa_t = aa_cur[t_arr]
+                        du_t = w_loc[t_arr] - w_loc[t_arr, aa_t][:, None]
+                        new_sds = ao_v[t_arr] * np.sum(
+                            q_nsyn_aa[c_cur[t_arr]] * (phi_cap_np(du_t, m_max=m_max) - phi_dw0_all[t_arr, aa_t]),
+                            axis=-1,
+                        )
+                        dlam += float(np.sum(new_sds - site_dlam[t_arr]))
+                        site_dlam[t_arr] = new_sds
 
             if T > t_prev:
                 lw -= (T - t_prev) * dlam
@@ -2011,13 +2190,17 @@ def evaluate_alignment_ladder(
     om_r0 = math.exp(float(res_r0.x[1]))
     ll_r0 = -float(res_r0.fun)
 
-    def _f64_site_lls(w_np: np.ndarray, a_np: np.ndarray, o_np: np.ndarray, c_val: float) -> np.ndarray:
-        Qs_64 = torch.from_numpy(land["Q_syn"].astype(np.float64))
-        Qn_64 = torch.from_numpy(land["Q_nsyn"].astype(np.float64))
-        picf_64 = torch.from_numpy(land["pi_cf"].astype(np.float64))
-        c2a_cpu = torch.tensor(CODON_TO_AA_NP, dtype=torch.long)
+    Qs_64 = torch.from_numpy(land["Q_syn"].astype(np.float64))
+    Qn_64 = torch.from_numpy(land["Q_nsyn"].astype(np.float64))
+    picf_64 = torch.from_numpy(land["pi_cf"].astype(np.float64))
+    c2a_cpu = torch.tensor(CODON_TO_AA_NP, dtype=torch.long)
+    ones_64_t = torch.ones(L, dtype=torch.float64)
+
+    def _precompute_eigh_f64(w_np: np.ndarray, a_np: np.ndarray, o_np: np.ndarray):
+        from .primitives import _safe_eigh_cpu_f64
+
         with torch.no_grad():
-            lls = felsenstein_tree_lls_torch(
+            _, pi_b64, sq64, isq64, S64 = build_reversible_codon_q_and_sym_torch(
                 Qs_64,
                 Qn_64,
                 picf_64,
@@ -2025,66 +2208,118 @@ def evaluate_alignment_ladder(
                 torch.from_numpy(a_np.astype(np.float64)),
                 torch.from_numpy(o_np.astype(np.float64)),
                 c2a_cpu,
-                leaf_cpu64_t,
-                float(c_val),
-                tspec,
                 m_max=m_max,
-            )[0]
-        return lls.numpy()
+            )
+            ev64, evec64 = _safe_eigh_cpu_f64(S64)
+            ev64 = torch.clamp(ev64, max=0.0)
+            ut64 = evec64.transpose(1, 2).contiguous()
+        return ev64, evec64, ut64, pi_b64, sq64, isq64
 
-    # 2. Rung 2a: + K=4 Dispersed ESM-2 Prior (non-degenerate initial simplex initialized from Rung 0 c_r0, om_r0)
+    def _f64_site_lls(w_np: np.ndarray, a_np: np.ndarray, o_np: np.ndarray, c_val: float) -> np.ndarray:
+        eig64 = _precompute_eigh_f64(w_np, a_np, o_np)
+        return _forward_felsenstein_given_eigen(*eig64, leaf_cpu64_t, ones_64_t, float(c_val), tspec).numpy()
+
+    def _fit_c_tree_cached_eigh(w_np: np.ndarray, a_np: np.ndarray, o_np: np.ndarray, bnds: Tuple[float, float]):
+        eig64 = _precompute_eigh_f64(w_np, a_np, o_np)
+        res_c = minimize_scalar(
+            lambda lc: -float(
+                _forward_felsenstein_given_eigen(*eig64, leaf_cpu64_t, ones_64_t, math.exp(lc), tspec).sum().item()
+            ),
+            bounds=bnds,
+            method="bounded",
+            options={"xatol": 1e-3},
+        )
+        c_hat = math.exp(float(res_c.x))
+        lls_hat = _forward_felsenstein_given_eigen(*eig64, leaf_cpu64_t, ones_64_t, c_hat, tspec).numpy()
+        return res_c, c_hat, lls_hat
+
+    # 2. Rung 2a: + K=4 Dispersed ESM-2 Prior
+    # Fast forward-only float64 L-BFGS-B over (log c_tree, log beta_0, log omega_2a):
+    # avoids 904,203-element Loewner dS backward tensors when fitting 3 scalars and evaluates
+    # d/d(log c_tree) in one batched [B=3, L] pass from the already-cached eigensystem.
     ones_L = np.ones(L, dtype=np.float64)
+    bnds_c = (math.log(0.05), math.log(20.0))
     x0_r2a = np.array(
         [math.log(max(c_r0, 0.05)), math.log(max(cal["beta_0"], 0.05)), math.log(max(om_r0, 0.05))],
         dtype=np.float64,
     )
-    simp_r2a = np.vstack(
-        [
-            x0_r2a,
-            x0_r2a + [0.25, 0.0, 0.0],
-            x0_r2a + [0.0, 0.25, 0.0],
-            x0_r2a + [0.0, 0.0, 0.25],
-        ]
-    )
-    res_r2a = minimize(
-        lambda th: -float(
-            _f64_site_lls(math.exp(th[1]) * land["w_esm"], ones_L, ones_L * math.exp(th[2]), math.exp(th[0])).sum()
-        ),
-        x0=x0_r2a,
-        method="Nelder-Mead",
-        options={"initial_simplex": simp_r2a, "xatol": 1e-3, "fatol": 1e-2, "maxiter": 400},
-    )
-    r2a_status, _ = _check_opt(res_r2a, "Rung2a_Dispersed_K4_ESM2")
-    c_r2a = math.exp(float(res_r2a.x[0]))
-    beta_r2a = math.exp(float(res_r2a.x[1]))
-    om_r2a = math.exp(float(res_r2a.x[2]))
-    lls_r2a = _f64_site_lls(beta_r2a * land["w_esm"], ones_L, ones_L * om_r2a, c_r2a)
-    ll_r2a = float(lls_r2a.sum())
+    eps_fd = 1e-6
+    exp_p = math.exp(eps_fd)
+    exp_m = math.exp(-eps_fd)
 
-    # 3. Rung 3: HyphAeon-Gen Site (1 scalar tree scale c_r3)
-    bnds_c = (math.log(0.05), math.log(20.0))
-    res_r3 = minimize_scalar(
-        lambda lc: -float(_f64_site_lls(land["w_r3"], land["alpha_r3"], land["omega_r3"], math.exp(lc)).sum()),
-        bounds=bnds_c,
-        method="bounded",
-        options={"xatol": 1e-3},
+    def _r2a_3d_obj_and_grad(th3_np: np.ndarray) -> Tuple[float, np.ndarray]:
+        c_v = math.exp(float(th3_np[0]))
+        b_v = math.exp(float(th3_np[1]))
+        o_v = math.exp(float(th3_np[2]))
+        eig0 = _precompute_eigh_f64(b_v * land["w_esm"], ones_L, ones_L * o_v)
+        c_batch = torch.stack([ones_64_t, ones_64_t * exp_m, ones_64_t * exp_p], dim=0)  # [3, L]
+        lls_c = _forward_felsenstein_given_eigen(*eig0, leaf_cpu64_t, c_batch, c_v, tspec)
+        f0 = -float(lls_c[0].sum().item())
+        if not math.isfinite(f0):
+            return 1e30, np.zeros(3, dtype=np.float64)
+        fm_c = -float(lls_c[1].sum().item())
+        fp_c = -float(lls_c[2].sum().item())
+        g_c = (fp_c - fm_c) / (2.0 * eps_fd)
+
+        eig_b = _precompute_eigh_f64((b_v * exp_p) * land["w_esm"], ones_L, ones_L * o_v)
+        fp_b = -float(_forward_felsenstein_given_eigen(*eig_b, leaf_cpu64_t, ones_64_t, c_v, tspec).sum().item())
+        g_b = (fp_b - f0) / eps_fd
+
+        eig_o = _precompute_eigh_f64(b_v * land["w_esm"], ones_L, ones_L * (o_v * exp_p))
+        fp_o = -float(_forward_felsenstein_given_eigen(*eig_o, leaf_cpu64_t, ones_64_t, c_v, tspec).sum().item())
+        g_o = (fp_o - f0) / eps_fd
+        return f0, np.array([g_c, g_b, g_o], dtype=np.float64)
+
+    res_r2a_lbfgs = minimize(
+        _r2a_3d_obj_and_grad,
+        x0=x0_r2a,
+        jac=True,
+        method="L-BFGS-B",
+        bounds=[(math.log(1e-3), math.log(100.0)), (math.log(1e-4), math.log(20.0)), (math.log(1e-4), math.log(50.0))],
+        options={"ftol": 1e-9, "gtol": 1e-3, "maxiter": 60},
     )
+
+    if bool(getattr(res_r2a_lbfgs, "success", False)) and math.isfinite(float(res_r2a_lbfgs.fun)):
+        c_r2a = math.exp(float(res_r2a_lbfgs.x[0]))
+        beta_r2a = math.exp(float(res_r2a_lbfgs.x[1]))
+        om_r2a = math.exp(float(res_r2a_lbfgs.x[2]))
+        lls_r2a = _f64_site_lls(beta_r2a * land["w_esm"], ones_L, ones_L * om_r2a, c_r2a)
+        ll_r2a = float(lls_r2a.sum())
+        r2a_status = "converged"
+        r2a_nit = int(res_r2a_lbfgs.nit)
+    else:
+        simp_r2a = np.vstack(
+            [
+                x0_r2a,
+                x0_r2a + [0.25, 0.0, 0.0],
+                x0_r2a + [0.0, 0.25, 0.0],
+                x0_r2a + [0.0, 0.0, 0.25],
+            ]
+        )
+        res_r2a = minimize(
+            lambda th: -float(
+                _f64_site_lls(math.exp(th[1]) * land["w_esm"], ones_L, ones_L * math.exp(th[2]), math.exp(th[0])).sum()
+            ),
+            x0=x0_r2a,
+            method="Nelder-Mead",
+            options={"initial_simplex": simp_r2a, "xatol": 1e-3, "fatol": 1e-2, "maxiter": 400},
+        )
+        r2a_status, _ = _check_opt(res_r2a, "Rung2a_Dispersed_K4_ESM2")
+        c_r2a = math.exp(float(res_r2a.x[0]))
+        beta_r2a = math.exp(float(res_r2a.x[1]))
+        om_r2a = math.exp(float(res_r2a.x[2]))
+        lls_r2a = _f64_site_lls(beta_r2a * land["w_esm"], ones_L, ones_L * om_r2a, c_r2a)
+        ll_r2a = float(lls_r2a.sum())
+        r2a_nit = int(res_r2a.nit)
+
+    # 3. Rung 3: HyphAeon-Gen Site (1 scalar tree scale c_r3 from cached eigensystem)
+    res_r3, c_r3, lls_r3 = _fit_c_tree_cached_eigh(land["w_r3"], land["alpha_r3"], land["omega_r3"], bnds_c)
     r3_status, r3_at_bounds = _check_opt(res_r3, "Rung3_HyphAeon_Site", bounds_log=bnds_c)
-    c_r3 = math.exp(float(res_r3.x))
-    lls_r3 = _f64_site_lls(land["w_r3"], land["alpha_r3"], land["omega_r3"], c_r3)
     ll_r3 = float(lls_r3.sum())
 
-    # 4. Rung 4: Medoid-context site-independent proxy scale c_r4 + separate Hobolth-Stone pair diagnostic at c_r3
-    res_r4_c = minimize_scalar(
-        lambda lc: -float(
-            _f64_site_lls(land["w_eff_medoid"], land["alpha_r3"], land["omega_r3"], math.exp(lc)).sum()
-        ),
-        bounds=bnds_c,
-        method="bounded",
-        options={"xatol": 1e-3},
-    )
+    # 4. Rung 4: Medoid-context site-independent proxy scale c_r4 (cached eigensystem) + Hobolth-Stone pair diagnostic at c_r3
+    res_r4_c, c_r4, _ = _fit_c_tree_cached_eigh(land["w_eff_medoid"], land["alpha_r3"], land["omega_r3"], bnds_c)
     r4_proxy_status, r4_at_bounds = _check_opt(res_r4_c, "Rung4_MedoidProxy_c_tree", bounds_log=bnds_c)
-    c_r4 = math.exp(float(res_r4_c.x))
     hs_r4 = eval_hobolth_stone_sparsej(
         land,
         cod,
@@ -2172,7 +2407,7 @@ def evaluate_alignment_ladder(
             "c_tree": round(c_r2a, 5),
             "beta_0": round(beta_r2a, 5),
             "omega_2a": round(om_r2a, 5),
-            "optimizer_nit": int(res_r2a.nit),
+            "optimizer_nit": int(r2a_nit),
         },
     )
 
