@@ -83,3 +83,7 @@ hyphaeon-gen score-variants \
 - **Trained Model Checkpoints (`checkpoints/*.pt` — `LICENSE-WEIGHTS`):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use). Omitted from `sdist` and `wheel` archives so Python software distribution remains decoupled from weight redistribution; point installed wheels at a local checkout via `HYPHAEON_GEN_CHECKPOINT` / `--checkpoint` (and `HYPHAEON_GEN_EXAMPLE_DIR` / `--example-dir` for `smoke-test`).
 - **Source-Checkout Examples & Manuscript Assets (`examples/`, `paper/`):** Retained in the Git repository only (pruned from `sdist`/`wheel` via `MANIFEST.in`). Note that `examples/*/*_landscape.hyphy3.json` and `*_k4_esm2_cache.npz` contain model/checkpoint-derived parameters, and `LICENSE-WEIGHTS` includes upstream non-commercial usage language covering model weights and outputs; consult the upstream rights holder before redistributing `examples/`, `paper/`, or commercializing outputs.
 - **Commercial Licensing:** Available upon request — contact Sergei L. Kosakovsky Pond (`spond@temple.edu`).
+
+## Citation
+
+Kosakovsky Pond, S. L. & Frost, S. D. W. (2026). *Reversible Epistasis Unites Protein Language Models and Phylogenetics.* (`paper/main.pdf`).

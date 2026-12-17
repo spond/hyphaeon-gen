@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [
-  { name = "Sergei L. Kosakovsky Pond" }
+  { name = "Sergei L. Kosakovsky Pond" },
+  { name = "Simon D. W. Frost" },
 ]
 dependencies = [
   "numpy>=1.22",

@@ -22,13 +22,16 @@
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
 \title{Reversible Epistasis Unites Protein Language Models\\and Phylogenetics}
-\author{Sergei L. Kosakovsky Pond$^{1,*}$}
+\author{Sergei L.\ Kosakovsky Pond$^{1,2,*}$ and Simon D.\ W.\ Frost$^{3,4}$}
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \noindent\small$^{1}$Institute for Genomics and Evolutionary Medicine, Temple University, Philadelphia, PA, USA.\\
+$^{2}$Department of Biology, Temple University, Philadelphia, PA, USA.\\
+$^{3}$Department of Infectious Disease Epidemiology and Dynamics, London School of Hygiene \& Tropical Medicine, London, UK.\\
+$^{4}$Microsoft Health Futures, Microsoft Research, Redmond, WA, USA.\\
 $^{*}$Correspondence: \texttt{spond@temple.edu}\\[6pt]
 \noindent\textbf{Short title:} Reversible epistasis in phylogenetics\\
 \noindent\textbf{One-Sentence Summary:} Dispersed language-model priors inside a reversible, path-integral codon chain unite likelihoods, foldable simulations, and variant scoring.
@@ -284,6 +287,10 @@ For four decades, molecular evolution and protein biophysics operated under inco
 Our staged hierarchy also establishes why whole-tree likelihood gains and static co-variation fits are insufficient on their own as standards for generative models of coding evolution. Per-site rate scaling (\texttt{FEL}) improves alignment log-likelihood by more than $1{,}400$ nats over homogeneous \texttt{MG94} on both \texttt{TPK1} and \texttt{FOXP3}, yet its stationary distribution generates $0\%$-foldable random coils because slowing substitution rates never specifies which amino acids build a stable fold. Conversely, static Potts approximations discard branch waiting penalties across evolutionary time, whereas endpoint-conditioned Poisson uniformization bridges calibrate coupled $61^L$-codon potentials against exact continuous-time path densities without coupled matrix exponentials. Pairing ancestral-root tree simulations and unconditioned de novo \texttt{ESMFold} structural checks with sister-species variable-site likelihoods diagnoses both blind spots immediately and establishes a reproducible generative benchmark for phylogenetic architectures.
 
 Because \texttt{HyphAeon-Gen} predicts site profiles and sparse $3$D contact couplings in a sub-second, permutation-invariant forward pass ($1.43\times 10^6$ parameters) without privileging human references, any newly sequenced plant, microbial, viral, or non-model eukaryotic alignment immediately acquires an explicit, reversible $61^L$-codon rate generator. Researchers can evaluate statistical comparisons against site-independent baselines on the identical DNA mutation scale without retraining neural weights per gene, trace compensatory double mutants to specific four-channel contact matrices, or evolve ancestral reconstructions forward under alternative structural constraints. Architectural scope limits covering direct synonymous codon fitness, episodic regime shifts along individual branches, and insertion--deletion dynamics are formalized in Supplementary Text~S6. Instead of exporting opaque transition logits disconnected from population genetics, amortized reversible potentials turn deep protein priors into inspectable scaled selection coefficients ($2N_e s$), explicit compensatory contact tables, and structure-preserving evolutionary simulators for hypothesis testing, clinical variant interpretation, and de novo protein engineering.
+
+\subsection*{Acknowledgments}
+
+\noindent\textbf{Funding:} This work was supported in part by the US National Institutes of Health (grants R01GM151683, R01GM144468, U24AI183870, and R01HG009299 to S.L.K.P.) and the US National Science Foundation (grant DBI-2419522 to S.L.K.P.). \textbf{Data and code availability:} All benchmark alignments and variant annotations derive from public repositories (\texttt{Zoonomia TOGA}, \texttt{ClinVar}, \texttt{ProteinGym}, \texttt{AlphaMissense}, \texttt{GTDB}, \texttt{Pfam}, and published \texttt{Pinion}, \texttt{PhyloCodon}, \texttt{PEINT}, and \texttt{viral-dasm} datasets). The \texttt{HyphAeon-Gen} Python package (\texttt{PolyForm Noncommercial License 1.0.0}), pretrained Rung~3 and Rung~4 \texttt{Sparse-J} checkpoint weights (\texttt{CC-BY-NC-4.0}), \texttt{HyPhy~3} landscape export schema and regression fixtures, and all manuscript reproduction scripts are available at \url{https://github.com/spond/hyphaeon-gen}. \textbf{Author contributions:} S.L.K.P.\ conceived the study, formulated the reversible evolutionary hierarchy and path-integral framework, directed empirical evaluations, and wrote the manuscript. S.D.W.F.\ contributed to software architecture, numerical and statistical auditing, inference optimization, and manuscript revision. \textbf{Competing interests:} Source code and pretrained weights are released under non-commercial research licenses with commercial licensing available upon request; the authors declare no other competing interests. \textbf{AI disclosure:} Agentic coding and language-model tools were used under author direction to assist with software engineering, analysis and figure automation, adversarial code auditing, and manuscript editing; the authors independently verified all mathematical derivations, code, empirical results, and citations and take full responsibility for the work.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
