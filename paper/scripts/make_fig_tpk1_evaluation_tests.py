@@ -22,7 +22,7 @@ from scipy.stats import spearmanr
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "data"
 FIG_DIR = BASE / "figures"
-REPO_ROOT = BASE.parent if (BASE.parent / "src").is_dir() else (BASE.parent / "hyphaeon-gen")
+REPO_ROOT = BASE.parent if (BASE.parent / "src" / "hyphaeon_gen").is_dir() else (BASE.parent / "hyphaeon-gen")
 HYPHAEON_GEN_SRC = REPO_ROOT / "src"
 if str(BASE / "scripts") not in sys.path:
     sys.path.insert(0, str(BASE / "scripts"))

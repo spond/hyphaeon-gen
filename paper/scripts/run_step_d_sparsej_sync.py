@@ -33,7 +33,7 @@ from scipy.special import logsumexp as scipy_logsumexp
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PAPER_DIR = SCRIPTS_DIR.parent
-REPO_ROOT = PAPER_DIR.parent if (PAPER_DIR.parent / "src").is_dir() else (PAPER_DIR.parent / "hyphaeon-gen")
+REPO_ROOT = PAPER_DIR.parent if (PAPER_DIR.parent / "src" / "hyphaeon_gen").is_dir() else (PAPER_DIR.parent / "hyphaeon-gen")
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 if str(REPO_ROOT / "src") not in sys.path:

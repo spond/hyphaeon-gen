@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 PAPER_ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = PAPER_ROOT.parent if (PAPER_ROOT.parent / "src").is_dir() else (PAPER_ROOT.parent / "hyphaeon-gen")
+REPO_ROOT = PAPER_ROOT.parent if (PAPER_ROOT.parent / "src" / "hyphaeon_gen").is_dir() else (PAPER_ROOT.parent / "hyphaeon-gen")
 DATA_ROOT = PAPER_ROOT / "data"
 SCRIPTS_DIR = PAPER_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))

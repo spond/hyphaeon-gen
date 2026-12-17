@@ -21,7 +21,7 @@ from scipy.special import logsumexp
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PAPER_DIR = SCRIPTS_DIR.parent
 FIG_DIR = PAPER_DIR / "figures"
-REPO_ROOT = PAPER_DIR.parent if (PAPER_DIR.parent / "src").is_dir() else (PAPER_DIR.parent / "hyphaeon-gen")
+REPO_ROOT = PAPER_DIR.parent if (PAPER_DIR.parent / "src" / "hyphaeon_gen").is_dir() else (PAPER_DIR.parent / "hyphaeon-gen")
 REPO_SRC = REPO_ROOT / "src"
 EXAMPLES_DIR = REPO_ROOT / "examples"
 if str(SCRIPTS_DIR) not in sys.path:

@@ -61,7 +61,7 @@ plt.rcParams.update({
 })
 
 BASE_PAPER = Path(__file__).resolve().parent.parent
-REPO_ROOT = BASE_PAPER.parent if (BASE_PAPER.parent / "src").is_dir() else (BASE_PAPER.parent / "hyphaeon-gen")
+REPO_ROOT = BASE_PAPER.parent if (BASE_PAPER.parent / "src" / "hyphaeon_gen").is_dir() else (BASE_PAPER.parent / "hyphaeon-gen")
 FIG_DIR = BASE_PAPER / "figures"
 
 

@@ -27,7 +27,7 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = ROOT.parent if (ROOT.parent / "src").is_dir() else (ROOT.parent / "hyphaeon-gen")
+REPO_ROOT = ROOT.parent if (ROOT.parent / "src" / "hyphaeon_gen").is_dir() else (ROOT.parent / "hyphaeon-gen")
 DATA = ROOT / "data"
 FIGS = ROOT / "figures"
 SCRIPTS = ROOT / "scripts"

@@ -99,7 +99,13 @@
       "tree_ll_per_codon": -42.93864440094175,
       "aic": 37015.11147361179,
       "bic": 37023.328493715366,
+      "bic_sample_size": 27365,
+      "bic_sample_size_basis": "non_gap_sense_codons",
       "cherry_decomp": {
+        "selection_rule": "distance_stratified_unique_tip_pairs",
+        "direction_protocol": "single_directed_ti_to_tj",
+        "n_unique_taxon_pairs": 16,
+        "n_site_pair_obs": 6795,
         "n_pairs": 6795,
         "joint_ll_per_codon": -3.8791255845910113,
         "stationary_ll_per_codon": -2.72254137743953,
@@ -558,12 +564,19 @@
     },
     "Rung4_HyphAeon_Full": {
       "n_params": 1,
-      "tree_total_ll": -18117.68027311827,
+      "tree_likelihood_status": "unsupported",
+      "tree_likelihood_unsupported_reason": "Exact 61^L Felsenstein pruning across the coupled Sparse-J graph is intractable; Rung 3 tree_total_ll + pairwise Hobolth-Stone tip-pair delta is recorded separately as composite_diagnostic_nats and must not be ranked as a tree log-likelihood.",
+      "tree_total_ll": null,
+      "tree_ll_per_codon": null,
+      "aic": null,
+      "bic": null,
       "hobolth_stone_delta_nats": 388.87546368762725,
-      "tree_ll_per_codon": -42.03638114412591,
-      "aic": 36237.36054623654,
-      "bic": 36245.577566340115,
+      "composite_diagnostic_nats": -18117.68027311827,
       "cherry_decomp": {
+        "selection_rule": "distance_stratified_unique_tip_pairs",
+        "direction_protocol": "symmetric_avg_ti_tj_conditioned_on_source_context",
+        "n_unique_taxon_pairs": 16,
+        "n_site_pair_obs": 6795,
         "n_pairs": 6795,
         "joint_ll_per_codon": -3.4168251517866866,
         "stationary_ll_per_codon": -2.306560057299229,
@@ -605,7 +618,7 @@
     }
   },
   "domain_gains_3_over_0": {
-    "nterm_1_336_gain_per_site": 4.522817799498659,
-    "forkhead_337_421_gain_per_site": 4.73583920771421
+    "nterm_1_336_gain_per_site": 4.52281779949866,
+    "forkhead_337_421_gain_per_site": 4.7358392077142115
   }
 }
