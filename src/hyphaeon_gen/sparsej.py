@@ -16,13 +16,41 @@ with:
 """
 
 import math
-from typing import List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
 import torch.nn as nn
 
 from .primitives import CODON_TO_AA_NP
+
+_RAW_CHARGE = np.array(
+    [0.0, 0.0, -1.0, -1.0, 0.0, 0.0, 0.25, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    dtype=np.float64,
+)
+_RAW_HYDRO = np.array(
+    [1.8, 2.5, -3.5, -3.5, 2.8, -0.4, -3.2, 4.5, -3.9, 3.8, 1.9, -3.5, -1.6, -3.5, -4.5, -0.8, -0.7, 4.2, -0.9, -1.3],
+    dtype=np.float64,
+)
+_RAW_AROM = np.array(
+    [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    dtype=np.float64,
+)
+_RAW_VOL = np.array(
+    [88.6, 108.5, 111.1, 138.4, 189.9, 60.1, 153.2, 166.7, 168.6, 166.7, 162.9, 114.1, 112.7, 143.8, 173.4, 89.0, 116.1, 140.0, 227.8, 193.6],
+    dtype=np.float64,
+)
+
+
+def _zscore_20(x: np.ndarray) -> np.ndarray:
+    return ((x - float(np.mean(x))) / max(float(np.std(x)), 1e-12)).astype(np.float32)
+
+
+Z_CHARGE_20 = _zscore_20(_RAW_CHARGE)
+Z_HYDRO_20 = _zscore_20(_RAW_HYDRO)
+Z_AROM_20 = _zscore_20(_RAW_AROM)
+Z_VOL_20 = _zscore_20(_RAW_VOL)
+INV_SQRT2 = float(1.0 / math.sqrt(2.0))
 
 
 def tighten_candidate_graph(
@@ -307,7 +335,9 @@ class SparseJRung4Head(nn.Module):
         edge_dst: torch.Tensor,
         edge_feat: torch.Tensor,
         pi_site: torch.Tensor,
+        w_site: Optional[torch.Tensor] = None,
     ) -> dict:
+        _ = w_site
         alpha_e, u_fac, gate_e, fro_e, nf = self.epi_head.compute_alpha_u(
             site_feat, edge_src, edge_dst, edge_feat, pi_site=pi_site
         )
@@ -321,6 +351,293 @@ class SparseJRung4Head(nn.Module):
             "deg_active_i": deg_hard,
             "sum_fro_i": sum_fro_i,
         }
+
+
+class SparseSymmetricEpistasisHeadRank6(nn.Module):
+    """Sparse symmetric ReLU-gated Rank-6 Potts head with equilibrium-referenced physical skip basis."""
+
+    def __init__(
+        self,
+        in_dim: int = 810,
+        node_dim: int = 64,
+        edge_feat_dim: int = 6,
+        rank: int = 6,
+        init_gate_bias: float = 0.25,
+    ):
+        super().__init__()
+        if rank < 6:
+            raise ValueError(f"SparseSymmetricEpistasisHeadRank6 requires rank >= 6, got {rank}")
+        self.in_dim = int(in_dim)
+        self.node_in_dim = int(in_dim) + 42
+        self.node_dim = int(node_dim)
+        self.edge_feat_dim = int(edge_feat_dim)
+        self.rank = int(rank)
+        self.init_gate_bias = float(init_gate_bias)
+
+        self.register_buffer("z_charge", torch.from_numpy(Z_CHARGE_20), persistent=False)
+        self.register_buffer("z_hydro", torch.from_numpy(Z_HYDRO_20), persistent=False)
+        self.register_buffer("z_arom", torch.from_numpy(Z_AROM_20), persistent=False)
+        self.register_buffer("z_vol", torch.from_numpy(Z_VOL_20), persistent=False)
+
+        self.norm = nn.LayerNorm(self.in_dim)
+        self.z_proj = nn.Sequential(nn.Linear(self.node_in_dim, self.node_dim), nn.GELU())
+        self.u_proj = nn.Linear(self.node_in_dim, self.rank * 20)
+        self.phys_mix = nn.Parameter(torch.eye(self.rank, 6))
+
+        edge_in_dim = 2 * self.node_dim + 20 + 6 + self.edge_feat_dim
+        self.edge_mlp = nn.Sequential(
+            nn.Linear(edge_in_dim, 96),
+            nn.GELU(),
+            nn.Linear(96, 64),
+            nn.GELU(),
+        )
+        self.alpha_out = nn.Linear(64, self.rank)
+        self.gate_out = nn.Linear(64, 1)
+
+        nn.init.zeros_(self.alpha_out.weight)
+        nn.init.zeros_(self.alpha_out.bias)
+        nn.init.normal_(self.gate_out.weight, mean=0.0, std=0.01)
+        nn.init.constant_(self.gate_out.bias, float(init_gate_bias))
+
+    def build_physical_skip_basis(self, pi_w: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+        L = pi_w.shape[0]
+        q_bar = (pi_w * self.z_charge.unsqueeze(0)).sum(dim=-1, keepdim=True)
+        h_bar = (pi_w * self.z_hydro.unsqueeze(0)).sum(dim=-1, keepdim=True)
+        r_bar = (pi_w * self.z_arom.unsqueeze(0)).sum(dim=-1, keepdim=True)
+        v_bar = (pi_w * self.z_vol.unsqueeze(0)).sum(dim=-1, keepdim=True)
+
+        dv = self.z_vol.unsqueeze(0) - v_bar
+        v_pos = torch.relu(dv)
+        v_neg = torch.relu(-dv)
+
+        phi6 = torch.stack(
+            [
+                self.z_charge.unsqueeze(0).expand(L, -1),
+                self.z_hydro.unsqueeze(0).expand(L, -1),
+                self.z_arom.unsqueeze(0).expand(L, -1),
+                v_pos,
+                INV_SQRT2 * (v_pos + v_neg),
+                INV_SQRT2 * (v_pos - v_neg),
+            ],
+            dim=1,
+        )
+        moments = {
+            "q_bar": q_bar.squeeze(-1),
+            "h_bar": h_bar.squeeze(-1),
+            "r_bar": r_bar.squeeze(-1),
+            "v_bar": v_bar.squeeze(-1),
+        }
+        return phi6, moments
+
+    def compute_alpha_u(
+        self,
+        site_feat: torch.Tensor,
+        edge_src: torch.Tensor,
+        edge_dst: torch.Tensor,
+        edge_feat: torch.Tensor,
+        pi_site: torch.Tensor,
+        w_site: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        L = site_feat.shape[0]
+        nf = self.norm(site_feat.float())
+
+        pi_clean = pi_site.detach().float()
+        pi_clean = pi_clean / torch.clamp(pi_clean.sum(dim=-1, keepdim=True), min=1e-12)
+        purity_i = (pi_clean * pi_clean).sum(dim=-1)
+        ent_i = -(pi_clean * torch.log(torch.clamp(pi_clean, min=1e-12))).sum(dim=-1) / math.log(20.0)
+
+        if w_site is not None:
+            w_in = w_site.detach().float()
+            w_in = w_in - w_in.mean(dim=-1, keepdim=True)
+        else:
+            w_in = torch.log(torch.clamp(pi_clean, min=1e-6))
+            w_in = w_in - w_in.mean(dim=-1, keepdim=True)
+        w_scaled = torch.tanh(0.25 * w_in)
+
+        node_x = torch.cat([nf, pi_clean, w_scaled, purity_i.unsqueeze(-1), ent_i.unsqueeze(-1)], dim=-1)
+        z = self.z_proj(node_x)
+        phi6, mom = self.build_physical_skip_basis(pi_clean)
+        u_phys = torch.einsum("rc,lca->lra", self.phys_mix, phi6)
+        u_raw = self.u_proj(node_x).view(L, self.rank, 20) + u_phys
+
+        pi_w = pi_clean.unsqueeze(1)
+        u = u_raw - (u_raw * pi_w).sum(dim=-1, keepdim=True)
+
+        if edge_src.numel() == 0:
+            empty_a = nf.new_zeros((0, self.rank))
+            empty_1 = nf.new_zeros((0,))
+            return empty_a, u, empty_1, empty_1, empty_1, nf, purity_i
+
+        zi, zj = z[edge_src], z[edge_dst]
+        pi_prod = pi_clean[edge_src] * pi_clean[edge_dst]
+        phys_compat = torch.stack(
+            [
+                mom["q_bar"][edge_src] * mom["q_bar"][edge_dst],
+                mom["h_bar"][edge_src] * mom["h_bar"][edge_dst],
+                mom["r_bar"][edge_src] * mom["r_bar"][edge_dst],
+                0.5 * (mom["v_bar"][edge_src] + mom["v_bar"][edge_dst]),
+                torch.abs(mom["v_bar"][edge_src] - mom["v_bar"][edge_dst]),
+                purity_i[edge_src] * purity_i[edge_dst],
+            ],
+            dim=-1,
+        )
+        ef = torch.cat([0.5 * (zi + zj), torch.abs(zi - zj), pi_prod, phys_compat, edge_feat.float()], dim=-1)
+        h_e = self.edge_mlp(ef)
+        gate_e = torch.relu(self.gate_out(h_e).squeeze(-1))
+        alpha_raw = self.alpha_out(h_e)
+        alpha_e = alpha_raw * gate_e.unsqueeze(-1)
+
+        G_full = torch.einsum("lra,lqa->lrq", u, u)
+        raw_fro_sq = torch.einsum("er,eq,erq,erq->e", alpha_raw, alpha_raw, G_full[edge_src], G_full[edge_dst])
+        raw_fro = torch.sqrt(torch.clamp(raw_fro_sq, min=0.0) + 1e-12) - 1e-6
+        fro_e = gate_e * torch.clamp(raw_fro, min=0.0)
+
+        u_sqrt_pi = u * torch.sqrt(torch.clamp(pi_w, min=0.0))
+        G_eq = torch.einsum("lra,lqa->lrq", u_sqrt_pi, u_sqrt_pi)
+        raw_eq_sq = torch.einsum("er,eq,erq,erq->e", alpha_raw, alpha_raw, G_eq[edge_src], G_eq[edge_dst])
+        raw_eq = torch.sqrt(torch.clamp(raw_eq_sq, min=0.0) + 1e-12) - 1e-6
+        fro_eq_e = gate_e * torch.clamp(raw_eq, min=0.0)
+
+        return alpha_e, u, gate_e, fro_e, fro_eq_e, nf, purity_i
+
+
+class SiteFieldAttenuationHeadRank6(nn.Module):
+    """Equilibrium-gated per-site unary field attenuation head predicting rho_i in [0.55, 1.05]."""
+
+    def __init__(
+        self,
+        in_dim: int = 810,
+        hidden_dim: int = 32,
+        rho_min: float = 0.55,
+        rho_max: float = 1.05,
+        init_delta_rho: float = -0.10,
+    ):
+        super().__init__()
+        if not (rho_min < 1.0 < rho_max):
+            raise ValueError(f"Expected rho_min < 1.0 < rho_max, got rho_min={rho_min}, rho_max={rho_max}.")
+        self.in_dim = int(in_dim)
+        self.hidden_dim = int(hidden_dim)
+        self.rho_min = float(rho_min)
+        self.rho_max = float(rho_max)
+        self.span = float(rho_max - rho_min)
+        self.low_delta = float(rho_min - 1.0)
+
+        target_sig = float((init_delta_rho - self.low_delta) / self.span)
+        target_sig = min(max(target_sig, 0.02), 0.98)
+        self.logit_offset = math.log(target_sig / (1.0 - target_sig))
+
+        self.mlp = nn.Sequential(nn.Linear(self.in_dim + 3, self.hidden_dim), nn.GELU())
+        self.rho_out = nn.Linear(self.hidden_dim, 1)
+        nn.init.zeros_(self.rho_out.weight)
+        nn.init.zeros_(self.rho_out.bias)
+
+    def forward(
+        self,
+        norm_site_feat: torch.Tensor,
+        edge_src: torch.Tensor,
+        fro_e: torch.Tensor,
+        fro_eq_e: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        L = norm_site_feat.shape[0]
+        sum_fro = norm_site_feat.new_zeros((L,))
+        sum_fro_eq = norm_site_feat.new_zeros((L,))
+        deg_soft_eq = norm_site_feat.new_zeros((L,))
+        deg_hard = norm_site_feat.new_zeros((L,))
+
+        if edge_src.numel() > 0:
+            sum_fro.index_add_(0, edge_src, fro_e)
+            sum_fro_eq.index_add_(0, edge_src, fro_eq_e)
+            soft_eq = fro_eq_e / (fro_eq_e + 0.05)
+            deg_soft_eq.index_add_(0, edge_src, soft_eq)
+            deg_hard.index_add_(0, edge_src, (fro_e.detach() > 0.0).to(norm_site_feat.dtype))
+
+        x = torch.cat(
+            [
+                norm_site_feat,
+                (deg_soft_eq / 8.0).unsqueeze(-1),
+                (sum_fro_eq / 2.0).unsqueeze(-1),
+                (sum_fro / 4.0).unsqueeze(-1),
+            ],
+            dim=-1,
+        )
+        raw = self.rho_out(self.mlp(x)).squeeze(-1)
+        delta_rho = self.low_delta + self.span * torch.sigmoid(raw + self.logit_offset)
+        couple_gate = torch.tanh(1.5 * sum_fro_eq)
+        rho = 1.0 + couple_gate * delta_rho
+        return rho, deg_hard, sum_fro, sum_fro_eq
+
+
+class SparseJRung4Rank6Head(nn.Module):
+    """Unified Distilled Rank-6 Pure-Pairwise Sparse-J Rung 4 potential."""
+
+    def __init__(
+        self,
+        in_dim: int = 810,
+        node_dim: int = 64,
+        edge_feat_dim: int = 6,
+        rank: int = 6,
+        init_gate_bias: float = 0.25,
+        rho_hidden: int = 32,
+        rho_min: float = 0.55,
+        rho_max: float = 1.05,
+    ):
+        super().__init__()
+        self.epi_head = SparseSymmetricEpistasisHeadRank6(
+            in_dim=in_dim,
+            node_dim=node_dim,
+            edge_feat_dim=edge_feat_dim,
+            rank=rank,
+            init_gate_bias=init_gate_bias,
+        )
+        self.rho_head = SiteFieldAttenuationHeadRank6(
+            in_dim=in_dim,
+            hidden_dim=rho_hidden,
+            rho_min=rho_min,
+            rho_max=rho_max,
+        )
+
+    def forward(
+        self,
+        site_feat: torch.Tensor,
+        edge_src: torch.Tensor,
+        edge_dst: torch.Tensor,
+        edge_feat: torch.Tensor,
+        pi_site: torch.Tensor,
+        w_site: Optional[torch.Tensor] = None,
+    ) -> dict:
+        alpha_e, u_fac, gate_e, fro_e, fro_eq_e, nf, purity_i = self.epi_head.compute_alpha_u(
+            site_feat, edge_src, edge_dst, edge_feat, pi_site=pi_site, w_site=w_site
+        )
+        rho_i, deg_hard, sum_fro_i, sum_fro_eq_i = self.rho_head(nf, edge_src, fro_e, fro_eq_e)
+        return {
+            "alpha_e": alpha_e,
+            "u_fac": u_fac,
+            "gate_e": gate_e,
+            "fro_e": fro_e,
+            "fro_eq_e": fro_eq_e,
+            "purity_i": purity_i,
+            "rho_i": rho_i,
+            "deg_active_i": deg_hard,
+            "sum_fro_i": sum_fro_i,
+            "sum_fro_eq_i": sum_fro_eq_i,
+        }
+
+
+def build_sparsej_rung4_head(r4_cfg: dict) -> nn.Module:
+    """Instantiate SparseJRung4Rank6Head or legacy SparseJRung4Head from checkpoint `r4_cfg`."""
+    variant = str(r4_cfg.get("variant", ""))
+    rank = int(r4_cfg.get("rank", 4))
+    cls = SparseJRung4Rank6Head if ("rank6" in variant or rank >= 6) else SparseJRung4Head
+    return cls(
+        in_dim=int(r4_cfg["in_dim"]),
+        node_dim=int(r4_cfg.get("node_dim", 64)),
+        edge_feat_dim=int(r4_cfg.get("edge_feat_dim", 6)),
+        rank=rank,
+        init_gate_bias=float(r4_cfg.get("init_gate_bias", 0.25)),
+        rho_hidden=int(r4_cfg.get("rho_hidden", 32)),
+        rho_min=float(r4_cfg.get("rho_min", 0.55)),
+        rho_max=float(r4_cfg.get("rho_max", 1.05)),
+    )
 
 
 def run_ancestral_posterior_coupled_mh(

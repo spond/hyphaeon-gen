@@ -87,6 +87,9 @@ def main():
     tpk_d = json.loads((DATA / "tpk1/tpk1_v4_rungs0_2.json").read_text())
     fox_d = json.loads((DATA / "foxp3/foxp3_v4_rungs0_2.json").read_text())
     anc_dn = json.loads((DATA / "v4_ancestral_and_denovo_rungs0_2.json").read_text())
+    rev_ctrl = json.loads((DATA / "eval_review_round1_controls.json").read_text())
+    tpk_sis_rungs = rev_ctrl["tpk1_foxp3_matched_disjoint_sister_audit"]["tpk1"]["disjoint_sister_cherries"]["matched_models"]
+    fox_sis_rungs = rev_ctrl["tpk1_foxp3_matched_disjoint_sister_audit"]["foxp3"]["disjoint_sister_cherries"]["matched_models"]
 
     tpk_r = dict(tpk_d["rungs"])
     fox_r = dict(fox_d["rungs"])
@@ -135,9 +138,9 @@ def main():
     # =========================================================================
     draw_panel_header(
         fig, 0.015, 0.972, "A",
-        "Four-pillar progression on unseen globular TPK1 (L = 243) and disordered-regulatory FOXP3 (L = 431)",
+        "Four-pillar progression on unseen globular TPK1 (L = 243) and multi-domain regulatory FOXP3 (L = 431)",
     )
-    gs_a = gridspec.GridSpecFromSubplotSpec(1, 4, subplot_spec=outer[0], wspace=0.34)
+    gs_a = gridspec.GridSpecFromSubplotSpec(1, 4, subplot_spec=outer[0], wspace=0.38)
     xs = np.arange(len(ladder))
     xlbls = [l for l, _, _ in ladder]
 
@@ -151,23 +154,30 @@ def main():
                     out_y.append(float(val))
         return np.array(out_x), np.array(out_y)
 
-    # A1: Sister-species Var-AA conditional LogL
+    # A1: Matched disjoint sister-species Var-AA conditional LogL
     ax_a1 = fig.add_subplot(gs_a[0])
-    tx, ty = get_metric(tpk_r, lambda d: d["cherry_decomp"]["var_aa_cond_ll"])
-    fx, fy = get_metric(fox_r, lambda d: d["cherry_decomp"]["var_aa_cond_ll"])
+    sis_keys = [
+        "Rung0_MG94_MultiHit_5p",
+        "Rung1_FEL_5_plus_2L",
+        "Rung2a_K4_ESM2_6p",
+        "Rung2b_ExcessFEL_6_plus_2L",
+        "Rung3_HyphAeon_Site_1p",
+        "Rung4_SparseJ_64bridge_local_factor_diagnostic",
+    ]
+    tx = np.arange(len(sis_keys))
+    ty = np.array([float(tpk_sis_rungs[k]["var_aa_cond_ll_mean"]) for k in sis_keys])
+    fx = np.arange(len(sis_keys))
+    fy = np.array([float(fox_sis_rungs[k]["var_aa_cond_ll_mean"]) for k in sis_keys])
     ax_a1.plot(tx, ty, "-o", color=SAGE, lw=1.35, ms=4.0, markeredgecolor="white", markeredgewidth=0.5)
     ax_a1.plot(fx, fy, "-s", color=INDIGO, lw=1.35, ms=3.8, markeredgecolor="white", markeredgewidth=0.5)
-    ax_a1.text(tx[-1] + 0.15, ty[-1] + 0.14, f"TPK1\n{ty[-1]:.2f}", fontsize=5.6, fontweight="bold", color=SAGE, va="center")
-    ax_a1.text(fx[-1] + 0.15, fy[-1] - 0.25, f"FOXP3\n{fy[-1]:.2f}", fontsize=5.6, fontweight="bold", color=INDIGO, va="center")
-    if not has_r34:
-        ax_a1.axvspan(3.55, 5.35, color=SURFACE, alpha=0.95, zorder=0)
-        ax_a1.text(4.45, -4.68, "pending\nv4", fontsize=5.3, color=MUTED, ha="center", va="bottom", style="italic")
+    ax_a1.text(tx[-1] + 0.14, ty[-1] + 0.16, f"TPK1\n{ty[-1]:.2f}*", fontsize=5.4, fontweight="bold", color=SAGE, va="center")
+    ax_a1.text(fx[-1] + 0.14, fy[-1] - 0.28, f"FOXP3\n{fy[-1]:.2f}*", fontsize=5.4, fontweight="bold", color=INDIGO, va="center")
     ax_a1.set_xticks(xs)
-    ax_a1.set_xticklabels(xlbls, fontsize=5.6)
-    ax_a1.set_xlim(-0.3, 6.25 if has_r34 else 5.45)
-    ax_a1.set_ylim(-4.80, -2.52)
-    ax_a1.set_ylabel("Var-AA cherry logL (nats)", fontsize=6.2, color=SUBINK)
-    ax_a1.set_title(r"Evolutionary fit (higher $\rightarrow$)", loc="left", fontsize=6.4, fontweight="bold", color=SUBINK, pad=4)
+    ax_a1.set_xticklabels(["R0", "R1\nFEL", "R2a\nK4", "R2b\nExF", "R3\nSite", "R4*\nPair"], fontsize=5.4)
+    ax_a1.set_xlim(-0.3, 6.35)
+    ax_a1.set_ylim(-5.18, -2.85)
+    ax_a1.set_ylabel("Disjoint-sister Var-AA logL (nats)", fontsize=6.0, color=SUBINK)
+    ax_a1.set_title(r"Sister fit (higher $\rightarrow$)", loc="left", fontsize=6.3, fontweight="bold", color=SUBINK, pad=4)
     ax_a1.grid(axis="y", color=HAIR, lw=0.45)
 
     # A2: Ancestral-root 64-species simulation JSD
@@ -226,32 +236,39 @@ def main():
     if not has_r34:
         ax_a3.axvspan(3.55, 5.35, color=SURFACE, alpha=0.95, zorder=0)
         ax_a3.text(4.45, 0.05, "pending\nv4", fontsize=5.3, color=MUTED, ha="center", va="bottom", style="italic")
+    ax_a3.text(3.35, 0.20, "R0=R1; R2a=R2b\n(shared \u03c0)", fontsize=4.9, color=SUBINK, ha="center", va="bottom", style="italic")
     ax_a3.set_xticks(xs)
-    ax_a3.set_xticklabels(xlbls, fontsize=5.6)
+    ax_a3.set_xticklabels(xlbls, fontsize=5.5)
     ax_a3.set_xlim(-0.3, 6.25 if has_r34 else 5.45)
     ax_a3.set_ylim(0.0, 1.08)
-    ax_a3.set_ylabel("De novo ESMFold TM-score", fontsize=6.2, color=SUBINK)
-    ax_a3.set_title(r"Equilibrium fold (higher $\rightarrow$)", loc="left", fontsize=6.4, fontweight="bold", color=SUBINK, pad=4)
+    ax_a3.set_ylabel("De novo ESMFold TM-score", fontsize=6.1, color=SUBINK)
+    ax_a3.set_title(r"Equilibrium fold (higher $\rightarrow$)", loc="left", fontsize=6.3, fontweight="bold", color=SUBINK, pad=4)
     ax_a3.grid(axis="y", color=HAIR, lw=0.45)
 
-    # A4: Pure-Delta E variant accuracy
+    # A4: Pure-Delta E variant accuracy (separate left AUROC and right Spearman rho axes)
     ax_a4 = fig.add_subplot(gs_a[3])
+    ax_a4_r = ax_a4.twinx()
+    ax_a4_r.spines["top"].set_visible(False)
+    ax_a4_r.spines["right"].set_visible(True)
+    ax_a4_r.spines["right"].set_color(SAGE)
+    ax_a4_r.spines["right"].set_linewidth(0.55)
     fx4, fy4 = get_metric(fox_r, lambda d: d["variant_prediction"].get("clinvar_auroc", 0.5))
     tx4, ty4 = get_metric(tpk_r, lambda d: d["variant_prediction"].get("dms_spearman"))
-    ax_a4.axhline(0.50, color=MUTED, lw=0.65, ls=":")
+    ax_a4.axhline(0.50, color=INDIGO, lw=0.55, ls=":", alpha=0.55)
     ax_a4.plot(fx4, fy4, "-s", color=INDIGO, lw=1.35, ms=3.8, markeredgecolor="white", markeredgewidth=0.5)
-    ax_a4.plot(tx4, ty4, "-o", color=SAGE, lw=1.35, ms=4.0, markeredgecolor="white", markeredgewidth=0.5)
-    ax_a4.text(fx4[-1] + 0.15, fy4[-1], f"CV\n{fy4[-1]:.2f}", fontsize=5.8, fontweight="bold", color=INDIGO, va="center")
-    ax_a4.text(tx4[-1] + 0.15, ty4[-1], f"DMS\n{ty4[-1]:.2f}", fontsize=5.8, fontweight="bold", color=SAGE, va="center")
-    if not has_r34:
-        ax_a4.axvspan(3.55, 5.35, color=SURFACE, alpha=0.95, zorder=0)
-        ax_a4.text(4.45, 0.54, "pending\nv4", fontsize=5.3, color=MUTED, ha="center", va="bottom", style="italic")
+    ax_a4_r.plot(tx4, ty4, "-o", color=SAGE, lw=1.35, ms=4.0, markeredgecolor="white", markeredgewidth=0.5)
+    ax_a4.text(fx4[-1] + 0.12, fy4[-1] + 0.055, f"CV\n{fy4[-1]:.2f}", fontsize=5.3, fontweight="bold", color=INDIGO, va="center")
+    ax_a4_r.text(tx4[-1] + 0.12, ty4[-1] - 0.065, f"DMS\n{ty4[-1]:.2f}", fontsize=5.3, fontweight="bold", color=SAGE, va="center")
     ax_a4.set_xticks(xs)
-    ax_a4.set_xticklabels(xlbls, fontsize=5.6)
-    ax_a4.set_xlim(-0.3, 6.25 if has_r34 else 5.45)
-    ax_a4.set_ylim(0.15, 1.00)
-    ax_a4.set_ylabel(r"ClinVar AUC / DMS $\rho$", fontsize=6.2, color=SUBINK)
-    ax_a4.set_title(r"Pure-$\Delta E$ variants (higher $\rightarrow$)", loc="left", fontsize=6.4, fontweight="bold", color=SUBINK, pad=4)
+    ax_a4.set_xticklabels(xlbls, fontsize=5.5)
+    ax_a4.set_xlim(-0.3, 6.25)
+    ax_a4.set_ylim(0.42, 1.00)
+    ax_a4_r.set_ylim(-0.02, 0.45)
+    ax_a4.set_ylabel("FOXP3 ClinVar AUROC", fontsize=5.8, color=INDIGO)
+    ax_a4_r.set_ylabel(r"TPK1 DMS Spearman $\rho$", fontsize=5.8, color=SAGE)
+    ax_a4.tick_params(axis="y", colors=INDIGO, labelsize=5.5)
+    ax_a4_r.tick_params(axis="y", colors=SAGE, labelsize=5.5)
+    ax_a4.set_title(r"Pure-$\Delta E$ variants (higher $\rightarrow$)", loc="left", fontsize=6.3, fontweight="bold", color=SUBINK, pad=4)
     ax_a4.grid(axis="y", color=HAIR, lw=0.45)
 
     # =========================================================================
@@ -266,7 +283,7 @@ def main():
     # B1: All 24 folded de novo sequences (SeqID % vs ESMFold pLDDT)
     ax_b1 = fig.add_subplot(gs_b[0])
     groups = [
-        (dn_tpk["Rung0_and_1_Flat_CF3x4"]["samples"], PLUM, "o", False, "TPK1 flat CF3\u00d74 (R0/FEL: 20.6 \u00c5)"),
+        (dn_tpk["Rung0_and_1_Flat_CF3x4"]["samples"], PLUM, "o", False, "TPK1 flat F3\u00d74 (R0/FEL: 20.6 \u00c5)"),
         (dn_tpk["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"]["samples"], SAGE, "o", True, "TPK1 K=4 Boltzmann (R2a: 0.62 \u00c5, 100% fold)"),
         (dn_fox["Rung0_and_1_Flat_CF3x4"]["samples"], PLUM, "s", False, "FOXP3 Forkhead flat (R0/FEL: 15.9 \u00c5)"),
         (dn_fox["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"]["samples"], INDIGO, "s", True, "FOXP3 K=4 Boltzmann (R2a: 4.17 \u00c5, 83% fold)"),
@@ -330,7 +347,7 @@ def main():
     # =========================================================================
     draw_panel_header(
         fig, 0.015, 0.362, "C",
-        "FOXP3 per-site likelihood recovery separates disordered regulatory conservation (1\u2013336) from the Forkhead fold (337\u2013421)",
+        "FOXP3 per-site likelihood recovery across N-terminal regulatory motifs (1\u2013336; 24 ClinVar) and Forkhead (337\u2013421; 19 ClinVar)",
     )
     ax_c = fig.add_subplot(outer[2])
     ll0 = np.array(fox_r["Rung0_MG94_MultiHit"]["site_lls"], dtype=float)
@@ -365,7 +382,7 @@ def main():
     ax_c.scatter(cv_path, np.full(len(cv_path), -0.95), marker="|", s=34, color=TERRA, lw=1.1, label="ClinVar pathogenic (n = 22)")
     ax_c.scatter(cv_ben, np.full(len(cv_ben), -1.75), marker="|", s=34, color=SUBINK, lw=0.95, label="ClinVar benign (n = 23)")
 
-    ax_c.text(168, 13.5, "Disordered N-terminal repressor (codons 1\u2013336): ESM-2 +0.68/site vs. Rung 3 +4.52/site",
+    ax_c.text(168, 13.5, "N-terminal repressor & ZF/LZ region (codons 1\u2013336): ESM-2 +0.68/site vs. Rung 3 +4.52/site",
               ha="center", va="top", fontsize=5.9, fontweight="bold", color=OCHRE_DK)
     ax_c.text(379, 13.5, "Forkhead fold\n(337\u2013421: +4.74)",
               ha="center", va="top", fontsize=5.9, fontweight="bold", color=INDIGO)

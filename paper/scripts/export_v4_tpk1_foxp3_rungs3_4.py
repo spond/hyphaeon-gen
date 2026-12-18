@@ -28,7 +28,7 @@ from _paper_contracts import (  # noqa: E402
 )
 from hyphaeon_gen.aeon_backbone import PhyloAxialTransformer  # noqa: E402
 from hyphaeon_gen.primitives import CODON_TO_AA_NP, HyphAeonGenV4Rung3, install_numpy_pickle_shim, phi_cap_np  # noqa: E402
-from hyphaeon_gen.sparsej import SparseJRung4Head  # noqa: E402
+from hyphaeon_gen.sparsej import build_sparsej_rung4_head  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
     cherry_codon_decomposition,
@@ -211,16 +211,7 @@ def main():
     r3_model.load_state_dict(resolved_ck["state_dict"], strict=True)
     r3_model.eval()
 
-    r4_head = SparseJRung4Head(
-        in_dim=r4_cfg["in_dim"],
-        node_dim=r4_cfg.get("node_dim", 64),
-        edge_feat_dim=r4_cfg.get("edge_feat_dim", 6),
-        rank=r4_cfg.get("rank", 4),
-        init_gate_bias=r4_cfg.get("init_gate_bias", 0.25),
-        rho_hidden=r4_cfg.get("rho_hidden", 32),
-        rho_max=r4_cfg.get("rho_max", 1.05),
-        rho_min=r4_cfg.get("rho_min", 0.55),
-    ).to(dev)
+    r4_head = build_sparsej_rung4_head(r4_cfg).to(dev)
     r4_head.load_state_dict(resolved_ck["r4_state_dict"], strict=True)
     r4_head.eval()
 

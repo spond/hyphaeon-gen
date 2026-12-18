@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Figure 6 (Mechanistic Anatomy & Bridge Path-Integral Verification) from locked v4 Sparse-J:
+"""Generate Figure 6 (Mechanistic Anatomy & Bridge Path-Integral Verification) from locked v4 Rank-6 Sparse-J:
   A: FOXP3 pure centered log-fitness profiles w_i(a) under Rung 2a ESM-2 prior vs. alignment-updated Rung 3
-  B: TPK1 active Rung 4 Sparse-J contact graph (807/2,080 active edges) vs. 3D C-alpha contacts (<12 A) & Thr56 hub
-  C: Sign-flipping 3D contact coupling J_{23,51} (8.1 A) & Hobolth-Stone bridge convergence to exact 3,721x3,721 exp(tQ)
+  B: TPK1 active Rung 4 Sparse-J contact graph (670/2,080 active edges) vs. 3D C-alpha contacts (<12 A), Asp54-Arg76 & Thr56 hub
+  C: Sign-flipping 3D salt-bridge contact coupling J_{169,230} (4.5 A) & Hobolth-Stone bridge convergence to exact 3,721x3,721 exp(tQ)
 """
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -134,15 +135,15 @@ def run_locked_gene(gene: str, models: dict) -> dict:
 
 
 def compute_exact_3721_bridge_convergence(tpk: dict, T: float = 0.45):
-    """Exact 3,721x3,721 matrix exponential vs. Hobolth-Stone bridge convergence on TPK1 Ile23-Arg51."""
+    """Exact 3,721x3,721 matrix exponential vs. Hobolth-Stone bridge convergence on TPK1 Lys169-Glu230 (4.5 A)."""
     lt = tpk["land"]
     cod = tpk["enc_cod"]
     aas = tpk["enc_aa"]
-    i, j = 22, 50  # 1-based Ile23-Arg51 (8.1 A)
-    ir_taxa = [t for t in range(cod.shape[1]) if AA_ORDER[aas[i, t]] == "I" and AA_ORDER[aas[j, t]] == "R"]
-    vh_taxa = [t for t in range(cod.shape[1]) if AA_ORDER[aas[i, t]] == "V" and AA_ORDER[aas[j, t]] == "H"]
-    cx1, cx2 = int(cod[i, ir_taxa[0]]), int(cod[j, ir_taxa[0]])
-    cy1, cy2 = int(cod[i, vh_taxa[0]]), int(cod[j, vh_taxa[0]])
+    i, j = 168, 229  # 1-based Lys169-Glu230 (4.5 A direct salt-bridge charge inversion)
+    ke_taxa = [t for t in range(cod.shape[1]) if AA_ORDER[aas[i, t]] == "K" and AA_ORDER[aas[j, t]] == "E"]
+    ek_taxa = [t for t in range(cod.shape[1]) if AA_ORDER[aas[i, t]] == "E" and AA_ORDER[aas[j, t]] == "K"]
+    cx1, cx2 = int(cod[i, ke_taxa[0]]), int(cod[j, ke_taxa[0]])
+    cy1, cy2 = int(cod[i, ek_taxa[0]]), int(cod[j, ek_taxa[0]])
 
     pi_cf = lt["pi_cf"]
     Qs, Qn = lt["Q_syn"], lt["Q_nsyn"]
@@ -295,7 +296,11 @@ def compute_exact_3721_bridge_convergence(tpk: dict, T: float = 0.45):
 
 
 def main():
-    wt_pdb_p = PAPER_DIR / "data" / "esmfold_cache" / "f0559a57916fe347.pdb"
+    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
+    esm_cache_dir = PAPER_DIR / "data" / "esmfold_cache"
+    if not esm_cache_dir.is_dir():
+        esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
+    wt_pdb_p = esm_cache_dir / "f0559a57916fe347.pdb"
     preflight_require_paths(
         [
             ("v4_sparsej_checkpoint", REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"),
@@ -322,13 +327,13 @@ def main():
     # =========================================================================
     draw_panel_header(
         fig, 0.015, 0.972, "A",
-        r"Pure protein log-fitness profiles $w_i(a)$: single-sequence ESM-2 prior vs. alignment-updated Rung 3",
+        r"Pure protein log-fitness profiles $w_i(a)$: K=4 ESM-2 prior vs. alignment-updated Rung 3",
     )
     gs_a = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.28)
     showcase = [
-        (331, "F", "V", "Pathogenic", "FOXP3 F331V (disordered pathogenic)", TERRA),
+        (331, "F", "V", "Pathogenic", "FOXP3 F331V (N-term pathogenic)", TERRA),
         (367, "F", "L", "Pathogenic", "FOXP3 F367L (Forkhead pathogenic)", TERRA),
-        (299, "R", "Q", "Benign", "FOXP3 R299Q (disordered benign)", PLUM),
+        (299, "R", "Q", "Benign", "FOXP3 R299Q (N-term benign)", PLUM),
     ]
 
     for idx_s, (p1, wt_ch, mut_ch, clin_lbl, sub_title, mut_col) in enumerate(showcase):
@@ -399,15 +404,15 @@ def main():
             ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.48), frameon=False, fontsize=5.2, handletextpad=0.2)
 
     # =========================================================================
-    # BOTTOM ROW: B (TPK1 Sparse-J 3D Contact Graph), C1 (J_{23,51}), C2 (Path Integral vs PL)
+    # BOTTOM ROW: B (TPK1 Sparse-J 3D Contact Graph), C1 (J_{169,230}), C2 (Path Integral vs exact exp(tQ))
     # =========================================================================
     draw_panel_header(
         fig, 0.015, 0.488, "B",
-        "TPK1 active Rung 4 contacts (807/2,080)",
+        f"TPK1 active Rung 4 contacts ({sum(1 for (a,b), J in tpk['land']['pair_map'].items() if a < b and float(np.linalg.norm(J)) > 1e-8)}/2,080)",
     )
     draw_panel_header(
         fig, 0.365, 0.488, "C",
-        "Sign-flipping 3D contact $J_{23,51}$ (8.1 \u00c5) and exact 3,721\u00d73,721 bridge convergence",
+        "Charge-inverting 3D contact $J_{169,230}$ (4.5 \u00c5) and exact 3,721\u00d73,721 bridge convergence",
     )
     gs_bot = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[1], width_ratios=[1.05, 0.88, 1.10], wspace=0.36)
 
@@ -423,7 +428,7 @@ def main():
 
     act_x, act_y, act_f = [], [], []
     t56_partners = []
-    J23_51 = None
+    J169_230 = None
     for (a, b), J in tpk["land"]["pair_map"].items():
         if a >= b:
             continue
@@ -435,8 +440,8 @@ def main():
         if pa == 56 or pb == 56:
             oth = pb if pa == 56 else pa
             t56_partners.append((fn, oth, float(dist3d[pa - 1, pb - 1])))
-        if {pa, pb} == {23, 51}:
-            J23_51 = J.copy() if pa == 23 else J.T.copy()
+        if {pa, pb} == {169, 230}:
+            J169_230 = J.copy() if pa == 169 else J.T.copy()
 
     ax_b.scatter(act_x, act_y, s=4.8, color=INDIGO, alpha=0.78, lw=0, zorder=3, label=f"Active R4 ({len(act_f)})")
     ax_b.plot([1, L_tpk], [1, L_tpk], color=HAIR, lw=0.7, zorder=2)
@@ -445,12 +450,23 @@ def main():
         col_pt = SAGE if dang < 12.0 else TERRA
         ax_b.scatter([lx], [ly], color=col_pt, s=20, edgecolor="white", lw=0.5, zorder=5)
         ax_b.plot([56, lx], [56, ly], color=col_pt, lw=0.65, ls=":", zorder=4)
-    d23_51 = float(dist3d[22, 50])
-    ax_b.scatter([51], [23], color=OCHRE, marker="*", s=65, edgecolor=INK, lw=0.5, zorder=6)
+    # Mark conserved #1 salt bridge Asp54-Arg76 (upper triangle: x=76, y=54) and variable charge-inversion Lys169-Glu230 (x=230, y=169)
+    ax_b.scatter([76], [54], color=TERRA, marker="D", s=26, edgecolor="white", lw=0.5, zorder=6)
     ax_b.annotate(
-        f"Ile23\u2013Arg51\n({d23_51:.1f} \u00c5)",
-        xy=(49, 25), xytext=(8, 125),
-        fontsize=5.3, fontweight="bold", color=OCHRE_DK, ha="left", va="center",
+        "Asp54\u2013Arg76\n(conserved #1)",
+        xy=(79, 52), xytext=(126, 26),
+        fontsize=4.8, fontweight="bold", color=TERRA, ha="left", va="center",
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88),
+        arrowprops=dict(arrowstyle="->", color=TERRA, lw=0.70, shrinkA=1, shrinkB=2),
+        zorder=7,
+    )
+    d169_230 = float(dist3d[168, 229])
+    ax_b.scatter([230], [169], color=OCHRE, marker="*", s=65, edgecolor=INK, lw=0.5, zorder=6)
+    ax_b.annotate(
+        f"Lys169\u2013Glu230\n({d169_230:.1f} \u00c5)",
+        xy=(223, 169), xytext=(10, 165),
+        fontsize=5.1, fontweight="bold", color=OCHRE_DK, ha="left", va="center",
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88),
         arrowprops=dict(arrowstyle="->", color=OCHRE_DK, lw=0.75, shrinkA=1, shrinkB=2),
         zorder=7,
     )
@@ -461,31 +477,31 @@ def main():
     ax_b.set_ylabel("TPK1 codon", fontsize=6.2, color=SUBINK)
     ax_b.legend(loc="lower left", bbox_to_anchor=(-0.03, 1.01), frameon=False, fontsize=5.1, ncol=2, columnspacing=0.7, handletextpad=0.2)
 
-    # C1: J_{23,51} Sign-Flipping 3D Contact Heatmap (8.1 A)
+    # C1: J_{169,230} Sign-Flipping 3D Salt-Bridge Contact Heatmap (4.5 A)
     ax_c1 = fig.add_subplot(gs_bot[1])
-    idx23 = int(np.where(tpk["pos1"] == 23)[0][0])
-    idx51 = int(np.where(tpk["pos1"] == 51)[0][0])
-    obs23 = sorted(set(int(x) for x in tpk["enc_aa"][idx23] if x < 20))
-    obs51 = sorted(set(int(x) for x in tpk["enc_aa"][idx51] if x < 20))
-    J_sub = J23_51[np.ix_(obs23, obs51)]
+    idx169 = int(np.where(tpk["pos1"] == 169)[0][0])
+    idx230 = int(np.where(tpk["pos1"] == 230)[0][0])
+    obs169 = sorted(set(int(x) for x in tpk["enc_aa"][idx169] if x < 20))
+    obs230 = sorted(set(int(x) for x in tpk["enc_aa"][idx230] if x < 20))
+    J_sub = J169_230[np.ix_(obs169, obs230)]
     cmap_div = LinearSegmentedColormap.from_list("div_tpk", [TERRA, "#FFFFFF", INDIGO])
     vlim = max(abs(float(J_sub.min())), abs(float(J_sub.max())), 0.16)
     ax_c1.imshow(J_sub, cmap=cmap_div, vmin=-vlim, vmax=vlim, aspect="auto")
-    for r_i in range(len(obs23)):
-        for c_i in range(len(obs51)):
+    for r_i in range(len(obs169)):
+        for c_i in range(len(obs230)):
             val = float(J_sub[r_i, c_i])
             tcol = "white" if abs(val) > 0.56 * vlim else INK
             ax_c1.text(c_i, r_i, f"{val:+.2f}", ha="center", va="center", fontsize=5.5, fontweight="bold", color=tcol)
-    wt23_aa = AA_ORDER[int(tpk["enc_aa"][idx23, 0])]
-    wt51_aa = AA_ORDER[int(tpk["enc_aa"][idx51, 0])]
-    ax_c1.set_xticks(np.arange(len(obs51)))
-    ax_c1.set_xticklabels([f"{AA_ORDER[a]}" + ("*" if AA_ORDER[a] == wt51_aa else "") for a in obs51], fontsize=5.8)
-    ax_c1.set_yticks(np.arange(len(obs23)))
-    ax_c1.set_yticklabels([f"{AA_ORDER[a]}23" + ("*" if AA_ORDER[a] == wt23_aa else "") for a in obs23], fontsize=5.8)
-    ax_c1.set_xlabel("Site 51 residue (* = human WT)", fontsize=6.0, color=SUBINK)
-    ax_c1.set_title(r"$J_{23,51}(a,b)$ (nats)", loc="left", fontsize=6.4, fontweight="bold", color=SUBINK, pad=4)
+    wt169_aa = AA_ORDER[int(tpk["enc_aa"][idx169, 0])]
+    wt230_aa = AA_ORDER[int(tpk["enc_aa"][idx230, 0])]
+    ax_c1.set_xticks(np.arange(len(obs230)))
+    ax_c1.set_xticklabels([f"{AA_ORDER[a]}" + ("*" if AA_ORDER[a] == wt230_aa else "") for a in obs230], fontsize=5.8)
+    ax_c1.set_yticks(np.arange(len(obs169)))
+    ax_c1.set_yticklabels([f"{AA_ORDER[a]}169" + ("*" if AA_ORDER[a] == wt169_aa else "") for a in obs169], fontsize=5.6)
+    ax_c1.set_xlabel("Site 230 residue (* = human WT)", fontsize=6.0, color=SUBINK)
+    ax_c1.set_title(r"$J_{169,230}(a,b)$ (nats)", loc="left", fontsize=6.4, fontweight="bold", color=SUBINK, pad=4)
 
-    # C2: Hobolth-Stone Uniformization Bridge Convergence to Exact 3,721 x 3,721 exp(t Q_{23,51})
+    # C2: Hobolth-Stone Uniformization Bridge Convergence to Exact 3,721 x 3,721 exp(t Q_{169,230})
     ax_c2 = fig.add_subplot(gs_bot[2])
     mg = conv["m_grid"]
     ax_c2.axhline(conv["true_delta_mnat"], color=TERRA, ls="--", lw=1.15, zorder=2,
@@ -495,30 +511,34 @@ def main():
     ax_c2.plot(mg, conv["means"], "-o", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.5,
                zorder=4, label="Hobolth–Stone bridge mean (Eq. 3)")
 
-    # Mark M = 8 (training) and M = 64 (test scoring)
-    for m_mark, txt_m, y_off in [(8, "M=8\n(train)", -28.0), (64, "M=64\n(test)", -28.0)]:
+    # Mark M = 4 (train), M = 8 (val), and M = 64 (eval)
+    for m_mark, txt_m, y_off, va_m in [
+        (4, "M=4\n(train)", -34.0, "top"),
+        (8, "M=8\n(val)", +24.0, "bottom"),
+        (64, "M=64\n(eval)", +24.0, "bottom"),
+    ]:
         idx_m = int(np.where(mg == m_mark)[0][0])
         ym = float(conv["means"][idx_m])
         ax_c2.scatter([m_mark], [ym], s=28, facecolor="none", edgecolor=SAGE, lw=1.1, zorder=5)
         ax_c2.annotate(txt_m, xy=(m_mark, ym), xytext=(m_mark, ym + y_off),
-                       fontsize=5.0, fontweight="bold", color=SAGE, ha="center", va="top",
+                       fontsize=4.8, fontweight="bold", color=SAGE, ha="center", va=va_m,
                        arrowprops=dict(arrowstyle="->", color=SAGE, lw=0.7, shrinkA=1, shrinkB=3))
 
     ax_c2.text(
-        0.98, 0.04,
-        f"(I23,R51)\u2192(V23,H51): ESS {conv['ess_pct']:.1f}%, err {conv['full_err']:.4f} nats",
-        transform=ax_c2.transAxes, fontsize=4.85, color=SUBINK, ha="right",
+        0.98, 0.035,
+        f"(K169,E230)\u2192(E169,K230), 4,096 pool: ESS {conv['ess_pct']:.1f}%, err {conv['full_err']:.1e} nats",
+        transform=ax_c2.transAxes, fontsize=4.35, color=SUBINK, ha="right",
     )
     ax_c2.set_xscale("log", base=2)
-    ax_c2.set_xticks([2, 8, 32, 128, 1024])
-    ax_c2.set_xticklabels(["2", "8", "32", "128", "1024"], fontsize=5.6)
+    ax_c2.set_xticks([2, 4, 8, 32, 64, 256, 1024])
+    ax_c2.set_xticklabels(["2", "4", "8", "32", "64", "256", "1024"], fontsize=5.3)
     ax_c2.set_xlim(1.6, 1350)
-    ax_c2.set_ylim(-8, conv["true_delta_mnat"] + 38.0)
+    ax_c2.set_ylim(-14, conv["true_delta_mnat"] + 46.0)
     ax_c2.set_xlabel(r"Sampled uniformization bridges $M$", fontsize=6.0, color=SUBINK)
     ax_c2.set_ylabel(r"Coupled gain $\Delta\log P \times 10^3$ (mnats)", fontsize=5.9, color=SUBINK)
     ax_c2.set_title("Bridge match to coupled matrix exp.", loc="left", fontsize=6.3, fontweight="bold", color=SUBINK, pad=4)
     ax_c2.grid(axis="y", color=HAIR, lw=0.45)
-    ax_c2.legend(loc="upper right", bbox_to_anchor=(1.0, 1.01), frameon=False, fontsize=4.95, handletextpad=0.3)
+    ax_c2.legend(loc="center right", bbox_to_anchor=(1.0, 0.43), frameon=False, fontsize=4.85, handletextpad=0.3)
 
     fig.savefig(FIG_DIR / "fig_mechanistic_anatomy.pdf", bbox_inches="tight", dpi=300)
     fig.savefig(FIG_DIR / "fig_mechanistic_anatomy.png", bbox_inches="tight", dpi=320)

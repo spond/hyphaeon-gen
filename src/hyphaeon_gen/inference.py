@@ -51,6 +51,8 @@ from .primitives import (
 )
 from .sparsej import (
     SparseJRung4Head,
+    SparseJRung4Rank6Head,
+    build_sparsej_rung4_head,
     run_ancestral_posterior_coupled_mh,
     run_stationary_coupled_mh_sparsej,
     tighten_candidate_graph,
@@ -210,16 +212,7 @@ def load_hyphaeon_gen(
     r3_model.load_state_dict({k: v.to(dev) for k, v in r3_sd.items()}, strict=True)
     r3_model.eval()
 
-    r4_head = SparseJRung4Head(
-        in_dim=r4_cfg["in_dim"],
-        node_dim=r4_cfg.get("node_dim", 64),
-        edge_feat_dim=r4_cfg.get("edge_feat_dim", 6),
-        rank=r4_cfg.get("rank", 4),
-        init_gate_bias=r4_cfg.get("init_gate_bias", 0.25),
-        rho_hidden=r4_cfg.get("rho_hidden", 32),
-        rho_min=r4_cfg.get("rho_min", 0.55),
-        rho_max=r4_cfg.get("rho_max", 1.05),
-    ).to(dev)
+    r4_head = build_sparsej_rung4_head(r4_cfg).to(dev)
     r4_head.load_state_dict({k: v.to(dev) for k, v in ck["r4_state_dict"].items()}, strict=True)
     r4_head.eval()
 
@@ -1074,7 +1067,7 @@ def infer_sparsej_landscape(
     dst_t = torch.from_numpy(ed_p.astype(np.int64)).to(dev)
     ef_t = torch.from_numpy(ef_p.astype(np.float32)).to(dev)
 
-    hout = r4_head(enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t)
+    hout = r4_head(enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t, w_site=enc["w_site"])
     alpha_e = hout["alpha_e"].cpu().numpy().astype(np.float64)
     u_fac = hout["u_fac"].cpu().numpy().astype(np.float64)
     rho_i = hout["rho_i"].cpu().numpy().astype(np.float64)
@@ -3275,10 +3268,11 @@ def _write_landscape_files_to_dir(
         if act_pairs
         else np.zeros((0, 20, 20), dtype=np.float32)
     )
+    rank_dim = int(land["u_fac"].shape[1]) if "u_fac" in land else 4
     alpha_sym_arr = (
         np.stack([land["alpha_sym_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float64)
         if (act_pairs and "alpha_sym_map" in land)
-        else np.zeros((len(act_pairs), 4), dtype=np.float64)
+        else np.zeros((len(act_pairs), rank_dim), dtype=np.float64)
     )
     edge_meta_arr = (
         np.stack([land["edge_meta_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float32)
@@ -3694,7 +3688,7 @@ def load_saved_landscape(landscape_npz_path: str) -> Tuple[dict, dict, float, fl
                 land[opt_arr] = z[opt_arr].astype(np.float64)
         if "calib_json" in files:
             land["calib"] = json.loads(str(z["calib_json"].item()))
-        if "alpha_sym_arr" in files and z["alpha_sym_arr"].shape == (E_act, 4):
+        if "alpha_sym_arr" in files and z["alpha_sym_arr"].ndim == 2 and z["alpha_sym_arr"].shape[0] == E_act:
             asym_arr = z["alpha_sym_arr"].astype(np.float64)
             land["alpha_sym_map"] = {(int(j_src[e]), int(j_dst[e])): asym_arr[e] for e in range(E_act)}
         if "edge_meta_arr" in files and z["edge_meta_arr"].shape == (E_act, 6):

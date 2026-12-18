@@ -189,13 +189,16 @@ def main():
     sha_flat_pre = dn_targets_preview["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
     sha_k4_pre = dn_targets_preview["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
     ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
+    esm_cache_dir = DATA / "esmfold_cache"
+    if not esm_cache_dir.is_dir():
+        esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
     t4_p = ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json"
     preflight_require_paths(
         [
             ("v4_sparsej_checkpoint", REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"),
-            ("tpk1_wt_esmfold_pdb", DATA / "esmfold_cache" / f"{seq_sha16(wt_seq_tpk1)}.pdb"),
-            ("tpk1_denovo_flat_pdb", DATA / "esmfold_cache" / f"{sha_flat_pre}.pdb"),
-            ("tpk1_denovo_k4_pdb", DATA / "esmfold_cache" / f"{sha_k4_pre}.pdb"),
+            ("tpk1_wt_esmfold_pdb", esm_cache_dir / f"{seq_sha16(wt_seq_tpk1)}.pdb"),
+            ("tpk1_denovo_flat_pdb", esm_cache_dir / f"{sha_flat_pre}.pdb"),
+            ("tpk1_denovo_k4_pdb", esm_cache_dir / f"{sha_k4_pre}.pdb"),
             ("test4_rung4_second_order_json", t4_p),
         ],
         script_name="make_fig0_conceptual_framework.py",
@@ -316,7 +319,7 @@ def main():
     wt_seq_tpk1 = "".join(
         AA_ORDER[int(c)] for c in np.load(DATA / "tpk1" / "tpk1_bundle.npz")["enc_aas"][:, 0] if int(c) < 20
     )
-    wt_pdb = DATA / "esmfold_cache" / f"{seq_sha16(wt_seq_tpk1)}.pdb"
+    wt_pdb = esm_cache_dir / f"{seq_sha16(wt_seq_tpk1)}.pdb"
     ca_wt = parse_pdb_ca(wt_pdb.read_text())[0]
     hub_pairs = [(26, 129), (33, 56), (47, 75), (124, 155), (160, 240), (183, 239)]
     for a_p, b_p in hub_pairs:
@@ -362,8 +365,8 @@ def main():
     dn_targets = json.loads((DATA / "v4_denovo_fold_targets.json").read_text())["denovo_records"]["tpk1"]
     sha_flat = dn_targets["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
     sha_k4 = dn_targets["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
-    ca_flat = parse_pdb_ca((DATA / "esmfold_cache" / f"{sha_flat}.pdb").read_text())[0]
-    ca_k4 = parse_pdb_ca((DATA / "esmfold_cache" / f"{sha_k4}.pdb").read_text())[0]
+    ca_flat = parse_pdb_ca((esm_cache_dir / f"{sha_flat}.pdb").read_text())[0]
+    ca_k4 = parse_pdb_ca((esm_cache_dir / f"{sha_k4}.pdb").read_text())[0]
 
     wt_c = ca_wt - ca_wt.mean(axis=0, keepdims=True)
     _, _, vt = np.linalg.svd(wt_c, full_matrices=False)

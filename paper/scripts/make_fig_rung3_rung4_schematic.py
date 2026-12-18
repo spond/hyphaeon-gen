@@ -6,12 +6,12 @@ Follows the graphic-first editorial specification (zero text-wall flowchart boxe
              2. Axial codon pooling & Empirical-Bayes depth gate -> 3. Differentiable 61x61 Felsenstein loss)
              connected by stage arrows and a dashed gradient feedback arc.
   - Panel B: Rung 4 (HyphAeon-Pair / Sparse-J) — 3 visual workflow cards (1. Sparse 3-source contact graph E &
-             ReLU pruning -> 2. Rank-4 pi_i-centered bilinear head & rho_i tempering -> 3. Hobolth-Stone Poisson
-             uniformization bridges & continuous-time waiting survival integral).
-  - Panel C: Authentic Empirical Anchor — Emergent biophysical chemistry learned by Rung 4 across 100 unseen
-             (<30%-ID) mammalian test proteins (loaded strictly from paper/data/rung4_learned_chemistry.json):
-             channel energy & mode-sign specialization, learned amino-acid basis axes (Channel 3 packing vs.
-             Channel 4 electrostatic charge/volume opposition), and sister-cherry co-substitution work W_cherry.
+             ReLU pruning -> 2. Unified rank-6 pi_i-centered bilinear head & gated rho_i tempering -> 3. Hobolth-Stone
+             Poisson uniformization bridges & continuous-time waiting survival integral).
+  - Panel C: Authentic Empirical Anchor — Emergent biophysical chemistry learned by Unified Rank-6 Rung 4 across 100
+             unseen (<30%-ID) mammalian test proteins (loaded strictly from paper/data/rung4_learned_chemistry.json):
+             6-channel energy & co-substitution work specialization, learned amino-acid contrast eigenvectors (Mode 6
+             hydrophobic switch vs. Mode 5 electrostatic/steric opposition), and sister-cherry work W_cherry.
 """
 
 from __future__ import annotations
@@ -175,7 +175,7 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     ax.text(
         0.004,
         0.965,
-        "A   Rung 3 (HyphAeon-Site): leave-clade-out axial pooling and differentiable Felsenstein calibration",
+        "A   Rung 3 (HyphAeon-Site): leave-clade-out cross-species row attention (W=1) and Felsenstein calibration",
         fontsize=10.2,
         fontweight="bold",
         color=INK,
@@ -188,7 +188,7 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     ax.text(
         0.650,
         0.906,
-        r"$\nabla \log P(\mathbf{Y}_{\mathrm{out}})$ backpropagates through $e^{t Q_i}$ ($1.28\mathrm{M}$ params)",
+        r"$\nabla \log P(\mathbf{Y}_{\mathrm{out}} \mid \mathbf{Y}_{\mathrm{in}}, \mathcal{T})$ backpropagates through $e^{t Q_i}$ ($1.16\mathrm{M}$ trained params)",
         fontsize=7.6,
         fontweight="bold",
         color=TERRA,
@@ -286,7 +286,7 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     # Bottom pill: K=4 dispersed ESM-2 prior stripped of codon degeneracy
     add_card(ax, c1_x + 0.014, 0.145, c1_w - 0.028, 0.170, fc=OCHRE_BG, ec=OCHRE_LT, lw=0.80, pad=0.005, zorder=2)
     ax.scatter([c1_x + 0.032 + k * 0.015 for k in range(4)], [0.268] * 4, s=24, facecolor=OCHRE, edgecolor=INK, lw=0.55, zorder=4)
-    ax.text(c1_x + 0.098, 0.268, "Dispersed non-human priors", fontsize=7.5, fontweight="bold", color=OCHRE_DK, va="center")
+    ax.text(c1_x + 0.098, 0.268, "Dispersed K = 4 ESM-2 priors", fontsize=7.5, fontweight="bold", color=OCHRE_DK, va="center")
     ax.text(
         c1_x + c1_w / 2,
         0.192,
@@ -321,25 +321,24 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     )
 
     # =========================================================================
-    # CARD 2: 2. Axial codon pooling & Empirical-Bayes depth shrinkage
+    # CARD 2: 2. 6-layer cross-species row attention (W=1) & Empirical-Bayes depth shrinkage
     # =========================================================================
-    ax.text(c2_x + 0.016, 0.800, "2. Axial pooling & depth-shrunk site field", fontsize=8.8, fontweight="bold", color=INK)
+    ax.text(c2_x + 0.016, 0.800, "2. Row attention (W=1) & depth-shrunk site field", fontsize=8.8, fontweight="bold", color=INK)
 
-    # Left sub-frame: Axial row x col cross-hair -> tree-weighted (mu_i, s_i)
+    # Left sub-frame: Single-column [L, N, 1] cross-species row attention -> tree-weighted (mu_i, s_i)
     add_card(ax, c2_x + 0.014, 0.450, 0.142, 0.320, fc="white", ec=INNER_BD, lw=0.80, pad=0.004, zorder=2)
-    ax.text(c2_x + 0.085, 0.730, "Axial transformer", fontsize=7.5, fontweight="bold", color=INDIGO, ha="center")
-    # 5x4 mini lattice with highlighted row & column cross-hair
+    ax.text(c2_x + 0.085, 0.730, "6-layer row attn (W=1)", fontsize=7.2, fontweight="bold", color=INDIGO, ha="center")
+    # 5x4 mini lattice highlighting single codon column across species rows (W=1, no across-position attention)
     lx0, ly0, dx, dy = c2_x + 0.030, 0.560, 0.021, 0.031
     for rr in range(4):
         for cc in range(5):
-            hi_rc = (rr == 1) or (cc == 2)
-            fc_c = INDIGO if (rr == 1 and cc == 2) else (INDIGO_BG if hi_rc else "#F1F5F9")
-            ec_c = INDIGO if hi_rc else HAIR
+            hi_col = cc == 2
+            fc_c = INDIGO if (rr == 1 and cc == 2) else (INDIGO_BG if hi_col else "#F1F5F9")
+            ec_c = INDIGO if hi_col else HAIR
             ax.add_patch(Rectangle((lx0 + cc * dx, ly0 + rr * dy), 0.017, 0.023, facecolor=fc_c, edgecolor=ec_c, lw=0.55, zorder=3))
-    add_arrow(ax, (lx0 - 0.002, ly0 + 1.5 * dy), (lx0 + 5 * dx, ly0 + 1.5 * dy), color=INDIGO, lw=0.95, head_len=3.6, head_w=2.4)
-    add_arrow(ax, (lx0 + 2.4 * dx, ly0 - 0.004), (lx0 + 2.4 * dx, ly0 + 4 * dy + 0.004), color=SAGE, lw=0.95, head_len=3.6, head_w=2.4)
-    ax.text(c2_x + 0.085, 0.520, r"Tree weights $v_{i,n}$", fontsize=7.1, fontweight="bold", color=SAGE, ha="center")
-    ax.text(c2_x + 0.085, 0.478, r"$(\mu_i, s_i) \to 810\text{-D}$", fontsize=7.0, color=SUBINK, ha="center")
+    add_arrow(ax, (lx0 + 2.4 * dx, ly0 - 0.004), (lx0 + 2.4 * dx, ly0 + 4 * dy + 0.004), color=SAGE, lw=1.05, head_len=3.6, head_w=2.4)
+    ax.text(c2_x + 0.085, 0.520, r"$384\text{-D}$ + tree $v_{i,n}$", fontsize=6.9, fontweight="bold", color=SAGE, ha="center")
+    ax.text(c2_x + 0.085, 0.478, r"$(\mu_i, s_i) {+} \text{ESM-2} \to 810\text{-D}$", fontsize=6.5, color=SUBINK, ha="center")
 
     # Right sub-frame: Plotted EB gate eta_i(T_i) = T/(T + 0.838)
     add_card(ax, c2_x + 0.166, 0.450, 0.148, 0.320, fc="white", ec=INNER_BD, lw=0.80, pad=0.004, zorder=2)
@@ -421,7 +420,7 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
 
     # Right sub-frame: Upward Felsenstein pruning tree over T_out
     add_card(ax, c3_x + 0.154, 0.435, 0.140, 0.335, fc="white", ec=TERRA_LT, lw=0.85, pad=0.004, zorder=2)
-    ax.text(c3_x + 0.224, 0.728, r"Prune $\mathcal{T}_{\mathrm{out}}$", fontsize=7.5, fontweight="bold", color=TERRA, ha="center")
+    ax.text(c3_x + 0.224, 0.728, r"Prune $\mathcal{T}\;(\mathbf{Y}_{\mathrm{out}}\mid\mathbf{Y}_{\mathrm{in}})$", fontsize=7.1, fontweight="bold", color=TERRA, ha="center")
     rx, ry = c3_x + 0.224, 0.676
     n1x, n1y = c3_x + 0.194, 0.592
     n2x, n2y = c3_x + 0.256, 0.592
@@ -442,8 +441,8 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     ax.text(
         c3_x + c3_w / 2,
         0.352,
-        r"$\mathcal{L}_{\mathrm{R3}} = -\sum_{i=1}^{L} \log P(\mathbf{Y}_{\mathrm{out}, i} \mid \mathcal{T}_{\mathrm{out}}, Q_i)$",
-        fontsize=7.7,
+        r"$\mathcal{L}_{\mathrm{R3}} = -\sum_{i=1}^{L} \log P(\mathbf{Y}_{\mathrm{out}, i} \mid \mathbf{Y}_{\mathrm{in}, i}, \mathcal{T}, Q_i)$",
+        fontsize=7.3,
         fontweight="bold",
         color=INK,
         ha="center",
@@ -468,7 +467,7 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
     ax.text(
         0.004,
         0.965,
-        "B   Rung 4 (HyphAeon-Pair): sparse 3D contact graph, rank-4 couplings, and Poisson uniformization bridges",
+        "B   Rung 4 (HyphAeon-Pair): sparse 3D contact graph, unified rank-6 couplings, and Poisson uniformization bridges",
         fontsize=10.2,
         fontweight="bold",
         color=INK,
@@ -481,8 +480,8 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
     ax.text(
         0.650,
         0.906,
-        r"$\nabla \mathcal{L}_{\mathrm{IWAE}}$ calibrates sparse rank-4 $J_{ij}$ & site tempering $\rho_i$ ($153\mathrm{k}$ params; Rung 3 frozen)",
-        fontsize=7.6,
+        r"$\nabla (\mathcal{L}_{\mathrm{IWAE}} + \lambda_{\mathrm{dist}}\mathcal{L}_{\mathrm{distill}})$ calibrates rank-6 $J_{ij}$ & gated $\rho_i$ ($207\mathrm{k}$ params; Rung 3 frozen)",
+        fontsize=7.4,
         fontweight="bold",
         color=TERRA,
         ha="center",
@@ -555,51 +554,62 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
     # Bottom Empirical Gate Bar (100 unseen test genes)
     pruned_frac = float(chem["edge_counts"]["pruned_fraction"])
     active_frac = 1.0 - pruned_frac
+    c_act = float(chem["edge_gate_selection"]["mean_active_edge_features"][0])
+    c_prn = float(chem["edge_gate_selection"]["mean_pruned_edge_features"][0])
     z_act = float(chem["edge_gate_selection"]["mean_active_edge_features"][4]) * 5.0
     z_prn = float(chem["edge_gate_selection"]["mean_pruned_edge_features"][4]) * 5.0
 
     add_card(ax, c1_x + 0.014, 0.115, c1_w - 0.028, 0.242, fc="white", ec=INNER_BD, lw=0.80, pad=0.005, zorder=2)
-    ax.text(c1_x + c1_w / 2, 0.315, "Learned ReLU gate selects co-varying contacts", fontsize=7.4, fontweight="bold", color=INK, ha="center")
+    ax.text(c1_x + c1_w / 2, 0.315, "Learned ReLU gate enriches 3D & co-varying pairs", fontsize=7.2, fontweight="bold", color=INK, ha="center")
     bar_x, bar_y, bar_w, bar_h = c1_x + 0.028, 0.232, c1_w - 0.056, 0.048
     w_act = bar_w * active_frac
     ax.add_patch(Rectangle((bar_x, bar_y), w_act, bar_h, facecolor=INDIGO, edgecolor="none", zorder=3))
     ax.add_patch(Rectangle((bar_x + w_act, bar_y), bar_w - w_act, bar_h, facecolor="#E2E8F0", edgecolor="none", zorder=3))
     ax.add_patch(Rectangle((bar_x, bar_y), bar_w, bar_h, facecolor="none", edgecolor=SUBINK, lw=0.65, zorder=4))
-    ax.text(bar_x + w_act / 2, bar_y + bar_h / 2, f"{100*active_frac:.1f}% active", fontsize=7.0, fontweight="bold", color="white", ha="center", va="center", zorder=5)
-    ax.text(bar_x + w_act + (bar_w - w_act) / 2, bar_y + bar_h / 2, f"{100*pruned_frac:.1f}% zeroed", fontsize=7.0, fontweight="bold", color=SUBINK, ha="center", va="center", zorder=5)
-    ax.text(bar_x, 0.188, f"Active: mean $z_{{\\mathrm{{APC}}}}={z_act:+.2f}$", fontsize=6.9, fontweight="bold", color=INDIGO)
-    ax.text(bar_x, 0.144, f"Pruned: static contacts ($z_{{\\mathrm{{APC}}}}={z_prn:+.2f}$)", fontsize=6.8, color=SUBINK)
+    ax.text(bar_x + w_act / 2, bar_y + bar_h / 2, f"{100*active_frac:.1f}% active", fontsize=6.8, fontweight="bold", color="white", ha="center", va="center", zorder=5)
+    ax.text(bar_x + w_act + (bar_w - w_act) / 2, bar_y + bar_h / 2, f"{100*pruned_frac:.1f}% zeroed", fontsize=6.8, fontweight="bold", color=SUBINK, ha="center", va="center", zorder=5)
+    ax.text(bar_x, 0.188, f"Active: $C_{{\\mathrm{{ESM}}}}={c_act:.2f}$, $z_{{\\mathrm{{APC}}}}={z_act:+.2f}$", fontsize=6.8, fontweight="bold", color=INDIGO)
+    ax.text(bar_x, 0.144, f"Pruned: $C_{{\\mathrm{{ESM}}}}={c_prn:.2f}$, $z_{{\\mathrm{{APC}}}}={z_prn:+.2f}$", fontsize=6.7, color=SUBINK)
 
     # =========================================================================
-    # CARD 2: 2. Rank-4 pi_i-centered bilinear head & rho_i unary tempering
+    # CARD 2: 2. Unified Rank-6 pi_i-centered bilinear head & rho_i unary tempering
     # =========================================================================
-    ax.text(c2_x + 0.016, 0.800, r"2. Rank-4 bilinear head & $\rho_i$ tempering", fontsize=8.8, fontweight="bold", color=INK)
+    ax.text(c2_x + 0.016, 0.800, r"2. Unified rank-6 head & $\rho_i$ tempering", fontsize=8.8, fontweight="bold", color=INK)
 
-    # Upper inner frame: Rank-4 outer product -> 20x20 J_ij(a, b)
+    # Upper inner frame: Rank-6 outer product -> 20x20 J_ij(a, b)
     add_card(ax, c2_x + 0.014, 0.420, c2_w - 0.028, 0.350, fc="white", ec=INNER_BD, lw=0.80, pad=0.005, zorder=2)
     ax.text(
         c2_x + c2_w / 2,
         0.728,
-        r"$J_{ij}(a,b) = g_{ij}\sum_{r=1}^{4} m_{ij,r}\,u_{i,r}(a)\,u_{j,r}(b)$   ($\sum_a \pi_i(a)u_{i,r}(a)=0$)",
-        fontsize=7.4,
+        r"$J_{ij}(a,b) = g_{ij}\sum_{r=1}^{6} m_{ij,r}\,u_{i,r}(a)\,u_{j,r}(b)$   ($\sum_a \pi_i(a)u_{i,r}(a)=0$)",
+        fontsize=7.3,
         fontweight="bold",
         color=INK,
         ha="center",
     )
 
-    # Graphic 4-mode outer-product icon on left -> authentic TPK1 J_{23,51} heatmap on right
-    mode_cols = [PLUM, OCHRE, INDIGO, TERRA]
-    mode_tags = [r"$r{=}1$", r"$r{=}2$", r"$r{=}3\;(79\%)$", r"$r{=}4\;(12\%)$"]
-    for r_idx in range(4):
-        yy = 0.658 - r_idx * 0.052
+    # Graphic 6-mode outer-product icon on left -> authentic TPK1 J_{169,230} heatmap on right
+    ch_b = chem["channels"]
+    wc_b = chem["w_cherry_cosubstitution_decomposition"]["by_channel"]
+    mode_cols = [TERRA, OCHRE_DK, PLUM, INDIGO, CRIMSON, SAGE]
+    mode_tags = [
+        f"$r{{=}}1$ ({100*float(ch_b[0]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
+        r"$r{=}2$ (steric)",
+        f"$r{{=}}3$ ({100*float(wc_b[2]['share_of_total_w_cherry']):.0f}% $W$)",
+        f"$r{{=}}4$ ({100*float(ch_b[3]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
+        r"$r{=}5$ (charge)",
+        f"$r{{=}}6$ ({100*float(wc_b[5]['share_of_total_w_cherry']):.0f}% $W$)",
+    ]
+    for r_idx in range(6):
+        yy = 0.676 - r_idx * 0.039
         mc = mode_cols[r_idx]
-        ax.text(c2_x + 0.028, yy, mode_tags[r_idx], fontsize=6.8, fontweight="bold", color=mc, va="center")
-        # Mini 6-cell centered basis bar strip
+        ax.text(c2_x + 0.024, yy, mode_tags[r_idx], fontsize=6.2, fontweight="bold", color=mc, va="center")
         for k_c, val_c in enumerate([0.8, -0.5, 0.9, -0.9, 0.3, -0.4]):
-            fc_s = mc if ((val_c > 0 and r_idx != 3) or (val_c < 0 and r_idx == 3)) else "#E2E8F0"
-            ax.add_patch(Rectangle((c2_x + 0.104 + k_c * 0.011, yy - 0.013), 0.009, 0.026, facecolor=fc_s, edgecolor="none", alpha=0.85, zorder=3))
+            neg_mode = r_idx in (0, 4)
+            fc_s = mc if ((val_c > 0 and not neg_mode) or (val_c < 0 and neg_mode)) else "#E2E8F0"
+            ax.add_patch(Rectangle((c2_x + 0.114 + k_c * 0.010, yy - 0.010), 0.008, 0.020, facecolor=fc_s, edgecolor="none", alpha=0.86, zorder=3))
 
-    add_arrow(ax, (c2_x + 0.178, 0.578), (c2_x + 0.204, 0.578), color=INDIGO, lw=1.15, head_len=4.2, head_w=2.8)
+    add_arrow(ax, (c2_x + 0.180, 0.578), (c2_x + 0.204, 0.578), color=INDIGO, lw=1.15, head_len=4.2, head_w=2.8)
 
     # Authentic 4x4 submatrix of TPK1 J_{23,51} across natural residues
     hx0, hy0, hsz = c2_x + 0.212, 0.492, 0.094
@@ -631,7 +641,7 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
         color=INK,
         ha="center",
     )
-    ax.text(c2_x + 0.026, 0.302, r"Unary tempering $\bar{\rho}_i$ avoids double-counting 3D contacts:", fontsize=6.8, color=OCHRE_DK, fontweight="bold")
+    ax.text(c2_x + 0.024, 0.302, r"Equilibrium-gated $\bar{\rho}_i$ preserves isolated & invariant sites:", fontsize=6.7, color=OCHRE_DK, fontweight="bold")
     for b_i, (blbl, bval, bcol) in enumerate(rho_bins):
         yy = 0.260 - b_i * 0.036
         ax.text(c2_x + 0.028, yy, blbl, fontsize=6.7, color=INK, va="center")
@@ -719,56 +729,80 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
     sub = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=gs_c, width_ratios=[0.98, 1.28, 1.04], wspace=0.33)
 
     # -------------------------------------------------------------------------
-    # C1 (Left): Channel division of labor (Static ||J||_F^2 share vs Dynamic W_cherry share)
+    # C1 (Left): 6-Channel division of labor (Static ||J||_F^2 share vs signed W_cherry share)
     # -------------------------------------------------------------------------
     ax1 = fig.add_subplot(sub[0])
     chans = chem["channels"]
     w_ch = chem["w_cherry_cosubstitution_decomposition"]["by_channel"]
-    order_c = [2, 0, 3, 1]  # Mode 3 (packing), Mode 1 (dynamic switch), Mode 4 (charge veto), Mode 2 (minor)
-    y_pos = np.arange(4)[::-1]
+    n_3d_cnt = int(chem["edge_counts"]["active_3d_contacts_C_ge_030"])
+    n_w_cnt = int(chem["w_cherry_cosubstitution_decomposition"]["n_events_total"])
+    order_c = [3, 5, 0, 2, 4, 1]  # Mode 4, Mode 6, Mode 1, Mode 3, Mode 5, Mode 2
+    y_pos = np.arange(6)[::-1]
     j_shares = [100.0 * float(chans[idx]["energy_share_3d_contact_hiC"]) for idx in order_c]
-    w_shares = [max(0.0, 100.0 * float(w_ch[idx]["share_of_total_w_cherry"])) for idx in order_c]
-    pos_fracs = [100.0 * float(chans[idx]["alpha_frac_pos_3d_contact"]) for idx in order_c]
+    w_shares = [100.0 * float(w_ch[idx]["share_of_total_w_cherry"]) for idx in order_c]
     c_labels = [
-        "Mode 3 (99.8% m>0)\nhomotypic packing",
-        "Mode 1 (switching)\nco-evolving swaps",
-        "Mode 4 (99.6% m<0)\ncharge/size veto",
-        "Mode 2 (switching)\nsheet / volume",
+        f"Mode 4 ({100*float(chans[3]['alpha_frac_pos_3d_contact']):.1f}% m>0)\n3D core packing",
+        f"Mode 6 ({100*float(chans[5]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nco-evolving switch",
+        f"Mode 1 ({100*(1.0-float(chans[0]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\nsteric complement.",
+        f"Mode 3 ({100*float(chans[2]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nsheet / aromatic",
+        f"Mode 5 ({100*(1.0-float(chans[4]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\ncharge clash veto",
+        f"Mode 2 ({100*float(chans[1]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nsteric modulation",
     ]
 
     bh = 0.34
-    ax1.barh(y_pos + bh / 2, j_shares, height=bh, color=INDIGO, alpha=0.90, label=r"Static contact $\|J^{(r)}\|_F^2$", zorder=3)
-    ax1.barh(y_pos - bh / 2, w_shares, height=bh, color=SAGE, alpha=0.90, label=r"Dynamic $W_{\mathrm{cherry}}$ work", zorder=3)
+    ax1.axvline(0.0, color=SUBINK, lw=0.65, zorder=2)
+    ax1.barh(
+        y_pos + bh / 2,
+        j_shares,
+        height=bh,
+        color=INDIGO,
+        alpha=0.90,
+        label=rf"Contact $\sum\|J^{{(r)}}\|_F^2$ ({n_3d_cnt:,})",
+        zorder=3,
+    )
+    w_bar_cols = [SAGE if ws >= 0.0 else TERRA for ws in w_shares]
+    ax1.barh(
+        y_pos - bh / 2,
+        w_shares,
+        height=bh,
+        color=w_bar_cols,
+        alpha=0.90,
+        label=rf"Signed $W_{{\mathrm{{cherry}}}}$ ({n_w_cnt:,})",
+        zorder=3,
+    )
     for yy, js, ws in zip(y_pos, j_shares, w_shares):
-        ax1.text(js + 1.4, yy + bh / 2, f"{js:.1f}%", fontsize=6.8, fontweight="bold", color=INDIGO, va="center")
-        if ws >= 1.0:
-            ax1.text(ws + 1.4, yy - bh / 2, f"{ws:.1f}%", fontsize=6.8, fontweight="bold", color=SAGE, va="center")
-        else:
-            ax1.text(1.4, yy - bh / 2, "clash veto", fontsize=6.6, style="italic", color=TERRA, va="center")
+        ax1.text(js + 1.4, yy + bh / 2, f"{js:.1f}%", fontsize=6.1, fontweight="bold", color=INDIGO, va="center")
+        if ws >= 0.2:
+            ax1.text(ws + 1.4, yy - bh / 2, f"+{ws:.1f}%", fontsize=6.1, fontweight="bold", color=SAGE, va="center")
+        elif ws <= -0.2:
+            ax1.text(ws - 1.2, yy - bh / 2, f"{ws:.1f}%", fontsize=6.1, fontweight="bold", color=TERRA, va="center", ha="right")
 
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(c_labels, fontsize=7.2, color=INK)
-    ax1.set_xlim(0, 102)
-    ax1.set_xlabel("Share across rank-4 modes (%)", fontsize=8.0, color=SUBINK)
-    ax1.set_title("Static packing vs. dynamic co-substitution", fontsize=8.8, fontweight="bold", color=INK, loc="left", pad=6)
+    ax1.set_yticklabels(c_labels, fontsize=6.5, color=INK)
+    ax1.set_xlim(-12, 108)
+    ax1.set_xlabel("Signed share across rank-6 modes (%)", fontsize=8.0, color=SUBINK)
+    ax1.set_title("Static norm share vs. signed co-substitution work", fontsize=8.6, fontweight="bold", color=INK, loc="left", pad=6)
     ax1.grid(axis="x", color=HAIR, lw=0.55, zorder=0)
-    ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=HAIR, fontsize=6.7, borderpad=0.28)
+    ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=HAIR, fontsize=6.2, borderpad=0.24)
 
     # -------------------------------------------------------------------------
-    # C2 (Center): Centered amino-acid contrast axes (Z-scored PC1) for Mode 3 (+) vs Mode 4 (-)
+    # C2 (Center): Centered amino-acid contrast axes (Z-scored contact eigenvectors) for Mode 6 (+) vs Mode 5 (-)
     # -------------------------------------------------------------------------
     ax2 = fig.add_subplot(sub[1])
     aa_ord = chem["aa_order"]
     disp_aas = list("DEKRHNQSTAGPCILVMFWY")
     disp_idx = [aa_ord.index(a) for a in disp_aas]
 
-    raw3 = np.array(chans[2]["site_pc1_profile"], dtype=np.float64)
-    raw4 = np.array(chans[3]["site_pc1_profile"], dtype=np.float64)
-    z3 = ((raw3 - np.mean(raw3)) / max(float(np.std(raw3)), 1e-12))[disp_idx]
-    z4 = ((raw4 - np.mean(raw4)) / max(float(np.std(raw4)), 1e-12))[disp_idx]
-    # Orient Mode 4 so basic K/R are positive and acidic D is negative (illustrating + vs - salt-bridge poles)
-    if float(z4[disp_aas.index("R")] + z4[disp_aas.index("K")]) < float(z4[disp_aas.index("D")]):
-        z4 = -z4
+    raw6 = np.array(chans[5]["contact_dominant_eigvec"], dtype=np.float64)
+    raw5 = np.array(chans[4]["contact_dominant_eigvec"], dtype=np.float64)
+    z6 = ((raw6 - np.mean(raw6)) / max(float(np.std(raw6)), 1e-12))[disp_idx]
+    z5 = ((raw5 - np.mean(raw5)) / max(float(np.std(raw5)), 1e-12))[disp_idx]
+    # Orient Mode 6 so hydrophobic aliphatic L/I are positive and polar G/D/K are negative
+    if float(z6[disp_aas.index("L")] + z6[disp_aas.index("I")]) < float(z6[disp_aas.index("D")]):
+        z6 = -z6
+    # Orient Mode 5 so basic K/R are positive and acidic D/E are negative (illustrating + vs - salt-bridge poles)
+    if float(z5[disp_aas.index("R")] + z5[disp_aas.index("K")]) < float(z5[disp_aas.index("D")] + z5[disp_aas.index("E")]):
+        z5 = -z5
 
     x_aa = np.arange(len(disp_aas))
     ax2.axhline(0.0, color=SUBINK, lw=0.65, zorder=2)
@@ -777,49 +811,51 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
     ax2.axvspan(12.5, 19.5, color=INDIGO_BG, alpha=0.55, zorder=0)
 
     w_b = 0.38
-    ax2.bar(x_aa - w_b / 2, z3, width=w_b, color=INDIGO, alpha=0.90, label=r"Mode 3 ($m_{ij,3}>0$: aliphatic vs. aromatic packing)", zorder=3)
-    ax2.bar(x_aa + w_b / 2, z4, width=w_b, color=TERRA, alpha=0.88, label=r"Mode 4 ($m_{ij,4}<0$: R/K vs. D/A salt-bridge & steric)", zorder=3)
+    ax2.bar(x_aa - w_b / 2, z6, width=w_b, color=INDIGO, alpha=0.90, label=r"Mode 6 ($m_{ij,6}>0$: hydrophobic vs. polar switch, $r{=}0.65$)", zorder=3)
+    ax2.bar(x_aa + w_b / 2, z5, width=w_b, color=TERRA, alpha=0.88, label=r"Mode 5 ($m_{ij,5}<0$: R/K vs. E/D salt-bridge axis, $|r|{=}0.85$)", zorder=3)
 
     ax2.set_xticks(x_aa)
     ax2.set_xticklabels(disp_aas, fontsize=7.3, fontweight="bold")
     ax2.set_xlim(-0.7, 19.7)
-    ax2.set_ylim(-3.55, 3.20)
+    ax2.set_ylim(-3.55, 3.48)
     ax2.set_ylabel("Centered residue contrast (z)", fontsize=8.0, color=SUBINK)
     ax2.set_title("Learned residue axes: core packing vs. electrostatic opposition", fontsize=8.8, fontweight="bold", color=INK, loc="left", pad=6)
     ax2.grid(axis="y", color=HAIR, lw=0.55, zorder=0)
-    ax2.text(1.5, 2.80, "Charged", fontsize=6.9, fontweight="bold", color=TERRA, ha="center")
-    ax2.text(8.0, 2.80, "Polar / turn", fontsize=6.9, color=SUBINK, ha="center")
-    ax2.text(16.0, 2.80, "Aliphatic / arom.", fontsize=6.9, fontweight="bold", color=INDIGO, ha="center")
+    ax2.text(1.5, 3.08, "Charged", fontsize=6.9, fontweight="bold", color=TERRA, ha="center")
+    ax2.text(8.0, 3.08, "Polar / turn", fontsize=6.9, color=SUBINK, ha="center")
+    ax2.text(16.0, 3.08, "Aliphatic / arom.", fontsize=6.9, fontweight="bold", color=INDIGO, ha="center")
     ax2.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=HAIR, fontsize=6.6, ncol=1, borderpad=0.26)
 
     # -------------------------------------------------------------------------
-    # C3 (Right): Authentic sister-cherry co-substitution work W_cherry across biophysical swaps
+    # C3 (Right): Authentic sister-cherry co-substitution work W_cherry across biophysical swaps + parallel controls
     # -------------------------------------------------------------------------
     ax3 = fig.add_subplot(sub[2])
     wc_reg = chem["w_cherry_cosubstitution_decomposition"]["by_biophysical_regime"]
     rows_w = [
-        ("3D contacts\n" + r"($C_{\mathrm{ESM}}\geq 0.3$)", wc_reg["3d_contacts_C_ge_030"], INDIGO),
-        ("Charge-comp.\n" + r"($\Delta q_i\Delta q_j < 0$)", wc_reg["charge_compensating_opposite_dq"], SAGE),
-        ("Volume-comp.\n" + r"($\Delta V_i\Delta V_j < 0$)", wc_reg["volume_compensating_opposite_dv"], SAGE),
-        ("Coupled hydro.\n" + r"($\Delta h_i\Delta h_j > 0$)", wc_reg["hydrophobicity_coupled_same_dh"], INDIGO),
-        ("Co-evolving LR\n" + r"($z_{\mathrm{APC}}\geq 2$)", wc_reg["coevolving_long_range_z_ge_2"], PLUM),
+        ("3D contacts (" + r"$C_{\mathrm{ESM}}\geq 0.3$)", wc_reg["3d_contacts_C_ge_030"], INDIGO),
+        ("Charge opp. (" + r"$\Delta q_i\Delta q_j < 0$)", wc_reg["charge_compensating_opposite_dq"], SAGE),
+        ("Charge same (" + r"$\Delta q_i\Delta q_j > 0$)", wc_reg["charge_parallel_same_dq"], SUBINK),
+        ("Volume opp. (" + r"$\Delta V_i\Delta V_j < 0$)", wc_reg["volume_compensating_opposite_dv"], SAGE),
+        ("Volume same (" + r"$\Delta V_i\Delta V_j > 0$)", wc_reg["volume_parallel_same_dv"], SUBINK),
+        ("Coupled hydro. (" + r"$\Delta h_i\Delta h_j > 0$)", wc_reg["hydrophobicity_coupled_same_dh"], INDIGO),
+        ("Co-evolving LR (" + r"$z_{\mathrm{APC}}\geq 2$)", wc_reg["coevolving_long_range_z_ge_2"], PLUM),
     ]
     yw = np.arange(len(rows_w))[::-1]
     ax3.axvline(0.0, color=MUTED, lw=0.85, ls="--", zorder=2)
 
     means_m = [1000.0 * float(r[1]["mean"]) for r in rows_w]
-    xmax_w = max(max(means_m) * 1.48, 32.0)
+    xmax_w = max(max(means_m) * 1.66, 30.0)
 
     for yy, (rlbl, rstat, rcol) in zip(yw, rows_w):
         val_mn = 1000.0 * float(rstat["mean"])
         fp = 100.0 * float(rstat["frac_positive"])
-        ax3.plot([0.0, val_mn], [yy, yy], color=rcol, lw=2.0, zorder=3)
-        ax3.scatter([val_mn], [yy], s=42, color=rcol, edgecolor="white", lw=0.6, zorder=4)
+        ax3.plot([0.0, val_mn], [yy, yy], color=rcol, lw=1.85, zorder=3)
+        ax3.scatter([val_mn], [yy], s=36, color=rcol, edgecolor="white", lw=0.6, zorder=4)
         ax3.text(
-            val_mn + 0.03 * xmax_w,
+            val_mn + 0.026 * xmax_w,
             yy,
-            f"{val_mn:+.1f}  ({fp:.0f}%>0)",
-            fontsize=7.1,
+            f"{val_mn:+.1f} ({fp:.0f}%>0)",
+            fontsize=6.7,
             fontweight="bold",
             color=rcol,
             va="center",
@@ -827,7 +863,7 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
         )
 
     ax3.set_yticks(yw)
-    ax3.set_yticklabels([r[0] for r in rows_w], fontsize=7.2, color=INK)
+    ax3.set_yticklabels([r[0] for r in rows_w], fontsize=6.7, color=INK)
     ax3.set_xlim(-3.0, xmax_w)
     ax3.set_xlabel(r"Sister-cherry work $W_{\mathrm{cherry}}$ ($\times 10^{-3}$ nats)", fontsize=8.0, color=SUBINK)
     ax3.set_title(r"1-body-invariant co-substitution work", fontsize=8.8, fontweight="bold", color=INK, loc="left", pad=6)
@@ -835,12 +871,12 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
 
 
 def load_foxp3_phe331_and_tpk1_j23_51() -> Tuple[Tuple[np.ndarray, np.ndarray], np.ndarray]:
-    """Load authentic FOXP3 Phe331 R2a/R3 profiles and TPK1 Ile23-Arg51 4x4 submatrix from bundled data."""
+    """Load authentic FOXP3 Phe331 R2a/R3 profiles and TPK1 Lys169-Glu230 4x4 submatrix from bundled data."""
     import make_fig0_conceptual_framework as fig0
 
     w_r2, w_r3 = fig0.load_foxp3_phe331_profiles()
 
-    # Load locked TPK1 bundle + checkpoint for exact J_{23,51} across (I, V, L, M) x (R, H, Q, C)
+    # Load locked TPK1 bundle + checkpoint for exact J_{169,230} across (E, K, Q, R) x (D, E, K, Q)
     from hyphaeon_gen.inference import load_hyphaeon_gen
     from hyphaeon_gen.primitives import AA_ORDER, compute_empirical_cf3x4, compute_equilibrium_aa_marginal_torch
     from hyphaeon_gen.sparsej import tighten_candidate_graph
@@ -883,18 +919,19 @@ def load_foxp3_phe331_and_tpk1_j23_51() -> Tuple[Tuple[np.ndarray, np.ndarray], 
             torch.from_numpy(ed_p.astype(np.int64)),
             torch.from_numpy(ef_p.astype(np.float32)),
             pi_site=pi_t,
+            w_site=enc["w_site"],
         )
     u_fac = hout["u_fac"].numpy().astype(np.float64)
     ae = hout["alpha_e"].numpy().astype(np.float64)
-    J23_51 = np.zeros((20, 20), dtype=np.float64)
+    J169_230 = np.zeros((20, 20), dtype=np.float64)
     for ei in range(len(es_p)):
-        if int(es_p[ei]) == 22 and int(ed_p[ei]) == 50:
+        if int(es_p[ei]) == 168 and int(ed_p[ei]) == 229:
             a_sym = 0.5 * (ae[ei] + ae[int(er_p[ei])])
-            J23_51 = np.einsum("r,ra,rb->ab", a_sym, u_fac[22], u_fac[50])
+            J169_230 = np.einsum("r,ra,rb->ab", a_sym, u_fac[168], u_fac[229])
             break
-    r_idx = [AA_ORDER.index(c) for c in ["I", "V", "L", "A"]]
-    c_idx = [AA_ORDER.index(c) for c in ["R", "H", "Q", "C"]]
-    sub_j = J23_51[np.ix_(r_idx, c_idx)]
+    r_idx = [AA_ORDER.index(c) for c in ["E", "K", "Q", "R"]]
+    c_idx = [AA_ORDER.index(c) for c in ["D", "E", "K", "Q"]]
+    sub_j = J169_230[np.ix_(r_idx, c_idx)]
     return (w_r2, w_r3), sub_j
 
 

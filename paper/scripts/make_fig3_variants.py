@@ -142,27 +142,29 @@ def main():
         vals = [esm, r3, r4] + ([am] if am is not None else [])
         ax_a.hlines(y, min(vals), max(vals), color=HAIR, lw=1.25, zorder=2)
         pts = [
-            (esm, OCHRE, "o", 22, "ESM-2 (650M)"),
+            (esm, OCHRE, "o", 22, "K=4 ESM-2 (650M)"),
             (r3, SAGE, "D", 22, "HyphAeon R3"),
             (r4, INDIGO, "s", 20, "HyphAeon R4"),
         ]
         if am is not None:
-            pts.append((am, TERRA, "*", 42, "AlphaMissense (sup.)"))
+            pts.append((am, TERRA, "*", 42, "AlphaMissense (pop.-cal.)"))
 
         for xv, col, mk, sz, lbl in pts:
             lbl_use = lbl if (row_i == 2 and mk == "*") or (row_i == 0 and mk != "*") else None
             ax_a.scatter([xv], [y], color=col, marker=mk, s=sz, edgecolor="white", lw=0.4, zorder=4, label=lbl_use)
 
-        lo_v, hi_v = min(esm, r3), max(esm, r3)
-        if esm <= r3:
+        best_hy = max(r3, r4)
+        best_col = INDIGO if r4 >= r3 else SAGE
+        min_hy = min(r3, r4)
+        if esm <= min_hy:
             ax_a.text(esm - 0.003, y, f"{esm:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=OCHRE_DK)
             if am is not None:
-                ax_a.text(r3, y + 0.24, f"{r3:.3f}", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=SAGE)
+                ax_a.text(best_hy, y + 0.24, f"{best_hy:.3f}", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=best_col)
                 ax_a.text(am + 0.0025, y, f"{am:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=TERRA)
             else:
-                ax_a.text(r3 + 0.003, y, f"{r3:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=SAGE)
+                ax_a.text(best_hy + 0.0035, y, f"{best_hy:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=best_col)
         else:
-            ax_a.text(r4 - 0.003, y, f"{r3:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=SAGE)
+            ax_a.text(min_hy - 0.0035, y, f"{best_hy:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=best_col)
             ax_a.text(esm + 0.003, y, f"{esm:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=OCHRE_DK)
 
     ax_a.set_yticks(y_pos)
@@ -176,7 +178,7 @@ def main():
     # =========================================================================
     # PANEL B: Mammalian Compensated Pathogenic Deviations (CPDs + Carrier Hold-Out)
     # =========================================================================
-    draw_panel_header(fig, 0.368, 0.942, "B", "Mammalian CPD epistatic rescue")
+    draw_panel_header(fig, 0.368, 0.942, "B", "Mammalian CPD model contrast")
     ax_b = fig.add_subplot(gs[1])
 
     c_unseen = cpd["test_split_lt30pct"]["pathogenic_cpd"]["vs_hg38"]
@@ -185,30 +187,61 @@ def main():
     c_all_lco = cpd_lco["all_splits"]
     c_noncar = cpd["all_splits"]["pathogenic_cpd"]["matched_non_carrier"]
     c_null = cpd["all_splits"]["pathogenic_cpd"]["permuted_partner_null"]
+    cpd_m3_full = v2_m3["cpd_carrier_holdout_and_depth_gate_audit"]["full_alignment_baseline"]
 
     cpd_rows = [
-        ("Unseen <30%\n(n = 28)", float(c_unseen["mean"]), f"{100*float(c_unseen['frac_pos_all']):.1f}% > 0", INDIGO),
-        ("Unseen no-car.*\n(n = 28)", float(c_unseen_lco["mean"]), f"{100*float(c_unseen_lco['frac_pos_all']):.1f}%; {100*float(c_unseen_lco['frac_pos_nonzero']):.1f}% act.", PLUM),
-        ("All CPDs\n(n = 480)", float(c_all["mean"]), f"{100*float(c_all['frac_pos_all']):.1f}% > 0", INDIGO),
-        ("All no-car.*\n(n = 476)", float(c_all_lco["mean"]), f"{100*float(c_all_lco['frac_pos_all']):.1f}%; {100*float(c_all_lco['frac_pos_nonzero']):.1f}% act.", PLUM),
-        ("Vs non-carrier\n(n = 476)", float(c_noncar["mean"]), f"{100*float(c_noncar['frac_pos_all']):.1f}% > 0", SAGE),
-        ("Site-indep.\n(R0\u2013R3, J=0)", 0.0, "0% rescue", OCHRE_DK),
-        ("Permuted null\n(n = 476)", float(c_null["mean"]), f"p = {float(c_null['wilcoxon_two_sided_p']):.2f}", MUTED),
+        (
+            f"Unseen <30%\n(n = {int(cpd_m3_full['unseen_lt30pct']['n'])})",
+            float(c_unseen["mean"]),
+            f"{int(cpd_m3_full['unseen_lt30pct']['n_pos'])}/{int(cpd_m3_full['unseen_lt30pct']['n'])} > 0",
+            INDIGO,
+        ),
+        (
+            f"Unseen no-car.*\n(n = {int(c_unseen_lco['n'])})",
+            float(c_unseen_lco["mean"]),
+            f"{int(c_unseen_lco['n_pos'])}+/{int(c_unseen_lco['n_neg'])}\u2212/{int(c_unseen_lco['n_zero'])}=0",
+            PLUM,
+        ),
+        (
+            f"All CPDs\n(n = {int(cpd_m3_full['all_splits']['n'])})",
+            float(c_all["mean"]),
+            f"{int(cpd_m3_full['all_splits']['n_pos'])}/{int(cpd_m3_full['all_splits']['n'])} > 0",
+            INDIGO,
+        ),
+        (
+            f"All no-car.*\n(n = {int(c_all_lco['n'])}, 4 excl.)",
+            float(c_all_lco["mean"]),
+            f"{int(c_all_lco['n_pos'])}+/{int(c_all_lco['n_neg'])}\u2212/{int(c_all_lco['n_zero'])}=0",
+            PLUM,
+        ),
+        (
+            "Vs non-carrier\n(n = 476)",
+            float(c_noncar["mean"]),
+            f"{100*float(c_noncar['frac_pos_all']):.1f}% > 0",
+            SAGE,
+        ),
+        ("Site-indep.\n(R0\u2013R3, J=0)", 0.0, "0/480 > 0", OCHRE_DK),
+        (
+            "Permuted null\n(n = 476)",
+            float(c_null["mean"]),
+            f"p = {float(c_null['wilcoxon_two_sided_p']):.2f}",
+            MUTED,
+        ),
     ]
     yb = np.arange(len(cpd_rows))[::-1]
     ax_b.axvline(0.0, color=MUTED, ls="--", lw=0.75, zorder=1)
     for yy, (rlbl, rmean, rtag, col) in zip(yb, cpd_rows):
         ax_b.plot([0.0, rmean], [yy, yy], color=HAIR, lw=1.25, zorder=2)
         ax_b.scatter([rmean], [yy], color=col, s=24, edgecolor="white", lw=0.45, zorder=4)
-        tx = max(rmean, 0.0) + 0.022
-        v_str = "0.00" if rmean == 0.0 else (f"{rmean:+.3f}" if abs(rmean) < 0.01 else f"{rmean:+.2f}")
-        ax_b.text(tx, yy, f"{v_str} ({rtag})", fontsize=4.65, fontweight="bold", color=col, ha="left", va="center")
+        tx = max(rmean, 0.0) + 0.008
+        v_str = "0.000" if rmean == 0.0 else f"{rmean:+.3f}"
+        ax_b.text(tx, yy, f"{v_str} ({rtag})", fontsize=4.35, fontweight="bold", color=col, ha="left", va="center")
 
     ax_b.set_yticks(yb)
-    ax_b.set_yticklabels([r[0] for r in cpd_rows], fontsize=4.95)
-    ax_b.set_xlim(-0.08, 0.92)
+    ax_b.set_yticklabels([r[0] for r in cpd_rows], fontsize=4.8)
+    ax_b.set_xlim(-0.028, 0.365)
     ax_b.set_ylim(-0.65, len(cpd_rows) - 0.35)
-    ax_b.set_xlabel(r"Mean rescue $\Delta\Delta E$ (nats $\rightarrow$)", fontsize=5.7, color=SUBINK)
+    ax_b.set_xlabel(r"Mean contrast $\Delta\Delta E$ (nats $\rightarrow$)", fontsize=5.7, color=SUBINK)
     ax_b.grid(axis="x", color=HAIR, lw=0.45)
 
     # =========================================================================
@@ -226,13 +259,16 @@ def main():
         ("HyphAeon R4 ZS\n(0 plant ev.)", sj_rbc["ig_aa"], sj_rbc["ig_aa_ci95"], INDIGO, "^"),
         ("Pinion 600M FT\n(18.5k plant ev.)", pin_rbc_map["pinion_primary_esmc600m"]["ig_aa"], pin_rbc_map["pinion_primary_esmc600m"]["ig_aa_ci95"], TERRA, "*"),
     ]
+    min_ci_c = min(float(r[2][0]) for r in rbc_rows if r[2] is not None)
+    xmin_c = min(0.85, min_ci_c - 0.10)
     yc = np.arange(len(rbc_rows))
     for yy, (rlbl, v_m, v_ci, col, mk) in zip(yc, rbc_rows):
-        ax_c.plot([0.85, v_m], [yy, yy], color=HAIR, lw=1.1, zorder=1)
+        ax_c.plot([xmin_c, v_m], [yy, yy], color=HAIR, lw=1.1, zorder=1)
         if v_ci is not None:
-            ax_c.plot([max(v_ci[0], 0.85), v_ci[1]], [yy, yy], color=col, lw=1.35, alpha=0.55, zorder=2)
+            # Plot complete unclipped 95% clade-bootstrap CI
+            ax_c.plot([float(v_ci[0]), float(v_ci[1])], [yy, yy], color=col, lw=1.35, alpha=0.55, zorder=2)
         ax_c.scatter([v_m], [yy], color=col, marker=mk, s=36 if mk == "*" else 24, edgecolor="white", lw=0.45, zorder=4)
-        x_lbl = max(v_m, v_ci[1] if v_ci is not None else v_m) + 0.07
+        x_lbl = max(v_m, float(v_ci[1]) if v_ci is not None else v_m) + 0.08
         ax_c.text(x_lbl, yy, f"{v_m:.2f}", fontsize=5.0, fontweight="bold", color=col, ha="left", va="center")
 
     dyn_rbc = float(rbc_eq9["pure_dynamic_epistasis_over_medoid_nats"])
@@ -240,11 +276,11 @@ def main():
     ax_c.text(
         0.025, 0.03,
         f"R4: +{sj_rbc_hs['hobolth_stone_delta_total_nats']:.1f} nats (+{dyn_rbc:.1f} dyn; W={wch_rbc:+.3f})",
-        transform=ax_c.transAxes, fontsize=4.6, fontweight="bold", color=INDIGO,
+        transform=ax_c.transAxes, fontsize=4.5, fontweight="bold", color=INDIGO,
     )
     ax_c.set_yticks(yc)
     ax_c.set_yticklabels([r[0] for r in rbc_rows], fontsize=5.0)
-    ax_c.set_xlim(0.85, 4.32)
+    ax_c.set_xlim(xmin_c, 4.38)
     ax_c.set_ylim(-0.65, 6.60)
     ax_c.set_xlabel(r"Nonsynonymous $\mathrm{IG}_{\mathrm{AA}}$ (nats $\rightarrow$)", fontsize=5.7, color=SUBINK)
     ax_c.grid(axis="x", color=HAIR, lw=0.45)

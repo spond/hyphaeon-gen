@@ -1,0 +1,583 @@
+{
+  "schema": "hyphaeon_rank6_50shard_test100_78cluster_v1",
+  "n_genes": 100,
+  "n_clusters": 78,
+  "total_codons_L": 41483,
+  "n_bridges": 64,
+  "elapsed_sec": 548.95,
+  "rung3_reference": {
+    "total_tree_ll": -1802185.3797473274,
+    "corpus_tree_ll_per_codon": -43.443950045737466,
+    "total_bic": 3605373.0382288108,
+    "sister_cherry_aggregate": {
+      "total_cherries": 1947,
+      "total_codon_pairs": 792766,
+      "joint_ll_per_codon": -3.0463372210722848,
+      "all_cond_ll_per_codon": -0.7259487151057938,
+      "total_var_codon_pairs": 150710,
+      "var_codon_cond_ll": -2.955258379140757,
+      "total_var_aa_pairs": 52372,
+      "var_aa_cond_ll": -3.503867648100073
+    }
+  },
+  "single_pass_inference_latency_100gene": {
+    "device": "mps",
+    "rung3_encode_ms": {
+      "median": 729.1987915000391,
+      "mean": 784.1583583199979
+    },
+    "rank4_head_only_ms": {
+      "median": 153.90164600000844,
+      "mean": 176.32041999000077
+    },
+    "rank6_head_only_ms": {
+      "median": 147.80266650001295,
+      "mean": 104.8758583500023
+    },
+    "full_single_pass_rung3_plus_rank4_ms": {
+      "median": 911.738229000008,
+      "mean": 960.4787783099987
+    },
+    "full_single_pass_rung3_plus_rank6_ms": {
+      "median": 852.3528340000155,
+      "mean": 889.0342166700002
+    }
+  },
+  "rank4_50shard": {
+    "graph_and_conservation_summary": {
+      "mean_cand_undir_per_site": 8.570165447206774,
+      "mean_active_undir_per_site": 3.3560963768807155,
+      "mean_cand_zero_frac": 0.6129395789166933,
+      "mean_overall_sparsity_vs_v4_orig": 0.8276651682886954,
+      "mean_J_fro_active": 0.30235089229166034,
+      "mean_rho_all": 0.8920182662586751,
+      "mean_rho_coupled": 0.8226528381050656,
+      "mean_rho_on_invariant_sites": 0.9931435926438692,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.002293604346043177,
+      "bucket1b_conserved_contact_nonzero_frac": 0.002293604346043177,
+      "n_genes_with_bucket1b_contacts": 89,
+      "total_bucket1b_cand_edges": 5582,
+      "max_alpha_sym_err": 0.0,
+      "max_61L_detailed_balance_err": 1.8189894035458565e-12
+    },
+    "static_medoid_r4_1param_mle": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1786077.9470615927,
+      "corpus_tree_ll_per_codon": -43.05566007910693,
+      "total_bic": 3573158.172857339,
+      "total_aicc": 3572355.915122674,
+      "delta_tree_ll_minus_r3": 16107.432685734704,
+      "delta_bic_minus_r3": -32214.865371471737,
+      "wins_over_r3_tree_ll_of_100": 100,
+      "wins_over_r3_bic_of_100": 100,
+      "sister_cherry_all_cond_ll_per_codon": -0.7046037840660169,
+      "sister_cherry_all_cond_ll_total": -558585.92347888,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.322653421840046
+    },
+    "static_medoid_r4_at_lam_r3": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1789251.094514522,
+      "corpus_tree_ll_per_codon": -43.13215279788159,
+      "total_bic": 3579504.4677631995,
+      "total_aicc": 3578702.2100285343,
+      "delta_tree_ll_minus_r3": 12934.285232805414,
+      "delta_bic_minus_r3": -25868.570465611294,
+      "wins_over_r3_tree_ll_of_100": 99,
+      "wins_over_r3_bic_of_100": 99,
+      "sister_cherry_all_cond_ll_per_codon": -0.7049448819795012,
+      "sister_cherry_all_cond_ll_total": -558856.3343073613,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.432408083486696
+    },
+    "attenuation_only_r4_1param_mle": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1811031.7523794281,
+      "corpus_tree_ll_per_codon": -43.657203007965386,
+      "total_bic": 3623065.783493012,
+      "total_aicc": 3622263.525758346,
+      "delta_tree_ll_minus_r3": -8846.372632100713,
+      "delta_bic_minus_r3": 17692.745264201425,
+      "wins_over_r3_tree_ll_of_100": 4,
+      "wins_over_r3_bic_of_100": 4,
+      "sister_cherry_all_cond_ll_per_codon": -0.7303948483018439,
+      "sister_cherry_all_cond_ll_total": -579032.2023088596,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.5122586051559535
+    },
+    "attenuation_only_r4_at_lam_r3": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1811242.611672652,
+      "corpus_tree_ll_per_codon": -43.66228603699472,
+      "total_bic": 3623487.502079457,
+      "total_aicc": 3622685.2443447937,
+      "delta_tree_ll_minus_r3": -9057.231925324537,
+      "delta_bic_minus_r3": 18114.46385064628,
+      "wins_over_r3_tree_ll_of_100": 4,
+      "wins_over_r3_bic_of_100": 4,
+      "sister_cherry_all_cond_ll_per_codon": -0.7307531369163913,
+      "sister_cherry_all_cond_ll_total": -579316.2413406599,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.487219125185027
+    },
+    "hobolth_stone_64bridge_gene_summary": {
+      "total_delta_nats_over_rung3": 18477.865610642166,
+      "mean_delta_nats_per_gene": 184.77865610642166,
+      "median_delta_nats_per_gene": 108.00219401257263,
+      "n_genes_positive_over_rung3": 98,
+      "gene_win_rate_over_rung3": 0.98,
+      "mean_ESS_of_64": 49.62440584646079,
+      "gene_wilcoxon_two_sided_p": 4.2663227307182344e-18,
+      "gene_ttest_two_sided_p": 2.0542388896415933e-16
+    },
+    "sister_cherry_bridge_cluster_bootstrap_78": {
+      "n_cherry_pair_codons": 792766,
+      "r4_total_over_r3": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.023308095466559067,
+        "pooled_per_obs_ci95": [
+          0.01896614664511347,
+          0.027749271208312217
+        ],
+        "cluster_mean_per_obs": 0.025419395735634114,
+        "cluster_mean_per_obs_ci95": [
+          0.02112129655020799,
+          0.030033036325582112
+        ],
+        "total_nats": 18477.865610642166,
+        "total_nats_cluster_scaled_ci95": [
+          14250.448171464914,
+          23110.389897563087
+        ],
+        "n_clusters_positive": 76,
+        "cluster_level_wilcoxon_two_sided_p": 1.889880635216531e-14,
+        "cluster_level_ttest_two_sided_p": 1.2024811578596601e-17
+      },
+      "static_medoid_over_r3": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.021003836424117104,
+        "pooled_per_obs_ci95": [
+          0.017157396584291752,
+          0.02518771194754221
+        ],
+        "cluster_mean_per_obs": 0.02298716651868627,
+        "cluster_mean_per_obs_ci95": [
+          0.018968171969063634,
+          0.027345534847371712
+        ],
+        "total_nats": 16651.12738660162,
+        "total_nats_cluster_scaled_ci95": [
+          12911.746271080414,
+          20768.478318076664
+        ],
+        "n_clusters_positive": 77,
+        "cluster_level_wilcoxon_two_sided_p": 1.8179862142126476e-14,
+        "cluster_level_ttest_two_sided_p": 5.872751369004943e-17
+      },
+      "dynamic_over_static_medoid": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.0023042590424419626,
+        "pooled_per_obs_ci95": [
+          0.0018224220394560439,
+          0.002810447533176285
+        ],
+        "cluster_mean_per_obs": 0.0024322292169478414,
+        "cluster_mean_per_obs_ci95": [
+          0.0019944543930661154,
+          0.002899072311451436
+        ],
+        "total_nats": 1826.738224040545,
+        "total_nats_cluster_scaled_ci95": [
+          1367.8370592720626,
+          2341.8723779583597
+        ],
+        "n_clusters_positive": 74,
+        "cluster_level_wilcoxon_two_sided_p": 3.122040245246283e-14,
+        "cluster_level_ttest_two_sided_p": 9.820861370698507e-17
+      }
+    },
+    "W_cherry_non_sign_flipped_audit": {
+      "n_events": 82611,
+      "n_two_var_fallback_events": 28,
+      "observed_pooled_mean_nats": 0.01939092435151826,
+      "observed_pooled_median_nats": 0.020136421224897533,
+      "observed_frac_positive": 0.669717107891201,
+      "within_cherry_null_pooled_mean_nats": 0.000268375584482489,
+      "within_cherry_null_frac_positive": 0.5037343695149556,
+      "paired_diff_observed_minus_null_mean_nats": 0.01912254876703577,
+      "observed_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.019390924351518263,
+        "pooled_per_obs_ci95": [
+          0.017754753153962438,
+          0.021319918933493873
+        ],
+        "cluster_mean_per_obs": 0.023247147837346202,
+        "cluster_mean_per_obs_ci95": [
+          0.021337169539369216,
+          0.025512465980242715
+        ],
+        "total_nats": 1601.9036516032752,
+        "total_nats_cluster_scaled_ci95": [
+          1247.609765288373,
+          1979.5677266291775
+        ],
+        "n_clusters_positive": 78,
+        "cluster_level_wilcoxon_two_sided_p": 1.682175044870657e-14,
+        "cluster_level_ttest_two_sided_p": 1.7314159552465614e-34
+      },
+      "within_cherry_null_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.000268375584482489,
+        "pooled_per_obs_ci95": [
+          -2.0090863433953295e-05,
+          0.0005249081857445681
+        ],
+        "cluster_mean_per_obs": 0.0005926526100357689,
+        "cluster_mean_per_obs_ci95": [
+          -9.977322637093602e-05,
+          0.001586447873993029
+        ],
+        "total_nats": 22.170775409682896,
+        "total_nats_cluster_scaled_ci95": [
+          -1.579258775328122,
+          48.79149354393857
+        ],
+        "n_clusters_positive": 43,
+        "cluster_level_wilcoxon_two_sided_p": 0.09973521699393156,
+        "cluster_level_ttest_two_sided_p": 0.18033287599775866
+      },
+      "observed_minus_null_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.01912254876703578,
+        "pooled_per_obs_ci95": [
+          0.017367273257485914,
+          0.021091025287499118
+        ],
+        "cluster_mean_per_obs": 0.02265449522731044,
+        "cluster_mean_per_obs_ci95": [
+          0.020782521820379863,
+          0.024872742270236555
+        ],
+        "total_nats": 1579.7328761935926,
+        "total_nats_cluster_scaled_ci95": [
+          1240.6670268096714,
+          1962.893176243301
+        ],
+        "n_clusters_positive": 78,
+        "cluster_level_wilcoxon_two_sided_p": 1.682175044870657e-14,
+        "cluster_level_ttest_two_sided_p": 2.4264634390760393e-34
+      }
+    }
+  },
+  "rank6_50shard": {
+    "graph_and_conservation_summary": {
+      "mean_cand_undir_per_site": 8.570165447206774,
+      "mean_active_undir_per_site": 3.0566516758909956,
+      "mean_cand_zero_frac": 0.6463283735636038,
+      "mean_overall_sparsity_vs_v4_orig": 0.8425832792368747,
+      "mean_J_fro_active": 0.8312556449193238,
+      "mean_rho_all": 0.9465928295437196,
+      "mean_rho_coupled": 0.9340034576489235,
+      "mean_rho_on_invariant_sites": 0.9954138809407661,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.7398950799916417,
+      "bucket1b_conserved_contact_nonzero_frac": 0.7445495893496077,
+      "n_genes_with_bucket1b_contacts": 89,
+      "total_bucket1b_cand_edges": 5582,
+      "max_alpha_sym_err": 0.0,
+      "max_61L_detailed_balance_err": 1.8189894035458565e-12
+    },
+    "static_medoid_r4_1param_mle": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1785716.9300734052,
+      "corpus_tree_ll_per_codon": -43.04695730958236,
+      "total_bic": 3572436.1388809658,
+      "total_aicc": 3571633.881146299,
+      "delta_tree_ll_minus_r3": 16468.449673922267,
+      "delta_bic_minus_r3": -32936.899347845,
+      "wins_over_r3_tree_ll_of_100": 100,
+      "wins_over_r3_bic_of_100": 100,
+      "sister_cherry_all_cond_ll_per_codon": -0.7033656232962122,
+      "sister_cherry_all_cond_ll_total": -557604.351718045,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.3130817114564226
+    },
+    "static_medoid_r4_at_lam_r3": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1789370.7798290134,
+      "corpus_tree_ll_per_codon": -43.135037963238275,
+      "total_bic": 3579743.838392182,
+      "total_aicc": 3578941.580657516,
+      "delta_tree_ll_minus_r3": 12814.599918314023,
+      "delta_bic_minus_r3": -25629.199836628977,
+      "wins_over_r3_tree_ll_of_100": 98,
+      "wins_over_r3_bic_of_100": 98,
+      "sister_cherry_all_cond_ll_per_codon": -0.7038403573492744,
+      "sister_cherry_all_cond_ll_total": -557980.7047343549,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.4312344049848966
+    },
+    "attenuation_only_r4_1param_mle": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1806121.2427581416,
+      "corpus_tree_ll_per_codon": -43.53882898435845,
+      "total_bic": 3613244.764250439,
+      "total_aicc": 3612442.5065157735,
+      "delta_tree_ll_minus_r3": -3935.8630108141806,
+      "delta_bic_minus_r3": 7871.726021628361,
+      "wins_over_r3_tree_ll_of_100": 8,
+      "wins_over_r3_bic_of_100": 8,
+      "sister_cherry_all_cond_ll_per_codon": -0.7277196140597834,
+      "sister_cherry_all_cond_ll_total": -576911.3675597182,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.5057280057600213
+    },
+    "attenuation_only_r4_at_lam_r3": {
+      "free_params_per_gene": 1.0,
+      "total_tree_ll": -1806165.8089351354,
+      "corpus_tree_ll_per_codon": -43.53990330822591,
+      "total_bic": 3613333.8966044234,
+      "total_aicc": 3612531.638869759,
+      "delta_tree_ll_minus_r3": -3980.429187807953,
+      "delta_bic_minus_r3": 7960.858375612646,
+      "wins_over_r3_tree_ll_of_100": 8,
+      "wins_over_r3_bic_of_100": 8,
+      "sister_cherry_all_cond_ll_per_codon": -0.7278519170351168,
+      "sister_cherry_all_cond_ll_total": -577016.2528602614,
+      "sister_cherry_var_aa_cond_ll_per_codon": -3.495125247619457
+    },
+    "hobolth_stone_64bridge_gene_summary": {
+      "total_delta_nats_over_rung3": 18491.368531672902,
+      "mean_delta_nats_per_gene": 184.91368531672902,
+      "median_delta_nats_per_gene": 112.00262747341698,
+      "n_genes_positive_over_rung3": 99,
+      "gene_win_rate_over_rung3": 0.99,
+      "mean_ESS_of_64": 51.36884436171989,
+      "gene_wilcoxon_two_sided_p": 4.0161556854627e-18,
+      "gene_ttest_two_sided_p": 4.1613407806759723e-16
+    },
+    "sister_cherry_bridge_cluster_bootstrap_78": {
+      "n_cherry_pair_codons": 792766,
+      "r4_total_over_r3": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.023325128135758728,
+        "pooled_per_obs_ci95": [
+          0.01887509394161864,
+          0.027916357843735116
+        ],
+        "cluster_mean_per_obs": 0.025688343119264115,
+        "cluster_mean_per_obs_ci95": [
+          0.021267008447357513,
+          0.03047827448741946
+        ],
+        "total_nats": 18491.368531672902,
+        "total_nats_cluster_scaled_ci95": [
+          14190.608472090904,
+          23216.36351480031
+        ],
+        "n_clusters_positive": 77,
+        "cluster_level_wilcoxon_two_sided_p": 1.7487840731698426e-14,
+        "cluster_level_ttest_two_sided_p": 4.0958658184851326e-17
+      },
+      "static_medoid_over_r3": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.022108361054344116,
+        "pooled_per_obs_ci95": [
+          0.017965550583692688,
+          0.02661762685645697
+        ],
+        "cluster_mean_per_obs": 0.024342007477445582,
+        "cluster_mean_per_obs_ci95": [
+          0.020059136560272514,
+          0.029000050509911328
+        ],
+        "total_nats": 17526.756959608167,
+        "total_nats_cluster_scaled_ci95": [
+          13523.290324062295,
+          21951.504465971353
+        ],
+        "n_clusters_positive": 78,
+        "cluster_level_wilcoxon_two_sided_p": 1.682175044870657e-14,
+        "cluster_level_ttest_two_sided_p": 9.691413805005858e-17
+      },
+      "dynamic_over_static_medoid": {
+        "n_clusters": 78,
+        "n_active_clusters": 78,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.0012167670814146163,
+        "pooled_per_obs_ci95": [
+          0.000908390668585257,
+          0.0015786234791273074
+        ],
+        "cluster_mean_per_obs": 0.0013463356418185292,
+        "cluster_mean_per_obs_ci95": [
+          0.0010344966345921908,
+          0.0016960406065687388
+        ],
+        "total_nats": 964.6115720647397,
+        "total_nats_cluster_scaled_ci95": [
+          695.1199137558755,
+          1279.508250662391
+        ],
+        "n_clusters_positive": 73,
+        "cluster_level_wilcoxon_two_sided_p": 1.7842307028215119e-13,
+        "cluster_level_ttest_two_sided_p": 1.1038254197351831e-11
+      }
+    },
+    "W_cherry_non_sign_flipped_audit": {
+      "n_events": 62990,
+      "n_two_var_fallback_events": 16,
+      "observed_pooled_mean_nats": 0.008141675602796621,
+      "observed_pooled_median_nats": 0.006491077657394001,
+      "observed_frac_positive": 0.5937926655024607,
+      "within_cherry_null_pooled_mean_nats": 1.85173732404636e-05,
+      "within_cherry_null_frac_positive": 0.5011271630417526,
+      "paired_diff_observed_minus_null_mean_nats": 0.008123158229556155,
+      "observed_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 77,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.008141675602796621,
+        "pooled_per_obs_ci95": [
+          0.007208877532815709,
+          0.00927485789204608
+        ],
+        "cluster_mean_per_obs": 0.012343789512270912,
+        "cluster_mean_per_obs_ci95": [
+          0.009452932912343979,
+          0.017113954832198262
+        ],
+        "total_nats": 512.8441462201591,
+        "total_nats_cluster_scaled_ci95": [
+          386.25696981804253,
+          651.5079366819328
+        ],
+        "n_clusters_positive": 75,
+        "cluster_level_wilcoxon_two_sided_p": 1.410568199420842e-13,
+        "cluster_level_ttest_two_sided_p": 4.990121975476951e-08
+      },
+      "within_cherry_null_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 77,
+        "n_boot": 5000,
+        "pooled_per_obs": 1.8517373240463593e-05,
+        "pooled_per_obs_ci95": [
+          -0.00023911773392018082,
+          0.00026610106239401897
+        ],
+        "cluster_mean_per_obs": 0.000302420762626309,
+        "cluster_mean_per_obs_ci95": [
+          -0.0005136473721420333,
+          0.0012474216170011247
+        ],
+        "total_nats": 1.1664093404168017,
+        "total_nats_cluster_scaled_ci95": [
+          -14.92736256897205,
+          15.938374853947808
+        ],
+        "n_clusters_positive": 41,
+        "cluster_level_wilcoxon_two_sided_p": 0.4093214137776041,
+        "cluster_level_ttest_two_sided_p": 0.49294780809726313
+      },
+      "observed_minus_null_cluster_bootstrap_78": {
+        "n_clusters": 78,
+        "n_active_clusters": 77,
+        "n_boot": 5000,
+        "pooled_per_obs": 0.008123158229556155,
+        "pooled_per_obs_ci95": [
+          0.007202793207595897,
+          0.009308702607365892
+        ],
+        "cluster_mean_per_obs": 0.012041368749644604,
+        "cluster_mean_per_obs_ci95": [
+          0.009137730997333803,
+          0.016371700542586676
+        ],
+        "total_nats": 511.6777368797422,
+        "total_nats_cluster_scaled_ci95": [
+          382.38997031343683,
+          660.4889720810452
+        ],
+        "n_clusters_positive": 74,
+        "cluster_level_wilcoxon_two_sided_p": 1.164871088100136e-13,
+        "cluster_level_ttest_two_sided_p": 3.827853697115491e-08
+      }
+    }
+  },
+  "head2head_rank6_minus_rank4_78cluster_bootstrap": {
+    "hobolth_stone_total_rank6_minus_rank4_cluster_bootstrap_78": {
+      "n_clusters": 78,
+      "n_active_clusters": 78,
+      "n_boot": 5000,
+      "pooled_per_obs": 1.7032669199656056e-05,
+      "pooled_per_obs_ci95": [
+        -0.0002091359094442337,
+        0.0002747987596164817
+      ],
+      "cluster_mean_per_obs": 0.0002689473836299984,
+      "cluster_mean_per_obs_ci95": [
+        -5.398686762197855e-05,
+        0.0006234675624251717
+      ],
+      "total_nats": 13.502921030734534,
+      "total_nats_cluster_scaled_ci95": [
+        -168.29644491058937,
+        214.83712336890576
+      ],
+      "n_clusters_positive": 41,
+      "cluster_level_wilcoxon_two_sided_p": 0.2592606274877345,
+      "cluster_level_ttest_two_sided_p": 0.11857848806426177
+    },
+    "hobolth_stone_dynamic_rank6_minus_rank4_cluster_bootstrap_78": {
+      "n_clusters": 78,
+      "n_active_clusters": 78,
+      "n_boot": 5000,
+      "pooled_per_obs": -0.0010874919610273464,
+      "pooled_per_obs_ci95": [
+        -0.0013389231869049931,
+        -0.0008456401475566773
+      ],
+      "cluster_mean_per_obs": -0.0010858935751293121,
+      "cluster_mean_per_obs_ci95": [
+        -0.0012918046932426388,
+        -0.0008831779181709403
+      ],
+      "total_nats": -862.1266519758052,
+      "total_nats_cluster_scaled_ci95": [
+        -1128.2545953536633,
+        -636.5484617626365
+      ],
+      "n_clusters_positive": 7,
+      "cluster_level_wilcoxon_two_sided_p": 1.2738095165546495e-13,
+      "cluster_level_ttest_two_sided_p": 3.024005009915084e-16
+    }
+  },
+  "rank4_ckpt": "/Users/sergei/Projects/full-sequence/hyphaeon_gen_toga/v4_rank6_distill/local_ckpts/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "rank6_ckpt": "/Users/sergei/Projects/full-sequence/hyphaeon_gen_toga/v4_rank6_distill/prod_50shard/hyphaeon_gen_v4_rung4_rank6_50shard_best.pt",
+  "architecture_parameter_manifest": {
+    "rank4_50shard": {
+      "r4_epi_head_params": 127369,
+      "r4_rho_head_params": 26049,
+      "r4_total_params": 153418,
+      "total_stored_parameter_slots": 2326035,
+      "total_active_trained_parameters": 1312029
+    },
+    "rank6_50shard": {
+      "r4_epi_head_params": 180727,
+      "r4_rho_head_params": 26081,
+      "r4_total_params": 206808,
+      "total_stored_parameter_slots": 2379425,
+      "total_active_trained_parameters": 1365419,
+      "delta_params_over_rank4": 53390
+    }
+  }
+}

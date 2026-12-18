@@ -9,6 +9,7 @@ demonstrated end-to-end on authentic executed TPK1 (L = 243, N = 64 mammals) dat
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -159,10 +160,15 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
+    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
+    esm_cache_dir = DATA / "esmfold_cache"
+    if not esm_cache_dir.is_dir():
+        esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
     dn_t = json.loads((DATA / "v4_denovo_fold_targets.json").read_text(encoding="utf-8"))["denovo_records"]["tpk1"]
-    wt_pdb_p = DATA / "esmfold_cache" / f"{dn_t['wt']['sha16']}.pdb"
-    r0_pdb_p = DATA / "esmfold_cache" / f"{dn_t['Rung0_and_1_Flat_CF3x4'][0]['sha16']}.pdb"
-    r2_pdb_p = DATA / "esmfold_cache" / f"{dn_t['Rung2a_and_2b_Dispersed_ESM2_Boltzmann'][0]['sha16']}.pdb"
+    wt_pdb_p = esm_cache_dir / f"{dn_t['wt']['sha16']}.pdb"
+    r0_pdb_p = esm_cache_dir / f"{dn_t['Rung0_and_1_Flat_CF3x4'][0]['sha16']}.pdb"
+    r2_pdb_p = esm_cache_dir / f"{dn_t['Rung2a_and_2b_Dispersed_ESM2_Boltzmann'][0]['sha16']}.pdb"
+    r1_ctrl_p = DATA / "eval_review_round1_controls.json"
     ex_dir = REPO_ROOT / "examples" / "tpk1"
     preflight_require_paths(
         [
@@ -170,6 +176,7 @@ def main():
             ("tpk1_wt_esmfold_pdb", wt_pdb_p),
             ("tpk1_r0_denovo_pdb", r0_pdb_p),
             ("tpk1_r2a_denovo_pdb", r2_pdb_p),
+            ("eval_review_round1_controls_json", r1_ctrl_p),
         ],
         script_name="make_fig_tpk1_evaluation_tests.py",
         note="Pre-rendered paper/figures/fig_tpk1_evaluation_tests.{pdf,png} is checked into paper/figures/.",
@@ -201,9 +208,16 @@ def main():
     pos1 = b_npz["core_hg38_pos"].astype(int) + 1
     L = len(pos1)
 
-    # 1) Authentic per-event variable-AA sister-species log-probabilities across rungs (exact Table 2 protocol)
+    r1_ctrl = json.loads(r1_ctrl_p.read_text(encoding="utf-8"))
+    tpk1_sis = r1_ctrl["tpk1_foxp3_matched_disjoint_sister_audit"]["tpk1"]
+    sis_vecs = tpk1_sis["disjoint_sister_var_aa_vectors"]
+    ll_ch_r0 = np.asarray(sis_vecs["Rung0"], dtype=np.float64)
+    ll_ch_r1 = np.asarray(sis_vecs["Rung1_FEL"], dtype=np.float64)
+    ll_ch_r2a = np.asarray(sis_vecs["Rung2a"], dtype=np.float64)
+    ll_ch_r3 = np.asarray(sis_vecs["Rung3"], dtype=np.float64)
+    ll_ch_r4 = np.asarray(sis_vecs["Rung4_SparseJ_64bridge"], dtype=np.float64)
+
     cod_b = b_npz["enc_codons"].astype(np.int64)
-    dmat_b = b_npz["dist_mat"].astype(np.float64)
     pi_pos_b, pi_cf_b, _ = compute_empirical_cf3x4(cod_b, pseudocount=1e-3)
     dna_mle = r02["dna_mutation_mle"]
     _, Qs_mle, Qn_mle, _ = build_multihit_qmut(
@@ -213,35 +227,15 @@ def main():
     zeros_w = np.zeros((L, 20), dtype=np.float64)
     c_r0 = float(r02["rungs"]["Rung0_MG94_MultiHit"]["biology"]["c_tree"])
     om_r0 = float(r02["rungs"]["Rung0_MG94_MultiHit"]["biology"]["omega"])
-    Q0, pi0 = build_site_ctmc_batch(Qs_mle, Qn_mle, pi_cf_b, zeros_w, ones_L, ones_L * om_r0)
-    ll_ch_r0 = collect_var_aa_cherry_lls(Q0, pi0, c_r0, cod_b, dmat_b)
-
-    a_fel = fel_npz["alphas1"].astype(np.float64)
-    om_fel = fel_npz["omegas1"].astype(np.float64)
-    Q1, pi1 = build_site_ctmc_batch(Qs_mle, Qn_mle, pi_cf_b, zeros_w, a_fel, om_fel)
-    ll_ch_r1 = collect_var_aa_cherry_lls(Q1, pi1, c_r0, cod_b, dmat_b)
-
-    dna_2a = r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]
-    _, Qs_2a, Qn_2a, _ = build_multihit_qmut(
-        pi_pos_b, pi_cf_b,
-        kappa=dna_2a.get("kappa", dna_mle["kappa"]),
-        delta_2h=dna_2a.get("delta_2h", dna_mle["delta_2h"]),
-        delta_3h=dna_2a.get("delta_3h", dna_mle["delta_3h"]),
-    )
-    b0_fit = float(dna_2a["beta_0"])
-    om_2a = float(dna_2a["omega_e"])
-    c_2a = float(dna_2a["c_tree"])
+    b0_fit = float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["biology"]["beta_0"])
     k4_paper = np.load(DATA / "tpk1/tpk1_v4_k4_esm2.npz")
     w_2a = b0_fit * k4_paper["w_esm"].astype(np.float64)
-    Q2a, pi2a = build_site_ctmc_batch(Qs_2a, Qn_2a, pi_cf_b, w_2a, ones_L, ones_L * om_2a)
-    ll_ch_r2a = collect_var_aa_cherry_lls(Q2a, pi2a, c_2a, cod_b, dmat_b)
 
-    c_r3 = 2.02976
-    Q3, pi3 = build_site_ctmc_batch(land["Q_syn"], land["Q_nsyn"], pi_cf_b, land["w_r3"], land["alpha_r3"], land["omega_r3"])
-    ll_ch_r3 = collect_var_aa_cherry_lls(Q3, pi3, c_r3, cod_b, dmat_b)
-
-    # 2) Authentic 64-species ancestral-root simulation under Rung 0 (E=0) vs Rung 4 (Sparse-J)
+    # 2) Authentic 64-species ancestral-root simulation under matched 5p Rung 0 (E=0) vs Rung 4 (Sparse-J)
     land_r0 = dict(land)
+    land_r0["Q_syn"] = Qs_mle
+    land_r0["Q_nsyn"] = Qn_mle
+    land_r0["pi_cf"] = pi_cf_b
     land_r0["w_r3"] = zeros_w
     land_r0["rho_i"] = ones_L
     land_r0["w_r4_unary"] = zeros_w
@@ -253,12 +247,15 @@ def main():
     idx_82 = int(np.where(pos1 == 82)[0][0])
     cnt_r0_82 = np.zeros(20, dtype=np.float64)
     cnt_r4_82 = np.zeros(20, dtype=np.float64)
+    c_r4_mle = float(
+        tpk1_sis["disjoint_sister_cherries"]["matched_models"]["Static_Medoid_R4_1p_MLE"]["c_tree_mle"]
+    )
     for rep in range(8):
         s0, _ = simulate_coupled_tree(
             bundle["tree_root"], bundle["taxa"], bundle["enc_codons"], land_r0, c_scale=c_r0, seed=100 + rep
         )
         s4, _ = simulate_coupled_tree(
-            bundle["tree_root"], bundle["taxa"], bundle["enc_codons"], land, c_scale=2.18683, seed=100 + rep
+            bundle["tree_root"], bundle["taxa"], bundle["enc_codons"], land, c_scale=c_r4_mle, seed=100 + rep
         )
         cnt_r0_82 += np.bincount(CODON_TO_AA_NP[s0[idx_82]], minlength=20)
         cnt_r4_82 += np.bincount(CODON_TO_AA_NP[s4[idx_82]], minlength=20)
@@ -279,11 +276,10 @@ def main():
     jsd_r4_82 = jsd_site(p_nat_82, p_r4_82)
 
     # 3) Authentic ESMFold PDB C-alpha coordinates for WT, De Novo Rung 0/1, and De Novo Rung 2a Boltzmann
-    dn_t = json.loads((DATA / "v4_denovo_fold_targets.json").read_text())["denovo_records"]["tpk1"]
     dn_s = json.loads((DATA / "v4_ancestral_and_denovo_rungs0_2.json").read_text())["denovo_equilibrium_foldability"]["tpk1"]["equilibria"]
-    wt_ca, wt_plddt = parse_pdb_ca_and_plddt(DATA / "esmfold_cache" / f"{dn_t['wt']['sha16']}.pdb")
-    r0_ca, r0_plddt = parse_pdb_ca_and_plddt(DATA / "esmfold_cache" / f"{dn_t['Rung0_and_1_Flat_CF3x4'][0]['sha16']}.pdb")
-    r2_ca, r2_plddt = parse_pdb_ca_and_plddt(DATA / "esmfold_cache" / f"{dn_t['Rung2a_and_2b_Dispersed_ESM2_Boltzmann'][0]['sha16']}.pdb")
+    wt_ca, wt_plddt = parse_pdb_ca_and_plddt(wt_pdb_p)
+    r0_ca, r0_plddt = parse_pdb_ca_and_plddt(r0_pdb_p)
+    r2_ca, r2_plddt = parse_pdb_ca_and_plddt(r2_pdb_p)
 
     r0_info = dn_s["Rung0_and_1_Flat_CF3x4"]["samples"][0]
     r2_info = dn_s["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"]["samples"][0]
@@ -315,42 +311,43 @@ def main():
     )
 
     # -------------------------------------------------------------------------
-    # PANEL A: Test 1 — Sister-species variable AA replacement fit
+    # PANEL A: Test 1 — Matched disjoint sister-species variable AA replacement fit
     # -------------------------------------------------------------------------
-    draw_panel_header(fig, 0.014, 0.964, "A", "Test 1: Sister-species amino-acid replacement fit (Cherry Var-AA)")
+    draw_panel_header(fig, 0.014, 0.964, "A", "Test 1: Disjoint sister-species AA replacement fit (Cherry Var-AA)")
     ax_a = fig.add_subplot(gs[0, 0])
 
     models_a = [
-        ("R0: MG94\n(flat E = 0)", ll_ch_r0, float(r02["rungs"]["Rung0_MG94_MultiHit"]["cherry_decomp"]["var_aa_cond_ll"]), MUTED),
-        ("R1: +FEL\n(site speed)", ll_ch_r1, float(r02["rungs"]["Rung1_MG94_MultiHit_FEL"]["cherry_decomp"]["var_aa_cond_ll"]), OCHRE),
-        ("R2a: +K4 ESM-2\n(3D fold prior)", ll_ch_r2a, float(r02["rungs"]["Rung2a_Dispersed_ESM2_CapHB"]["cherry_decomp"]["var_aa_cond_ll"]), SAGE),
-        ("R4: HyphAeon\n(updated + pair)", ll_ch_r3, float(r34["rungs"]["Rung4_HyphAeon_Full"]["cherry_decomp"]["var_aa_cond_ll"]), INDIGO),
+        ("R0: MG94\n(flat E = 0)", ll_ch_r0, float(np.mean(ll_ch_r0)), MUTED),
+        ("R1: +FEL\n(site speed)", ll_ch_r1, float(np.mean(ll_ch_r1)), OCHRE),
+        ("R2a: +K4 ESM-2\n(fold prior)", ll_ch_r2a, float(np.mean(ll_ch_r2a)), OCHRE_DK),
+        ("R3: HyphAeon\n(site, 1p ZS)", ll_ch_r3, float(np.mean(ll_ch_r3)), SAGE),
+        ("R4: Sparse-J*\n(64-bridge)", ll_ch_r4, float(np.mean(ll_ch_r4)), INDIGO),
     ]
     y_pos = np.arange(len(models_a))[::-1]
 
     for idx_m, (lbl, arr, mn, col) in enumerate(models_a):
         yp = y_pos[idx_m]
-        q25, med, q75 = np.percentile(arr, [25, 50, 75])
-        ax_a.plot([q25, q75], [yp, yp], color=col, lw=3.8, alpha=0.35, solid_capstyle="round", zorder=2)
-        ax_a.scatter([mn], [yp], s=30, color=col, edgecolor="white", linewidth=0.7, zorder=4)
+        q25, _med, q75 = np.percentile(arr, [25, 50, 75])
+        ax_a.plot([q25, q75], [yp, yp], color=col, lw=3.5, alpha=0.34, solid_capstyle="round", zorder=2)
+        ax_a.scatter([mn], [yp], s=26, color=col, edgecolor="white", linewidth=0.65, zorder=4)
         ax_a.text(
-            mn + 0.12, yp + 0.22,
-            f"mean = {mn:.3f} ({np.exp(mn) * 100:.1f}%/swap)",
-            fontsize=5.0, fontweight="bold", color=col, va="center"
+            mn + 0.10, yp + 0.25,
+            f"mean = {mn:.3f} (geom. {np.exp(mn) * 100:.1f}%)",
+            fontsize=4.7, fontweight="bold", color=col, va="center"
         )
 
     ax_a.axvline(np.log(1.0 / 60.0), color=TERRA, lw=0.65, ls=":")
-    ax_a.text(np.log(1.0 / 60.0) - 0.08, 0.05, "blind 1/60\ncodon guess", fontsize=4.8, color=TERRA, ha="right")
+    ax_a.text(np.log(1.0 / 60.0) - 0.08, 0.02, "blind 1/60\ncodon guess", fontsize=4.6, color=TERRA, ha="right")
     ax_a.set_yticks(y_pos)
-    ax_a.set_yticklabels([m[0] for m in models_a], fontsize=5.5, fontweight="bold")
-    ax_a.set_xlim(-6.25, -0.85)
-    ax_a.set_ylim(-0.45, 4.30)
-    ax_a.set_xlabel(r"Log-probability $\log P(c_y \mid c_x, t)$ at variable-AA sister pairs", fontsize=5.8)
+    ax_a.set_yticklabels([m[0] for m in models_a], fontsize=5.1, fontweight="bold")
+    ax_a.set_xlim(-6.35, -0.55)
+    ax_a.set_ylim(-0.52, 5.25)
+    ax_a.set_xlabel(r"Matched $\log P(c_y \mid c_x, t)$ across variable-AA sister codons (*R4 local factor)", fontsize=5.4)
     ax_a.text(
-        -0.95, 4.18,
-        f"n = {len(ll_ch_r0)} variable-AA sister pairs:\nscores specific swaps, not stasis",
-        fontsize=4.8, color=SUBINK, va="top", ha="right",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor=SURFACE, edgecolor=HAIR, lw=0.5),
+        -0.65, 5.10,
+        f"16 disjoint sisters (n = {len(ll_ch_r0)} var-AA):\nidentical pairs, direction & mask",
+        fontsize=4.6, color=SUBINK, va="top", ha="right",
+        bbox=dict(boxstyle="round,pad=0.20", facecolor=SURFACE, edgecolor=HAIR, lw=0.5),
     )
 
     # -------------------------------------------------------------------------
@@ -407,7 +404,7 @@ def main():
         (
             r2_2d,
             SAGE,
-            "Rung 2a–4 Boltzmann",
+            "Rung 2a Boltzmann draw",
             f"Native TPK1 fold (gray = WT)\npLDDT = {r2_info['mean_plddt']:.1f} | TM = {r2_info['tm_score']:.2f}\nRMSD = {r2_info['ca_rmsd']:.2f} \u00c5 ({r2_info['seq_identity']*100:.0f}% ID)",
         ),
     ]):
@@ -434,9 +431,10 @@ def main():
         )
 
     # -------------------------------------------------------------------------
-    # PANEL D: Test 4 — Zero-shot mutation scoring on 3,181 TPK1 lab DMS variants
+    # PANEL D: Test 4 — Rung 2a zero-shot mutation scoring on 3,181 TPK1 lab DMS variants
     # -------------------------------------------------------------------------
-    draw_panel_header(fig, 0.525, 0.452, "D", f"Test 4: Zero-shot variant scoring (3,181 TPK1 DMS mutants, \u03c1 = {rho_sp:.3f})")
+    rho_r4_dms = float(tpk1_sis["proteingym_dms_spearman"]["rung4_spearman"])
+    draw_panel_header(fig, 0.525, 0.452, "D", f"Test 4: Rung 2a variant scoring (TPK1 DMS, \u03c1={rho_sp:.3f}; R4 \u03c1={rho_r4_dms:.3f})")
     ax_d = fig.add_subplot(gs[1, 1])
 
     ax_d.scatter(de_x, dms_y, s=3.5, color=MUTED, alpha=0.22, edgecolors="none", rasterized=True, zorder=1)
@@ -478,7 +476,7 @@ def main():
 
     ax_d.set_xlim(-13.2, 4.2)
     ax_d.set_ylim(-0.68, 2.08)
-    ax_d.set_xlabel(r"Predicted evolutionary fitness shift $\Delta E$ (nats, 0 lab training)", fontsize=5.8)
+    ax_d.set_xlabel(r"Rung 2a predicted fitness shift $\Delta E$ (nats, 0 lab training)", fontsize=5.8)
     ax_d.set_ylabel("Experimental TPK1 DMS activity score", fontsize=5.8)
     ax_d.legend(loc="lower right", frameon=False, fontsize=5.0)
 

@@ -102,28 +102,35 @@ def main() -> None:
     device = loaded["device"]
     r3_model, r4_head, r4_cfg = loaded["r3_model"], loaded["r4_head"], loaded["r4_cfg"]
 
-    # 1. Direct inspection of u_proj [4, 20, 810] & edge_mlp/gate_out weights
-    u_w = r4_head.epi_head.u_proj.weight.detach().cpu().numpy().reshape(4, 20, -1)
-    u_b = r4_head.epi_head.u_proj.bias.detach().cpu().numpy().reshape(4, 20)
+    rank = int(r4_cfg.get("rank", 4))
+    # 1. Direct inspection of u_proj [rank, 20, node_in_dim] & edge_mlp/gate_out weights
+    u_w = r4_head.epi_head.u_proj.weight.detach().cpu().numpy().reshape(rank, 20, -1)
+    u_b = r4_head.epi_head.u_proj.bias.detach().cpu().numpy().reshape(rank, 20)
     weight_block_norms = []
-    for r in range(4):
-        weight_block_norms.append({
+    for r in range(rank):
+        entry = {
             "channel_1based": r + 1,
             "phylo_mean_mu_384": float(np.linalg.norm(u_w[r, :, :384])),
             "phylo_spread_s_384": float(np.linalg.norm(u_w[r, :, 384:768])),
             "esm2_prior_w0_20": float(np.linalg.norm(u_w[r, :, 768:788])),
             "esm2_clade_spread_sigma_20": float(np.linalg.norm(u_w[r, :, 788:808])),
-            "entropy_and_depth_2": float(np.linalg.norm(u_w[r, :, 808:])),
+            "entropy_and_depth_2": float(np.linalg.norm(u_w[r, :, 808:810])),
             "bias_20": float(np.linalg.norm(u_b[r])),
-        })
+        }
+        if u_w.shape[2] > 810:
+            entry["rung3_eq_and_purity_42"] = float(np.linalg.norm(u_w[r, :, 810:]))
+        weight_block_norms.append(entry)
 
-    # Effective linear sensitivity of gate_out(GELU(edge_mlp)) wrt the 6 scalar pair features (cols 128..134)
-    em_w = r4_head.epi_head.edge_mlp[0].weight.detach().cpu().numpy()  # [64, 134]
-    go_w = r4_head.epi_head.gate_out.weight.detach().cpu().numpy()[0]   # [64]
-    ao_w = r4_head.epi_head.alpha_out.weight.detach().cpu().numpy()     # [4, 64]
+    # Effective linear sensitivity of gate_out(edge_mlp) wrt the trailing 6 scalar pair features
+    em_layers = [m for m in r4_head.epi_head.edge_mlp if hasattr(m, "weight")]
+    em_eff = em_layers[0].weight.detach().cpu().numpy()
+    for lyr in em_layers[1:]:
+        em_eff = lyr.weight.detach().cpu().numpy() @ em_eff
+    go_w = r4_head.epi_head.gate_out.weight.detach().cpu().numpy()[0]
     feat_names = ["esm2_contact_prob", "is_local_backbone", "log1p_seq_sep", "aeon_coevo_z", "phylo_apc_z", "esm2_clade_sigma"]
+    col0 = em_eff.shape[1] - len(feat_names)
     gate_edge_feat_linear_proxy = {
-        nm: float(np.dot(go_w, em_w[:, 128 + fi])) for fi, nm in enumerate(feat_names)
+        nm: float(np.dot(go_w, em_eff[:, col0 + fi])) for fi, nm in enumerate(feat_names)
     }
 
     b100 = json.loads((ov_dir / "eval_100gene_phylo_baselines.json").read_text())
@@ -141,12 +148,12 @@ def main() -> None:
 
     u_all = []
     alpha_lr, alpha_hiC, alpha_loc = [], [], []
-    chan_fro_lr = np.zeros(4, dtype=np.float64)
-    chan_fro_hiC = np.zeros(4, dtype=np.float64)
-    chan_fro_loc = np.zeros(4, dtype=np.float64)
-    J_by_chan_hiC = np.zeros((4, 20, 20), dtype=np.float64)
-    J_by_chan_lr = np.zeros((4, 20, 20), dtype=np.float64)
-    J_by_chan_loc = np.zeros((4, 20, 20), dtype=np.float64)
+    chan_fro_lr = np.zeros(rank, dtype=np.float64)
+    chan_fro_hiC = np.zeros(rank, dtype=np.float64)
+    chan_fro_loc = np.zeros(rank, dtype=np.float64)
+    J_by_chan_hiC = np.zeros((rank, 20, 20), dtype=np.float64)
+    J_by_chan_lr = np.zeros((rank, 20, 20), dtype=np.float64)
+    J_by_chan_loc = np.zeros((rank, 20, 20), dtype=np.float64)
     ef_active_list, ef_zero_list = [], []
     rho_by_deg: List[Tuple[int, float, float]] = []
 
@@ -173,8 +180,8 @@ def main() -> None:
     edge_hydro_minus_polarclash_hiC: List[float] = []
     edge_steric_bulky_small_minus_bulky_bulky_hiC: List[float] = []
 
-    w_cherry_by_chan = np.zeros(4, dtype=np.float64)
-    w_cherry_pos_by_chan = np.zeros(4, dtype=np.float64)
+    w_cherry_by_chan = np.zeros(rank, dtype=np.float64)
+    w_cherry_pos_by_chan = np.zeros(rank, dtype=np.float64)
     n_w_cherry_tot = 0
     w_cherry_regimes: Dict[str, List[float]] = {
         "charge_compensating_opposite_dq": [],
@@ -221,6 +228,7 @@ def main() -> None:
             torch.from_numpy(ed_p.astype(np.int64)).to(device),
             torch.from_numpy(ef_p.astype(np.float32)).to(device),
             pi_site=pi_site_t,
+            w_site=enc["w_site"],
         )
         u_fac = hout["u_fac"].cpu().numpy().astype(np.float64)
         ae = hout["alpha_e"].cpu().numpy().astype(np.float64)
@@ -252,9 +260,9 @@ def main() -> None:
             ef_active_list.append(ef_row)
             Jc = np.array([
                 0.5 * a_sym[r] * (np.outer(u_fac[si, r], u_fac[dj, r]) + np.outer(u_fac[dj, r], u_fac[si, r]))
-                for r in range(4)
+                for r in range(rank)
             ])
-            Jc_dir = np.array([a_sym[r] * np.outer(u_fac[si, r], u_fac[dj, r]) for r in range(4)])
+            Jc_dir = np.array([a_sym[r] * np.outer(u_fac[si, r], u_fac[dj, r]) for r in range(rank)])
             active_for_cherries.append((si, dj, Jc_dir, c_prob, z_co, sep))
             Jtot = Jc.sum(axis=0)
 
@@ -354,7 +362,7 @@ def main() -> None:
     fro_loc_share = chan_fro_loc / max(float(chan_fro_loc.sum()), 1e-12)
 
     channels_out = []
-    for r in range(4):
+    for r in range(rank):
         U = u_cat[:, r, :]
         u_mean = U.mean(axis=0)
         M_r = (U.T @ U) / len(U)
@@ -498,7 +506,7 @@ def main() -> None:
                     "share_of_total_w_cherry": float(w_cherry_by_chan[r] / max(float(w_cherry_by_chan.sum()), 1e-12)),
                     "frac_positive": float(w_cherry_pos_by_chan[r] / max(n_w_cherry_tot, 1)),
                 }
-                for r in range(4)
+                for r in range(rank)
             ],
             "by_biophysical_regime": {
                 rk: summarize_edge_rule(rvals) for rk, rvals in w_cherry_regimes.items()

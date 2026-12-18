@@ -1,62 +1,62 @@
 {
-  "elapsed_sec": 751.37,
+  "elapsed_sec": 748.32,
   "tpk1_foxp3_eq_s9_decomposition": {
     "tpk1": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 3868,
-      "hobolth_stone_delta_total_nats": 144.89261063389884,
-      "onebody_mf_rho_delta_nats": -21.304703911203433,
-      "onebody_medoid_delta_nats": 125.6169336211533,
-      "pure_dynamic_epistasis_over_medoid_nats": 19.275677012745547,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 166.19731454510227,
+      "hobolth_stone_delta_total_nats": 137.5173948283707,
+      "onebody_mf_rho_delta_nats": -9.993708005457847,
+      "onebody_medoid_delta_nats": 132.70403711026574,
+      "pure_dynamic_epistasis_over_medoid_nats": 4.813357718104953,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 147.51110283382855,
       "delta_by_stratum": {
-        "shallow": 20.224899535903212,
-        "medium": 60.01215530296222,
-        "deep": 64.65555579503342
+        "shallow": 16.698964008670547,
+        "medium": 54.8056255021148,
+        "deep": 66.01280531758532
       },
       "n_obs_by_stratum": {
         "shallow": 1215,
         "medium": 1443,
         "deep": 1210
       },
-      "mean_ESS": 35.012211042162306,
+      "mean_ESS": 34.876846331367744,
       "W_cherry": {
-        "n_events": 708,
-        "mean_nats": 0.020447873239859346,
-        "median_nats": 0.01644873778267223,
-        "frac_positive": 0.6765536723163842,
-        "wilcoxon_p": 6.960075410665553e-26,
-        "permuted_null_mean_nats": 0.0018088542581621034,
-        "permuted_null_wilcoxon_p": 0.12776879620166143
+        "n_events": 560,
+        "mean_nats": 0.007529834930308167,
+        "median_nats": 0.003133085288278052,
+        "frac_positive": 0.5696428571428571,
+        "wilcoxon_p": 0.009948040848614653,
+        "permuted_null_mean_nats": 0.0019153104239107129,
+        "permuted_null_wilcoxon_p": 0.36048731186398675
       }
     },
     "foxp3": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 6799,
-      "hobolth_stone_delta_total_nats": 388.8753442670675,
-      "onebody_mf_rho_delta_nats": -150.36532112122404,
-      "onebody_medoid_delta_nats": 380.0581429697904,
-      "pure_dynamic_epistasis_over_medoid_nats": 8.817201297277052,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 539.2406653882915,
+      "hobolth_stone_delta_total_nats": 384.93923144713636,
+      "onebody_mf_rho_delta_nats": -51.1957803717396,
+      "onebody_medoid_delta_nats": 390.00806223521977,
+      "pure_dynamic_epistasis_over_medoid_nats": -5.068830788083403,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 436.13501181887597,
       "delta_by_stratum": {
-        "shallow": 87.51045269655914,
-        "medium": 151.89046070136735,
-        "deep": 149.47443086914095
+        "shallow": 83.89044908427627,
+        "medium": 147.71720551322423,
+        "deep": 153.33157684963584
       },
       "n_obs_by_stratum": {
         "shallow": 2151,
         "medium": 2553,
         "deep": 2095
       },
-      "mean_ESS": 21.30975945845257,
+      "mean_ESS": 24.161837025651305,
       "W_cherry": {
-        "n_events": 1724,
-        "mean_nats": 0.0159351573176879,
-        "median_nats": 0.011205306915445225,
-        "frac_positive": 0.644431554524362,
-        "wilcoxon_p": 7.510035669347239e-55,
-        "permuted_null_mean_nats": 0.00030631379150823797,
-        "permuted_null_wilcoxon_p": 0.7111849429357107
+        "n_events": 1368,
+        "mean_nats": 0.0033825399268054353,
+        "median_nats": 0.0003911289196232076,
+        "frac_positive": 0.5175438596491229,
+        "wilcoxon_p": 0.004201107794893737,
+        "permuted_null_mean_nats": -0.0005874059990959526,
+        "permuted_null_wilcoxon_p": 0.24883080574760763
       }
     }
   },
@@ -64,14 +64,14 @@
     "rbcL": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 7608,
-      "hobolth_stone_delta_total_nats": 32.731607943839734,
-      "onebody_mf_rho_delta_nats": -15.742285439789157,
-      "onebody_medoid_delta_nats": 26.853958333957053,
-      "pure_dynamic_epistasis_over_medoid_nats": 5.877649609882681,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 48.47389338362889,
+      "hobolth_stone_delta_total_nats": 36.02262872937632,
+      "onebody_mf_rho_delta_nats": -0.051977883716062934,
+      "onebody_medoid_delta_nats": 33.8502176091597,
+      "pure_dynamic_epistasis_over_medoid_nats": 2.1724111202166227,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 36.074606613092385,
       "delta_by_stratum": {
-        "shallow": 28.004634892692827,
-        "medium": 4.726973051146909,
+        "shallow": 30.679745448750413,
+        "medium": 5.342883280625906,
         "deep": 0.0
       },
       "n_obs_by_stratum": {
@@ -79,229 +79,229 @@
         "medium": 474,
         "deep": 0
       },
-      "mean_ESS": 57.344143257160844,
+      "mean_ESS": 60.014848629306385,
       "W_cherry": {
-        "n_events": 238,
-        "mean_nats": 0.03130890827791303,
-        "median_nats": 0.02491929278906216,
-        "frac_positive": 0.8109243697478992,
-        "wilcoxon_p": 4.22134212132497e-16,
-        "permuted_null_mean_nats": 2.6605303165383636e-05,
-        "permuted_null_wilcoxon_p": 0.7682537228391462
+        "n_events": 105,
+        "mean_nats": 0.01919248164770327,
+        "median_nats": 0.011293170297281564,
+        "frac_positive": 0.6476190476190476,
+        "wilcoxon_p": 0.0007316551690964982,
+        "permuted_null_mean_nats": -0.0019995099583572846,
+        "permuted_null_wilcoxon_p": 0.5907648263248337
       }
     },
     "actino": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 2602,
-      "hobolth_stone_delta_total_nats": 45.587946619972264,
-      "onebody_mf_rho_delta_nats": 0.5085750472208019,
-      "onebody_medoid_delta_nats": 29.421352088159892,
-      "pure_dynamic_epistasis_over_medoid_nats": 16.166594531812372,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 45.07937157275146,
+      "hobolth_stone_delta_total_nats": 39.03495826885733,
+      "onebody_mf_rho_delta_nats": 1.6629286189454433,
+      "onebody_medoid_delta_nats": 31.758631222206986,
+      "pure_dynamic_epistasis_over_medoid_nats": 7.276327046650344,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 37.37202964991189,
       "delta_by_stratum": {
-        "shallow": 26.71533746080656,
-        "medium": 21.19677117484631,
-        "deep": -2.3241620156806047
+        "shallow": 19.23889195699062,
+        "medium": 22.373637931747833,
+        "deep": -2.577571619881132
       },
       "n_obs_by_stratum": {
         "shallow": 1658,
         "medium": 815,
         "deep": 129
       },
-      "mean_ESS": 34.247168379312875,
+      "mean_ESS": 39.81507084158248,
       "W_cherry": {
-        "n_events": 567,
-        "mean_nats": 0.010683484050945881,
-        "median_nats": 0.007977832748725516,
-        "frac_positive": 0.5661375661375662,
-        "wilcoxon_p": 0.005852050181510369,
-        "permuted_null_mean_nats": 0.0027124293984746865,
-        "permuted_null_wilcoxon_p": 0.25621312519694994
+        "n_events": 559,
+        "mean_nats": 0.0067733930778595105,
+        "median_nats": 0.001744981374496357,
+        "frac_positive": 0.5259391771019678,
+        "wilcoxon_p": 0.15352083128064054,
+        "permuted_null_mean_nats": 0.0013097820276847076,
+        "permuted_null_wilcoxon_p": 0.6172159679560586
       }
     },
     "bacillota": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 2063,
-      "hobolth_stone_delta_total_nats": 66.08699092017464,
-      "onebody_mf_rho_delta_nats": 2.904171801240409,
-      "onebody_medoid_delta_nats": 45.15036127679241,
-      "pure_dynamic_epistasis_over_medoid_nats": 20.936629643382233,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 63.18281911893423,
+      "hobolth_stone_delta_total_nats": 60.51602349710077,
+      "onebody_mf_rho_delta_nats": 3.673949309124964,
+      "onebody_medoid_delta_nats": 46.24283913267391,
+      "pure_dynamic_epistasis_over_medoid_nats": 14.27318436442686,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 56.842074187975804,
       "delta_by_stratum": {
-        "shallow": 32.61360966331334,
-        "medium": 29.217965300380556,
-        "deep": 4.2554159564807525
+        "shallow": 24.16487703581689,
+        "medium": 30.78742320887417,
+        "deep": 5.563723252409699
       },
       "n_obs_by_stratum": {
         "shallow": 1019,
         "medium": 914,
         "deep": 130
       },
-      "mean_ESS": 31.442597020286875,
+      "mean_ESS": 40.09668573913687,
       "W_cherry": {
-        "n_events": 401,
-        "mean_nats": 0.013385870815293997,
-        "median_nats": 0.010262293555367912,
-        "frac_positive": 0.5561097256857855,
-        "wilcoxon_p": 0.0066909325629398485,
-        "permuted_null_mean_nats": -0.0032254335737780153,
-        "permuted_null_wilcoxon_p": 0.16679056831637806
+        "n_events": 395,
+        "mean_nats": 0.0085858869383196,
+        "median_nats": 0.004073081038655805,
+        "frac_positive": 0.569620253164557,
+        "wilcoxon_p": 0.005169880635090709,
+        "permuted_null_mean_nats": -0.00040712471446300463,
+        "permuted_null_wilcoxon_p": 0.3761009801388605
       }
     },
     "bacter": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 2048,
-      "hobolth_stone_delta_total_nats": 72.06445818605675,
-      "onebody_mf_rho_delta_nats": 3.0374554503027866,
-      "onebody_medoid_delta_nats": 54.18403597724955,
-      "pure_dynamic_epistasis_over_medoid_nats": 17.880422208807204,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 69.02700273575397,
+      "hobolth_stone_delta_total_nats": 58.293422626050514,
+      "onebody_mf_rho_delta_nats": 2.0186695548868556,
+      "onebody_medoid_delta_nats": 47.26493107312854,
+      "pure_dynamic_epistasis_over_medoid_nats": 11.028491552921977,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 56.27475307116366,
       "delta_by_stratum": {
-        "shallow": 19.04185352489238,
-        "medium": 53.19322777096072,
-        "deep": -0.1706231097963542
+        "shallow": 15.174205848091326,
+        "medium": 42.2230233741883,
+        "deep": 0.8961934037708845
       },
       "n_obs_by_stratum": {
         "shallow": 1282,
         "medium": 640,
         "deep": 126
       },
-      "mean_ESS": 37.26598508040607,
+      "mean_ESS": 43.56456224146894,
       "W_cherry": {
-        "n_events": 343,
-        "mean_nats": 0.0156334200303968,
-        "median_nats": 0.009474842166426741,
-        "frac_positive": 0.5626822157434402,
-        "wilcoxon_p": 0.008612881539766465,
-        "permuted_null_mean_nats": -0.0030980365468814474,
-        "permuted_null_wilcoxon_p": 0.2947389876923242
+        "n_events": 335,
+        "mean_nats": 0.0048714313293753845,
+        "median_nats": 0.0032406730191805386,
+        "frac_positive": 0.5402985074626866,
+        "wilcoxon_p": 0.09900749837244792,
+        "permuted_null_mean_nats": -0.0015767548885612323,
+        "permuted_null_wilcoxon_p": 0.27866123060211745
       }
     },
     "cyano": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 2190,
-      "hobolth_stone_delta_total_nats": 58.38041797590219,
-      "onebody_mf_rho_delta_nats": 1.8454681726868785,
-      "onebody_medoid_delta_nats": 43.2678713066673,
-      "pure_dynamic_epistasis_over_medoid_nats": 15.112546669234888,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 56.53494980321531,
+      "hobolth_stone_delta_total_nats": 49.295341370609236,
+      "onebody_mf_rho_delta_nats": 2.4893657677012015,
+      "onebody_medoid_delta_nats": 41.95890383904498,
+      "pure_dynamic_epistasis_over_medoid_nats": 7.336437531564258,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 46.805975602908035,
       "delta_by_stratum": {
-        "shallow": 27.215076644469594,
-        "medium": 21.266390747657386,
-        "deep": 9.8989505837752
+        "shallow": 22.349361808960953,
+        "medium": 18.605722627990662,
+        "deep": 8.34025693365762
       },
       "n_obs_by_stratum": {
         "shallow": 1779,
         "medium": 275,
         "deep": 136
       },
-      "mean_ESS": 50.99057639753131,
+      "mean_ESS": 54.17317032684048,
       "W_cherry": {
         "n_events": 78,
-        "mean_nats": 0.034365610254431175,
-        "median_nats": 0.01432875916672859,
-        "frac_positive": 0.5512820512820513,
-        "wilcoxon_p": 0.050004434833374724,
-        "permuted_null_mean_nats": 7.885779055340782e-05,
-        "permuted_null_wilcoxon_p": 0.7864725853423976
+        "mean_nats": 0.01920679584364032,
+        "median_nats": 0.0004756628531397088,
+        "frac_positive": 0.5128205128205128,
+        "wilcoxon_p": 0.22711171976420752,
+        "permuted_null_mean_nats": 0.0007415790894923949,
+        "permuted_null_wilcoxon_p": 0.537106576755911
       }
     },
     "pseudo": {
       "n_cherries": 16,
       "n_cherry_codon_obs": 2266,
-      "hobolth_stone_delta_total_nats": 42.89770273138579,
-      "onebody_mf_rho_delta_nats": 0.06834238290230132,
-      "onebody_medoid_delta_nats": 34.43468193228091,
-      "pure_dynamic_epistasis_over_medoid_nats": 8.463020799104882,
-      "pure_dynamic_epistasis_over_mf_rho_nats": 42.82936034848349,
+      "hobolth_stone_delta_total_nats": 30.840028295159065,
+      "onebody_mf_rho_delta_nats": 2.5963123839128457,
+      "onebody_medoid_delta_nats": 32.10172370684859,
+      "pure_dynamic_epistasis_over_medoid_nats": -1.261695411689523,
+      "pure_dynamic_epistasis_over_mf_rho_nats": 28.24371591124622,
       "delta_by_stratum": {
-        "shallow": 9.403497270198898,
-        "medium": 35.22712867928999,
-        "deep": -1.7329232181030956
+        "shallow": 5.350830935038,
+        "medium": 25.92467152508032,
+        "deep": -0.4354741649592535
       },
       "n_obs_by_stratum": {
         "shallow": 838,
         "medium": 1300,
         "deep": 128
       },
-      "mean_ESS": 32.14833814428859,
+      "mean_ESS": 43.07136988591847,
       "W_cherry": {
-        "n_events": 528,
-        "mean_nats": -0.003335017924865012,
-        "median_nats": 0.0004642825852752422,
-        "frac_positive": 0.5037878787878788,
-        "wilcoxon_p": 0.727636968322442,
-        "permuted_null_mean_nats": 0.0016456303208455584,
-        "permuted_null_wilcoxon_p": 0.5580240160520028
+        "n_events": 523,
+        "mean_nats": -0.0009372219584214347,
+        "median_nats": -0.0013045999478852911,
+        "frac_positive": 0.4780114722753346,
+        "wilcoxon_p": 0.7248603140099152,
+        "permuted_null_mean_nats": -0.0006355362584315939,
+        "permuted_null_wilcoxon_p": 0.3353627826871386
       }
     }
   },
   "spike_sparsej_ungated_vs_depth_gated": {
     "pre2023": {
-      "mean_eta_i": 0.3477166731317307,
-      "median_eta_i": 0.3550311028957367,
-      "n_active_undir_edges": 656,
+      "mean_eta_i": 0.34771667336584167,
+      "median_eta_i": 0.3550310730934143,
+      "n_active_undir_edges": 388,
       "mean_pearson_r_across_4_variants": {
         "all": {
           "viral_dasm_17M": 0.5578579265402794,
           "ESM2_K4_dw": 0.19701294752171106,
-          "Rung3_dw": 0.2375886471278898,
-          "Rung3_log_selection": 0.24582483346520842,
-          "Rung4_SparseJ_Ungated_dE": 0.2401668605474574,
-          "Rung4_SparseJ_Ungated_log_selection": 0.24771300506525243,
-          "Rung4_SparseJ_DepthGated_dE": 0.23797982868371267,
-          "Rung4_SparseJ_DepthGated_log_selection": 0.24612229452877363
+          "Rung3_dw": 0.23758864952192893,
+          "Rung3_log_selection": 0.24582483604998667,
+          "Rung4_SparseJ_Ungated_dE": 0.2452248200547691,
+          "Rung4_SparseJ_Ungated_log_selection": 0.25335495682105624,
+          "Rung4_SparseJ_DepthGated_dE": 0.23846129277316205,
+          "Rung4_SparseJ_DepthGated_log_selection": 0.24664946928701528
         },
         "single_nt": {
           "viral_dasm_17M": 0.6143445132273347,
           "ESM2_K4_dw": 0.20945797386958653,
-          "Rung3_dw": 0.25136979268449533,
-          "Rung3_log_selection": 0.25810775380117523,
-          "Rung4_SparseJ_Ungated_dE": 0.2542127184738394,
-          "Rung4_SparseJ_Ungated_log_selection": 0.2601798645329223,
-          "Rung4_SparseJ_DepthGated_dE": 0.25178136626650044,
-          "Rung4_SparseJ_DepthGated_log_selection": 0.2584173829147072
+          "Rung3_dw": 0.2513697976570936,
+          "Rung3_log_selection": 0.25810775904369776,
+          "Rung4_SparseJ_Ungated_dE": 0.25891702186622045,
+          "Rung4_SparseJ_Ungated_log_selection": 0.2655376597199914,
+          "Rung4_SparseJ_DepthGated_dE": 0.2522387263351314,
+          "Rung4_SparseJ_DepthGated_log_selection": 0.2589331272430927
         }
       },
       "domain_mean_pearson_r": {}
     },
     "2019_2025": {
-      "mean_eta_i": 0.4592027295928065,
+      "mean_eta_i": 0.4592027292650512,
       "median_eta_i": 0.46595385670661926,
-      "n_active_undir_edges": 1026,
+      "n_active_undir_edges": 418,
       "mean_pearson_r_across_4_variants": {
         "all": {
           "viral_dasm_17M": 0.5578579265402794,
           "ESM2_K4_dw": 0.1987827811544243,
-          "Rung3_dw": 0.25415203252015767,
-          "Rung3_log_selection": 0.2624646976505258,
-          "Rung4_SparseJ_Ungated_dE": 0.26004088470662245,
-          "Rung4_SparseJ_Ungated_log_selection": 0.26737313077342106,
-          "Rung4_SparseJ_DepthGated_dE": 0.25585024558729197,
-          "Rung4_SparseJ_DepthGated_log_selection": 0.2639047066775424
+          "Rung3_dw": 0.25415202988775437,
+          "Rung3_log_selection": 0.26246469406282746,
+          "Rung4_SparseJ_Ungated_dE": 0.26168668361272746,
+          "Rung4_SparseJ_Ungated_log_selection": 0.2696605032174724,
+          "Rung4_SparseJ_DepthGated_dE": 0.25578702806121745,
+          "Rung4_SparseJ_DepthGated_log_selection": 0.2639588860692227
         },
         "single_nt": {
           "viral_dasm_17M": 0.6143445132273347,
           "ESM2_K4_dw": 0.21068059912955758,
-          "Rung3_dw": 0.26847539654794395,
-          "Rung3_log_selection": 0.2744966601334719,
-          "Rung4_SparseJ_Ungated_dE": 0.2742969222921676,
-          "Rung4_SparseJ_Ungated_log_selection": 0.27928021722330554,
-          "Rung4_SparseJ_DepthGated_dE": 0.27008231843982977,
-          "Rung4_SparseJ_DepthGated_log_selection": 0.2758684984714096
+          "Rung3_dw": 0.26847539325628755,
+          "Rung3_log_selection": 0.2744966562050917,
+          "Rung4_SparseJ_Ungated_dE": 0.2754464456770408,
+          "Rung4_SparseJ_Ungated_log_selection": 0.28106205330298933,
+          "Rung4_SparseJ_DepthGated_dE": 0.2699694196019383,
+          "Rung4_SparseJ_DepthGated_log_selection": 0.27585697234967055
         }
       },
       "domain_mean_pearson_r": {}
     }
   },
   "mammalian_100gene_depth_gated_control": {
-    "mean_eta_i_across_100_mammalian_genes": 0.9466011135819548,
-    "gated_total_delta_nats": 17472.175082792222,
-    "gated_n_genes_positive_of_100": 98,
+    "mean_eta_i_across_100_mammalian_genes": 0.9466011135852422,
+    "gated_total_delta_nats": 17522.019544831426,
+    "gated_n_genes_positive_of_100": 100,
     "gated_delta_by_stratum": {
-      "shallow": 13275.304156088841,
-      "medium": 4063.80015597379,
-      "deep": 133.07077072959763
+      "shallow": 13332.661171780346,
+      "medium": 4056.035921451351,
+      "deep": 133.32245159973039
     }
   }
 }

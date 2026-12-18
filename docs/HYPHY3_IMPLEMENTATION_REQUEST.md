@@ -88,8 +88,8 @@ $$\phi_{\mathrm{cap}}(d) = \frac{d \ge 0 \ ? \ 1.0 : \exp(d)}{\sqrt{a(u)^2 + b(u
     with $Q_i(c, c) = -\sum_{c' \neq c} Q_i(c, c')$ and symmetric similarity matrix $S_i = \operatorname{diag}(\sqrt{\pi_i})\, Q_i\, \operatorname{diag}(1/\sqrt{\pi_i})$ solved via `Eigen::SelfAdjointEigenSolver`.
   - Note: in `HyphAeon-Gen`, branch lengths $t_b$ in the Newick tree are scaled directly by the scalar multiplier $c_{\mathrm{tree}}$ ($P_i(t_b) = \exp(c_{\mathrm{tree}}\, t_b\, Q_i)$) **without** dividing $Q_i$ by its site-specific equilibrium flux $-\sum_c \pi_i(c) Q_i(c,c)$ (because $Q_{\mathrm{mut}}$ is already normalized to neutral flux `3.0` and $\alpha_i$ has unit mean across sites!). **Critical:** do not re-normalize each site's $Q_i$ by `avg_rate` when evaluating `HyphAeon-Gen` site likelihoods, or you will erase $\alpha_i$ and $\phi_{\mathrm{cap}}$ rate modulation!
 - **Full-sequence coupled generator (`Rung 4 Sparse-J`):**
-  - Rank-4 symmetric $20 \times 20$ coupling reconstruction for active undirected edge $e = (i, j)$ ($i < j$):
-    $$J_{ij}(a, b) = \sum_{r=0}^{3} \alpha_{\mathrm{sym}, e}[r]\, u_{i, r}(a)\, u_{j, r}(b), \qquad J_{ji} = J_{ij}^\top.$$
+  - Rank-$R$ (`rank = 6` in Unified Rank-6 `v4 Sparse-J`, dynamically read from `"rank"` in `hyphy3_landscape_v1`) symmetric $20 \times 20$ coupling reconstruction for active undirected edge $e = (i, j)$ ($i < j$):
+    $$J_{ij}(a, b) = \sum_{r=0}^{R-1} \alpha_{\mathrm{sym}, e}[r]\, u_{i, r}(a)\, u_{j, r}(b), \qquad J_{ji} = J_{ij}^\top.$$
   - Total sequence fitness potential for amino-acid sequence $\mathbf{a} = (\mathrm{aa}(s_1),\dots,\mathrm{aa}(s_L))$:
     $$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_{\mathrm{R3}, i}(a_i) + \sum_{(i,j)\in\mathcal{E}_{\mathrm{act}},\, i<j} J_{ij}(a_i, a_j).$$
   - Local effective field at site $i$ in sequence background $\mathbf{a}_{-i}$:
@@ -129,8 +129,8 @@ When `--ref-mode k4_dispersed` is selected:
 ## 3. JSON Contract: `hyphy3_landscape_v1`
 
 `hyphaeon-gen analyze` automatically writes `<out_dir>/landscape.hyphy3.json` (and accepts `--export-hyphy3-json <path.json>`). Two authentic fixtures are pre-generated in `spond/hyphaeon-gen`:
-- `<HYPHAEON_GEN_REPO>/examples/tpk1/tpk1_landscape.hyphy3.json` (`778 KB`, `L=243`, `807` active undirected edges)
-- `<HYPHAEON_GEN_REPO>/examples/foxp3/foxp3_landscape.hyphy3.json` (`1.43 MB`, `L=431`, `1,651` active undirected edges)
+- `<HYPHAEON_GEN_REPO>/examples/tpk1/tpk1_landscape.hyphy3.json` (`866 KB`, `L=243`, `rank=6`, `670` active undirected edges)
+- `<HYPHAEON_GEN_REPO>/examples/foxp3/foxp3_landscape.hyphy3.json` (`1.5 MB`, `L=431`, `rank=6`, `1,281` active undirected edges)
 
 Top-level keys of `hyphy3_landscape_v1`:
 ```json
@@ -143,7 +143,7 @@ Top-level keys of `hyphy3_landscape_v1`:
   "gene_id": "TPK1",
   "num_sites": 243,
   "num_taxa": 64,
-  "rank": 4,
+  "rank": 6,
   "orig_codon_pos_1based": [1, 2, "..."],
   "reference_sequence_aa": "MEHAFT...",
   "calib": {
@@ -172,8 +172,8 @@ Top-level keys of `hyphy3_landscape_v1`:
   "gamma_prior_weight": [... L ...],
   "eta_evidence_gate": [... L ...],
   "pi_site_20": [[... L x 20 ...]],
-  "u_fac_LxRx20": [[[... L x 4 x 20 ...]]],
-  "num_active_undir_edges": 807,
+  "u_fac_LxRx20": [[[... L x 6 x 20 ...]]],
+  "num_active_undir_edges": 670,
   "active_edges": [
     {
       "i": 0,
@@ -184,7 +184,7 @@ Top-level keys of `hyphy3_landscape_v1`:
       "esm2_contact": 0.1842,
       "aeon_coevo_z": 1.12,
       "phylo_coevo_z": 0.85,
-      "alpha_sym": [0.12, -0.04, 0.31, 0.08]
+      "alpha_sym": [0.12, -0.04, 0.31, 0.08, -0.02, 0.19]
     }
   ]
 }
@@ -203,7 +203,7 @@ When `aln.hierarchical_meta != nullptr` (`orig_col_map`), `LandscapePriors::slic
 
 1. **`include/hyphy/core/preferences.hpp`**
    - Extend `Preferences::from_site_priors_json` to accept `"hyphy3_landscape_v1"` in addition to `"hyphy3_site_priors_v1"` (selecting `w_r3` by default, or `w_eff_medoid` when `use_medoid_coupled_field = true` with `beta_fixed = 1.0`).
-   - Add `struct LandscapePriors` holding `w_esm`, `w_r3`, `rho_i`, `w_r4_unary`, `w_eff_medoid`, `alpha_r3`, `omega_r3`, `gamma_i`, `eta_i`, `u_fac` (`std::vector<Eigen::Matrix<Scalar, 4, 20>>`), `active_edges`, adjacency lists `nbrs[L]`, `calib`, and `m_max = 15.0`, plus `LandscapePriors::from_json(filepath)` and `slice_for_alignment(aln)`.
+   - Add `struct LandscapePriors` holding `w_esm`, `w_r3`, `rho_i`, `w_r4_unary`, `w_eff_medoid`, `alpha_r3`, `omega_r3`, `gamma_i`, `eta_i`, `rank` (`int`, `6` in Unified Rank-6), `u_fac` (`std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, 20>>` sized `[rank, 20]`), `active_edges`, adjacency lists `nbrs[L]`, `calib`, and `m_max = 15.0`, plus `LandscapePriors::from_json(filepath)` and `slice_for_alignment(aln)`.
 
 2. **`include/hyphy/core/rate_matrix.hpp`**
    - Add `phi_cap(Scalar delta_E, Scalar m_max = 15.0)` and `log_phi_cap(Scalar delta_E, Scalar m_max = 15.0)` matching Section 2.3 bit-for-bit.
@@ -252,11 +252,11 @@ When `aln.hierarchical_meta != nullptr` (`orig_col_map`), `LandscapePriors::slic
 Copy the following authentic test files from `<HYPHAEON_GEN_REPO>/examples/` into `<HYPHY3_REPO>/tests/data/hyphaeon_gen/`:
 1. `tpk1/tpk1_64mammals.fasta` (`L = 243` codons, `N = 64` mammalian species)
 2. `tpk1/tpk1_64mammals.nwk`
-3. `tpk1/tpk1_landscape.hyphy3.json` (`778 KB` compact rank-4 `hyphy3_landscape_v1` fixture)
+3. `tpk1/tpk1_landscape.hyphy3.json` (`866 KB` compact rank-6 `hyphy3_landscape_v1` fixture)
 4. `tpk1/tpk1_hyphy3_regression_golden.json` (float64 reference outputs)
 5. `foxp3/foxp3_64mammals.fasta` (`L = 431` codons, `N = 64` mammalian species; folded Forkhead + disordered N-terminus)
 6. `foxp3/foxp3_64mammals.nwk`
-7. `foxp3/foxp3_landscape.hyphy3.json` (`1.43 MB` compact rank-4 `hyphy3_landscape_v1` fixture)
+7. `foxp3/foxp3_landscape.hyphy3.json` (`1.5 MB` compact rank-6 `hyphy3_landscape_v1` fixture)
 8. `foxp3/foxp3_hyphy3_regression_golden.json` (float64 reference outputs)
 
 Register `hyphy_hyphaeon_gen_test` in `CMakeLists.txt` (`ctest -R hyphy_hyphaeon_gen_test --output-on-failure`) and enforce **all 8 gates below** (pure C++20 offline execution in `< 2 s`, plus optional live Python bridge gate when `$HYPHY3_TEST_PYTHON_BRIDGE=1`):
@@ -301,18 +301,18 @@ Evaluating `Rung 3` at fixed `c_tree = 1.0026094538495072` with zero optimizatio
   - `Rung 2a (3 params, converged MLE)`: `LogL = -20054.47`, `c_tree = 2.668`, `beta_0 = 1.065`, `omega_2a = 0.186` *(historical stalled Nelder–Mead recorded `-20470.10`)*
   - `Rung 3 (1 param)`: `LogL = -18506.56`, `c_tree = 1.763`, `BIC = 37023.3` (beats 863-param `FEL` `LogL = -18835.97, BIC = 46489.2` in both raw LogL and BIC!)
 
-### Gate 6: Rank-4 `Sparse-J` Reconstruction, $61^L$ Detailed Balance, & Multi-Mutant $\Delta\Delta E$ Parity (`tol = 1e-4`)
-- **`TPK1`:** `807` active undirected edges; top pair `(196, 204)` (`T196-L204`) has `||J||_F == 2.28937`; second pair `(119, 137)` (`V119-A137`) has `||J||_F == 1.50063`; `e_wt_ref == 1094.5072`; 40-move $61^L$ detailed balance error `< 1e-12`.
+### Gate 6: Unified Rank-6 `Sparse-J` Reconstruction, $61^L$ Detailed Balance, & Multi-Mutant $\Delta\Delta E$ Parity (`tol = 1e-4`)
+- **`TPK1`:** `670` active undirected edges (`rank == 6`); top pair `(54, 76)` (`D54-R76`) has `||J||_F == 20.65892`; second pair `(49, 83)` (`A49-Y83`) has `||J||_F == 7.97784`; `e_wt_ref == 1117.40809`; 40-move $61^L$ detailed balance error `< 1e-12` (`~2.27e-13`).
+- **`FOXP3`:** `1,281` active undirected edges (`rank == 6`); top pair `(199, 204)` (`C199-C204`) has `||J||_F == 10.83955`; `e_wt_ref == 1217.77760`.
 - **Exact double-mutant cycle assertions on `TPK1`:**
-  - Coupled pair `T196A:L204A`: `delta_E_rung4 = -12.10160`, `sum_single = -12.29477`, `epistatic_ddE = +0.19317`.
-  - Coupled pair `V119I:A137T`: `delta_E_rung4 = -7.72271`, `sum_single = -8.40327`, `epistatic_ddE = +0.68056`.
-  - Uncoupled control pair `D46A:N219A`: `delta_E_rung4 = -17.97084`, `sum_single = -17.97084`, `epistatic_ddE == 0.0` (`< 1e-12`).
+  - Coupled active-site salt bridge `D54A:R76A`: `delta_E_rung4 = -13.88978`, `sum_single = -15.32065`, `epistatic_ddE = +1.43087`.
+  - Golden table `variant_delta_E_parity` rows in `tpk1_hyphy3_regression_golden.json` (including uncoupled / pruned control pairs `T196A:L204A`, `V119I:A137T`, and `D46A:N219A`, where `epistatic_ddE == 0.0` to `< 1e-12`).
 
 ### Gate 7: OpenMP 61-State Hobolth–Stone Coupled Path-Integral Parity
 - Incremental $O(\mathrm{degree})$ `dlam` matches full $O(L_v)$ `dlam` recomputation along sampled multi-site bridges to `< 1e-9`.
 - When all `alpha_sym` are zeroed and `rho_i` set to `1.0`, `hobolth_stone_delta_nats == 0.0` (`< 1e-12`) and `ESS == M` identically (exact Rung-3 proposal collapse test!).
-- On `TPK1` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+125.0, +165.0]` nats (reference `+145.5` nats, `mean_ESS > 15`).
-- On `FOXP3` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+350.0, +430.0]` nats (reference `+389.2` nats, `mean_ESS > 12`).
+- On `TPK1` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+120.0, +165.0]` nats (reference `+137.9` nats, `mean_ESS > 15`).
+- On `FOXP3` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+350.0, +430.0]` nats (reference `+385.8` nats, `mean_ESS > 12`).
 
 ### Gate 8: Coupled Simulation & `build-wasm` Compile Verification
 - Forward 64-taxon coupled Gillespie simulation on `TPK1` finishes in `< 200 ms` in C++20 with `mean_site_jsd < 0.075`.

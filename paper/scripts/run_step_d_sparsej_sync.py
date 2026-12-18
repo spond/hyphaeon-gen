@@ -16,6 +16,7 @@
 Zero synthetic placeholders, zero shortcuts, exact float64 rate/eigendecomposition and 61^L detailed balance checks.
 """
 
+import gc
 import json
 import math
 import multiprocessing as mp
@@ -108,8 +109,25 @@ def eval_site_indep_cherries_stratified_f64(
     return strata
 
 
+def _ensure_worker_helpers(ext_root: Path) -> None:
+    global m2_base
+    if m2_base is not None:
+        return
+    for d in (
+        ext_root / "enterovirus_epistasis" / "assets" / "aeon_src",
+        ext_root / "hyphaeon_gen_toga" / "aeon_src",
+        ext_root / "hyphaeon_gen_toga" / "v4",
+        ext_root / "hyphaeon_gen_toga" / "v4_overnight" / "m2",
+    ):
+        if d.is_dir() and str(d) not in sys.path:
+            sys.path.insert(0, str(d))
+    import importlib
+    m2_base = importlib.import_module("run_100gene_phylo_baselines_m2")
+
+
 def eval_sparsej_cherries_worker(job: dict) -> dict:
     """Exact 64-bridge Hobolth-Stone coupled path-integral across disjoint NJ sister cherries for Sparse-J."""
+    _ensure_worker_helpers(Path(job.get("ext_root", str(ROOT))))
     gid = job["gene_id"]
     bidx = int(job["bundle_idx"])
     enc_codons = job["enc_codons"].astype(np.int64)
@@ -136,6 +154,7 @@ def eval_sparsej_cherries_worker(job: dict) -> dict:
                   "n_va": 0, "r3_va": 0.0, "r4_va": 0.0}
               for s in ("all", "shallow", "medium", "deep")}
     ess_list: List[float] = []
+    ess_by_st: Dict[str, List[float]] = {s: [] for s in ("all", "shallow", "medium", "deep")}
     verified_inc = False
 
     for ti, tj, d_pat in cherries:
@@ -255,7 +274,10 @@ def eval_sparsej_cherries_worker(job: dict) -> dict:
         lws_tot = lw_mat.sum(axis=1)
         d_joint_cherry = float(scipy_logsumexp(lws_tot) - math.log(float(n_bridges)))
         wn = np.exp(lws_tot - scipy_logsumexp(lws_tot))
-        ess_list.append(float(1.0 / np.sum(wn * wn)))
+        ess_val = float(1.0 / np.sum(wn * wn))
+        ess_list.append(ess_val)
+        ess_by_st["all"].append(ess_val)
+        ess_by_st[st_key].append(ess_val)
 
         site_marg_delta = scipy_logsumexp(lw_mat, axis=0) - math.log(float(n_bridges))
         r4_site_lp = r3_lp_vec + site_marg_delta
@@ -283,6 +305,7 @@ def eval_sparsej_cherries_worker(job: dict) -> dict:
         "bundle_idx": bidx,
         "strata": strata,
         "mean_ESS": float(np.mean(ess_list)) if ess_list else float(n_bridges),
+        "ess_by_stratum": ess_by_st,
     }
 
 
@@ -340,6 +363,8 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
             torch.mps.synchronize()
         dt_fw = time.perf_counter() - t0_fw
         r34_forward_secs.append(dt_fw)
+        if device.type == "mps":
+            torch.mps.empty_cache()
 
         db_e = verify_gene_61L_db_sparsej(land, m_max, rng_db, n_moves=20)
         assert db_e < 1e-10, f"61^L DB err on {gid}: {db_e}"
@@ -416,6 +441,7 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
             "L_core": L,
             "n_obs": int(grec["n_obs_codons"]),
             "r3_tree_ll": float(grec["models"]["7_Rung3_HyphAeon_v4_Site_ZS"]["tree_total_ll"]),
+            "ext_root": str(ROOT),
         })
 
     print(
@@ -439,7 +465,11 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
         }
     print("  Test100 site-independent strata:", json.dumps(site_decomp_only, indent=2), flush=True)
 
+    z.close()
     if device.type == "mps":
+        r3_model.cpu()
+        r4_head.cpu()
+        gc.collect()
         torch.mps.empty_cache()
     t_pool = time.perf_counter()
     ctx = mp.get_context("spawn")
@@ -455,6 +485,7 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
                  for s in ("all", "shallow", "medium", "deep")}
     per_gene_deltas = []
     ess_all = []
+    cherry_ess_by_st: Dict[str, List[float]] = {s: [] for s in ("all", "shallow", "medium", "deep")}
     tot_r4_composite_ll = 0.0
     tot_r4_bic = 0.0
     tot_r4_aicc = 0.0
@@ -468,6 +499,8 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
         if d_gene > 0.0:
             n_r4_beats_r3 += 1
         ess_all.append(r["mean_ESS"])
+        for sk in ("all", "shallow", "medium", "deep"):
+            cherry_ess_by_st[sk].extend(r["ess_by_stratum"][sk])
         comp_ll = jb["r3_tree_ll"] + d_gene
         tot_r4_composite_ll += comp_ll
         ic = m2_base._info_criteria(comp_ll, 1, jb["n_obs"], jb["L_core"])
@@ -511,6 +544,16 @@ def eval_part1_test100(r3_model, r4_head, cal, r4_cfg, m_max, device) -> dict:
         "hobolth_stone_delta_per_cherry_codon": ra["r4_joint_iwae_delta"] / ra["n_all"],
         "n_genes_positive_delta": n_r4_beats_r3,
         "mean_ESS_of_64": float(np.mean(ess_all)),
+        "cherry_ess_by_stratum": {
+            sk: {
+                "n_cherries": len(cherry_ess_by_st[sk]),
+                "mean_ESS": float(np.mean(cherry_ess_by_st[sk])) if cherry_ess_by_st[sk] else 0.0,
+                "median_ESS": float(np.median(cherry_ess_by_st[sk])) if cherry_ess_by_st[sk] else 0.0,
+                "p10_ESS": float(np.percentile(cherry_ess_by_st[sk], 10.0)) if cherry_ess_by_st[sk] else 0.0,
+                "p90_ESS": float(np.percentile(cherry_ess_by_st[sk], 90.0)) if cherry_ess_by_st[sk] else 0.0,
+            }
+            for sk in ("all", "shallow", "medium", "deep")
+        },
         "composite_tree_total_ll": tot_r4_composite_ll,
         "composite_tree_ll_per_codon": tot_r4_composite_ll / float(prev["total_codons_L"]),
         "composite_total_bic": tot_r4_bic,
@@ -567,6 +610,9 @@ def eval_part2_pinion_sparsej(r3_model, r4_head, cal, r4_cfg, m_max, device) -> 
         if device.type == "mps":
             torch.mps.synchronize()
         dt_fw = time.perf_counter() - t0
+        if device.type == "mps":
+            gc.collect()
+            torch.mps.empty_cache()
         db_e = verify_gene_61L_db_sparsej(land, m_max, rng_db, n_moves=40)
         assert db_e < 1e-10
 
@@ -683,6 +729,7 @@ def eval_part2_pinion_sparsej(r3_model, r4_head, cal, r4_cfg, m_max, device) -> 
                 for pw in ("C3", "C4", "CAM")
             }
 
+    z.close()
     print("  Pinion Sparse-J summary:", json.dumps(out_ds, indent=2), flush=True)
     return {"datasets": out_ds, "frames_hobolth_stone": hs_by_frame}
 
@@ -743,6 +790,8 @@ def eval_part3_phylocodon_sparsej(r3_model, r4_head, cal, r4_cfg, m_max, device)
         if device.type == "mps":
             torch.mps.synchronize()
         fw_secs.append(time.perf_counter() - t0)
+        if device.type == "mps":
+            torch.mps.empty_cache()
 
         g_out = {}
         for base_tag, pi_base in [("CF3x4", land["pi_cf"]), ("F61", pi_emp61)]:
@@ -810,6 +859,10 @@ def eval_part3_phylocodon_sparsej(r3_model, r4_head, cal, r4_cfg, m_max, device)
             "streptomycetaceae_70gc_tip_ll": float(np.mean([r["models"][mk]["uncond_tip_ll_per_codon"] for r in records if r["split"] == "Streptomycetaceae"])),
             "lt40pct_id_tip_ll": float(np.mean([r["models"][mk]["uncond_tip_ll_per_codon"] for r in records if r["max_train_codon_id"] < 0.40])),
         }
+    z.close()
+    if device.type == "mps":
+        gc.collect()
+        torch.mps.empty_cache()
     print("  PhyloCodon Sparse-J summary:", json.dumps(agg, indent=2), flush=True)
     return {"forward_pass_mean_sec": float(np.mean(fw_secs)), "aggregate": agg}
 
@@ -836,8 +889,15 @@ def main():
         script_name="run_step_d_sparsej_sync.py",
         note="Pre-computed paper/data/step_d_sparsej_unified.json is checked into paper/data/.",
     )
-    for d in (toga_v4_dir, m3_dir, m2_dir, m4_dir):
-        if str(d) not in sys.path:
+    for d in (
+        ext_root / "enterovirus_epistasis" / "assets" / "aeon_src",
+        ext_root / "hyphaeon_gen_toga" / "aeon_src",
+        toga_v4_dir,
+        m3_dir,
+        m2_dir,
+        m4_dir,
+    ):
+        if d.is_dir() and str(d) not in sys.path:
             sys.path.insert(0, str(d))
 
     from m3_eval_sparsej_all import (

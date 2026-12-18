@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Generate Figure 9 (paper/figures/fig_proteingym_multimutant.{pdf,png}):
+Zero-shot combinatorial multi-mutant fitness, depth crossover, and conserved-contact epistasis
+across ProteinGym v1.3 (69 assays, 1,840,084 variants) and EpistasisBench (50 Tsuboyama_2023
+folding domains, 50,812 double mutants), read strictly from executed 50-shard JSON artifacts.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.gridspec as gridspec
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+import numpy as np
+
+# Locked Nature Desaturated 5-Hue Semantic Palette
+INK = "#1E293B"
+SUBINK = "#475569"
+MUTED = "#94A3B8"
+HAIR = "#D8DFE8"
+SURFACE = "#F8F9FB"
+
+INDIGO = "#2B4C7E"
+INDIGO_BG = "#EDF2F8"
+INDIGO_LT = "#BACBE2"
+
+SAGE = "#2E7D73"
+SAGE_BG = "#EDF6F4"
+SAGE_LT = "#A9D5CE"
+
+OCHRE = "#C2882A"
+OCHRE_BG = "#FAF5E8"
+OCHRE_DK = "#8A5E18"
+
+TERRA = "#B5493A"
+TERRA_BG = "#F9EEEC"
+
+PLUM = "#6C5B7B"
+
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "mathtext.fontset": "custom",
+    "mathtext.rm": "sans",
+    "mathtext.it": "sans:italic",
+    "mathtext.bf": "sans:bold",
+    "font.size": 6.3,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.edgecolor": SUBINK,
+    "axes.linewidth": 0.55,
+    "xtick.major.width": 0.50,
+    "ytick.major.width": 0.50,
+    "xtick.major.size": 2.2,
+    "ytick.major.size": 2.2,
+    "xtick.major.pad": 2.0,
+    "ytick.major.pad": 2.0,
+    "xtick.color": SUBINK,
+    "ytick.color": SUBINK,
+    "text.color": INK,
+})
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+FIGS = ROOT / "figures"
+
+
+def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
+    fig.text(x_fig, y_fig, letter, fontsize=9.2, fontweight="bold", color=INK, ha="left", va="center")
+    fig.text(x_fig + 0.022, y_fig, title, fontsize=7.0, fontweight="bold", color=INK, ha="left", va="center")
+
+
+def main():
+    FIGS.mkdir(parents=True, exist_ok=True)
+    pg_path = DATA / "proteingym69_epistasisbench50_rank6_50shard.json"
+    t100_path = DATA / "test100_78cluster_rank6_50shard.json"
+    assert pg_path.exists(), f"Missing {pg_path}"
+    assert t100_path.exists(), f"Missing {t100_path}"
+
+    doc = json.loads(pg_path.read_text(encoding="utf-8"))
+    t100 = json.loads(t100_path.read_text(encoding="utf-8"))
+
+    m_sum = doc["proteingym_69_summary_by_model"]
+    boots = doc["hierarchical_bootstraps_5000"]["all_69"]
+    eb = doc["epistasisbench_50_summary"]
+    b1b_pg = doc["single_pass_mps_latency"]["proteingym_66targets_bucket1b_conserved_contact_active_frac"]
+    lat_ms = doc["single_pass_mps_latency"]["rank6_rung4_head_ms"]["median"]
+
+    fig = plt.figure(figsize=(7.25, 2.82))
+    gs = gridspec.GridSpec(
+        1, 3,
+        figure=fig,
+        left=0.058, right=0.988, bottom=0.155, top=0.845,
+        wspace=0.33,
+        width_ratios=[1.02, 1.14, 1.04],
+    )
+
+    # =========================================================================
+    # PANEL A: Mutation-Depth Crossover (k = 1, 2, 3, 4, 5+) across 1.84M variants
+    # =========================================================================
+    ax_a = fig.add_subplot(gs[0, 0])
+    draw_panel_header(fig, 0.018, 0.942, "A", "Mutation-depth crossover (1.84M variants)")
+
+    depths_x = np.arange(5, dtype=float)
+    depth_keys = ["pg_depth1_sp", "pg_depth2_sp", "pg_depth3_sp", "pg_depth4_sp", "pg_depth5p_sp"]
+
+    y_r2a = np.array([float(m_sum["rung2a_esm2"]["all_69"][k]) for k in depth_keys])
+    y_r3 = np.array([float(m_sum["rung3_site"]["all_69"][k]) for k in depth_keys])
+    y_r6_raw = np.array([float(m_sum["rank6_50shard_raw"]["all_69"][k]) for k in depth_keys])
+    y_r6_eb = np.array([float(m_sum["rank6_50shard_blind_acl_eb_no_2overk"]["all_69"][k]) for k in depth_keys])
+
+    ax_a.axvspan(1.55, 4.35, color=INDIGO_BG, alpha=0.60, zorder=0)
+    ax_a.fill_between(depths_x, y_r2a, y_r6_eb, where=(y_r6_eb >= y_r2a), color=INDIGO_LT, alpha=0.25, zorder=1)
+
+    ax_a.plot(depths_x, y_r2a, ls="--", lw=1.25, color=OCHRE, marker="o", ms=3.8, mfc="white", mew=1.0,
+              label="Rung 2a (K=4 ESM-2)", zorder=3)
+    ax_a.plot(depths_x, y_r3, ls=":", lw=1.15, color=PLUM, marker="s", ms=3.1,
+              label="Rung 3 (site)", zorder=3)
+    ax_a.plot(depths_x, y_r6_raw, ls="-", lw=1.35, color=SAGE, marker="^", ms=3.8,
+              label="Rung 4 (Rank-6 raw)", zorder=4)
+    ax_a.plot(depths_x, y_r6_eb, ls="-", lw=1.9, color=INDIGO, marker="o", ms=4.3,
+              label="Rung 4 + Blind ACL-EB", zorder=5)
+
+    # Official ProteinGym v1.3 reference markers at Depth 2 and Depth 5+
+    ax_a.scatter([1.0, 4.0], [0.268, 0.212], marker="x", s=18, lw=1.0, color=OCHRE_DK, zorder=4)
+    ax_a.scatter([1.0, 4.0], [0.278, 0.354], marker="D", s=15, facecolor="white", edgecolor=SUBINK, lw=0.85, zorder=4)
+    ax_a.text(3.92, 0.222, "ESM-2\n(0.212)", fontsize=5.6, color=OCHRE_DK, ha="right", va="bottom")
+    ax_a.text(3.88, 0.372, "TranceptEVE\n(0.354)", fontsize=5.5, color=SUBINK, ha="right", va="bottom")
+
+    gain_d5 = y_r6_eb[4] - y_r2a[4]
+    ax_a.annotate(
+        f"+{gain_d5:.3f}",
+        xy=(4.0, y_r6_eb[4]), xytext=(4.0, 0.5*(y_r6_eb[4] + y_r2a[4])),
+        fontsize=5.9, fontweight="bold", color=INDIGO, ha="center", va="center",
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor=INDIGO_LT, lw=0.55),
+    )
+
+    ax_a.set_xticks(depths_x)
+    ax_a.set_xticklabels(["1", "2", "3", "4", r"$\geq\!5$"])
+    ax_a.set_xlim(-0.25, 4.35)
+    ax_a.set_ylim(0.02, 0.53)
+    ax_a.set_xlabel("Mutation depth $k$ (substitutions)", fontsize=6.5)
+    ax_a.set_ylabel(r"Mean Spearman $\rho_s$", fontsize=6.5)
+    ax_a.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=HAIR,
+                framealpha=0.96, fontsize=5.1, handlelength=1.35, borderpad=0.26, labelspacing=0.18)
+
+    # =========================================================================
+    # PANEL B: All-69 Multi-Mutant Leaderboard (UniProt-Avg + Sel-Balanced + Cost)
+    # =========================================================================
+    ax_b = fig.add_subplot(gs[0, 1])
+    draw_panel_header(fig, 0.355, 0.942, "B", "All-69 multi-mutant leaderboard (0 assay flags)")
+
+    r6_raw_up = float(m_sum["rank6_50shard_raw"]["all_69"]["pg_uniprot_avg_sp"])
+    r6_raw_sb = float(m_sum["rank6_50shard_raw"]["all_69"]["pg_selection_balanced_sp"])
+    r6_raw_ci = (
+        float(boots["uniprot_avg"]["rank6_raw_vs_rank4_raw"]["ci95_low"]),
+        float(boots["uniprot_avg"]["rank6_raw_vs_rank4_raw"]["ci95_high"]),
+    )
+
+    r6_eb_up = float(m_sum["rank6_50shard_blind_acl_eb_no_2overk"]["all_69"]["pg_uniprot_avg_sp"])
+    r6_eb_sb = float(m_sum["rank6_50shard_blind_acl_eb_no_2overk"]["all_69"]["pg_selection_balanced_sp"])
+    r6_eb_ci = (
+        float(boots["uniprot_avg"]["rank6_blind_acl_eb_vs_rank4_raw"]["ci95_low"]),
+        float(boots["uniprot_avg"]["rank6_blind_acl_eb_vs_rank4_raw"]["ci95_high"]),
+    )
+
+    # Rows from bottom to top
+    rows_b = [
+        ("Rung 4 (Rank-6 raw)", r6_raw_up, r6_raw_sb, SAGE, SAGE_BG, f"{lat_ms:.0f} ms (0 fit)", r6_raw_ci),
+        ("EVmutation", 0.481, 0.415, MUTED, SURFACE, "per-MSA", None),
+        ("EVE (ens.)", 0.506, 0.431, MUTED, SURFACE, "per-MSA", None),
+        ("ESM-2 (650M)", 0.514, 0.414, OCHRE, OCHRE_BG, "<1 s (0 fit)", None),
+        ("GEMME", 0.532, 0.455, SUBINK, SURFACE, "per-MSA", None),
+        ("TranceptEVE-L", 0.538, 0.453, SUBINK, SURFACE, "per-MSA", None),
+        ("PoET (200M+)", 0.540, 0.467, PLUM, SURFACE, "MSA prompt", None),
+        ("Rank-6 + Blind EB", r6_eb_up, r6_eb_sb, INDIGO, INDIGO_BG, f"{lat_ms:.0f} ms (0 fit)", r6_eb_ci),
+    ]
+
+    yb = np.arange(len(rows_b), dtype=float)
+    ax_b.axvline(0.540, ls=":", lw=0.75, color=MUTED, zorder=1)
+
+    for idx, (lbl, up_v, sb_v, col, bg, tag, ci) in enumerate(rows_b):
+        is_feat = lbl.startswith("Rank-6") or lbl.startswith("Rung 4")
+        ax_b.barh(idx, up_v - 0.34, left=0.34, height=0.58, color=bg, edgecolor=col,
+                  lw=(1.1 if lbl == "Rank-6 + Blind EB" else 0.7), zorder=2)
+        ax_b.scatter([up_v], [idx], s=(24 if is_feat else 16), color=col, zorder=4)
+        if ci is not None:
+            ax_b.plot([ci[0], ci[1]], [idx, idx], lw=1.15, color=col, zorder=3)
+        ax_b.scatter([sb_v], [idx], marker="D", s=14, facecolor="white", edgecolor=col, lw=0.95, zorder=4)
+        txt_x = (ci[1] + 0.005) if ci is not None else (up_v + 0.005)
+        ax_b.text(txt_x, idx, f"{up_v:.3f}",
+                  fontsize=(5.8 if lbl == "Rank-6 + Blind EB" else 5.5),
+                  fontweight=("bold" if lbl == "Rank-6 + Blind EB" else "normal"),
+                  color=(INDIGO if lbl == "Rank-6 + Blind EB" else INK),
+                  va="center", ha="left")
+        ax_b.text(0.722, idx, tag, fontsize=5.0, color=(INDIGO if is_feat else SUBINK),
+                  va="center", ha="right")
+
+    ax_b.scatter([], [], s=18, color=INDIGO, label=r"UniProt $\rho_s$")
+    ax_b.scatter([], [], marker="D", s=14, facecolor="white", edgecolor=INDIGO, lw=0.95, label=r"Sel-Bal $\rho_s$")
+    ax_b.set_yticks(yb)
+    ax_b.set_yticklabels([r[0] for r in rows_b], fontsize=5.7)
+    for tick, r in zip(ax_b.get_yticklabels(), rows_b):
+        if r[0] == "Rank-6 + Blind EB":
+            tick.set_fontweight("bold")
+            tick.set_color(INDIGO)
+    ax_b.set_xlim(0.34, 0.728)
+    ax_b.set_xticks([0.35, 0.45, 0.55])
+    ax_b.set_xlabel(r"All-69 Spearman $\rho_s$ (95% bootstrap CI)", fontsize=6.5)
+    ax_b.legend(loc="lower right", bbox_to_anchor=(0.99, 1.00), ncol=2, frameon=False,
+                fontsize=5.4, handletextpad=0.25, columnspacing=0.8)
+
+    # =========================================================================
+    # PANEL C: Conserved-Contact Recall & EpistasisBench (50 domains, 50,812 doubles)
+    # =========================================================================
+    gs_c = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 2], height_ratios=[0.60, 1.40], hspace=0.42)
+    draw_panel_header(fig, 0.680, 0.942, "C", "Conserved contacts & EpistasisBench")
+
+    # Top sub-panel: Conserved 3D contact recall (Bucket 1b)
+    ax_c1 = fig.add_subplot(gs_c[0, 0])
+    b1b_toga_r4 = 100.0 * float(t100["rank4_50shard"]["graph_and_conservation_summary"]["bucket1b_conserved_contact_active_frac_gt0p05"])
+    b1b_toga_r6 = 100.0 * float(t100["rank6_50shard"]["graph_and_conservation_summary"]["bucket1b_conserved_contact_active_frac_gt0p05"])
+    b1b_pg_r4 = 100.0 * float(b1b_pg["rank4"])
+    b1b_pg_r6 = 100.0 * float(b1b_pg["rank6"])
+
+    yc1 = np.array([0.0, 1.0])
+    h1 = 0.32
+    ax_c1.barh(yc1 + h1 / 2, [b1b_toga_r4, b1b_pg_r4], height=h1, color=TERRA_BG, edgecolor=TERRA, lw=0.75, label="Rank-4")
+    ax_c1.barh(yc1 - h1 / 2, [b1b_toga_r6, b1b_pg_r6], height=h1, color=INDIGO_BG, edgecolor=INDIGO, lw=0.95, label="Rank-6")
+    ax_c1.text(b1b_toga_r6 + 2.0, -h1 / 2, f"{b1b_toga_r6:.1f}%", fontsize=5.6, fontweight="bold", color=INDIGO, va="center")
+    ax_c1.text(b1b_pg_r6 + 2.0, 1.0 - h1 / 2, f"{b1b_pg_r6:.1f}%", fontsize=5.6, fontweight="bold", color=INDIGO, va="center")
+    ax_c1.text(b1b_toga_r4 + 1.8, h1 / 2, f"{b1b_toga_r4:.1f}%", fontsize=5.3, color=TERRA, va="center")
+    ax_c1.text(b1b_pg_r4 + 1.8, 1.0 + h1 / 2, f"{b1b_pg_r4:.1f}%", fontsize=5.3, color=TERRA, va="center")
+    ax_c1.set_yticks(yc1)
+    ax_c1.set_yticklabels(["TOGA-100", "PG-66"], fontsize=5.7)
+    ax_c1.set_xlim(0, 108)
+    ax_c1.set_xticks([0, 50, 100])
+    ax_c1.set_xlabel("Conserved 3D contact recall (%)", fontsize=6.0, labelpad=1.5)
+    ax_c1.legend(loc="lower right", bbox_to_anchor=(1.02, 1.01), ncol=2, frameon=False,
+                 fontsize=5.3, handlelength=1.1, columnspacing=0.7)
+
+    # Bottom sub-panel: EpistasisBench pairwise ddG_int Spearman + AUROC badges
+    ax_c2 = fig.add_subplot(gs_c[1, 0])
+    splits_eb = [
+        ("All-50", eb["all_50"]),
+        ("Holdout-32", eb["holdout_32"]),
+        ("ConfirmB-13", eb["confirm_b_13"]),
+    ]
+    xc2 = np.arange(len(splits_eb), dtype=float)
+    w2 = 0.29
+
+    ax_c2.axhline(0.0, ls="--", lw=0.7, color=MUTED, zorder=1)
+    for i, (slbl, sdat) in enumerate(splits_eb):
+        b_sp = sdat["bootstrap_5000_ddg_sp_rank6_vs_rank4"]
+        r4_sp = float(sdat["ddg_int_sp_rank4"])
+        r6_sp = float(sdat["ddg_int_sp_rank6"])
+        r4_ci = b_sp["ci95_b"]
+        r6_ci = b_sp["ci95_a"]
+        r6_auc = float(sdat["auroc_rank6"])
+
+        ax_c2.bar(i - w2 / 2, r4_sp, width=w2, color=TERRA_BG, edgecolor=TERRA, lw=0.8, zorder=2)
+        ax_c2.plot([i - w2 / 2, i - w2 / 2], r4_ci, lw=0.95, color=TERRA, zorder=3)
+
+        ax_c2.bar(i + w2 / 2, r6_sp, width=w2, color=INDIGO_BG, edgecolor=INDIGO, lw=0.95, zorder=2)
+        ax_c2.plot([i + w2 / 2, i + w2 / 2], r6_ci, lw=1.05, color=INDIGO, zorder=3)
+
+        ax_c2.text(i + w2 / 2 + 0.02, r6_ci[1] + 0.015, f"AUC\n{r6_auc:.2f}",
+                   fontsize=5.2, fontweight="bold", color=INDIGO, ha="center", va="bottom")
+
+    ax_c2.set_xticks(xc2)
+    ax_c2.set_xticklabels([s[0] for s in splits_eb], fontsize=5.8)
+    ax_c2.set_ylim(-0.21, 0.41)
+    ax_c2.set_yticks([-0.15, 0.0, 0.15, 0.30])
+    ax_c2.set_ylabel(r"$\Delta\Delta G_{\mathrm{int}}$ Spearman $\rho_s$", fontsize=6.3)
+
+    pdf_out = FIGS / "fig_proteingym_multimutant.pdf"
+    png_out = FIGS / "fig_proteingym_multimutant.png"
+    fig.savefig(pdf_out, dpi=300)
+    fig.savefig(png_out, dpi=300)
+    plt.close(fig)
+    print(f"Wrote {pdf_out} and {png_out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1212 @@
+{
+  "schema": "hyphaeon_rank6_50shard_case_studies_v1",
+  "rank4_ckpt": "/Users/sergei/Projects/full-sequence/hyphaeon_gen_toga/v4_rank6_distill/local_ckpts/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "rank6_ckpt": "/Users/sergei/Projects/full-sequence/hyphaeon_gen_toga/v4_rank6_distill/prod_50shard/hyphaeon_gen_v4_rung4_rank6_50shard_best.pt",
+  "architecture_parameter_manifest": {
+    "rank4_50shard": {
+      "r4_epi_head_params": 127369,
+      "r4_rho_head_params": 26049,
+      "r4_total_params": 153418,
+      "total_stored_parameter_slots": 2326035,
+      "total_active_trained_parameters": 1312029
+    },
+    "rank6_50shard": {
+      "r4_epi_head_params": 180727,
+      "r4_rho_head_params": 26081,
+      "r4_total_params": 206808,
+      "total_stored_parameter_slots": 2379425,
+      "total_active_trained_parameters": 1365419,
+      "delta_params_over_rank4": 53390
+    }
+  },
+  "tpk1": {
+    "gene_id": "XM_005249970.2#TPK1",
+    "L_core": 243,
+    "N_taxa": 64,
+    "n_non_gap_codons": 15530,
+    "n_disjoint_sister_cherries": 16,
+    "rung3_newick_1p_reference": {
+      "c_tree_r3": 2.028615078216584,
+      "tree_total_ll": -12374.287852655463,
+      "tree_ll_per_codon": -50.922995278417545,
+      "bic": 24758.22623422707,
+      "sister_cherries": {
+        "n_cherries": 16,
+        "n_pairs": 3883,
+        "joint_ll_total": -11885.874412323448,
+        "cond_ll_total": -3401.9030413629066,
+        "joint_ll_per_codon": -3.0610029390480165,
+        "stationary_ll_per_codon": -2.1849012029257127,
+        "cond_ll_per_codon": -0.876101736122304,
+        "n_var_codon_pairs": 967,
+        "var_codon_cond_ll_total": -2590.642477340866,
+        "var_codon_cond_ll": -2.6790511658126848,
+        "n_var_aa_pairs": 335,
+        "var_aa_cond_ll_total": -1093.5635744859346,
+        "var_aa_cond_ll": -3.2643688790624914
+      }
+    },
+    "rung2a_variant_scoring": {
+      "clinvar_n": 8,
+      "clinvar_n_pathogenic": 7,
+      "clinvar_n_benign": 1,
+      "clinvar_auroc": 1.0,
+      "clinvar_auprc": 1.0,
+      "dms_n": 3181,
+      "dms_spearman": 0.3085224925544188
+    },
+    "rung3_variant_scoring": {
+      "clinvar_n": 8,
+      "clinvar_n_pathogenic": 7,
+      "clinvar_n_benign": 1,
+      "clinvar_auroc": 0.8571428571428571,
+      "clinvar_auprc": 0.9821428571428572,
+      "dms_n": 3181,
+      "dms_spearman": 0.21229663755681225
+    },
+    "rank4_50shard": {
+      "n_active_undir_edges": 807,
+      "active_undir_per_site": 3.3209876543209877,
+      "cand_undir_per_site": 8.559670781893004,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.0,
+      "bucket1b_conserved_contact_nonzero_frac": 0.0,
+      "mean_rho_all": 0.939079264063894,
+      "mean_rho_coupled": 0.907476632297039,
+      "mean_rho_invariant": 0.9946381032466889,
+      "db_61L_max_err": 3.410605131648481e-13,
+      "static_medoid_r4_newick_1p_mle": {
+        "c_tree_mle": 2.186503766474297,
+        "tree_total_ll": -12302.824596493743,
+        "tree_ll_per_codon": -50.628907804501004,
+        "bic": 24615.29972190363,
+        "delta_tree_ll_minus_r3": 71.46325616171998,
+        "delta_bic_minus_r3": -142.92651232343997,
+        "tree_total_ll_at_c_r3": -12309.968234977141
+      },
+      "disjoint_sister_cherries_64bridge": {
+        "n_cherries": 16,
+        "n_pair_codons": 3883,
+        "n_var_aa_pairs": 335,
+        "total_delta_nats_over_r3": 74.50632382419018,
+        "total_delta_per_pair_codon": 0.0191878248323951,
+        "static_medoid_delta_nats_at_c_r3": 67.46321355015016,
+        "attenuation_only_delta_nats_at_c_r3": -10.885412316297788,
+        "dynamic_epistasis_over_medoid_nats": 7.043110274040018,
+        "mean_ESS_of_64": 51.901599145218114,
+        "r4_cond_ll_per_codon": -0.856913911289909,
+        "r4_var_aa_local_lp_mean": -3.2156116174473612,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 426,
+          "observed_mean_nats": 0.017748910430909783,
+          "observed_median_nats": 0.017372011505586225,
+          "observed_frac_positive": 0.6338028169014085,
+          "observed_wilcoxon_p": 3.005635529113661e-13,
+          "within_cherry_null_mean_nats": 0.001239846087741383,
+          "within_cherry_null_wilcoxon_p": 0.35505939240861717
+        }
+      },
+      "variant_scoring": {
+        "clinvar_n": 8,
+        "clinvar_n_pathogenic": 7,
+        "clinvar_n_benign": 1,
+        "clinvar_auroc": 0.8571428571428571,
+        "clinvar_auprc": 0.9821428571428572,
+        "dms_n": 3181,
+        "dms_spearman": 0.2152418146125023
+      }
+    },
+    "rank6_50shard": {
+      "n_active_undir_edges": 670,
+      "active_undir_per_site": 2.757201646090535,
+      "cand_undir_per_site": 8.559670781893004,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.72,
+      "bucket1b_conserved_contact_nonzero_frac": 0.72,
+      "mean_rho_all": 0.9726728362801634,
+      "mean_rho_coupled": 0.9677645593013579,
+      "mean_rho_invariant": 0.9983222166697184,
+      "db_61L_max_err": 2.2737367544323206e-13,
+      "static_medoid_r4_newick_1p_mle": {
+        "c_tree_mle": 2.1888060424355147,
+        "tree_total_ll": -12309.417205704107,
+        "tree_ll_per_codon": -50.656037883555996,
+        "bic": 24628.484940324357,
+        "delta_tree_ll_minus_r3": 64.87064695135632,
+        "delta_bic_minus_r3": -129.74129390271264,
+        "tree_total_ll_at_c_r3": -12316.755381246123
+      },
+      "disjoint_sister_cherries_64bridge": {
+        "n_cherries": 16,
+        "n_pair_codons": 3883,
+        "n_var_aa_pairs": 335,
+        "total_delta_nats_over_r3": 65.77058777856512,
+        "total_delta_per_pair_codon": 0.016938085958940283,
+        "static_medoid_delta_nats_at_c_r3": 63.787382542604064,
+        "attenuation_only_delta_nats_at_c_r3": -5.224540830653041,
+        "dynamic_epistasis_over_medoid_nats": 1.9832052359610515,
+        "mean_ESS_of_64": 53.16509038457645,
+        "r4_cond_ll_per_codon": -0.8591636501633637,
+        "r4_var_aa_local_lp_mean": -3.223151095261771,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 291,
+          "observed_mean_nats": 0.004767931764959836,
+          "observed_median_nats": 0.0018526378031064276,
+          "observed_frac_positive": 0.5532646048109966,
+          "observed_wilcoxon_p": 0.08369164221774564,
+          "within_cherry_null_mean_nats": 0.0014613306011697377,
+          "within_cherry_null_wilcoxon_p": 0.3267315241691462
+        }
+      },
+      "variant_scoring": {
+        "clinvar_n": 8,
+        "clinvar_n_pathogenic": 7,
+        "clinvar_n_benign": 1,
+        "clinvar_auroc": 0.8571428571428571,
+        "clinvar_auprc": 0.9821428571428572,
+        "dms_n": 3181,
+        "dms_spearman": 0.2248018873674051
+      }
+    }
+  },
+  "foxp3": {
+    "gene_id": "ENST00000376207.10#FOXP3",
+    "L_core": 431,
+    "N_taxa": 64,
+    "n_non_gap_codons": 27365,
+    "n_disjoint_sister_cherries": 20,
+    "rung3_newick_1p_reference": {
+      "c_tree_r3": 1.7628751669124583,
+      "tree_total_ll": -18506.55609503136,
+      "tree_ll_per_codon": -42.93864523209132,
+      "bic": 37023.329210166296,
+      "sister_cherries": {
+        "n_cherries": 20,
+        "n_pairs": 8528,
+        "joint_ll_total": -29283.496334619023,
+        "cond_ll_total": -5896.678046615055,
+        "joint_ll_per_codon": -3.433805855372775,
+        "stationary_ll_per_codon": -2.7423567410886456,
+        "cond_ll_per_codon": -0.6914491142841294,
+        "n_var_codon_pairs": 1525,
+        "var_codon_cond_ll_total": -4532.728498907567,
+        "var_codon_cond_ll": -2.972280982890208,
+        "n_var_aa_pairs": 492,
+        "var_aa_cond_ll_total": -1657.78422162112,
+        "var_aa_cond_ll": -3.369480125246179
+      }
+    },
+    "rung2a_variant_scoring": {
+      "clinvar_n": 45,
+      "clinvar_n_pathogenic": 22,
+      "clinvar_n_benign": 23,
+      "clinvar_auroc": 0.8596837944664031,
+      "clinvar_auprc": 0.8103104060464038
+    },
+    "rung3_variant_scoring": {
+      "clinvar_n": 45,
+      "clinvar_n_pathogenic": 22,
+      "clinvar_n_benign": 23,
+      "clinvar_auroc": 0.7984189723320159,
+      "clinvar_auprc": 0.781149615655416
+    },
+    "rank4_50shard": {
+      "n_active_undir_edges": 1651,
+      "active_undir_per_site": 3.8306264501160094,
+      "cand_undir_per_site": 9.294663573085847,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.02702702702702703,
+      "bucket1b_conserved_contact_nonzero_frac": 0.02702702702702703,
+      "mean_rho_all": 0.8342665768554758,
+      "mean_rho_coupled": 0.7618963154157002,
+      "mean_rho_invariant": 0.9912799544956373,
+      "db_61L_max_err": 4.547473508864641e-13,
+      "static_medoid_r4_newick_1p_mle": {
+        "c_tree_mle": 1.9468558727869176,
+        "tree_total_ll": -18279.685991945,
+        "tree_ll_per_codon": -42.412264482470995,
+        "bic": 36569.58900399358,
+        "delta_tree_ll_minus_r3": 226.87010308635945,
+        "delta_bic_minus_r3": -453.7402061727189,
+        "tree_total_ll_at_c_r3": -18296.874224811276
+      },
+      "disjoint_sister_cherries_64bridge": {
+        "n_cherries": 20,
+        "n_pair_codons": 8528,
+        "n_var_aa_pairs": 492,
+        "total_delta_nats_over_r3": 158.4229996420089,
+        "total_delta_per_pair_codon": 0.018576805774156765,
+        "static_medoid_delta_nats_at_c_r3": 138.96338815686886,
+        "attenuation_only_delta_nats_at_c_r3": -76.03424676249233,
+        "dynamic_epistasis_over_medoid_nats": 19.459611485140044,
+        "mean_ESS_of_64": 54.42774807852563,
+        "r4_cond_ll_per_codon": -0.6728723085099726,
+        "r4_var_aa_local_lp_mean": -3.334821843960893,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 760,
+          "observed_mean_nats": 0.026844041437190904,
+          "observed_median_nats": 0.030000609860502972,
+          "observed_frac_positive": 0.7552631578947369,
+          "observed_wilcoxon_p": 4.4771174689921954e-55,
+          "within_cherry_null_mean_nats": -0.0008519026272229924,
+          "within_cherry_null_wilcoxon_p": 0.42614323175868873
+        }
+      },
+      "variant_scoring": {
+        "clinvar_n": 45,
+        "clinvar_n_pathogenic": 22,
+        "clinvar_n_benign": 23,
+        "clinvar_auroc": 0.7786561264822134,
+        "clinvar_auprc": 0.7731581161413142
+      }
+    },
+    "rank6_50shard": {
+      "n_active_undir_edges": 1281,
+      "active_undir_per_site": 2.97215777262181,
+      "cand_undir_per_site": 9.294663573085847,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.7567567567567568,
+      "bucket1b_conserved_contact_nonzero_frac": 0.7567567567567568,
+      "mean_rho_all": 0.9182824358309505,
+      "mean_rho_coupled": 0.9037697536697804,
+      "mean_rho_invariant": 0.9898305457571278,
+      "db_61L_max_err": 2.2737367544323206e-13,
+      "static_medoid_r4_newick_1p_mle": {
+        "c_tree_mle": 1.9556285205882948,
+        "tree_total_ll": -18280.037658452624,
+        "tree_ll_per_codon": -42.41308041404321,
+        "bic": 36570.292337008825,
+        "delta_tree_ll_minus_r3": 226.51843657873542,
+        "delta_bic_minus_r3": -453.03687315747084,
+        "tree_total_ll_at_c_r3": -18298.791304201448
+      },
+      "disjoint_sister_cherries_64bridge": {
+        "n_cherries": 20,
+        "n_pair_codons": 8528,
+        "n_var_aa_pairs": 492,
+        "total_delta_nats_over_r3": 150.12149521644668,
+        "total_delta_per_pair_codon": 0.017603364823692152,
+        "static_medoid_delta_nats_at_c_r3": 144.39914018294257,
+        "attenuation_only_delta_nats_at_c_r3": -29.240453738731958,
+        "dynamic_epistasis_over_medoid_nats": 5.722355033504101,
+        "mean_ESS_of_64": 55.723116072806,
+        "r4_cond_ll_per_codon": -0.6738457494604372,
+        "r4_var_aa_local_lp_mean": -3.343914682282843,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 422,
+          "observed_mean_nats": 0.008111738085117955,
+          "observed_median_nats": 0.00606218956950118,
+          "observed_frac_positive": 0.6327014218009479,
+          "observed_wilcoxon_p": 2.9005748126342678e-08,
+          "within_cherry_null_mean_nats": -0.0003387180743188012,
+          "within_cherry_null_wilcoxon_p": 0.7877378179844661
+        }
+      },
+      "variant_scoring": {
+        "clinvar_n": 45,
+        "clinvar_n_pathogenic": 22,
+        "clinvar_n_benign": 23,
+        "clinvar_auroc": 0.7826086956521738,
+        "clinvar_auprc": 0.7755307435139416
+      }
+    }
+  },
+  "hiv1_rt": {
+    "gene_id": "HIV1_RT",
+    "N_taxa": 476,
+    "L_codons": 335,
+    "n_non_gap_codons": 111835,
+    "n_longitudinal_patient_cherries": 226,
+    "rung3_hyphy_tree_1p_reference": {
+      "c_tree_r3": 2.15812,
+      "tree_total_ll": -22705.93305125894,
+      "tree_ll_per_codon": -67.7789046306237,
+      "bic": 45423.49088236762,
+      "patient_cherries": {
+        "n_cherries": 226,
+        "n_pairs": 51333,
+        "joint_ll_total": -124549.0382066258,
+        "cond_ll_total": -4382.146238817247,
+        "joint_ll_per_codon": -2.4262957202311535,
+        "stationary_ll_per_codon": -2.3409286807279637,
+        "cond_ll_per_codon": -0.0853670395031899,
+        "n_var_codon_pairs": 727,
+        "var_codon_cond_ll_total": -3587.533918050179,
+        "var_codon_cond_ll": -4.934709653439036,
+        "n_var_aa_pairs": 381,
+        "var_aa_cond_ll_total": -2139.931891390423,
+        "var_aa_cond_ll": -5.616619137507672
+      }
+    },
+    "rank4_50shard": {
+      "crystal_1rtd_contact_audit": {
+        "n_total_active_undir_edges": 771,
+        "n_total_cand_undir_edges": 2930,
+        "active_undir_per_site": 2.3015,
+        "bucket1b_conserved_contact_active_frac_gt0p05": null,
+        "bucket1b_conserved_contact_nonzero_frac": null,
+        "n_candidate_lr_edges": 2263,
+        "n_active_lr_edges": 589,
+        "n_pruned_lr_edges": 1674,
+        "active_lr_frac_ca_lt_8A": 0.0645,
+        "active_lr_frac_ca_lt_10A": 0.1341,
+        "active_lr_frac_ca_lt_12A": 0.2394,
+        "active_esm_ge_0p15_n": 61,
+        "active_esm_ge_0p15_frac_lt_8A": 0.4262,
+        "active_esm_ge_0p15_frac_lt_10A": 0.6066,
+        "pruned_esm_ge_0p15_n": 383,
+        "pruned_esm_ge_0p15_frac_lt_8A": 0.3551
+      },
+      "static_medoid_r4_hyphy_tree_1p_mle": {
+        "c_tree_mle": 2.2960880589813697,
+        "tree_total_ll": -22649.20032848887,
+        "tree_ll_per_codon": -67.60955321936976,
+        "bic": 45310.025436827484,
+        "delta_tree_ll_minus_r3": 56.73272277006981,
+        "delta_bic_minus_r3": -113.46544554013963,
+        "tree_total_ll_at_c_r3": -22656.88957030648
+      },
+      "longitudinal_226_patient_cherries_64bridge": {
+        "n_cherries": 226,
+        "n_pair_codons": 51333,
+        "n_var_aa_pairs": 381,
+        "total_delta_nats_over_r3": 0.1849200506504043,
+        "static_medoid_delta_nats_at_c_r3": -12.327823773710406,
+        "attenuation_only_delta_nats_at_c_r3": -2.853199750102249,
+        "dynamic_epistasis_over_medoid_nats": 12.512743824360811,
+        "mean_ESS_of_64": 63.85274027375167,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 212,
+          "observed_mean_nats": 0.036875317286181944,
+          "observed_frac_positive": 0.8490566037735849,
+          "observed_wilcoxon_p": 2.4342235923788787e-22,
+          "within_cherry_null_mean_nats": 0.004275944646869145,
+          "within_cherry_null_wilcoxon_p": 0.13766893014430936
+        }
+      },
+      "epistatic_drug_resistance_complexes": [
+        {
+          "mutation": "F77L",
+          "depth": 1,
+          "delta_E_rung3": -3.82017,
+          "delta_E_rung4_sparsej": -3.98813,
+          "sum_single_delta_E_rung4": -3.98813,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 3.98813,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Q151M",
+          "depth": 1,
+          "delta_E_rung3": -1.85854,
+          "delta_E_rung4_sparsej": -1.84828,
+          "sum_single_delta_E_rung4": -1.84828,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.84828,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "F77L+Q151M",
+          "depth": 2,
+          "delta_E_rung3": -5.67872,
+          "delta_E_rung4_sparsej": -5.66759,
+          "sum_single_delta_E_rung4": -5.83641,
+          "epistatic_ddE_rung4": 0.16882,
+          "predicted_damage_score": 5.66759,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "A62V",
+          "depth": 1,
+          "delta_E_rung3": -2.07732,
+          "delta_E_rung4_sparsej": -2.18447,
+          "sum_single_delta_E_rung4": -2.18447,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.18447,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "V75I",
+          "depth": 1,
+          "delta_E_rung3": -1.31383,
+          "delta_E_rung4_sparsej": -1.54303,
+          "sum_single_delta_E_rung4": -1.54303,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.54303,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "F116Y",
+          "depth": 1,
+          "delta_E_rung3": -0.90482,
+          "delta_E_rung4_sparsej": -1.33281,
+          "sum_single_delta_E_rung4": -1.33281,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.33281,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "A62V+V75I+F77L+F116Y+Q151M",
+          "depth": 5,
+          "delta_E_rung3": -9.97469,
+          "delta_E_rung4_sparsej": -9.62723,
+          "sum_single_delta_E_rung4": -10.89672,
+          "epistatic_ddE_rung4": 1.26949,
+          "predicted_damage_score": 9.62723,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "R72K",
+          "depth": 1,
+          "delta_E_rung3": -4.03276,
+          "delta_E_rung4_sparsej": -4.64381,
+          "sum_single_delta_E_rung4": -4.64381,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 4.64381,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "L74I",
+          "depth": 1,
+          "delta_E_rung3": 0.65524,
+          "delta_E_rung4_sparsej": 0.16165,
+          "sum_single_delta_E_rung4": 0.16165,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": -0.16165,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "R72K+L74I",
+          "depth": 2,
+          "delta_E_rung3": -3.37752,
+          "delta_E_rung4_sparsej": -3.98734,
+          "sum_single_delta_E_rung4": -4.48216,
+          "epistatic_ddE_rung4": 0.49482,
+          "predicted_damage_score": 3.98734,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T39A",
+          "depth": 1,
+          "delta_E_rung3": -0.13039,
+          "delta_E_rung4_sparsej": -1.1815,
+          "sum_single_delta_E_rung4": -1.1815,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.1815,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M41L",
+          "depth": 1,
+          "delta_E_rung3": 3.00312,
+          "delta_E_rung4_sparsej": 0.58718,
+          "sum_single_delta_E_rung4": 0.58718,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": -0.58718,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T39A+M41L",
+          "depth": 2,
+          "delta_E_rung3": 2.87273,
+          "delta_E_rung4_sparsej": -0.40812,
+          "sum_single_delta_E_rung4": -0.59432,
+          "epistatic_ddE_rung4": 0.1862,
+          "predicted_damage_score": 0.40812,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "L210W",
+          "depth": 1,
+          "delta_E_rung3": -0.01918,
+          "delta_E_rung4_sparsej": -0.80238,
+          "sum_single_delta_E_rung4": -0.80238,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.80238,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T215Y",
+          "depth": 1,
+          "delta_E_rung3": -1.90032,
+          "delta_E_rung4_sparsej": -2.16325,
+          "sum_single_delta_E_rung4": -2.16325,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.16325,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M41L+L210W+T215Y",
+          "depth": 3,
+          "delta_E_rung3": 1.08362,
+          "delta_E_rung4_sparsej": -2.02696,
+          "sum_single_delta_E_rung4": -2.37844,
+          "epistatic_ddE_rung4": 0.35148,
+          "predicted_damage_score": 2.02696,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "D67N",
+          "depth": 1,
+          "delta_E_rung3": -1.39496,
+          "delta_E_rung4_sparsej": -1.73172,
+          "sum_single_delta_E_rung4": -1.73172,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.73172,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K70R",
+          "depth": 1,
+          "delta_E_rung3": -0.6458,
+          "delta_E_rung4_sparsej": -1.5529,
+          "sum_single_delta_E_rung4": -1.5529,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.5529,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K219Q",
+          "depth": 1,
+          "delta_E_rung3": -1.87299,
+          "delta_E_rung4_sparsej": -1.8048,
+          "sum_single_delta_E_rung4": -1.8048,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.8048,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "D67N+K70R+K219Q",
+          "depth": 3,
+          "delta_E_rung3": -3.91375,
+          "delta_E_rung4_sparsej": -4.95703,
+          "sum_single_delta_E_rung4": -5.08941,
+          "epistatic_ddE_rung4": 0.13238,
+          "predicted_damage_score": 4.95703,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K103N",
+          "depth": 1,
+          "delta_E_rung3": 0.05409,
+          "delta_E_rung4_sparsej": -0.40758,
+          "sum_single_delta_E_rung4": -0.40758,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.40758,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Y181C",
+          "depth": 1,
+          "delta_E_rung3": -1.86025,
+          "delta_E_rung4_sparsej": -2.07152,
+          "sum_single_delta_E_rung4": -2.07152,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.07152,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "E233D",
+          "depth": 1,
+          "delta_E_rung3": -3.06063,
+          "delta_E_rung4_sparsej": -3.08436,
+          "sum_single_delta_E_rung4": -3.08436,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 3.08436,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Y181C+E233D",
+          "depth": 2,
+          "delta_E_rung3": -4.92088,
+          "delta_E_rung4_sparsej": -4.57663,
+          "sum_single_delta_E_rung4": -5.15588,
+          "epistatic_ddE_rung4": 0.57925,
+          "predicted_damage_score": 4.57663,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M184V",
+          "depth": 1,
+          "delta_E_rung3": 0.11788,
+          "delta_E_rung4_sparsej": -0.39394,
+          "sum_single_delta_E_rung4": -0.39394,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.39394,
+          "ref_sites_imputed": false
+        }
+      ],
+      "treated_carrier_background_rescue_top15": [
+        {
+          "mutation": "F77L",
+          "class": "NRTI_Q151M",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 11,
+          "mean_rescue_nats": 2.6583,
+          "max_rescue_nats": 2.9352,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "F116Y",
+          "class": "NRTI_Q151M",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 9,
+          "mean_rescue_nats": 0.8645,
+          "max_rescue_nats": 1.2333,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "K70R",
+          "class": "NRTI_TAM2",
+          "n_treated_carriers": 5,
+          "n_active_r4_neighbors": 12,
+          "mean_rescue_nats": 0.5246,
+          "max_rescue_nats": 0.8832,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "Y115F",
+          "class": "NRTI_major",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 11,
+          "mean_rescue_nats": 0.5082,
+          "max_rescue_nats": 0.6217,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "Q151M",
+          "class": "NRTI_Q151M",
+          "n_treated_carriers": 4,
+          "n_active_r4_neighbors": 6,
+          "mean_rescue_nats": 0.4716,
+          "max_rescue_nats": 0.817,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "V75I",
+          "class": "NRTI_Q151M",
+          "n_treated_carriers": 4,
+          "n_active_r4_neighbors": 8,
+          "mean_rescue_nats": 0.4227,
+          "max_rescue_nats": 0.749,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "K65R",
+          "class": "NRTI_major",
+          "n_treated_carriers": 6,
+          "n_active_r4_neighbors": 9,
+          "mean_rescue_nats": 0.3397,
+          "max_rescue_nats": 0.8475,
+          "frac_positive_rescue": 0.6667
+        },
+        {
+          "mutation": "M41L",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 8,
+          "n_active_r4_neighbors": 10,
+          "mean_rescue_nats": 0.3313,
+          "max_rescue_nats": 0.9115,
+          "frac_positive_rescue": 0.875
+        },
+        {
+          "mutation": "P225H",
+          "class": "NNRTI_major",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 7,
+          "mean_rescue_nats": 0.312,
+          "max_rescue_nats": 0.3586,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "E44D",
+          "class": "NRTI_acc",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 6,
+          "mean_rescue_nats": 0.2897,
+          "max_rescue_nats": 0.5794,
+          "frac_positive_rescue": 0.5
+        },
+        {
+          "mutation": "T215Y",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 4,
+          "n_active_r4_neighbors": 8,
+          "mean_rescue_nats": 0.2636,
+          "max_rescue_nats": 0.3515,
+          "frac_positive_rescue": 0.75
+        },
+        {
+          "mutation": "K219Q",
+          "class": "NRTI_TAM2",
+          "n_treated_carriers": 1,
+          "n_active_r4_neighbors": 9,
+          "mean_rescue_nats": 0.2459,
+          "max_rescue_nats": 0.2459,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "L210W",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 9,
+          "mean_rescue_nats": 0.2214,
+          "max_rescue_nats": 0.2642,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "M230L",
+          "class": "NNRTI_major",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 9,
+          "mean_rescue_nats": 0.2201,
+          "max_rescue_nats": 0.4331,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "T215F",
+          "class": "NRTI_TAM2",
+          "n_treated_carriers": 1,
+          "n_active_r4_neighbors": 8,
+          "mean_rescue_nats": 0.2196,
+          "max_rescue_nats": 0.2196,
+          "frac_positive_rescue": 1.0
+        }
+      ],
+      "mean_treated_carrier_rescue_across_drms": 0.2935
+    },
+    "rank6_50shard": {
+      "crystal_1rtd_contact_audit": {
+        "n_total_active_undir_edges": 613,
+        "n_total_cand_undir_edges": 2930,
+        "active_undir_per_site": 1.8299,
+        "bucket1b_conserved_contact_active_frac_gt0p05": null,
+        "bucket1b_conserved_contact_nonzero_frac": null,
+        "n_candidate_lr_edges": 2263,
+        "n_active_lr_edges": 460,
+        "n_pruned_lr_edges": 1803,
+        "active_lr_frac_ca_lt_8A": 0.2326,
+        "active_lr_frac_ca_lt_10A": 0.3978,
+        "active_lr_frac_ca_lt_12A": 0.5543,
+        "active_esm_ge_0p15_n": 214,
+        "active_esm_ge_0p15_frac_lt_8A": 0.4813,
+        "active_esm_ge_0p15_frac_lt_10A": 0.7196,
+        "pruned_esm_ge_0p15_n": 230,
+        "pruned_esm_ge_0p15_frac_lt_8A": 0.2565
+      },
+      "static_medoid_r4_hyphy_tree_1p_mle": {
+        "c_tree_mle": 2.3204812147486797,
+        "tree_total_ll": -22623.27627425998,
+        "tree_ll_per_codon": -67.53216798286562,
+        "bic": 45258.177328369704,
+        "delta_tree_ll_minus_r3": 82.65677699895969,
+        "delta_bic_minus_r3": -165.31355399791937,
+        "tree_total_ll_at_c_r3": -22633.77342730725
+      },
+      "longitudinal_226_patient_cherries_64bridge": {
+        "n_cherries": 226,
+        "n_pair_codons": 51333,
+        "n_var_aa_pairs": 381,
+        "total_delta_nats_over_r3": -2.2973636336989234,
+        "static_medoid_delta_nats_at_c_r3": -4.80071079377376,
+        "attenuation_only_delta_nats_at_c_r3": -1.882090443657944,
+        "dynamic_epistasis_over_medoid_nats": 2.5033471600748367,
+        "mean_ESS_of_64": 63.95778687773509,
+        "W_cherry_non_sign_flipped": {
+          "n_events": 102,
+          "observed_mean_nats": 0.019634126805423823,
+          "observed_frac_positive": 0.8235294117647058,
+          "observed_wilcoxon_p": 6.98516187502543e-11,
+          "within_cherry_null_mean_nats": 0.0025668111945887037,
+          "within_cherry_null_wilcoxon_p": 0.3388713156780112
+        }
+      },
+      "epistatic_drug_resistance_complexes": [
+        {
+          "mutation": "F77L",
+          "depth": 1,
+          "delta_E_rung3": -3.82017,
+          "delta_E_rung4_sparsej": -3.81409,
+          "sum_single_delta_E_rung4": -3.81409,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 3.81409,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Q151M",
+          "depth": 1,
+          "delta_E_rung3": -1.85854,
+          "delta_E_rung4_sparsej": -1.85854,
+          "sum_single_delta_E_rung4": -1.85854,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.85854,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "F77L+Q151M",
+          "depth": 2,
+          "delta_E_rung3": -5.67872,
+          "delta_E_rung4_sparsej": -5.67264,
+          "sum_single_delta_E_rung4": -5.67264,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 5.67264,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "A62V",
+          "depth": 1,
+          "delta_E_rung3": -2.07732,
+          "delta_E_rung4_sparsej": -2.27135,
+          "sum_single_delta_E_rung4": -2.27135,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.27135,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "V75I",
+          "depth": 1,
+          "delta_E_rung3": -1.31383,
+          "delta_E_rung4_sparsej": -1.55767,
+          "sum_single_delta_E_rung4": -1.55767,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.55767,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "F116Y",
+          "depth": 1,
+          "delta_E_rung3": -0.90482,
+          "delta_E_rung4_sparsej": -0.9854,
+          "sum_single_delta_E_rung4": -0.9854,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.9854,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "A62V+V75I+F77L+F116Y+Q151M",
+          "depth": 5,
+          "delta_E_rung3": -9.97469,
+          "delta_E_rung4_sparsej": -10.48706,
+          "sum_single_delta_E_rung4": -10.48706,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 10.48706,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "R72K",
+          "depth": 1,
+          "delta_E_rung3": -4.03276,
+          "delta_E_rung4_sparsej": -4.05715,
+          "sum_single_delta_E_rung4": -4.05715,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 4.05715,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "L74I",
+          "depth": 1,
+          "delta_E_rung3": 0.65524,
+          "delta_E_rung4_sparsej": 0.54703,
+          "sum_single_delta_E_rung4": 0.54703,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": -0.54703,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "R72K+L74I",
+          "depth": 2,
+          "delta_E_rung3": -3.37752,
+          "delta_E_rung4_sparsej": -3.51012,
+          "sum_single_delta_E_rung4": -3.51012,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 3.51012,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T39A",
+          "depth": 1,
+          "delta_E_rung3": -0.13039,
+          "delta_E_rung4_sparsej": -1.56174,
+          "sum_single_delta_E_rung4": -1.56174,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.56174,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M41L",
+          "depth": 1,
+          "delta_E_rung3": 3.00312,
+          "delta_E_rung4_sparsej": 0.89007,
+          "sum_single_delta_E_rung4": 0.89007,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": -0.89007,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T39A+M41L",
+          "depth": 2,
+          "delta_E_rung3": 2.87273,
+          "delta_E_rung4_sparsej": -0.42854,
+          "sum_single_delta_E_rung4": -0.67167,
+          "epistatic_ddE_rung4": 0.24314,
+          "predicted_damage_score": 0.42854,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "L210W",
+          "depth": 1,
+          "delta_E_rung3": -0.01918,
+          "delta_E_rung4_sparsej": -0.28356,
+          "sum_single_delta_E_rung4": -0.28356,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.28356,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "T215Y",
+          "depth": 1,
+          "delta_E_rung3": -1.90032,
+          "delta_E_rung4_sparsej": -2.3672,
+          "sum_single_delta_E_rung4": -2.3672,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.3672,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M41L+L210W+T215Y",
+          "depth": 3,
+          "delta_E_rung3": 1.08362,
+          "delta_E_rung4_sparsej": -1.60103,
+          "sum_single_delta_E_rung4": -1.76069,
+          "epistatic_ddE_rung4": 0.15966,
+          "predicted_damage_score": 1.60103,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "D67N",
+          "depth": 1,
+          "delta_E_rung3": -1.39496,
+          "delta_E_rung4_sparsej": -1.66769,
+          "sum_single_delta_E_rung4": -1.66769,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.66769,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K70R",
+          "depth": 1,
+          "delta_E_rung3": -0.6458,
+          "delta_E_rung4_sparsej": -1.2749,
+          "sum_single_delta_E_rung4": -1.2749,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.2749,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K219Q",
+          "depth": 1,
+          "delta_E_rung3": -1.87299,
+          "delta_E_rung4_sparsej": -1.87299,
+          "sum_single_delta_E_rung4": -1.87299,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 1.87299,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "D67N+K70R+K219Q",
+          "depth": 3,
+          "delta_E_rung3": -3.91375,
+          "delta_E_rung4_sparsej": -4.81558,
+          "sum_single_delta_E_rung4": -4.81558,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 4.81558,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "K103N",
+          "depth": 1,
+          "delta_E_rung3": 0.05409,
+          "delta_E_rung4_sparsej": -0.34658,
+          "sum_single_delta_E_rung4": -0.34658,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.34658,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Y181C",
+          "depth": 1,
+          "delta_E_rung3": -1.86025,
+          "delta_E_rung4_sparsej": -2.28743,
+          "sum_single_delta_E_rung4": -2.28743,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 2.28743,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "E233D",
+          "depth": 1,
+          "delta_E_rung3": -3.06063,
+          "delta_E_rung4_sparsej": -3.41116,
+          "sum_single_delta_E_rung4": -3.41116,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 3.41116,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "Y181C+E233D",
+          "depth": 2,
+          "delta_E_rung3": -4.92088,
+          "delta_E_rung4_sparsej": -5.69859,
+          "sum_single_delta_E_rung4": -5.69859,
+          "epistatic_ddE_rung4": -0.0,
+          "predicted_damage_score": 5.69859,
+          "ref_sites_imputed": false
+        },
+        {
+          "mutation": "M184V",
+          "depth": 1,
+          "delta_E_rung3": 0.11788,
+          "delta_E_rung4_sparsej": -0.4149,
+          "sum_single_delta_E_rung4": -0.4149,
+          "epistatic_ddE_rung4": 0.0,
+          "predicted_damage_score": 0.4149,
+          "ref_sites_imputed": false
+        }
+      ],
+      "treated_carrier_background_rescue_top15": [
+        {
+          "mutation": "M41L",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 8,
+          "n_active_r4_neighbors": 13,
+          "mean_rescue_nats": 0.3634,
+          "max_rescue_nats": 1.0102,
+          "frac_positive_rescue": 0.875
+        },
+        {
+          "mutation": "V179D",
+          "class": "NNRTI_acc",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 8,
+          "mean_rescue_nats": 0.2274,
+          "max_rescue_nats": 0.4053,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "T69D",
+          "class": "NRTI_major",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 15,
+          "mean_rescue_nats": 0.175,
+          "max_rescue_nats": 0.3413,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "M230L",
+          "class": "NNRTI_major",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 13,
+          "mean_rescue_nats": 0.1543,
+          "max_rescue_nats": 0.1937,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "K70R",
+          "class": "NRTI_TAM2",
+          "n_treated_carriers": 5,
+          "n_active_r4_neighbors": 5,
+          "mean_rescue_nats": 0.1499,
+          "max_rescue_nats": 0.3449,
+          "frac_positive_rescue": 0.6
+        },
+        {
+          "mutation": "E138A",
+          "class": "NNRTI_major",
+          "n_treated_carriers": 1,
+          "n_active_r4_neighbors": 7,
+          "mean_rescue_nats": 0.1382,
+          "max_rescue_nats": 0.1382,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "E44D",
+          "class": "NRTI_acc",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 2,
+          "mean_rescue_nats": 0.1348,
+          "max_rescue_nats": 0.2696,
+          "frac_positive_rescue": 0.5
+        },
+        {
+          "mutation": "T215Y",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 4,
+          "n_active_r4_neighbors": 11,
+          "mean_rescue_nats": 0.1197,
+          "max_rescue_nats": 0.1597,
+          "frac_positive_rescue": 0.75
+        },
+        {
+          "mutation": "L210W",
+          "class": "NRTI_TAM1",
+          "n_treated_carriers": 3,
+          "n_active_r4_neighbors": 5,
+          "mean_rescue_nats": 0.1001,
+          "max_rescue_nats": 0.1179,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "T215F",
+          "class": "NRTI_TAM2",
+          "n_treated_carriers": 1,
+          "n_active_r4_neighbors": 11,
+          "mean_rescue_nats": 0.0908,
+          "max_rescue_nats": 0.0908,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "T39A",
+          "class": "NRTI_acc",
+          "n_treated_carriers": 9,
+          "n_active_r4_neighbors": 17,
+          "mean_rescue_nats": 0.0862,
+          "max_rescue_nats": 0.2431,
+          "frac_positive_rescue": 0.7778
+        },
+        {
+          "mutation": "K238T",
+          "class": "NNRTI_acc",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 7,
+          "mean_rescue_nats": 0.0739,
+          "max_rescue_nats": 0.1479,
+          "frac_positive_rescue": 0.5
+        },
+        {
+          "mutation": "Y115F",
+          "class": "NRTI_major",
+          "n_treated_carriers": 2,
+          "n_active_r4_neighbors": 5,
+          "mean_rescue_nats": 0.0703,
+          "max_rescue_nats": 0.0852,
+          "frac_positive_rescue": 1.0
+        },
+        {
+          "mutation": "G190A",
+          "class": "NNRTI_major",
+          "n_treated_carriers": 6,
+          "n_active_r4_neighbors": 15,
+          "mean_rescue_nats": 0.0684,
+          "max_rescue_nats": 0.1943,
+          "frac_positive_rescue": 0.6667
+        },
+        {
+          "mutation": "K65R",
+          "class": "NRTI_major",
+          "n_treated_carriers": 6,
+          "n_active_r4_neighbors": 2,
+          "mean_rescue_nats": 0.0594,
+          "max_rescue_nats": 0.1782,
+          "frac_positive_rescue": 0.3333
+        }
+      ],
+      "mean_treated_carrier_rescue_across_drms": 0.0736
+    }
+  }
+}

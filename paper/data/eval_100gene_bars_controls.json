@@ -1,5 +1,5 @@
 {
-  "elapsed_sec": 929.51,
+  "elapsed_sec": 916.76,
   "checkpoint_constants": {
     "calib": {
       "kappa_0": 4.212237146737382,
@@ -9,28 +9,29 @@
       "omega_0": 0.3782026935726739,
       "beta_0": 0.8409374999999983,
       "c_tree": 1.0026094538495072,
-      "turnover_ratio_val": 0.9026189757935023
+      "turnover_ratio_val": 0.8964047479988517
     },
     "m_max": 15.0,
     "tau0_learned_rung3": 0.8381679654121399,
     "r4_cfg": {
-      "variant": "sparsej_pure_pairwise",
+      "variant": "sparsej_rank6_distilled_pure_pairwise",
       "in_dim": 810,
       "node_dim": 64,
       "edge_feat_dim": 6,
-      "rank": 4,
+      "rank": 6,
       "init_gate_bias": 0.25,
       "rho_hidden": 32,
       "rho_min": 0.55,
       "rho_max": 1.05,
       "k_esm_lr": 6,
       "k_coevo_lr": 4,
-      "coevo_z_min": 2.0
+      "coevo_z_min": 2.0,
+      "gamma_esm_calibrated": 0.35
     }
   },
   "eb_calibration_train64_val64": {
-    "rung2a_train64_lco_ll": -0.7123376191752832,
-    "rung2a_val64_lco_ll": -0.7549737111172712,
+    "rung2a_train64_lco_ll": -0.7123376191752824,
+    "rung2a_val64_lco_ll": -0.7549737111172704,
     "eb_2p_conjugate": {
       "beta_prior": 0.8409374999999983,
       "gamma_eb": 1.0,
@@ -38,8 +39,8 @@
       "alpha_eb": 14.51,
       "omega_eb": 1.0,
       "additive_reviewer_form": false,
-      "train64_lco_ll": -0.6883772421480733,
-      "val64_lco_ll": -0.7363242964722717
+      "train64_lco_ll": -0.688377242148073,
+      "val64_lco_ll": -0.736324296472271
     },
     "eb_2p_additive": {
       "beta_prior": 0.8409374999999983,
@@ -48,8 +49,8 @@
       "alpha_eb": 1.0,
       "omega_eb": 1.0,
       "additive_reviewer_form": true,
-      "train64_lco_ll": -0.691391852786644,
-      "val64_lco_ll": -0.7383294626534354
+      "train64_lco_ll": -0.6913918527866448,
+      "val64_lco_ll": -0.7383294626534346
     },
     "eb_5p_generalized": {
       "beta_prior": 0.0820849986238988,
@@ -58,7 +59,7 @@
       "alpha_eb": 3.545563202048213,
       "omega_eb": 1.252665104260282,
       "additive_reviewer_form": false,
-      "train64_lco_ll": -0.6876261635090053,
+      "train64_lco_ll": -0.6876261635090052,
       "val64_lco_ll": -0.7350961420104452
     }
   },
@@ -67,54 +68,54 @@
       "mean_free_params_per_gene": 1.0,
       "total_tree_ll": -1930707.5723691168,
       "corpus_tree_ll_per_codon": -46.542139487720675,
-      "total_bic": 3862417.4234723877,
-      "total_aicc": 3861615.165737722,
-      "delta_bic_r3_minus_eb": -257044.38524357695,
-      "delta_aicc_r3_minus_eb": -257044.38524357742,
+      "total_bic": 3862417.42347239,
+      "total_aicc": 3861615.165737724,
+      "delta_bic_r3_minus_eb": -257044.38524357928,
+      "delta_aicc_r3_minus_eb": -257044.38524357928,
       "r3_wins_tree_ll_of_100": 100,
       "r3_wins_bic_of_100": 100,
       "r3_wins_aicc_of_100": 100,
-      "sister_cherry_all_cond_ll": -0.7549317043811363,
-      "sister_cherry_var_aa_cond_ll": -3.6301806000497048,
-      "mean_runtime_sec_per_gene": 1.4286409992300009
+      "sister_cherry_all_cond_ll": -0.7549317043811353,
+      "sister_cherry_var_aa_cond_ll": -3.630180600049745,
+      "mean_runtime_sec_per_gene": 1.1427073341900018
     },
     "EB_Dirichlet_5p_ZS": {
       "mean_free_params_per_gene": 1.0,
-      "total_tree_ll": -1920155.6655445427,
-      "corpus_tree_ll_per_codon": -46.28777247413501,
+      "total_tree_ll": -1920155.6655445425,
+      "corpus_tree_ll_per_codon": -46.287772474135004,
       "total_bic": 3841313.6098232414,
-      "total_aicc": 3840511.3520885743,
+      "total_aicc": 3840511.352088574,
       "delta_bic_r3_minus_eb": -235940.5715944306,
-      "delta_aicc_r3_minus_eb": -235940.57159442967,
+      "delta_aicc_r3_minus_eb": -235940.5715944292,
       "r3_wins_tree_ll_of_100": 100,
       "r3_wins_bic_of_100": 100,
       "r3_wins_aicc_of_100": 100,
-      "sister_cherry_all_cond_ll": -0.7463341998682895,
-      "sister_cherry_var_aa_cond_ll": -3.4851190994442605,
-      "mean_runtime_sec_per_gene": 1.4192324308700006
+      "sister_cherry_all_cond_ll": -0.7463341998682899,
+      "sister_cherry_var_aa_cond_ll": -3.4851190994442427,
+      "mean_runtime_sec_per_gene": 1.1463613812699986
     },
     "EB_Dirichlet_Gamma4_2p": {
       "mean_free_params_per_gene": 2.0,
-      "total_tree_ll": -1893877.6252461094,
-      "corpus_tree_ll_per_codon": -45.654307192009,
-      "total_bic": 3789759.8079605284,
-      "total_aicc": 3788155.3134953063,
-      "delta_bic_r3_minus_eb": -184386.76973171765,
-      "delta_aicc_r3_minus_eb": -183584.53300116165,
+      "total_tree_ll": -1893877.625246109,
+      "corpus_tree_ll_per_codon": -45.65430719200899,
+      "total_bic": 3789759.807960528,
+      "total_aicc": 3788155.3134953054,
+      "delta_bic_r3_minus_eb": -184386.76973171718,
+      "delta_aicc_r3_minus_eb": -183584.53300116071,
       "r3_wins_tree_ll_of_100": 100,
       "r3_wins_bic_of_100": 100,
       "r3_wins_aicc_of_100": 100,
       "sister_cherry_all_cond_ll": -0.7463436005819676,
-      "sister_cherry_var_aa_cond_ll": -3.498749576475946,
-      "mean_runtime_sec_per_gene": 18.73862113
+      "sister_cherry_var_aa_cond_ll": -3.498749576475929,
+      "mean_runtime_sec_per_gene": 14.963744167519998
     }
   },
   "eb_vs_rung3_test100_disjoint_lco": {
     "total_heldout_clade_codons": 543362,
-    "rung2a_lco_ll_per_codon": -0.7214224487257946,
-    "eb_dirichlet_2p_lco_ll_per_codon": -0.7160460838562899,
-    "eb_dirichlet_5p_lco_ll_per_codon": -0.7147375302354213,
-    "rung3_lco_ll_per_codon": -0.684119642405254,
+    "rung2a_lco_ll_per_codon": -0.7214224487257954,
+    "eb_dirichlet_2p_lco_ll_per_codon": -0.71604608385629,
+    "eb_dirichlet_5p_lco_ll_per_codon": -0.7147375302354221,
+    "rung3_lco_ll_per_codon": -0.6841196423202124,
     "r3_beats_eb2_lco_genes_of_100": 99,
     "r3_beats_eb5_lco_genes_of_100": 99
   },
@@ -122,54 +123,54 @@
     "n_genes": 100,
     "n_cherries": 1947,
     "n_cherry_codon_pairs": 792766,
-    "r4_total_delta_nats": 18477.97468846321,
-    "r4_total_delta_per_cherry_codon": 0.023308233058006035,
-    "onebody_mf_rho_delta_nats": -3808.778958595297,
-    "onebody_mf_rho_delta_per_cherry_codon": -0.0048044176447972,
-    "onebody_medoid_delta_nats": 16651.122791609832,
-    "onebody_medoid_delta_per_cherry_codon": 0.02100383062796567,
-    "dynamic_epistasis_over_mf_rho_nats": 22286.753647058507,
-    "dynamic_epistasis_over_mf_rho_per_cherry_codon": 0.02811265070280323,
-    "dynamic_epistasis_over_medoid_nats": 1826.851896853379,
-    "dynamic_epistasis_over_medoid_per_cherry_codon": 0.0023044024300403637,
-    "n_genes_r4_beats_r3": 98,
+    "r4_total_delta_nats": 18491.370057210694,
+    "r4_total_delta_per_cherry_codon": 0.023325130060081654,
+    "onebody_mf_rho_delta_nats": -1508.790696281054,
+    "onebody_mf_rho_delta_per_cherry_codon": -0.001903198038615498,
+    "onebody_medoid_delta_nats": 17526.75431090141,
+    "onebody_medoid_delta_per_cherry_codon": 0.022108357713248816,
+    "dynamic_epistasis_over_mf_rho_nats": 20000.16075349175,
+    "dynamic_epistasis_over_mf_rho_per_cherry_codon": 0.025228328098697156,
+    "dynamic_epistasis_over_medoid_nats": 964.6157463092823,
+    "dynamic_epistasis_over_medoid_per_cherry_codon": 0.0012167723468328388,
+    "n_genes_r4_beats_r3": 99,
     "n_genes_r4_beats_onebody_mf_rho": 100,
-    "n_genes_r4_beats_onebody_medoid": 94,
+    "n_genes_r4_beats_onebody_medoid": 88,
     "ess_of_64_by_stratum": {
       "all": {
         "n_cherries": 1947,
-        "mean": 49.454012295406145,
-        "median": 54.32150312845854,
-        "p10": 26.86354930758963
+        "mean": 51.21498593247426,
+        "median": 57.26563160026897,
+        "p10": 28.480244479600255
       },
       "shallow_le_015": {
         "n_cherries": 1759,
-        "mean": 52.45352592171516,
-        "median": 55.80009071948948,
-        "p10": 36.82579508616054
+        "mean": 54.24578757578837,
+        "median": 58.546692788609874,
+        "p10": 38.308753473098875
       },
       "medium_015_to_035": {
         "n_cherries": 182,
-        "mean": 21.659425886217473,
-        "median": 20.7253496009645,
-        "p10": 6.427397857214414
+        "mean": 23.15619919402266,
+        "median": 20.845349267084828,
+        "p10": 6.317735034678372
       },
       "deep_gt_035": {
         "n_cherries": 6,
-        "mean": 13.199055261202522,
-        "median": 4.796210211584276,
-        "p10": 2.5577382674453824
+        "mean": 13.801501900588462,
+        "median": 5.666469186465456,
+        "p10": 2.831247854296648
       }
     },
     "sister_cherry_chimera_cosubstitution_work_W_cherry": {
-      "n_cosubstituting_active_edge_events": 82611,
-      "mean_nats": 0.01939092143464684,
-      "median_nats": 0.02013642071132942,
-      "frac_positive": 0.669717107891201,
+      "n_cosubstituting_active_edge_events": 62990,
+      "mean_nats": 0.008141674993488966,
+      "median_nats": 0.006491081761335894,
+      "frac_positive": 0.5937926655024607,
       "wilcoxon_two_sided_p": 0.0,
       "ttest_two_sided_p": 0.0,
-      "permuted_partner_null_mean_nats": 1.0867703325668826e-05,
-      "permuted_partner_null_wilcoxon_p": 0.791074299550385
+      "permuted_partner_null_mean_nats": -3.855487387212383e-05,
+      "permuted_partner_null_wilcoxon_p": 0.9874610347749002
     }
   },
   "hyphaeon_v1_pretraining_overlap_audit": {

@@ -12,7 +12,7 @@ For the full scientific narrative, mathematical derivations, tables, and figures
 
 1. **Experiment I — Longitudinal Branch-Length & Divergence-Matched 3D Structural Deterioration (`scripts/run_structural_deterioration.py`)**:
    - Evolves human wild-type (`hg38`) coding sequences for globular **`TPK1`** ($L = 243$) and multi-domain **`FOXP3`** ($L = 431$, evaluating the $L_{\mathrm{fold}} = 85$ winged-helix Forkhead domain `[337..421]`) across $t_{\mathrm{tree}} \in \{0.10, 0.25, 0.50, 1.0, 2.0, 4.0, (8.0), 16.0, (64.0), 256.0, \infty\}$ under `8` codon models (`M0_Neutral`, `R0_MG94`, `R1_FEL`, `R2a_ESM2`, `R2b_ExcessFEL`, `R3_HyphAeon_Site`, `R4a_Unary_RhoW`, `R4_SparseJ`), plus a $\beta \in \{0.65, 0.45, 0.28, 0.14\}$ selection-relaxation sweep and a two-extreme (`WT` vs. uniform-random codon) coupled Metropolis–Hastings mixing check.
-   - Folds `644` unique protein sequences in local **`ESMFold v1`** (`facebook/esmfold_v1`) and a stratified `67`-sequence subset in orthogonal **`OmegaFold release1`** (zero shared `ESM` weights; Pearson $r = 0.9945$, `100%` agreement on $\mathrm{TM} \ge 0.70$).
+   - Folds `644` unique protein sequences in local **`ESMFold v1`** (`facebook/esmfold_v1`) and a stratified `67`-sequence subset (`65` paired simulated snapshots + `2` wild-type references) in orthogonal **`OmegaFold release1`** (zero shared `ESM` weights; Pearson $r = 0.9933$, `100%` agreement on $\mathrm{TM} \ge 0.70$).
 2. **Experiment II — Six-Judge Protein & Coding-DNA Naturalness Audit (`scripts/run_sequence_naturalness.py`)**:
    - Evaluates all `647` simulated coding/protein snapshots alongside `122` non-`hg38` placental mammal orthologs (`59` gapless `TPK1`, `63` gapless `FOXP3` Forkhead) across six orthogonal naturalness judges:
      1. **`ProGen2-Medium`** (`hugohrban/progen2-medium`, `765M` causal autoregressive PLM),
@@ -132,13 +132,13 @@ DEVICE=mps   # or cuda / cpu
 python $EXP/run_structural_deterioration.py --stage simulate --device $DEVICE
 
 # Stage 2a: Fold all 644 unique sequences in local ESMFold v1 (supports parallel shards, e.g. 0/2 & 1/2)
-python $EXP/run_structural_deterioration.py --stage fold-esm --device $DEVICE --shard 0/2 &
-python $EXP/run_structural_deterioration.py --stage fold-esm --device $DEVICE --shard 1/2 &
+python $EXP/run_structural_deterioration.py --stage fold-esmfold --device $DEVICE --shard 0/2 &
+python $EXP/run_structural_deterioration.py --stage fold-esmfold --device $DEVICE --shard 1/2 &
 wait
 
 # Stage 2b: Fold stratified 67-sequence verification panel in orthogonal OmegaFold release1
-python $EXP/run_structural_deterioration.py --stage fold-omega --device $DEVICE --shard 0/2 &
-python $EXP/run_structural_deterioration.py --stage fold-omega --device $DEVICE --shard 1/2 &
+python $EXP/run_structural_deterioration.py --stage fold-omegafold --device $DEVICE --shard 0/2 &
+python $EXP/run_structural_deterioration.py --stage fold-omegafold --device $DEVICE --shard 1/2 &
 wait
 
 # Stage 3: Compute Kabsch/TM-align, 8 A long-range contact F1, half-lives, & concordance JSON/CSVs
@@ -178,7 +178,7 @@ python $EXP/plot_sequence_naturalness.py
 
 ```bash
 cd experiments/generative_fidelity
-sed 's/\.png)/\.pdf)/g' REPORT.md | quarto pandoc -f markdown -o REPORT.pdf \
+sed 's/\.png)/\.pdf)/g' REPORT.md | pandoc -f markdown -o REPORT.pdf \
   --pdf-engine=xelatex \
   --toc --number-sections \
   -V geometry:margin=0.75in \

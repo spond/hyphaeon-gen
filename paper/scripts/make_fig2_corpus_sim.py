@@ -74,6 +74,7 @@ def main():
     ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
     ov_dir = ext_root / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
+    bars100_p = BASE_PAPER / "data" / "eval_100gene_bars_controls.json"
     preflight_require_paths(
         [
             ("eval_sparsej_all_json", ov_dir / "eval_sparsej_all.json"),
@@ -81,6 +82,7 @@ def main():
             ("eval_30gene_esmfold_json", ov_dir / "eval_30gene_esmfold.json"),
             ("eval_null_and_n_scaling_json", ov_dir / "eval_null_and_n_scaling.json"),
             ("step_d_sparsej_unified_json", unif_p),
+            ("eval_100gene_bars_controls_json", bars100_p),
         ],
         script_name="make_fig2_corpus_sim.py",
         note="Pre-rendered paper/figures/fig2_corpus_physics_sim.{pdf,png} is checked into paper/figures/.",
@@ -91,6 +93,11 @@ def main():
     fold30 = json.loads((ov_dir / "eval_30gene_esmfold.json").read_text(encoding="utf-8"))
     null_n = json.loads((ov_dir / "eval_null_and_n_scaling.json").read_text(encoding="utf-8"))
     unif = json.loads(unif_p.read_text(encoding="utf-8"))
+    bars100 = json.loads(bars100_p.read_text(encoding="utf-8"))
+    ess_st = bars100["rung4_test100_decomposition_and_stratum_ess"]["ess_of_64_by_stratum"]
+    n_sh = int(ess_st["shallow_le_015"]["n_cherries"])
+    n_md = int(ess_st["medium_015_to_035"]["n_cherries"])
+    n_dp = int(ess_st["deep_gt_035"]["n_cherries"])
 
     dec = unif["part1_test100_sparsej"]["sister_cherry_decomposition"]
     exfel_va = phylo100["aggregate_models"]["6_Rung2b_K4_ESM2_ExcessFEL"]["sister_cherry_aggregate"]["var_aa_cond_ll"]
@@ -105,8 +112,8 @@ def main():
     # =========================================================================
     # TOP ROW: Panel A (Codon Decomposition) + Panel B (Divergence Strata) + Panel C (N_in Scaling)
     # =========================================================================
-    draw_panel_header(fig, 0.012, 0.962, "A", "Unseen <30%-ID codon fit")
-    draw_panel_header(fig, 0.355, 0.962, "B", "Var-AA fit across branch strata")
+    draw_panel_header(fig, 0.012, 0.962, "A", "Sister-cherry scores (100 genes)")
+    draw_panel_header(fig, 0.355, 0.962, "B", "Var-AA diagnostic by branch stratum")
     draw_panel_header(fig, 0.688, 0.962, "C", r"Alignment-depth scaling ($N_{\mathrm{in}}$)")
     gs_top = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.34)
 
@@ -124,9 +131,9 @@ def main():
 
     ax_a.axhline(exfel_va, color=TERRA, ls="--", lw=0.75, zorder=1)
     ax_a.text(3.55, exfel_va - 0.14, f"ExcessFEL (83.6k p): {exfel_va:.2f}", fontsize=4.8, color=TERRA, fontweight="bold", ha="right")
-    ax_a.plot(x, var_cod, "-s", color=SAGE, lw=1.3, ms=3.5, markeredgecolor="white", markeredgewidth=0.45, label="Var. codons")
-    ax_a.plot(x, joint, "-o", color=INK, lw=1.3, ms=3.6, markeredgecolor="white", markeredgewidth=0.45, label="Joint all sites")
-    ax_a.plot(x, var_aa, "-^", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.45, label="Var. AA sites")
+    ax_a.plot(x, var_cod, "-s", color=SAGE, lw=1.3, ms=3.5, markeredgecolor="white", markeredgewidth=0.45, label="Var. codons (diag.)")
+    ax_a.plot(x, joint, "-o", color=INK, lw=1.3, ms=3.6, markeredgecolor="white", markeredgewidth=0.45, label=r"Joint ($\pi_{\mathrm{R3}}{+}\mathrm{cond.}$)")
+    ax_a.plot(x, var_aa, "-^", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.45, label="Var. AA (diag.)")
 
     ax_a.text(3.08, var_cod[-1] + 0.06, f"{var_cod[-1]:.2f}", fontsize=5.3, fontweight="bold", color=SAGE, va="center")
     ax_a.text(3.08, joint[-1] - 0.08, f"{joint[-1]:.2f}", fontsize=5.3, fontweight="bold", color=INK, va="center")
@@ -134,18 +141,18 @@ def main():
 
     ax_a.text(
         0.03, 0.04,
-        f"1,129 genes: +{lco_1129['test_lco_pi_delta_vs_r3_total_nats']/1e3:.1f}k nats ({100*lco_1129['overall_sparsity_vs_v4_orig']:.1f}% sp.)",
-        transform=ax_a.transAxes, fontsize=4.9, fontweight="bold", color=INDIGO,
+        f"1,129g (517 cl.): +{lco_1129['test_lco_pi_delta_vs_r3_total_nats']/1e3:.1f}k nats",
+        transform=ax_a.transAxes, fontsize=4.8, fontweight="bold", color=INDIGO,
     )
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([l for l, _, _ in rungs_dec], fontsize=5.6)
     ax_a.set_xlim(-0.22, 3.65)
     ax_a.set_ylim(-5.25, -2.65)
-    ax_a.set_ylabel(r"Sister-cherry logL / site (nats $\rightarrow$)", fontsize=5.9, color=SUBINK)
+    ax_a.set_ylabel(r"Sister-cherry score / site (nats $\rightarrow$)", fontsize=5.8, color=SUBINK)
     ax_a.grid(axis="y", color=HAIR, lw=0.45)
-    ax_a.legend(loc="lower right", bbox_to_anchor=(1.02, 0.14), frameon=False, fontsize=5.0, handletextpad=0.25)
+    ax_a.legend(loc="lower right", bbox_to_anchor=(1.02, 0.14), frameon=False, fontsize=4.8, handletextpad=0.25)
 
-    # Panel B: Shallow / Medium / Deep Var-AA conditional logL
+    # Panel B: Shallow / Medium / Deep Var-AA local-factor diagnostic
     ax_b = fig.add_subplot(gs_top[1])
     strata = ["shallow", "medium", "deep"]
     xs = np.arange(len(strata))
@@ -161,12 +168,19 @@ def main():
     ax_b.fill_between(xs, y3, y4, color=INDIGO, alpha=0.14)
     for s_i in range(len(strata)):
         gain = y4[s_i] - y3[s_i]
-        ax_b.text(xs[s_i], y4[s_i] + 0.08, f"+{gain:.2f}", ha="center", va="bottom", fontsize=5.3, fontweight="bold", color=INDIGO)
+        ax_b.text(xs[s_i], y4[s_i] + 0.08, f"+{gain:.2f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=INDIGO)
     ax_b.set_xticks(xs)
-    ax_b.set_xticklabels(["Shallow\n(d \u2264 0.15)", "Medium\n(0.15\u20130.35)", "Deep\n(d > 0.35)"], fontsize=5.5)
-    ax_b.set_xlim(-0.28, 2.28)
+    ax_b.set_xticklabels(
+        [
+            f"Shallow\n(d\u22640.15, n={n_sh:,})",
+            f"Medium\n(0.15\u20130.35, n={n_md})",
+            f"Deep*\n(d>0.35, n={n_dp})",
+        ],
+        fontsize=4.95,
+    )
+    ax_b.set_xlim(-0.34, 2.34)
     ax_b.set_ylim(-5.25, -3.05)
-    ax_b.set_ylabel(r"Var-AA cond. logL (nats $\rightarrow$)", fontsize=5.9, color=SUBINK)
+    ax_b.set_ylabel(r"Var-AA local-factor diagnostic (nats $\rightarrow$)", fontsize=5.6, color=SUBINK)
     ax_b.grid(axis="y", color=HAIR, lw=0.45)
     ax_b.legend(loc="lower right", frameon=False, fontsize=5.0, ncol=1, handletextpad=0.25)
 
@@ -212,17 +226,18 @@ def main():
     dn_fold = fold30["denovo_stationary_wt_plddt_ge_75"]
     w_ch = null_n["part1_site_independent_null_falsification"]["heldout_sister_cherry_chimera_cosubstitution_work"]
 
+    r4_sim_key = "Rung4_HyphAeon_SparseJ" if "Rung4_HyphAeon_SparseJ" in s_mod else "Rung4_HyphAeon_SparseJ_ValCalibrated1Scalar"
     sim_rows = [
         ("R0 (MG94)", "Rung0_MultiHit", "Rung0_Rung1_FEL_FlatCF3x4", PLUM),
         ("R2a (+ESM-2)", "Rung2a_MultiHit_K4ESM2", "Rung2a_K4ESM2", OCHRE_DK),
         ("R3 (Site)", "Rung3_HyphAeon_V4_Site", "Rung3_HyphAeon_Site", SAGE),
-        ("R4 (Sparse-J)", "Rung4_HyphAeon_SparseJ_ValCalibrated1Scalar", "Rung4_HyphAeon_SparseJ", INDIGO),
+        ("R4 (Sparse-J)", r4_sim_key, "Rung4_HyphAeon_SparseJ", INDIGO),
     ]
     y_rows = np.arange(len(sim_rows))[::-1]
 
     panels_3 = [
         (r"Site JSD ($\leftarrow$ lower)", [s_mod[sk]["mean_site_jsd"] for _, sk, _, _ in sim_rows], None, (0.032, 0.105), "{:.3f}"),
-        ("Pairwise AA div.", [s_mod[sk]["aa_div"] for _, sk, _, _ in sim_rows], nat_ref["aa_div"], (0.115, 0.220), "{:.3f}"),
+        ("Pairwise AA div.", [s_mod[sk]["aa_div"] for _, sk, _, _ in sim_rows], nat_ref["aa_div"], (0.095, 0.220), "{:.3f}"),
         (r"De novo med. TM ($\rightarrow$)", [dn_fold[fk]["tm_score"]["median"] for _, _, fk, _ in sim_rows], 0.70, (0.05, 1.05), "{:.3f}"),
     ]
 
@@ -231,8 +246,18 @@ def main():
         if ref_v is not None:
             ax_d.axvline(ref_v, color=TERRA if m_i == 1 else MUTED, ls="--", lw=0.80, zorder=1)
             ref_tag = f"nat {fmt.format(ref_v)}" if m_i == 1 else "fold 0.70"
-            ax_d.text(ref_v, 3.38, ref_tag, fontsize=4.9, fontweight="bold",
-                      color=TERRA if m_i == 1 else SUBINK, ha="center", va="bottom")
+            ax_d.text(
+                ref_v,
+                3.38,
+                ref_tag,
+                fontsize=4.9,
+                fontweight="bold",
+                color=TERRA if m_i == 1 else SUBINK,
+                ha="center",
+                va="bottom",
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.7),
+                zorder=5,
+            )
         for r_i, ((rlbl, _, _, col), val) in enumerate(zip(sim_rows, vals)):
             yy = y_rows[r_i]
             base_x = ref_v if (ref_v is not None and m_i == 1) else xlim[0]
@@ -255,10 +280,12 @@ def main():
 
     # 4th subpanel of D: Exact sister-cherry co-substitution work W_cherry (x10^-3 nats) null falsification
     ax_w = fig.add_subplot(gs_bot[3])
+    p_real_w = float(w_ch["Real_64taxa"]["wilcoxon_two_sided_p"])
+    p_real_str = f"p={p_real_w:.1e}" if p_real_w < 0.01 else f"p={p_real_w:.2f}"
     w_rows = [
         ("Null R2a (J=0)", 1e3 * w_ch["Null_Rung2a_SiteIndep"]["mean"], f"p={w_ch['Null_Rung2a_SiteIndep']['wilcoxon_two_sided_p']:.2f}", OCHRE_DK),
         ("Null R3 (J=0)", 1e3 * w_ch["Null_Rung3_SiteIndep"]["mean"], f"p={w_ch['Null_Rung3_SiteIndep']['wilcoxon_two_sided_p']:.2f}", SAGE),
-        ("Real MSAs", 1e3 * w_ch["Real_64taxa"]["mean"], "p=1.4e-13", INDIGO),
+        ("Real MSAs", 1e3 * w_ch["Real_64taxa"]["mean"], p_real_str, INDIGO),
     ]
     yw = np.array([2.7, 1.45, 0.2])
     ax_w.axvline(0.0, color=MUTED, ls="--", lw=0.80, zorder=1)
@@ -269,7 +296,7 @@ def main():
         ax_w.text(wval + 0.28, yy + 0.14, f"{wval:+.2f}", fontsize=5.2, fontweight="bold", color=col, ha="left", va="center")
         ax_w.text(wval + 0.28, yy - 0.20, f"({wlbl}, {pstr})", fontsize=4.5, color=SUBINK, ha="left", va="center")
     ax_w.set_yticks([])
-    ax_w.set_xlim(-0.8, 7.6)
+    ax_w.set_xlim(-0.55, 6.1)
     ax_w.set_ylim(-0.55, 3.70)
     ax_w.set_xlabel(r"Co-sub $W_{\mathrm{cherry}}$ ($\times 10^{-3}$ nats)", fontsize=5.7, color=SUBINK)
     ax_w.grid(axis="x", color=HAIR, lw=0.45)

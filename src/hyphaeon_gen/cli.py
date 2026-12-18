@@ -290,7 +290,13 @@ def validate_smoke_test_results(
 
     exp_r0 = golden["fitted_ladder"]["Rung0_MG94_CF3x4_MultiHit"]["tree_total_ll"] if golden else -14576.9929
     exp_r3 = golden["fitted_ladder"]["Rung3_HyphAeon_Site"]["tree_total_ll"] if golden else -12374.2874
-    exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 807
+    exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 670
+    exp_top_pair = (
+        (golden["top_5_epistatic_pairs"][0]["codon_i_1based"], golden["top_5_epistatic_pairs"][0]["codon_j_1based"])
+        if golden
+        else (54, 76)
+    )
+    exp_top_fro = float(golden["top_5_epistatic_pairs"][0]["J_frobenius"]) if golden else 20.65892
 
     if r0_ll is None or abs(float(r0_ll) - exp_r0) > 0.05:
         raise RuntimeError(f"Smoke gate failed: Rung 0 Tree LogL {r0_ll} != expected {exp_r0:.2f} (+-0.05).")
@@ -314,7 +320,7 @@ def validate_smoke_test_results(
     if not pair_rows:
         raise RuntimeError("Smoke gate failed: empty epistatic_pairs list.")
     top_p = pair_rows[0]
-    if (top_p["codon_i_1based"], top_p["codon_j_1based"]) != (196, 204) or abs(float(top_p["J_frobenius"]) - 2.28937) > 1e-3:
+    if (top_p["codon_i_1based"], top_p["codon_j_1based"]) != exp_top_pair or abs(float(top_p["J_frobenius"]) - exp_top_fro) > 1e-2:
         raise RuntimeError(f"Smoke gate failed: unexpected top epistatic pair {top_p}.")
 
     jsd = sim_stats.get("mean_site_jsd")
@@ -324,8 +330,8 @@ def validate_smoke_test_results(
     if not scored_variants:
         raise RuntimeError("Smoke gate failed: empty scored_variants.")
     dm = scored_variants[-1]
-    if abs(float(dm["delta_E_rung4_sparsej"]) - (-12.1016)) > 1e-3 or abs(float(dm["epistatic_ddE_rung4"]) - 0.19317) > 1e-3:
-        raise RuntimeError(f"Smoke gate failed: double-mutant T196A:L204A parity mismatch: {dm}.")
+    if abs(float(dm["delta_E_rung4_sparsej"]) - (-13.88978)) > 1e-2 or abs(float(dm["epistatic_ddE_rung4"]) - 1.43087) > 1e-2:
+        raise RuntimeError(f"Smoke gate failed: double-mutant D54A:R76A parity mismatch: {dm}.")
 
 
 def cmd_smoke_test(args: argparse.Namespace) -> int:

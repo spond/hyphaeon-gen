@@ -1,30 +1,29 @@
 {
-  "elapsed_total_sec": 517.6676797866821,
-  "r3_ckpt": "/Users/sergei/Projects/full-sequence/enterovirus_epistasis/assets/v4_locked/hyphaeon_gen_v4_rung3_best.pt",
-  "r4_sparsej_ckpt": "/Users/sergei/Projects/full-sequence/enterovirus_epistasis/assets/v4_locked/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "elapsed_total_sec": 456.1446578502655,
+  "checkpoint": "/Users/sergei/Projects/full-sequence/hyphaeon-gen/checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "part1_test100_sparsej": {
     "dedicated_timing_m5max_mps": {
-      "r3_plus_r4_forward_mean_sec": 0.678930156720003,
-      "r3_plus_r4_forward_median_sec": 0.37837933349999275,
-      "r3_forward_plus_1scalar_tree_mle_mean_sec": 1.3780411517300026,
-      "r3_forward_plus_1scalar_tree_mle_median_sec": 1.0275283965000028
+      "r3_plus_r4_forward_mean_sec": 0.5543516591999995,
+      "r3_plus_r4_forward_median_sec": 0.5483921250000066,
+      "r3_forward_plus_1scalar_tree_mle_mean_sec": 1.2953781162700004,
+      "r3_forward_plus_1scalar_tree_mle_median_sec": 1.2580260624999795
     },
-    "max_61L_detailed_balance_err": 1.3642420526593924e-12,
+    "max_61L_detailed_balance_err": 1.8189894035458565e-12,
     "sister_cherry_decomposition": {
       "Rung0_MG94": {
-        "joint_ll_per_codon": -4.782871676251357,
-        "all_cond_ll_per_codon": -0.8145685667262381,
-        "var_codon_cond_ll": -3.3741411154406658,
-        "var_aa_cond_ll": -4.898615582174947,
+        "joint_ll_per_codon": -4.7828716762513634,
+        "all_cond_ll_per_codon": -0.8145685667262441,
+        "var_codon_cond_ll": -3.3741411154406946,
+        "var_aa_cond_ll": -4.898615582175038,
         "var_aa_by_stratum": {
-          "shallow": -5.022665984021745,
-          "medium": -4.5500918299194835,
-          "deep": -4.2853357633304725
+          "shallow": -5.0226659840218675,
+          "medium": -4.550091829919484,
+          "deep": -4.285335763330471
         },
         "all_cond_by_stratum": {
-          "shallow": -0.7413631442682699,
-          "medium": -1.521202279804958,
-          "deep": -2.3972732108791455
+          "shallow": -0.7413631442682763,
+          "medium": -1.5212022798049583,
+          "deep": -2.397273210879144
         },
         "stratum_counts_var_aa": {
           "shallow": 38937,
@@ -38,19 +37,19 @@
         }
       },
       "Rung2a_K4ESM2": {
-        "joint_ll_per_codon": -3.4583055766631245,
-        "all_cond_ll_per_codon": -0.7694235936501186,
-        "var_codon_cond_ll": -3.1476309561126503,
-        "var_aa_cond_ll": -4.254893263901354,
+        "joint_ll_per_codon": -3.458305576663125,
+        "all_cond_ll_per_codon": -0.7694235936501181,
+        "var_codon_cond_ll": -3.147630956112649,
+        "var_aa_cond_ll": -4.254893263901347,
         "var_aa_by_stratum": {
-          "shallow": -4.363471460032663,
-          "medium": -3.944019097590945,
+          "shallow": -4.363471460032655,
+          "medium": -3.9440190975909437,
           "deep": -3.8524155162568166
         },
         "all_cond_by_stratum": {
-          "shallow": -0.7047561333713668,
-          "medium": -1.3935108060523664,
-          "deep": -2.1735918986296667
+          "shallow": -0.7047561333713663,
+          "medium": -1.3935108060523667,
+          "deep": -2.173591898629667
         },
         "stratum_counts_var_aa": {
           "shallow": 38937,
@@ -64,19 +63,19 @@
         }
       },
       "Rung3_Site": {
-        "joint_ll_per_codon": -3.0463372325319984,
-        "all_cond_ll_per_codon": -0.7259487184036185,
-        "var_codon_cond_ll": -2.9552583694701253,
-        "var_aa_cond_ll": -3.5038676105693813,
+        "joint_ll_per_codon": -3.0463372333465286,
+        "all_cond_ll_per_codon": -0.7259487184909083,
+        "var_codon_cond_ll": -2.9552583645225017,
+        "var_aa_cond_ll": -3.5038676055479003,
         "var_aa_by_stratum": {
-          "shallow": -3.518102438576446,
-          "medium": -3.458096122787757,
-          "deep": -3.566838847223442
+          "shallow": -3.51810243516663,
+          "medium": -3.458096113712442,
+          "deep": -3.566838823291202
         },
         "all_cond_by_stratum": {
-          "shallow": -0.6660935858645651,
-          "medium": -1.3031829623742082,
-          "deep": -2.0445023084361043
+          "shallow": -0.6660935860144086,
+          "medium": -1.3031829619594788,
+          "deep": -2.0445023024903035
         },
         "stratum_counts_var_aa": {
           "shallow": 38937,
@@ -90,29 +89,59 @@
         }
       },
       "Rung4_SparseJ": {
-        "joint_ll_per_codon": -3.0230291370427174,
-        "all_cond_ll_per_codon_iwae": -0.7026406229143377,
-        "all_cond_ll_per_codon_marg": -0.7025525376712228,
-        "var_codon_cond_ll": -2.9124988512168657,
-        "var_aa_cond_ll": -3.422976324164732,
+        "joint_ll_per_codon": -3.0230119854593873,
+        "all_cond_ll_per_codon_iwae": -0.7026234706037681,
+        "all_cond_ll_per_codon_marg": -0.7026033471069081,
+        "var_codon_cond_ll": -2.914620822979692,
+        "var_aa_cond_ll": -3.429323959165988,
         "var_aa_by_stratum": {
-          "shallow": -3.4407430825673515,
-          "medium": -3.3657414781089714,
-          "deep": -3.5040315943031133
+          "shallow": -3.447305100977356,
+          "medium": -3.371271202995517,
+          "deep": -3.5142946088037244
         },
         "all_cond_by_stratum_iwae": {
-          "shallow": -0.6464832210731262,
-          "medium": -1.2438372243028806,
-          "deep": -1.957083843118693
+          "shallow": -0.646440940170707,
+          "medium": -1.244067517599459,
+          "deep": -1.9573853244495534
         },
-        "hobolth_stone_delta_total_nats": 18477.865628655203,
-        "hobolth_stone_delta_per_cherry_codon": 0.023308095489280825,
-        "n_genes_positive_delta": 98,
-        "mean_ESS_of_64": 49.624405848591586,
-        "composite_tree_total_ll": -1783707.514118672,
-        "composite_tree_ll_per_codon": -42.998517805334046,
-        "composite_total_bic": 3568417.3069715,
-        "composite_total_aicc": 3567615.0492368336
+        "hobolth_stone_delta_total_nats": 18491.46346649654,
+        "hobolth_stone_delta_per_cherry_codon": 0.023325247887140143,
+        "n_genes_positive_delta": 99,
+        "mean_ESS_of_64": 51.36789963410007,
+        "cherry_ess_by_stratum": {
+          "all": {
+            "n_cherries": 1947,
+            "mean_ESS": 51.21369165088711,
+            "median_ESS": 57.26562796125515,
+            "p10_ESS": 28.480234280869592,
+            "p90_ESS": 63.4124147990592
+          },
+          "shallow": {
+            "n_cherries": 1759,
+            "mean_ESS": 54.245144290779876,
+            "median_ESS": 58.54668840361469,
+            "p10_ESS": 38.215258064923056,
+            "p90_ESS": 63.53740915107147
+          },
+          "medium": {
+            "n_cherries": 182,
+            "mean_ESS": 23.148570611158288,
+            "median_ESS": 20.4756976364353,
+            "p10_ESS": 6.3177410039416975,
+            "p90_ESS": 42.92715774806259
+          },
+          "deep": {
+            "n_cherries": 6,
+            "mean_ESS": 13.801497594099914,
+            "median_ESS": 5.666464535621116,
+            "p10_ESS": 2.8312468625561658,
+            "p90_ESS": 32.90678138412247
+          }
+        },
+        "composite_tree_total_ll": -1783693.9162808312,
+        "composite_tree_ll_per_codon": -42.99819001231423,
+        "composite_total_bic": 3568390.111295818,
+        "composite_total_aicc": 3567587.8535611527
       }
     }
   },
@@ -120,20 +149,20 @@
     "datasets": {
       "rubisco": {
         "Rung3_Site_ZS_CF3x4": {
-          "ig_aa": 2.400628060423151,
+          "ig_aa": 2.4006280873974277,
           "ig_aa_ci95": [
-            1.5419710081137328,
-            2.438897918482519
+            1.5419709773617283,
+            2.438897951837053
           ],
           "recall_aa_at_10pct": 0.8657934292462959,
           "recall_aa_ci95": [
             0.6990994847899104,
             0.8748242256526859
           ],
-          "ig_ns": 1.1851707765134443,
+          "ig_ns": 1.1851708034877209,
           "ig_ns_ci95": [
-            0.3526493481997057,
-            1.2231455621017275
+            0.3526493453686144,
+            1.2231455899292276
           ],
           "recall_ns_at_10pct": 0.687137642258965,
           "recall_ns_ci95": [
@@ -143,82 +172,82 @@
           "n_events": 4657
         },
         "Rung4_SparseJ_ZS_CF3x4": {
-          "ig_aa": 2.4673794925168435,
+          "ig_aa": 2.473978122889684,
           "ig_aa_ci95": [
-            1.6610639921787584,
-            2.502561985272465
+            1.6295171168029507,
+            2.511434958232292
           ],
-          "recall_aa_at_10pct": 0.8630019325746189,
+          "recall_aa_at_10pct": 0.8649345071934722,
           "recall_aa_ci95": [
-            0.7407331511839709,
-            0.870498697622219
+            0.7362469733656175,
+            0.8724063495351752
           ],
-          "ig_ns": 1.2519222086071373,
+          "ig_ns": 1.2585208389799774,
           "ig_ns_ci95": [
-            0.471542334806544,
-            1.2869742835756055
+            0.4382266664888451,
+            1.2956818036028281
           ],
-          "recall_ns_at_10pct": 0.6892849473910243,
+          "recall_ns_at_10pct": 0.6957268627872021,
           "recall_ns_ci95": [
-            0.4630324882572564,
-            0.699620991346281
+            0.47268364448051947,
+            0.7063584086821394
           ],
           "n_events": 4657
         },
         "Rung4_SparseJ_ZS_mu12": {
-          "ig_aa": 2.4507887067444836,
+          "ig_aa": 2.456270083776438,
           "ig_aa_ci95": [
-            1.592912789719325,
-            2.49312882189116
+            1.5528836087270637,
+            2.5011173938191074
           ],
-          "recall_aa_at_10pct": 0.8651492377066781,
+          "recall_aa_at_10pct": 0.8638608546274426,
           "recall_aa_ci95": [
-            0.7103825136612022,
-            0.8735402705469689
+            0.71427539223782,
+            0.871882337541874
           ],
-          "ig_ns": 1.2571533120562546,
+          "ig_ns": 1.2626346890882092,
           "ig_ns_ci95": [
-            0.3955356205439298,
-            1.3001713571966242
+            0.36209232736444574,
+            1.308179644607354
           ],
-          "recall_ns_at_10pct": 0.7041013528022332,
+          "recall_ns_at_10pct": 0.7081812325531458,
           "recall_ns_ci95": [
-            0.5040696633854203,
-            0.7141501656311879
+            0.49552169328786794,
+            0.7189107055863978
           ],
           "n_events": 4657
         },
         "pathways_SparseJ_CF3x4": {
           "C3": {
             "n": 4466,
-            "ig_aa": 2.4746469017028963
+            "ig_aa": 2.4823792017746222
           },
           "C4": {
             "n": 127,
-            "ig_aa": 2.068247034635734
+            "ig_aa": 2.0078255130758986
           },
           "CAM": {
             "n": 63,
-            "ig_aa": 2.7865457886350145
+            "ig_aa": 2.848835491297831
           }
         }
       },
       "s9": {
         "Rung3_Site_ZS_CF3x4": {
-          "ig_aa": 1.8069416200444623,
+          "ig_aa": 1.8069416140353016,
           "ig_aa_ci95": [
-            1.8069416200444652,
-            1.8069416200444652
+            1.806941614035303,
+            1.806941614035303
           ],
           "recall_aa_at_10pct": 0.8205238299699442,
           "recall_aa_ci95": [
             0.8205238299699442,
             0.8205238299699442
           ],
-          "ig_ns": 0.6076481584861605,
+          "ig_ns": 0.6076481524769999,
           "ig_ns_ci95": [
-            0.6076481584861607,
-            0.6076481584861607
+            0.607648152477,
+            0.607648152477
           ],
           "recall_ns_at_10pct": 0.42851009016745384,
           "recall_ns_ci95": [
@@ -228,48 +257,48 @@
           "n_events": 2329
         },
         "Rung4_SparseJ_ZS_CF3x4": {
-          "ig_aa": 1.8049013848749633,
+          "ig_aa": 1.816695338995642,
           "ig_aa_ci95": [
-            1.8049013848749655,
-            1.8049013848749655
+            1.8166953389956388,
+            1.8166953389956388
           ],
-          "recall_aa_at_10pct": 0.8329755259768141,
+          "recall_aa_at_10pct": 0.8303993130098755,
           "recall_aa_ci95": [
-            0.8329755259768141,
-            0.8329755259768141
+            0.8303993130098755,
+            0.8303993130098755
           ],
-          "ig_ns": 0.6056079233166615,
+          "ig_ns": 0.6174018774373402,
           "ig_ns_ci95": [
-            0.6056079233166605,
-            0.6056079233166605
+            0.6174018774373405,
+            0.6174018774373405
           ],
-          "recall_ns_at_10pct": 0.44611421210820096,
+          "recall_ns_at_10pct": 0.44568484328037783,
           "recall_ns_ci95": [
-            0.44611421210820096,
-            0.44611421210820096
+            0.44568484328037783,
+            0.44568484328037783
           ],
           "n_events": 2329
         },
         "Rung4_SparseJ_ZS_mu12": {
-          "ig_aa": 1.750695095593045,
+          "ig_aa": 1.7631342791757507,
           "ig_aa_ci95": [
-            1.7506950955930443,
-            1.7506950955930443
+            1.7631342791757512,
+            1.7631342791757512
           ],
-          "recall_aa_at_10pct": 0.8132245598969515,
+          "recall_aa_at_10pct": 0.8106483469300129,
           "recall_aa_ci95": [
-            0.8132245598969515,
-            0.8132245598969515
+            0.8106483469300129,
+            0.8106483469300129
           ],
-          "ig_ns": 0.5523546656591374,
+          "ig_ns": 0.5647938492418431,
           "ig_ns_ci95": [
-            0.5523546656591377,
-            0.5523546656591377
+            0.5647938492418432,
+            0.5647938492418432
           ],
-          "recall_ns_at_10pct": 0.42206955775010735,
+          "recall_ns_at_10pct": 0.42593387720051523,
           "recall_ns_ci95": [
-            0.42206955775010735,
-            0.42206955775010735
+            0.42593387720051523,
+            0.42593387720051523
           ],
           "n_events": 2329
         }
@@ -277,109 +306,109 @@
     },
     "frames_hobolth_stone": {
       "rbcL": {
-        "forward_pass_sec": 2.22828275,
-        "n_active_undir_edges": 1462,
-        "active_undir_per_site": 2.9715447154471546,
-        "overall_sparsity_vs_v4_orig": 0.8458293788885374,
-        "mean_rho_coupled": 0.9177232136329015,
+        "forward_pass_sec": 3.609215333,
+        "n_active_undir_edges": 1183,
+        "active_undir_per_site": 2.404471544715447,
+        "overall_sparsity_vs_v4_orig": 0.8752504481704102,
+        "mean_rho_coupled": 0.9942571050088971,
         "max_61L_db_err": 4.547473508864641e-13,
-        "hobolth_stone_delta_total_nats": 32.731628751850536,
-        "mean_ESS_of_64": 57.344145828310424
+        "hobolth_stone_delta_total_nats": 36.02264249957415,
+        "mean_ESS_of_64": 60.01484866370348
       },
       "actino": {
-        "forward_pass_sec": 14.742340333999998,
-        "n_active_undir_edges": 1319,
-        "active_undir_per_site": 6.434146341463415,
-        "overall_sparsity_vs_v4_orig": 0.6167925624636839,
-        "mean_rho_coupled": 1.0136709420969992,
-        "max_61L_db_err": 1.1368683772161603e-13,
-        "hobolth_stone_delta_total_nats": 45.58794753702452,
-        "mean_ESS_of_64": 34.24717176778381
+        "forward_pass_sec": 0.8460276670000013,
+        "n_active_undir_edges": 1364,
+        "active_undir_per_site": 6.6536585365853655,
+        "overall_sparsity_vs_v4_orig": 0.6037187681580476,
+        "mean_rho_coupled": 1.0127533336578332,
+        "max_61L_db_err": 2.2737367544323206e-13,
+        "hobolth_stone_delta_total_nats": 39.03495804843727,
+        "mean_ESS_of_64": 39.815070032436935
       },
       "bacillota": {
-        "forward_pass_sec": 0.4045802499999951,
-        "n_active_undir_edges": 771,
-        "active_undir_per_site": 5.840909090909091,
-        "overall_sparsity_vs_v4_orig": 0.6196349284657129,
-        "mean_rho_coupled": 1.033379083073984,
+        "forward_pass_sec": 0.6023454169999987,
+        "n_active_undir_edges": 703,
+        "active_undir_per_site": 5.325757575757576,
+        "overall_sparsity_vs_v4_orig": 0.6531820424272323,
+        "mean_rho_coupled": 1.0220835904280345,
         "max_61L_db_err": 2.2737367544323206e-13,
-        "hobolth_stone_delta_total_nats": 66.0869938467688,
-        "mean_ESS_of_64": 31.44259653937985
+        "hobolth_stone_delta_total_nats": 60.5160334526028,
+        "mean_ESS_of_64": 40.09668344558523
       },
       "bacter": {
-        "forward_pass_sec": 4.621789958999997,
-        "n_active_undir_edges": 761,
-        "active_undir_per_site": 5.89922480620155,
-        "overall_sparsity_vs_v4_orig": 0.6115364982133742,
-        "mean_rho_coupled": 1.0341326196988423,
+        "forward_pass_sec": 0.599186416000002,
+        "n_active_undir_edges": 732,
+        "active_undir_per_site": 5.674418604651163,
+        "overall_sparsity_vs_v4_orig": 0.6263399693721287,
+        "mean_rho_coupled": 1.0225387941035189,
         "max_61L_db_err": 2.2737367544323206e-13,
-        "hobolth_stone_delta_total_nats": 72.06446039339926,
-        "mean_ESS_of_64": 37.26598423956686
+        "hobolth_stone_delta_total_nats": 58.29334905729061,
+        "mean_ESS_of_64": 43.564391520623836
       },
       "cyano": {
-        "forward_pass_sec": 5.232603041000004,
-        "n_active_undir_edges": 631,
-        "active_undir_per_site": 4.539568345323741,
-        "overall_sparsity_vs_v4_orig": 0.7267215244694674,
-        "mean_rho_coupled": 1.0163599430553374,
+        "forward_pass_sec": 0.5643460830000038,
+        "n_active_undir_edges": 595,
+        "active_undir_per_site": 4.280575539568345,
+        "overall_sparsity_vs_v4_orig": 0.7423126894759636,
+        "mean_rho_coupled": 1.0162589100690989,
         "max_61L_db_err": 2.2737367544323206e-13,
-        "hobolth_stone_delta_total_nats": 58.3804329996114,
-        "mean_ESS_of_64": 50.990573057549156
+        "hobolth_stone_delta_total_nats": 49.295347208015755,
+        "mean_ESS_of_64": 54.17316967322593
       },
       "pseudo": {
-        "forward_pass_sec": 0.6467205000000007,
-        "n_active_undir_edges": 1126,
-        "active_undir_per_site": 6.9079754601226995,
-        "overall_sparsity_vs_v4_orig": 0.5503194888178914,
-        "mean_rho_coupled": 1.0233557681364516,
-        "max_61L_db_err": 2.2737367544323206e-13,
-        "hobolth_stone_delta_total_nats": 42.897705648980725,
-        "mean_ESS_of_64": 32.148337520452635
+        "forward_pass_sec": 0.669468166999998,
+        "n_active_undir_edges": 1074,
+        "active_undir_per_site": 6.588957055214724,
+        "overall_sparsity_vs_v4_orig": 0.5710862619808307,
+        "mean_rho_coupled": 1.0247936285346564,
+        "max_61L_db_err": 1.1368683772161603e-13,
+        "hobolth_stone_delta_total_nats": 30.840026470211292,
+        "mean_ESS_of_64": 43.07136759864315
       }
     }
   },
   "part3_phylocodon_sparsej": {
-    "forward_pass_mean_sec": 0.2800515724000007,
+    "forward_pass_mean_sec": 0.23313490579999935,
     "aggregate": {
       "Rung3_Site_ZS_CF3x4": {
         "aacond_codon_acc_mean": 0.5919107297793872,
         "aacond_syn_acc_mean": 0.5752776419556183,
-        "aacond_ll_per_codon_mean": -0.914873946590361,
+        "aacond_ll_per_codon_mean": -0.9148739467140197,
         "diverged_aa_acc_mean": 0.3409194370304107,
-        "uncond_61codon_tip_ll_mean": -1.9495583885651087,
+        "uncond_61codon_tip_ll_mean": -1.9495583880274403,
         "streptomycetaceae_70gc_aacond_acc": 0.6363019172216201,
-        "streptomycetaceae_70gc_tip_ll": -2.189094091513833,
-        "lt40pct_id_tip_ll": -2.563948130474657
+        "streptomycetaceae_70gc_tip_ll": -2.1890940913849084,
+        "lt40pct_id_tip_ll": -2.5639481286540007
       },
       "Rung4_SparseJ_BranchCTMC_ZS_CF3x4": {
-        "aacond_codon_acc_mean": 0.5916932686878886,
-        "aacond_syn_acc_mean": 0.5750523657711828,
-        "aacond_ll_per_codon_mean": -0.9147945036639042,
-        "diverged_aa_acc_mean": 0.3332641686479868,
-        "uncond_61codon_tip_ll_mean": -1.9446414471133673,
-        "streptomycetaceae_70gc_aacond_acc": 0.6355725524905002,
-        "streptomycetaceae_70gc_tip_ll": -2.1796259025023406,
-        "lt40pct_id_tip_ll": -2.559818036842951
+        "aacond_codon_acc_mean": 0.5916213022895715,
+        "aacond_syn_acc_mean": 0.5749803270658527,
+        "aacond_ll_per_codon_mean": -0.9146875293663832,
+        "diverged_aa_acc_mean": 0.33550315820648113,
+        "uncond_61codon_tip_ll_mean": -1.9447147258049413,
+        "streptomycetaceae_70gc_aacond_acc": 0.6352839522018999,
+        "streptomycetaceae_70gc_tip_ll": -2.179602738710683,
+        "lt40pct_id_tip_ll": -2.5588699167036446
       },
       "Rung3_Site_ZS_F61": {
         "aacond_codon_acc_mean": 0.6087654042299092,
         "aacond_syn_acc_mean": 0.5927692276398774,
-        "aacond_ll_per_codon_mean": -0.9127499069754085,
+        "aacond_ll_per_codon_mean": -0.9127499070055818,
         "diverged_aa_acc_mean": 0.3379943314365935,
-        "uncond_61codon_tip_ll_mean": -1.957332794663552,
+        "uncond_61codon_tip_ll_mean": -1.957332794183548,
         "streptomycetaceae_70gc_aacond_acc": 0.6640103401387668,
-        "streptomycetaceae_70gc_tip_ll": -2.162340526231298,
-        "lt40pct_id_tip_ll": -2.571146326720973
+        "streptomycetaceae_70gc_tip_ll": -2.1623405259808774,
+        "lt40pct_id_tip_ll": -2.5711463250151168
       },
       "Rung4_SparseJ_BranchCTMC_ZS_F61": {
-        "aacond_codon_acc_mean": 0.6089016249926873,
-        "aacond_syn_acc_mean": 0.5929116001517132,
-        "aacond_ll_per_codon_mean": -0.9126328058723081,
-        "diverged_aa_acc_mean": 0.3312603388157472,
-        "uncond_61codon_tip_ll_mean": -1.9518726860261901,
-        "streptomycetaceae_70gc_aacond_acc": 0.6641269266821421,
-        "streptomycetaceae_70gc_tip_ll": -2.1531986345966443,
-        "lt40pct_id_tip_ll": -2.5667758386740496
+        "aacond_codon_acc_mean": 0.6088801142326048,
+        "aacond_syn_acc_mean": 0.592887852929798,
+        "aacond_ll_per_codon_mean": -0.9125767929295949,
+        "diverged_aa_acc_mean": 0.3322042372330742,
+        "uncond_61codon_tip_ll_mean": -1.9519247113403324,
+        "streptomycetaceae_70gc_aacond_acc": 0.6637024109624774,
+        "streptomycetaceae_70gc_tip_ll": -2.152912805332673,
+        "lt40pct_id_tip_ll": -2.5655809018851587
       }
     }
   }
