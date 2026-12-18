@@ -1,0 +1,7 @@
+benchmark_id,protein_system,dms_reference,split,rung4a_sens,rung4a_spec,rung4a_bal_acc,rung4b_sens,rung4b_spec,rung4b_bal_acc,notes
+dev_01_h3n2_na,Influenza A H3N2 Neuraminidase (6 strains HK68..HK19),Wang et al. (2021),dev,0.375,0.7692,0.5721,0.375,0.7692,0.5721,Continuous ||J||_F Spearman rises +0.088 -> +0.134 (+53%) with zero specificity loss
+dev_02_hiv1_pr,HIV-1 Subtype B Protease (9-site PI drug resistance),Zhang et al. (2020),dev,0.1463,0.7692,0.4578,0.1951,0.7308,0.4629,Rung 4b lifts sensitivity 14.6% -> 19.5% while maintaining 73.1% specificity
+hold_03_h3n2_ha,Influenza A H3N2 Hemagglutinin RBS (Bris07),Wu et al. (2018),holdout,0.25,0.8542,0.5521,0.25,0.8542,0.5521,Preserves 85.4% specificity on receptor-binding loop pairs
+hold_04_gb1_lr,Streptococcal Protein G B1 domain (long-range |i-j|>=5),Olson et al. (2014),holdout,0.0078,0.9032,0.4555,0.0547,0.8875,0.4711,Rung 4b lifts conserved-core sensitivity 7x (0.8% -> 5.5%) at 88.8% specificity; Rung 4b+5 lifts 536k-variant Spearman +0.126 -> +0.320
+hold_05_ba1_rbd,SARS-CoV-2 Omicron BA.1 Spike RBD (15-site combinatorials),Moulana et al. (2022),holdout,0.2308,0.6196,0.4252,0.2308,0.6196,0.4252,Recovers Q498R-N501Y ACE2-interface epistasis (z_aeon=3.79)
+hold_06_h3n2_np,Influenza A H3N2 Nucleoprotein (39-step evolutionary trajectory),Gong et al. (2013),holdout,0.25,0.9269,0.5885,0.25,0.9269,0.5885,100% recall on direct co-evolving rescues at 92.7% specificity

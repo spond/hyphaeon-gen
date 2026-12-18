@@ -22,6 +22,8 @@ paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema
 | **Rung 2b** | `+ Sitewise ExcessFEL` | $2L + 2$ | Per-site residual turnover $\omega_{\mathrm{excess},i}$ after factoring out `ESM-2` purifying constraints |
 | **Rung 3** | `HyphAeon-Gen Site` | $1$ (`c_tree`) | Zero-shot Empirical-Bayes update of site fields $w_i(a)$, rates $\alpha_i$, and excess diversifying turnover $\omega_{e,i} \ge 1$ |
 | **Rung 4** | `HyphAeon-Gen Sparse-J` | $1$ (`c_tree`, proxy) | Zero-shot sparse symmetric $\pi_i$-centered rank-4 Potts couplings $J_{ij}(a,b)$, site attenuation $\rho_i$, and 61-state Hobolth–Stone coupled path-integral diagnostic across distance-stratified tip pairs |
+| **Rung 4b** *(opt-in `--rung4b`)* | `Conserved-Contact Pathway` | $0$ | Alternative epistatic completion pathway when phylogenetic co-substitutions are sparse (`ReLU`-pruned ultraconserved cores/interfaces): bidirectional disjoint `ESM-2` couplings, burial-screened one-sided steric clash, optional `--pdb` sidechain-orientation/holo/prosthetic-`HETATM` (`CRO`/`GYS`/`GDP`) contacts, and turnover-vetoed support separation |
+| **Rung 5** *(opt-in `--rung5`)* | `ACL-EB + Assay Link g(E)` | $0$ | Downstream phenotype readout layer on top of `Rung 4/4b`: ACL inverse-Simpson effective-polymorphism shrinkage ($N_{\mathrm{eff},i} H_{\mathrm{ACL},i}$), gauge-invariant $(2/k)^\alpha$ multi-mutant unary scaling, 3-body clique $K_{ijk}$, and assay observation links (`proteolysis-floor`, `abundance-burial`, `survival-cliff`; see [`experiments/`](experiments/README.md)) |
 
 ---
 
@@ -66,12 +68,21 @@ hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode tree --out-f
 hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --n-samples 10 --out-fasta runs/my_gene/denovo.fasta
 ```
 
-### 5. Score Single & Combinatorial Multi-Mutants
+### 5. Score Single & Combinatorial Multi-Mutants (`Rung 4` vs `Rung 4b + Rung 5`)
 ```bash
+# Default Rung 4 Sparse-J evolutionary energy Delta E
 hyphaeon-gen score-variants \
   --landscape runs/my_gene/landscape.npz \
   --mutations "V45A,D118N,V45A:D118N"
+
+# With Rung 4b conserved-contact completion (--rung4b on `analyze`) + Rung 5 phenotype readout (--rung5):
+hyphaeon-gen analyze --fasta path/to/aligned_codons.fasta --tree path/to/tree.nwk --rung4b --out-dir runs/my_gene_r4b
+hyphaeon-gen score-variants \
+  --landscape runs/my_gene_r4b/landscape.npz \
+  --rung5 --observation-link proteolysis-floor \
+  --mutations "V45A,D118N,V45A:D118N"
 ```
+Empirical validation across 6 viral/mechanistic case studies and all 69 `ProteinGym v1.3` multi-mutant DMS assays (`1.84M` variants + `EpistasisBench`) is documented with self-contained alignments and tables in [`experiments/`](experiments/README.md).
 
 > **Using an AI coding agent (Claude Code, Antigravity, Cursor, Codex)?** Point your agent at [`AGENT.md`](AGENT.md) for a complete autonomous testing, batch-scanning, and interpretation playbook.
 
@@ -81,7 +92,7 @@ hyphaeon-gen score-variants \
 
 - **Source Code & Tests (`src/`, `tests/`, `docs/` — `LICENSE`):** [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/) (academic, university, non-profit, and peer-review research). Distributed in both `sdist` and `wheel` builds along with `LICENSE` and `LICENSE-WEIGHTS` notices.
 - **Trained Model Checkpoints (`checkpoints/*.pt` — `LICENSE-WEIGHTS`):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use). Omitted from `sdist` and `wheel` archives so Python software distribution remains decoupled from weight redistribution; point installed wheels at a local checkout via `HYPHAEON_GEN_CHECKPOINT` / `--checkpoint` (and `HYPHAEON_GEN_EXAMPLE_DIR` / `--example-dir` for `smoke-test`).
-- **Source-Checkout Examples & Manuscript Assets (`examples/`, `paper/`):** Retained in the Git repository only (pruned from `sdist`/`wheel` via `MANIFEST.in`). Note that `examples/*/*_landscape.hyphy3.json` and `*_k4_esm2_cache.npz` contain model/checkpoint-derived parameters, and `LICENSE-WEIGHTS` includes upstream non-commercial usage language covering model weights and outputs; consult the upstream rights holder before redistributing `examples/`, `paper/`, or commercializing outputs.
+- **Source-Checkout Examples, Experiments & Manuscript Assets (`examples/`, `experiments/`, `paper/`):** Retained in the Git repository only (pruned from `sdist`/`wheel` via `MANIFEST.in`). Note that `examples/*/*_landscape.hyphy3.json` and `*_k4_esm2_cache.npz` contain model/checkpoint-derived parameters, and `LICENSE-WEIGHTS` includes upstream non-commercial usage language covering model weights and outputs; consult the upstream rights holder before redistributing `examples/`, `experiments/`, `paper/`, or commercializing outputs.
 - **Commercial Licensing:** Available upon request — contact Sergei L. Kosakovsky Pond (`spond@temple.edu`).
 
 ## Citation

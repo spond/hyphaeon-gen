@@ -1019,8 +1019,17 @@ def infer_sparsej_landscape(
     bundle: dict,
     k4_priors: dict,
     models: dict,
+    *,
+    rung4b: bool = False,
+    pdb_path: Optional[Union[str, Path]] = None,
+    plm_contact_scale: Optional[float] = None,
+    physicochem_contact_scale: Optional[float] = None,
+    anisotropic_pdb_scale: Optional[float] = None,
+    holo_pdb_scale: Optional[float] = None,
+    branch_indep_veto_gamma: Optional[float] = None,
+    contact_call_min_prob: float = 0.65,
 ) -> dict:
-    """Infer zero-shot Rung 2a, Rung 3, and Rung 4 Sparse-J parameters on `bundle`."""
+    """Infer zero-shot Rung 2a, Rung 3, and Rung 4 Sparse-J (plus optional Rung 4b conserved-contact) parameters."""
     r3_model: HyphAeonGenV4Rung3 = models["r3_model"]
     r4_head: SparseJRung4Head = models["r4_head"]
     cal = models["calib"]
@@ -1120,6 +1129,56 @@ def infer_sparsej_landscape(
                 edge_meta_map[(b, a)] = ef_p[eb_i].copy()
 
     med_idxs = select_k_dispersed_medoids(dmat, cod, k=min(4, cod.shape[1]))
+    ref_idx = int(bundle.get("ref_taxon_idx", 0))
+    ref_taxon_name = str(bundle.get("ref_taxon_name", bundle["taxa"][ref_idx]))
+    ref_raw_aa = aas[:, ref_idx].copy()
+    ref_imputed_mask = ref_raw_aa >= 20
+    med0_aa = aas[:, med_idxs[0]].copy()
+    if np.any(med0_aa >= 20):
+        med0_aa[med0_aa >= 20] = np.argmax(pi_site_np[med0_aa >= 20], axis=-1)
+    ref_complete_aa = np.where(ref_raw_aa < 20, ref_raw_aa, med0_aa)
+
+    from .rung4b import apply_rung4b_pathway
+
+    r4b_state = {
+        "L": L,
+        "rank_r": int(u_fac.shape[1]),
+        "ref_complete_aa": ref_complete_aa,
+        "w_r4_unary": w_r4_unary,
+        "w_esm": w_esm,
+        "pair_map": pair_map,
+        "nbrs": nbrs,
+        "alpha_sym_map": alpha_sym_map,
+        "edge_meta_map": edge_meta_map,
+    }
+    rung4b_meta = apply_rung4b_pathway(
+        bundle,
+        es_p,
+        ed_p,
+        ef_p,
+        r4b_state,
+        _fitch_branch_substitutions,
+        dev,
+        rung4b=rung4b,
+        pdb_path=pdb_path,
+        plm_contact_scale=plm_contact_scale,
+        physicochem_contact_scale=physicochem_contact_scale,
+        anisotropic_pdb_scale=anisotropic_pdb_scale,
+        holo_pdb_scale=holo_pdb_scale,
+        branch_indep_veto_gamma=branch_indep_veto_gamma,
+        contact_call_min_prob=contact_call_min_prob,
+    )
+    w_r4_unary = r4b_state["w_r4_unary"]
+    w_esm = r4b_state["w_esm"]
+    w_r2a = float(cal["beta_0"]) * w_esm
+    if rung4b_meta["rung4b_active"]:
+        j_fros_act = [
+            float(np.linalg.norm(pair_map[(i_k, j_k)]))
+            for (i_k, j_k) in pair_map
+            if i_k < j_k and float(np.linalg.norm(pair_map[(i_k, j_k)])) > 0.0
+        ]
+        n_active_undir = len(j_fros_act)
+
     ctx_med_bar = np.zeros((L, 20), dtype=np.float64)
     for m_idx in med_idxs:
         m_aa = aas[:, m_idx].copy()
@@ -1129,15 +1188,6 @@ def infer_sparsej_landscape(
             for jj, Jm in nbrs[ii]:
                 ctx_med_bar[ii] += Jm[:, int(m_aa[jj])] / float(len(med_idxs))
     w_eff_medoid = w_r4_unary + ctx_med_bar
-
-    ref_idx = int(bundle.get("ref_taxon_idx", 0))
-    ref_taxon_name = str(bundle.get("ref_taxon_name", bundle["taxa"][ref_idx]))
-    ref_raw_aa = aas[:, ref_idx].copy()
-    ref_imputed_mask = ref_raw_aa >= 20
-    med0_aa = aas[:, med_idxs[0]].copy()
-    if np.any(med0_aa >= 20):
-        med0_aa[med0_aa >= 20] = np.argmax(pi_site_np[med0_aa >= 20], axis=-1)
-    ref_complete_aa = np.where(ref_raw_aa < 20, ref_raw_aa, med0_aa)
 
     # Consistent background local field using ref_complete_aa (matching e_wt_ref)
     ctx_ref = np.zeros((L, 20), dtype=np.float64)
@@ -1182,6 +1232,10 @@ def infer_sparsej_landscape(
         "u_fac": u_fac,
         "nbrs": nbrs,
         "pair_map": pair_map,
+        "base_pair_map": r4b_state["base_pair_map"],
+        "called_support_edges": r4b_state["called_support_edges"],
+        "edge_support_source": r4b_state["edge_support_source"],
+        "rung4b_meta": rung4b_meta,
         "alpha_sym_map": alpha_sym_map,
         "edge_meta_map": edge_meta_map,
         "n_orig_undir_edges": n_orig_u,
@@ -2482,6 +2536,8 @@ def evaluate_alignment_ladder(
         "hobolth_stone_delta_nats": round(float(delta_hs), 3) if delta_hs is not None else None,
         "hobolth_stone_delta_se_nats": round(float(delta_se), 3) if delta_se is not None else None,
         "hobolth_stone_mean_ESS": round(float(mean_ess), 2) if mean_ess is not None else None,
+        "hobolth_stone_min_ESS": round(float(hs_r4["min_ESS"]), 2) if hs_r4.get("min_ESS") is not None else None,
+        "hobolth_stone_median_ESS": round(float(hs_r4["median_ESS"]), 2) if hs_r4.get("median_ESS") is not None else None,
         "coupled_pair_diagnostic": {
             "status": hs_status,
             "sampling_protocol": hs_r4["sampling_protocol"],
@@ -2612,8 +2668,14 @@ def _fitch_branch_substitutions(root: TreeNode, taxa: List[str], enc_aas: np.nda
     return mut_mask, parent_bidx
 
 
-def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
-    """Rank all active Rung-4 Sparse-J coupled pairs (i < j) with compensatory states & branch co-substitutions."""
+def extract_epistatic_pairs(
+    bundle: dict,
+    land: dict,
+    *,
+    called_only: bool = True,
+    include_support_source: bool = False,
+) -> List[dict]:
+    """Rank all active Rung-4 Sparse-J (and optional Rung-4b) coupled pairs (i < j) with compensatory states & branch co-substitutions."""
     if "edge_meta_map" not in land:
         raise ValueError(
             "Landscape dictionary lacks 'edge_meta_map' (legacy v1 NPZ archive); "
@@ -2625,9 +2687,13 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
     B = mut_mask.shape[1]
     has_p = parent_bidx >= 0
     safe_p = np.maximum(parent_bidx, 0)
+    called_set = land.get("called_support_edges")
+    sup_src = land.get("edge_support_source", {})
 
     raw_rows: List[dict] = []
     for (i, j), ef in land["edge_meta_map"].items():
+        if called_only and called_set is not None and (i, j) not in called_set:
+            continue
         Jm = land["pair_map"][(i, j)]
         fro = float(np.linalg.norm(Jm))
         pi_1b, pj_1b = int(pos_1b[i]), int(pos_1b[j])
@@ -2703,6 +2769,8 @@ def extract_epistatic_pairs(bundle: dict, land: dict) -> List[dict]:
         ordered = {"rank": rank_idx}
         for col in EPISTATIC_PAIR_COLUMNS[1:]:
             ordered[col] = r[col]
+        if include_support_source:
+            ordered["support_source"] = sup_src.get((r["idx_i_0based"], r["idx_j_0based"]), "rung4a_phylo_sparsej")
         rows.append(ordered)
     return rows
 
@@ -3085,10 +3153,37 @@ def score_mutation_specs(
     mutation_specs: List[str],
     *,
     allow_imputed_ref: bool = False,
+    rung5: bool = False,
+    score_regime: str = "evolutionary",
+    enc_aas: Optional[np.ndarray] = None,
+    dist_mat: Optional[np.ndarray] = None,
+    enc_codons: Optional[np.ndarray] = None,
+    eb_prior_k: float = 4.0,
+    surface_exposure_scale: Optional[float] = None,
+    depth_unary_alpha: Optional[float] = None,
+    clique3_scale: Optional[float] = None,
+    observation_link: str = "identity",
+    floor_margin_nats: float = 4.0,
 ) -> List[dict]:
-    """Score single or multi-mutant specs (e.g. 'A45V' or 'K120E:D214N') with strict coordinate & reference checks."""
+    """Score single or multi-mutant specs (e.g. 'A45V' or 'K120E:D214N') across Rung 3, Rung 4/4b, and optional Rung 5."""
     if not mutation_specs:
         raise ValueError("mutation_specs must contain at least one mutation specification.")
+    from .rung5 import enrich_variant_row_with_rung5, prepare_rung5_context
+
+    r5_ctx = prepare_rung5_context(
+        land,
+        rung5=rung5,
+        score_regime=score_regime,
+        enc_aas=enc_aas,
+        dist_mat=dist_mat,
+        enc_codons=enc_codons,
+        eb_prior_k=eb_prior_k,
+        surface_exposure_scale=surface_exposure_scale,
+        depth_unary_alpha=depth_unary_alpha,
+        clique3_scale=clique3_scale,
+        observation_link=observation_link,
+        floor_margin_nats=floor_margin_nats,
+    )
     pos_to_idx = {int(p): idx for idx, p in enumerate(pos_1based.tolist())}
     wt_aa = land["ref_complete_aa"].copy()
     ref_imp_mask = land.get("ref_imputed_mask")
@@ -3108,6 +3203,19 @@ def score_mutation_specs(
 
     e_wt_r4 = energy_r4(wt_aa)
     e_wt_r3 = energy_r3(wt_aa)
+    k3_map_lazy: Optional[dict] = land.get("k3_map") if r5_ctx["clique3_scale"] > 0.0 else None
+    all_batch_sites: Optional[List[int]] = None
+    if r5_ctx["clique3_scale"] > 0.0 and k3_map_lazy is None:
+        raw_site_set: Set[int] = set()
+        mut_re_pre = re.compile(r"^([ACDEFGHIKLMNPQRSTVWY])?(\d+)([ACDEFGHIKLMNPQRSTVWY])$")
+        for sp_pre in mutation_specs:
+            if isinstance(sp_pre, str):
+                for tk in re.split(r"[:+/;]", sp_pre.strip()):
+                    m_pre = mut_re_pre.match(tk.strip())
+                    if m_pre and int(m_pre.group(2)) in pos_to_idx:
+                        raw_site_set.add(pos_to_idx[int(m_pre.group(2))])
+        if 3 <= len(raw_site_set) <= 6:
+            all_batch_sites = sorted(raw_site_set)
 
     results: List[dict] = []
     mut_re = re.compile(r"^([ACDEFGHIKLMNPQRSTVWY])?(\d+)([ACDEFGHIKLMNPQRSTVWY])$")
@@ -3167,18 +3275,32 @@ def score_mutation_specs(
 
         de_r3 = energy_r3(mut_seq) - e_wt_r3
         de_r4 = energy_r4(mut_seq) - e_wt_r4
+        if r5_ctx["clique3_scale"] > 0.0 and len(parsed_steps) >= 3:
+            from .rung4b import extract_wt_annihilating_3body_clique_tensors, score_3body_clique_ddE
+
+            if k3_map_lazy is None:
+                c_sites = all_batch_sites if all_batch_sites is not None else sorted(idx for idx, _, _, _ in parsed_steps)
+                if 3 <= len(c_sites) <= 6:
+                    dev_k3 = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+                    k3_map_lazy = extract_wt_annihilating_3body_clique_tensors(wt_aa, c_sites, dev_k3)
+                else:
+                    k3_map_lazy = {}
+            de_r4 += r5_ctx["clique3_scale"] * score_3body_clique_ddE(
+                k3_map_lazy, [idx for idx, _, _, _ in parsed_steps], [alt_i for _, _, _, alt_i in parsed_steps]
+            )
         dde_epi = de_r4 - single_r4_sum
+        row_out = {
+            "mutation": spec_clean,
+            "depth": len(parsed_steps),
+            "delta_E_rung3": round(float(de_r3), 5),
+            "delta_E_rung4_sparsej": round(float(de_r4), 5),
+            "sum_single_delta_E_rung4": round(float(single_r4_sum), 5),
+            "epistatic_ddE_rung4": round(float(dde_epi), 5),
+            "predicted_damage_score": round(float(-de_r4), 5),
+            "ref_sites_imputed": bool(any_imputed),
+        }
         results.append(
-            {
-                "mutation": spec_clean,
-                "depth": len(parsed_steps),
-                "delta_E_rung3": round(float(de_r3), 5),
-                "delta_E_rung4_sparsej": round(float(de_r4), 5),
-                "sum_single_delta_E_rung4": round(float(single_r4_sum), 5),
-                "epistatic_ddE_rung4": round(float(dde_epi), 5),
-                "predicted_damage_score": round(float(-de_r4), 5),
-                "ref_sites_imputed": bool(any_imputed),
-            }
+            enrich_variant_row_with_rung5(row_out, parsed_steps, wt_aa, land, energy_r4, e_wt_r4, de_r4, dde_epi, r5_ctx)
         )
     return results
 
@@ -3236,6 +3358,15 @@ def _write_landscape_files_to_dir(
     if provenance_extra:
         prov.update(provenance_extra)
 
+    from .rung5 import compute_provenance_contract
+
+    prov_contract = compute_provenance_contract(
+        bundle["enc_codons"],
+        bundle["dist_mat"],
+        {"m_max": m_max_val, "schema": SUMMARY_SCHEMA, "rung4b": bool(land.get("rung4b_meta", {}).get("rung4b_active", False))},
+        model_revision=str(prov.get("checkpoint_sha256") or pkg_version),
+    ).to_dict()
+
     summary_doc = {
         "schema": SUMMARY_SCHEMA,
         "run_id": rid,
@@ -3250,9 +3381,12 @@ def _write_landscape_files_to_dir(
         "runtime_sec": ladder_res["runtime_sec"],
         "stage_timings_sec": prov.get("stage_timings_sec", {"evaluate_ladder_sec": ladder_res["runtime_sec"]}),
         "provenance": prov,
+        "provenance_contract": prov_contract,
         "rungs": ladder_res["rungs"],
         "top_10_epistatic_pairs": pair_rows[:10],
     }
+    if land.get("rung4b_meta", {}).get("rung4b_active"):
+        summary_doc["rung4b_conserved_contact"] = land["rung4b_meta"]
     (target_dir / "summary.json").write_text(json.dumps(summary_doc, indent=2, allow_nan=False), encoding="utf-8")
     (target_dir / "tree.nwk").write_text(bundle["newick"] + "\n", encoding="utf-8")
 
@@ -3284,6 +3418,23 @@ def _write_landscape_files_to_dir(
         np.stack([land["edge_meta_map"][(i, j)] for i, j in act_pairs], axis=0).astype(np.float32)
         if (act_pairs and "edge_meta_map" in land)
         else np.zeros((len(act_pairs), 6), dtype=np.float32)
+    )
+    called_set = land.get("called_support_edges")
+    called_support_arr = np.array(
+        [True if called_set is None else ((i, j) in called_set) for i, j in act_pairs], dtype=bool
+    )
+    sup_src_map = land.get("edge_support_source", {})
+    support_source_arr = np.array(
+        [str(sup_src_map.get((i, j), "rung4a_phylo_sparsej")) for i, j in act_pairs], dtype="<U32"
+    )
+    base_pm = land.get("base_pair_map", {})
+    base_pairs = sorted((i, j) for (i, j) in base_pm.keys() if i < j)
+    j4a_src = np.array([i for i, _ in base_pairs], dtype=np.int32)
+    j4a_dst = np.array([j for _, j in base_pairs], dtype=np.int32)
+    j4a_mats = (
+        np.stack([base_pm[(i, j)] for i, j in base_pairs], axis=0).astype(np.float32)
+        if base_pairs
+        else np.zeros((0, 20, 20), dtype=np.float32)
     )
 
     np.savez_compressed(
@@ -3333,6 +3484,11 @@ def _write_landscape_files_to_dir(
         j_mats=j_mats,
         alpha_sym_arr=alpha_sym_arr,
         edge_meta_arr=edge_meta_arr,
+        called_support_arr=called_support_arr,
+        support_source_arr=support_source_arr,
+        j4a_src=j4a_src,
+        j4a_dst=j4a_dst,
+        j4a_mats=j4a_mats,
     )
     return summary_doc
 
@@ -3700,5 +3856,25 @@ def load_saved_landscape(landscape_npz_path: str) -> Tuple[dict, dict, float, fl
         if "edge_meta_arr" in files and z["edge_meta_arr"].shape == (E_act, 6):
             em_arr = z["edge_meta_arr"].astype(np.float32)
             land["edge_meta_map"] = {(int(j_src[e]), int(j_dst[e])): em_arr[e] for e in range(E_act)}
+        if "called_support_arr" in files and z["called_support_arr"].shape == (E_act,):
+            cs_arr = z["called_support_arr"].astype(bool)
+            land["called_support_edges"] = {(int(j_src[e]), int(j_dst[e])) for e in range(E_act) if bool(cs_arr[e])}
+        if "support_source_arr" in files and z["support_source_arr"].shape == (E_act,):
+            ss_arr = [str(x) for x in z["support_source_arr"].tolist()]
+            land["edge_support_source"] = {(int(j_src[e]), int(j_dst[e])): ss_arr[e] for e in range(E_act)}
+        if {"j4a_src", "j4a_dst", "j4a_mats"} <= files:
+            b_src = z["j4a_src"].astype(np.int64)
+            b_dst = z["j4a_dst"].astype(np.int64)
+            b_mats = z["j4a_mats"].astype(np.float64)
+            if b_src.ndim == 1 and b_src.shape == b_dst.shape and b_mats.shape == (int(b_src.size), 20, 20):
+                bpm: Dict[Tuple[int, int], np.ndarray] = {}
+                for eb_i in range(int(b_src.size)):
+                    ui, vi = int(b_src[eb_i]), int(b_dst[eb_i])
+                    bpm[(ui, vi)] = b_mats[eb_i]
+                    bpm[(vi, ui)] = b_mats[eb_i].T
+                land["base_pair_map"] = bpm
+        land["enc_aas"] = enc_aas
+        land["enc_codons"] = enc_codons
+        land["dist_mat"] = dist_mat
 
     return bundle, land, c_r3, c_r4

@@ -67,6 +67,7 @@ hyphaeon-gen analyze \
   --out-dir runs/target_protein
 ```
 - **Fast batch mode (`< 3 s` after `ESM-2` cache):** Add `--skip-fel` if you are scanning many genes/serotypes and only want `Rung 0`, `Rung 2a`, `Rung 3 (HyphAeon-Site)`, and `Rung 4 (HyphAeon Sparse-J)` without fitting classical $2L$-parameter `FEL`/`ExcessFEL` baselines.
+- **Ultraconserved core / sparse phylogenetic mutation regime (`Rung 4b`):** Add `--rung4b` (and optional `--pdb structure.pdb`) on `analyze` to activate the conserved-contact completion pathway alongside `Rung 4 Sparse-J` when natural branch co-substitutions are sparse, and pass `--rung5` (plus `--observation-link proteolysis-floor` or `abundance-burial` when matching cDNA-display stability or VAMP-seq abundance assays) on `score-variants`. See [`experiments/README.md`](experiments/README.md) for benchmark guidance.
 
 ### Workflow B: Scoring Specific Mutations, Escape Pathways, or Double-Mutant Cycles
 Once `analyze` has written `runs/target_protein/landscape.npz`:

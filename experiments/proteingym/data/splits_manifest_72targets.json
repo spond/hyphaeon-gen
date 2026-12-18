@@ -1,0 +1,873 @@
+{
+  "schema": "hyphaeon_benchmark_splits_v1",
+  "n_targets": 72,
+  "targets": [
+    {
+      "target_id": "mech_01_h3n2_na",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_01",
+      "split": "dev",
+      "selection_type": "ViralFitness",
+      "assay_ids": [
+        "mech_01_h3n2_na"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_01_h3n2_na.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_01_h3n2_na.nwk"
+    },
+    {
+      "target_id": "mech_02_hiv1_pr",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_02",
+      "split": "dev",
+      "selection_type": "ViralFitness",
+      "assay_ids": [
+        "mech_02_hiv1_pr"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_02_hiv1_pr.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_02_hiv1_pr.nwk"
+    },
+    {
+      "target_id": "mech_03_h3n2_ha",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_03",
+      "split": "holdout",
+      "selection_type": "ViralFitness",
+      "assay_ids": [
+        "mech_03_h3n2_ha"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_03_h3n2_ha.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_03_h3n2_ha.nwk"
+    },
+    {
+      "target_id": "mech_04_gb1_orth",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_04",
+      "split": "holdout",
+      "selection_type": "Binding",
+      "assay_ids": [
+        "mech_04_gb1_orth"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_04_gb1_orth.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_04_gb1_orth.nwk"
+    },
+    {
+      "target_id": "mech_05_ba1_rbd",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_05",
+      "split": "holdout",
+      "selection_type": "Binding",
+      "assay_ids": [
+        "mech_05_ba1_rbd"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_05_ba1_rbd.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_05_ba1_rbd.nwk"
+    },
+    {
+      "target_id": "mech_06_h3n2_np",
+      "suite": "mechanistic_6",
+      "family_cluster_id": "fam_06",
+      "split": "holdout",
+      "selection_type": "ViralFitness",
+      "assay_ids": [
+        "mech_06_h3n2_np"
+      ],
+      "fasta_relpath": "experiments/viral_dms/data/alignments/mech_06_h3n2_np.fasta",
+      "tree_relpath": "experiments/viral_dms/data/alignments/mech_06_h3n2_np.nwk"
+    },
+    {
+      "target_id": "A4_HUMAN_L770",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_07",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "A4_HUMAN_Seuma_2022"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/A4_HUMAN_L770.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/A4_HUMAN_L770.nwk"
+    },
+    {
+      "target_id": "AMFR_HUMAN_L47",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_08",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "AMFR_HUMAN_Tsuboyama_2023_4G3O"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/AMFR_HUMAN_L47.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/AMFR_HUMAN_L47.nwk"
+    },
+    {
+      "target_id": "BBC1_YEAST_L64",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_09",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "BBC1_YEAST_Tsuboyama_2023_1TG0"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/BBC1_YEAST_L64.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/BBC1_YEAST_L64.nwk"
+    },
+    {
+      "target_id": "BCHB_CHLTE_L52",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_10",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "BCHB_CHLTE_Tsuboyama_2023_2KRU"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/BCHB_CHLTE_L52.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/BCHB_CHLTE_L52.nwk"
+    },
+    {
+      "target_id": "CAPSD_AAV2S_L735",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_11",
+      "split": "holdout",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "CAPSD_AAV2S_Sinai_2021"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CAPSD_AAV2S_L735.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CAPSD_AAV2S_L735.nwk"
+    },
+    {
+      "target_id": "CATR_CHLRE_L72",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_12",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "CATR_CHLRE_Tsuboyama_2023_2AMI"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CATR_CHLRE_L72.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CATR_CHLRE_L72.nwk"
+    },
+    {
+      "target_id": "CBPA2_HUMAN_L72",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_13",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "CBPA2_HUMAN_Tsuboyama_2023_1O6X"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CBPA2_HUMAN_L72.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CBPA2_HUMAN_L72.nwk"
+    },
+    {
+      "target_id": "CBX4_HUMAN_L50",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_14",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "CBX4_HUMAN_Tsuboyama_2023_2K28"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CBX4_HUMAN_L50.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CBX4_HUMAN_L50.nwk"
+    },
+    {
+      "target_id": "CSN4_MOUSE_L72",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_15",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "CSN4_MOUSE_Tsuboyama_2023_1UFM"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CSN4_MOUSE_L72.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CSN4_MOUSE_L72.nwk"
+    },
+    {
+      "target_id": "CUE1_YEAST_L52",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_16",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "CUE1_YEAST_Tsuboyama_2023_2MYX"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/CUE1_YEAST_L52.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/CUE1_YEAST_L52.nwk"
+    },
+    {
+      "target_id": "D7PM05_CLYGR_L235",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_17",
+      "split": "holdout",
+      "selection_type": "Activity",
+      "assay_ids": [
+        "D7PM05_CLYGR_Somermeyer_2022"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/D7PM05_CLYGR_L235.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/D7PM05_CLYGR_L235.nwk"
+    },
+    {
+      "target_id": "DLG4_HUMAN_L724",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_18",
+      "split": "holdout",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "DLG4_HUMAN_Faure_2021"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/DLG4_HUMAN_L724.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/DLG4_HUMAN_L724.nwk"
+    },
+    {
+      "target_id": "DNJA1_HUMAN_L65",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_19",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "DNJA1_HUMAN_Tsuboyama_2023_2LO1"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/DNJA1_HUMAN_L65.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/DNJA1_HUMAN_L65.nwk"
+    },
+    {
+      "target_id": "DOCK1_MOUSE_L66",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_20",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "DOCK1_MOUSE_Tsuboyama_2023_2M0Y"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/DOCK1_MOUSE_L66.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/DOCK1_MOUSE_L66.nwk"
+    },
+    {
+      "target_id": "EPHB2_HUMAN_L66",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_21",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "EPHB2_HUMAN_Tsuboyama_2023_1F0M"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/EPHB2_HUMAN_L66.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/EPHB2_HUMAN_L66.nwk"
+    },
+    {
+      "target_id": "F7YBW8_MESOW_L93",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_22",
+      "split": "holdout",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "F7YBW8_MESOW_Ding_2023",
+        "F7YBW8_MESOW_Aakre_2015"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/F7YBW8_MESOW_L93.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/F7YBW8_MESOW_L93.nwk"
+    },
+    {
+      "target_id": "FECA_ECOLI_L72",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_23",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "FECA_ECOLI_Tsuboyama_2023_2D1U"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/FECA_ECOLI_L72.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/FECA_ECOLI_L72.nwk"
+    },
+    {
+      "target_id": "GCN4_YEAST_L281",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_24",
+      "split": "holdout",
+      "selection_type": "Binding",
+      "assay_ids": [
+        "GCN4_YEAST_Staller_2018"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/GCN4_YEAST_L281.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/GCN4_YEAST_L281.nwk"
+    },
+    {
+      "target_id": "GFP_AEQVI_L238",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_25",
+      "split": "holdout",
+      "selection_type": "Activity",
+      "assay_ids": [
+        "GFP_AEQVI_Sarkisyan_2016"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/GFP_AEQVI_L238.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/GFP_AEQVI_L238.nwk"
+    },
+    {
+      "target_id": "GRB2_HUMAN_L217",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_26",
+      "split": "dev",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "GRB2_HUMAN_Faure_2021"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/GRB2_HUMAN_L217.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/GRB2_HUMAN_L217.nwk"
+    },
+    {
+      "target_id": "HECD1_HUMAN_L72",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_27",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "HECD1_HUMAN_Tsuboyama_2023_3DKM"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/HECD1_HUMAN_L72.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/HECD1_HUMAN_L72.nwk"
+    },
+    {
+      "target_id": "HIS7_YEAST_L220",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_28",
+      "split": "dev",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "HIS7_YEAST_Pokusaeva_2019"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/HIS7_YEAST_L220.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/HIS7_YEAST_L220.nwk"
+    },
+    {
+      "target_id": "ISDH_STAAW_L55",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_29",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "ISDH_STAAW_Tsuboyama_2023_2LHR"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/ISDH_STAAW_L55.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/ISDH_STAAW_L55.nwk"
+    },
+    {
+      "target_id": "MAFG_MOUSE_L41",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_30",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "MAFG_MOUSE_Tsuboyama_2023_1K1V"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/MAFG_MOUSE_L41.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/MAFG_MOUSE_L41.nwk"
+    },
+    {
+      "target_id": "MBD11_ARATH_L66",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_31",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "MBD11_ARATH_Tsuboyama_2023_6ACV"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/MBD11_ARATH_L66.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/MBD11_ARATH_L66.nwk"
+    },
+    {
+      "target_id": "MYO3_YEAST_L61",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_32",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "MYO3_YEAST_Tsuboyama_2023_2BTT"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/MYO3_YEAST_L61.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/MYO3_YEAST_L61.nwk"
+    },
+    {
+      "target_id": "NKX31_HUMAN_L61",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_33",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "NKX31_HUMAN_Tsuboyama_2023_2L9R"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/NKX31_HUMAN_L61.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/NKX31_HUMAN_L61.nwk"
+    },
+    {
+      "target_id": "NUSA_ECOLI_L69",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_34",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "NUSA_ECOLI_Tsuboyama_2023_1WCL"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/NUSA_ECOLI_L69.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/NUSA_ECOLI_L69.nwk"
+    },
+    {
+      "target_id": "NUSG_MYCTU_L55",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_35",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "NUSG_MYCTU_Tsuboyama_2023_2MI6"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/NUSG_MYCTU_L55.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/NUSG_MYCTU_L55.nwk"
+    },
+    {
+      "target_id": "OBSCN_HUMAN_L65",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_36",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "OBSCN_HUMAN_Tsuboyama_2023_1V1C"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/OBSCN_HUMAN_L65.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/OBSCN_HUMAN_L65.nwk"
+    },
+    {
+      "target_id": "ODP2_GEOSE_L44",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_37",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "ODP2_GEOSE_Tsuboyama_2023_1W4G"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/ODP2_GEOSE_L44.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/ODP2_GEOSE_L44.nwk"
+    },
+    {
+      "target_id": "PABP_YEAST_L577",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_38",
+      "split": "holdout",
+      "selection_type": "OrganismalFitness",
+      "assay_ids": [
+        "PABP_YEAST_Melamed_2013"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PABP_YEAST_L577.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PABP_YEAST_L577.nwk"
+    },
+    {
+      "target_id": "PHOT_CHLRE_L118",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_39",
+      "split": "dev",
+      "selection_type": "Activity",
+      "assay_ids": [
+        "PHOT_CHLRE_Chen_2023"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PHOT_CHLRE_L118.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PHOT_CHLRE_L118.nwk"
+    },
+    {
+      "target_id": "PIN1_HUMAN_L39",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_40",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "PIN1_HUMAN_Tsuboyama_2023_1I6C"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PIN1_HUMAN_L39.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PIN1_HUMAN_L39.nwk"
+    },
+    {
+      "target_id": "PITX2_HUMAN_L52",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_33",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "PITX2_HUMAN_Tsuboyama_2023_2L7M"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PITX2_HUMAN_L52.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PITX2_HUMAN_L52.nwk"
+    },
+    {
+      "target_id": "POLG_PESV_L53",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_41",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "POLG_PESV_Tsuboyama_2023_2MXD"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/POLG_PESV_L53.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/POLG_PESV_L53.nwk"
+    },
+    {
+      "target_id": "PR40A_HUMAN_L63",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_42",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "PR40A_HUMAN_Tsuboyama_2023_1UZC"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PR40A_HUMAN_L63.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PR40A_HUMAN_L63.nwk"
+    },
+    {
+      "target_id": "PSAE_PICP2_L68",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_43",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "PSAE_PICP2_Tsuboyama_2023_1PSE"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/PSAE_PICP2_L68.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/PSAE_PICP2_L68.nwk"
+    },
+    {
+      "target_id": "Q6WV12_9MAXI_L222",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_44",
+      "split": "holdout",
+      "selection_type": "Activity",
+      "assay_ids": [
+        "Q6WV12_9MAXI_Somermeyer_2022"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/Q6WV12_9MAXI_L222.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/Q6WV12_9MAXI_L222.nwk"
+    },
+    {
+      "target_id": "Q8WTC7_9CNID_L238",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_25",
+      "split": "holdout",
+      "selection_type": "Activity",
+      "assay_ids": [
+        "Q8WTC7_9CNID_Somermeyer_2022"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/Q8WTC7_9CNID_L238.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/Q8WTC7_9CNID_L238.nwk"
+    },
+    {
+      "target_id": "RAD_ANTMA_L54",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_45",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RAD_ANTMA_Tsuboyama_2023_2CJJ"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RAD_ANTMA_L54.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RAD_ANTMA_L54.nwk"
+    },
+    {
+      "target_id": "RASK_HUMAN_L188",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_46",
+      "split": "holdout",
+      "selection_type": "Expression",
+      "assay_ids": [
+        "RASK_HUMAN_Weng_2022_abundance",
+        "RASK_HUMAN_Weng_2022_binding-DARPin_K55"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RASK_HUMAN_L188.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RASK_HUMAN_L188.nwk"
+    },
+    {
+      "target_id": "RBP1_HUMAN_L52",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_30",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RBP1_HUMAN_Tsuboyama_2023_2KWH"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RBP1_HUMAN_L52.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RBP1_HUMAN_L52.nwk"
+    },
+    {
+      "target_id": "RCD1_ARATH_L57",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_47",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RCD1_ARATH_Tsuboyama_2023_5OAO"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RCD1_ARATH_L57.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RCD1_ARATH_L57.nwk"
+    },
+    {
+      "target_id": "RCRO_LAMBD_L63",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_48",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RCRO_LAMBD_Tsuboyama_2023_1ORC"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RCRO_LAMBD_L63.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RCRO_LAMBD_L63.nwk"
+    },
+    {
+      "target_id": "RD23A_HUMAN_L44",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_49",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RD23A_HUMAN_Tsuboyama_2023_1IFY"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RD23A_HUMAN_L44.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RD23A_HUMAN_L44.nwk"
+    },
+    {
+      "target_id": "RFAH_ECOLI_L55",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_50",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RFAH_ECOLI_Tsuboyama_2023_2LCL"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RFAH_ECOLI_L55.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RFAH_ECOLI_L55.nwk"
+    },
+    {
+      "target_id": "RL20_AQUAE_L59",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_51",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RL20_AQUAE_Tsuboyama_2023_1GYZ"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RL20_AQUAE_L59.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RL20_AQUAE_L59.nwk"
+    },
+    {
+      "target_id": "RPC1_BP434_L61",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_52",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "RPC1_BP434_Tsuboyama_2023_1R69"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/RPC1_BP434_L61.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/RPC1_BP434_L61.nwk"
+    },
+    {
+      "target_id": "SAV1_MOUSE_L43",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_53",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SAV1_MOUSE_Tsuboyama_2023_2YSB"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SAV1_MOUSE_L43.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SAV1_MOUSE_L43.nwk"
+    },
+    {
+      "target_id": "SDA_BACSU_L44",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_54",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SDA_BACSU_Tsuboyama_2023_1PV0"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SDA_BACSU_L44.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SDA_BACSU_L44.nwk"
+    },
+    {
+      "target_id": "SPA_STAAU_L55",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_55",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SPA_STAAU_Tsuboyama_2023_1LP1"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SPA_STAAU_L55.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SPA_STAAU_L55.nwk"
+    },
+    {
+      "target_id": "SPG1_STRSG_L448",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_04",
+      "split": "holdout",
+      "selection_type": "Binding",
+      "assay_ids": [
+        "SPG1_STRSG_Olson_2014",
+        "SPG1_STRSG_Wu_2016"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SPG1_STRSG_L448.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SPG1_STRSG_L448.nwk"
+    },
+    {
+      "target_id": "SPG2_STRSG_L56",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_04",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SPG2_STRSG_Tsuboyama_2023_5UBS"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SPG2_STRSG_L56.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SPG2_STRSG_L56.nwk"
+    },
+    {
+      "target_id": "SPTN1_CHICK_L60",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_56",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SPTN1_CHICK_Tsuboyama_2023_1TUD"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SPTN1_CHICK_L60.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SPTN1_CHICK_L60.nwk"
+    },
+    {
+      "target_id": "SR43C_ARATH_L48",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_57",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SR43C_ARATH_Tsuboyama_2023_2N88"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SR43C_ARATH_L48.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SR43C_ARATH_L48.nwk"
+    },
+    {
+      "target_id": "SRBS1_HUMAN_L67",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_58",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "SRBS1_HUMAN_Tsuboyama_2023_2O2W"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/SRBS1_HUMAN_L67.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/SRBS1_HUMAN_L67.nwk"
+    },
+    {
+      "target_id": "TCRG1_MOUSE_L37",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_59",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "TCRG1_MOUSE_Tsuboyama_2023_1E0L"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/TCRG1_MOUSE_L37.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/TCRG1_MOUSE_L37.nwk"
+    },
+    {
+      "target_id": "THO1_YEAST_L41",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_60",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "THO1_YEAST_Tsuboyama_2023_2WQG"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/THO1_YEAST_L41.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/THO1_YEAST_L41.nwk"
+    },
+    {
+      "target_id": "TNKS2_HUMAN_L59",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_61",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "TNKS2_HUMAN_Tsuboyama_2023_5JRT"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/TNKS2_HUMAN_L59.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/TNKS2_HUMAN_L59.nwk"
+    },
+    {
+      "target_id": "UBE4B_HUMAN_L69",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_62",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "UBE4B_HUMAN_Tsuboyama_2023_3L1X"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/UBE4B_HUMAN_L69.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/UBE4B_HUMAN_L69.nwk"
+    },
+    {
+      "target_id": "UBR5_HUMAN_L58",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_63",
+      "split": "dev",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "UBR5_HUMAN_Tsuboyama_2023_1I2T"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/UBR5_HUMAN_L58.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/UBR5_HUMAN_L58.nwk"
+    },
+    {
+      "target_id": "VILI_CHICK_L65",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_64",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "VILI_CHICK_Tsuboyama_2023_1YU5"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/VILI_CHICK_L65.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/VILI_CHICK_L65.nwk"
+    },
+    {
+      "target_id": "YAIA_ECOLI_L52",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_65",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "YAIA_ECOLI_Tsuboyama_2023_2KVT"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/YAIA_ECOLI_L52.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/YAIA_ECOLI_L52.nwk"
+    },
+    {
+      "target_id": "YAP1_HUMAN_L504",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_53",
+      "split": "dev",
+      "selection_type": "Binding",
+      "assay_ids": [
+        "YAP1_HUMAN_Araya_2012"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/YAP1_HUMAN_L504.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/YAP1_HUMAN_L504.nwk"
+    },
+    {
+      "target_id": "YNZC_BACSU_L39",
+      "suite": "proteingym_69",
+      "family_cluster_id": "fam_66",
+      "split": "holdout",
+      "selection_type": "Stability",
+      "assay_ids": [
+        "YNZC_BACSU_Tsuboyama_2023_2JVD"
+      ],
+      "fasta_relpath": "experiments/proteingym/data/alignments/YNZC_BACSU_L39.fasta",
+      "tree_relpath": "experiments/proteingym/data/alignments/YNZC_BACSU_L39.nwk"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 import os
 import shutil
 import sys
@@ -70,6 +71,27 @@ def _atomic_write_text(path: Path, content: str):
             tmp_p.unlink(missing_ok=True)
 
 
+def _nonneg_float(raw: str) -> float:
+    v = float(raw)
+    if not math.isfinite(v) or v < 0.0:
+        raise argparse.ArgumentTypeError(f"Expected finite float >= 0.0, got {raw!r}.")
+    return v
+
+
+def _pos_float(raw: str) -> float:
+    v = float(raw)
+    if not math.isfinite(v) or v <= 0.0:
+        raise argparse.ArgumentTypeError(f"Expected finite float > 0.0, got {raw!r}.")
+    return v
+
+
+def _unit_float(raw: str) -> float:
+    v = float(raw)
+    if not math.isfinite(v) or not (0.0 <= v <= 1.0):
+        raise argparse.ArgumentTypeError(f"Expected float in [0.0, 1.0], got {raw!r}.")
+    return v
+
+
 def _fmt_opt_float(val: Optional[float], fmt: str, width: int) -> str:
     if val is None:
         return f"{'N/A':>{width}s}"
@@ -94,7 +116,9 @@ def _print_ladder_summary(ladder_res: dict, pair_rows: List[dict]):
     if hs_status == "ok" and r4.get("hobolth_stone_delta_nats") is not None:
         se_val = r4.get("hobolth_stone_delta_se_nats")
         se_str = f"+-{se_val:.2f}" if se_val is not None else ""
-        hs_msg = f"pair-bridge delta = {r4['hobolth_stone_delta_nats']:+.2f}{se_str} nats (ESS={r4['hobolth_stone_mean_ESS']:.2f})"
+        min_ess = r4.get("hobolth_stone_min_ESS")
+        min_str = f", min_ESS={min_ess:.2f}" if min_ess is not None else ""
+        hs_msg = f"pair-bridge delta = {r4['hobolth_stone_delta_nats']:+.2f}{se_str} nats (ESS={r4['hobolth_stone_mean_ESS']:.2f}{min_str})"
     else:
         hs_msg = f"pair-bridge delta = {hs_status}"
     print(
@@ -190,7 +214,18 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     t_k4 = round(time.time() - t_s, 3)
 
     t_s = time.time()
-    land = infer_sparsej_landscape(bundle, k4_priors, models)
+    land = infer_sparsej_landscape(
+        bundle,
+        k4_priors,
+        models,
+        rung4b=bool(getattr(args, "rung4b", False)),
+        pdb_path=getattr(args, "pdb", None),
+        plm_contact_scale=getattr(args, "plm_contact_scale", None),
+        physicochem_contact_scale=getattr(args, "physicochem_contact_scale", None),
+        anisotropic_pdb_scale=getattr(args, "anisotropic_pdb_scale", None),
+        holo_pdb_scale=getattr(args, "holo_pdb_scale", None),
+        branch_indep_veto_gamma=getattr(args, "branch_indep_veto_gamma", None),
+    )
     t_infer = round(time.time() - t_s, 3)
 
     t_s = time.time()
@@ -277,7 +312,7 @@ def validate_smoke_test_results(
     golden: Optional[dict] = None,
 ):
     """Enforce numerical smoke-test regression gates using explicit RuntimeError checks (active under `python -O`)."""
-    if not (db_err < 1e-12):
+    if not math.isfinite(float(db_err)) or not (db_err < 1e-12):
         raise RuntimeError(f"Smoke gate failed: 61^L detailed balance error {db_err:.3e} >= 1e-12.")
     if sim_shape != obs_shape:
         raise RuntimeError(f"Smoke gate failed: simulated alignment shape {sim_shape} != {obs_shape}.")
@@ -292,11 +327,16 @@ def validate_smoke_test_results(
     exp_r3 = golden["fitted_ladder"]["Rung3_HyphAeon_Site"]["tree_total_ll"] if golden else -12374.2874
     exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 807
 
-    if r0_ll is None or abs(float(r0_ll) - exp_r0) > 0.05:
+    if r0_ll is None or not math.isfinite(float(r0_ll)) or abs(float(r0_ll) - exp_r0) > 0.05:
         raise RuntimeError(f"Smoke gate failed: Rung 0 Tree LogL {r0_ll} != expected {exp_r0:.2f} (+-0.05).")
-    if r2a.get("fit_status") != "converged" or r2a.get("tree_total_ll") is None or abs(float(r2a["tree_total_ll"]) - (-13013.2373)) > 0.15:
+    if (
+        r2a.get("fit_status") != "converged"
+        or r2a.get("tree_total_ll") is None
+        or not math.isfinite(float(r2a["tree_total_ll"]))
+        or abs(float(r2a["tree_total_ll"]) - (-13013.2373)) > 0.15
+    ):
         raise RuntimeError(f"Smoke gate failed: Rung 2a did not converge to expected MLE (-13013.24): {r2a}.")
-    if r3_ll is None or abs(float(r3_ll) - exp_r3) > 0.05:
+    if r3_ll is None or not math.isfinite(float(r3_ll)) or abs(float(r3_ll) - exp_r3) > 0.05:
         raise RuntimeError(f"Smoke gate failed: Rung 3 Tree LogL {r3_ll} != expected {exp_r3:.2f} (+-0.05).")
     if r4.get("tree_total_ll") is not None:
         raise RuntimeError("Smoke gate failed: Rung 4 tree_total_ll must be None (unsupported) in Report v2.")
@@ -306,25 +346,28 @@ def validate_smoke_test_results(
         raise RuntimeError(f"Smoke gate failed: hobolth_stone_status={r4.get('hobolth_stone_status')!r}.")
     delta_hs = r4.get("hobolth_stone_delta_nats")
     ess_hs = r4.get("hobolth_stone_mean_ESS")
-    if delta_hs is None or not (120.0 <= float(delta_hs) <= 170.0):
+    if delta_hs is None or not math.isfinite(float(delta_hs)) or not (120.0 <= float(delta_hs) <= 170.0):
         raise RuntimeError(f"Smoke gate failed: Hobolth-Stone delta {delta_hs} outside [120.0, 170.0] nats.")
-    if ess_hs is None or float(ess_hs) < 10.0:
+    if ess_hs is None or not math.isfinite(float(ess_hs)) or float(ess_hs) < 10.0:
         raise RuntimeError(f"Smoke gate failed: Hobolth-Stone mean ESS {ess_hs} < 10.0.")
 
     if not pair_rows:
         raise RuntimeError("Smoke gate failed: empty epistatic_pairs list.")
     top_p = pair_rows[0]
-    if (top_p["codon_i_1based"], top_p["codon_j_1based"]) != (196, 204) or abs(float(top_p["J_frobenius"]) - 2.28937) > 1e-3:
+    jf = float(top_p["J_frobenius"])
+    if (top_p["codon_i_1based"], top_p["codon_j_1based"]) != (196, 204) or not math.isfinite(jf) or abs(jf - 2.28937) > 1e-3:
         raise RuntimeError(f"Smoke gate failed: unexpected top epistatic pair {top_p}.")
 
     jsd = sim_stats.get("mean_site_jsd")
-    if jsd is None or not (0.0 < float(jsd) < 0.08):
+    if jsd is None or not math.isfinite(float(jsd)) or not (0.0 < float(jsd) < 0.08):
         raise RuntimeError(f"Smoke gate failed: simulated mean_site_jsd={jsd} outside (0.0, 0.08).")
 
     if not scored_variants:
         raise RuntimeError("Smoke gate failed: empty scored_variants.")
     dm = scored_variants[-1]
-    if abs(float(dm["delta_E_rung4_sparsej"]) - (-12.1016)) > 1e-3 or abs(float(dm["epistatic_ddE_rung4"]) - 0.19317) > 1e-3:
+    de4 = float(dm["delta_E_rung4_sparsej"])
+    dde4 = float(dm["epistatic_ddE_rung4"])
+    if not (math.isfinite(de4) and math.isfinite(dde4)) or abs(de4 - (-12.1016)) > 1e-3 or abs(dde4 - 0.19317) > 1e-3:
         raise RuntimeError(f"Smoke gate failed: double-mutant T196A:L204A parity mismatch: {dm}.")
 
 
@@ -526,9 +569,18 @@ def cmd_score_variants(args: argparse.Namespace) -> int:
         land,
         specs,
         allow_imputed_ref=args.allow_imputed_ref,
+        rung5=bool(getattr(args, "rung5", False)),
+        score_regime=getattr(args, "score_regime", "evolutionary"),
+        enc_aas=bundle.get("enc_aas"),
+        dist_mat=bundle.get("dist_mat"),
+        enc_codons=bundle.get("enc_codons"),
+        surface_exposure_scale=getattr(args, "surface_exposure_scale", None),
+        depth_unary_alpha=getattr(args, "depth_unary_alpha", None),
+        clique3_scale=getattr(args, "clique3_scale", None),
+        observation_link=getattr(args, "observation_link", "identity"),
+        floor_margin_nats=float(getattr(args, "floor_margin_nats", 4.0)),
     )
     if out_csv_p is not None:
-        buf_lines: List[str] = []
         import io
 
         sio = io.StringIO()
@@ -537,6 +589,10 @@ def cmd_score_variants(args: argparse.Namespace) -> int:
         writer.writerows(rows)
         _atomic_write_text(out_csv_p, sio.getvalue())
         print(f"Wrote {len(rows)} variant scores -> {out_csv_p}")
+    elif getattr(args, "report_depth_composition", False):
+        from .rung5 import summarize_depth_composition
+
+        print(json.dumps({"variants": rows, "depth_composition": summarize_depth_composition(rows)}, indent=2, allow_nan=False))
     else:
         print(json.dumps(rows, indent=2, allow_nan=False))
     return 0
@@ -562,6 +618,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--gene-id", type=str, default=None, help="Optional gene/protein identifier")
     p_an.add_argument("--ref-taxon", type=str, default=None, help="Optional reference taxon name (defaults to first FASTA record)")
     p_an.add_argument("--k4-cache", type=str, default=None, help="Optional path to save/load K=4 ESM-2 .npz cache")
+    p_an.add_argument("--rung4b", action="store_true", help="Enable Rung 4b conserved-contact completion pathway for phylogenetically sparse contacts")
+    p_an.add_argument("--pdb", type=str, default=None, help="Optional monomer/oligomer/holo PDB structure for Rung 4b anisotropic, partner, and prosthetic HETATM contacts")
+    p_an.add_argument("--plm-contact-scale", type=_nonneg_float, default=None, help="Override Rung 4b bidirectional ESM-2 contact scale (>=0; default 0.25 with --rung4b)")
+    p_an.add_argument("--physicochem-contact-scale", type=_nonneg_float, default=None, help="Override Rung 4b burial/one-sided-steric contact scale (>=0; default 0.15 with --rung4b)")
+    p_an.add_argument("--anisotropic-pdb-scale", type=_nonneg_float, default=None, help="Override Rung 4b PDB sidechain-orientation/burial scale (>=0; default 0.20 with --rung4b --pdb)")
+    p_an.add_argument("--holo-pdb-scale", type=_nonneg_float, default=None, help="Override Rung 4b PDB homodimer/partner/prosthetic-HETATM scale (>=0; default 0.25 with --rung4b --pdb)")
+    p_an.add_argument("--branch-indep-veto-gamma", type=_nonneg_float, default=None, help="Override Rung 4b independent-turnover veto decay (>=0; default 0.50 with --rung4b)")
     p_an.add_argument("--overwrite-cache", action="store_true", help="Recompute and overwrite an existing K=4 cache")
     p_an.add_argument(
         "--export-hyphy3-json",
@@ -594,6 +657,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_var.add_argument("--variants-csv", type=str, default=None, help="Optional CSV containing mutation specs")
     p_var.add_argument("--mutation-col", type=str, default="mutant", help="Required column name in --variants-csv")
     p_var.add_argument("--allow-imputed-ref", action="store_true", help="Allow scoring at positions where the reference taxon was gapped")
+    p_var.add_argument("--rung5", action="store_true", help="Enable Rung 5 ACL Empirical-Bayes + surface-exposure + gauge-invariant multi-mutant phenotype layer")
+    p_var.add_argument(
+        "--score-regime",
+        choices=["evolutionary", "empirical-bayes", "plm"],
+        default="evolutionary",
+        help="Scoring regime ('empirical-bayes' activated automatically by --rung5)",
+    )
+    p_var.add_argument(
+        "--observation-link",
+        choices=["identity", "proteolysis-floor", "abundance-burial", "survival-cliff"],
+        default="identity",
+        help="Rung 5 assay observation link g(E) separating specific contact epistasis from detection/folding non-linearities",
+    )
+    p_var.add_argument("--floor-margin-nats", type=_pos_float, default=4.0, help="Margin in nats (>0) from WT to assay floor/cliff")
+    p_var.add_argument("--surface-exposure-scale", type=_unit_float, default=None, help="Override Rung 5 surface-exposure weight in [0,1] (default 0.40 with --rung5)")
+    p_var.add_argument("--depth-unary-alpha", type=_nonneg_float, default=None, help="Override Rung 5 k>=3 contact-unary damping exponent (default 1.0 with --rung5)")
+    p_var.add_argument("--clique3-scale", type=_nonneg_float, default=None, help="Override Rung 5 WT-annihilating 3-body clique K_ijk scale (default 0.35 with --rung5)")
+    p_var.add_argument("--report-depth-composition", action="store_true", help="Include depth-composition R_k summary in JSON output")
     p_var.add_argument("--out-csv", type=str, default=None, help="Optional output CSV path")
     p_var.set_defaults(func=cmd_score_variants)
 
