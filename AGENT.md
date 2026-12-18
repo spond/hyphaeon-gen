@@ -17,7 +17,7 @@ Follow the steps below in order. Do **not** skip Step 1 (`smoke-test`) or Step 2
    ```
    *(If `torch` and `fair-esm` are already installed in an existing conda/venv environment on the machine, activate that environment and run `pip install --no-deps --no-build-isolation -e .` to avoid re-downloading PyTorch.)*
 
-2. **Run the bundled offline smoke test first** (requires zero internet downloads; uses bundled `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/tpk1/`):
+2. **Run the bundled offline smoke test first** (requires zero internet downloads from a source checkout using bundled `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/tpk1/`; wheel installs without bundled weights automatically fetch and SHA-256-verify `hyphaeon_gen_v4_sparsej.pt` from `https://huggingface.co/sergeilkp/hyphaeon-gen`):
    ```bash
    hyphaeon-gen smoke-test
    ```

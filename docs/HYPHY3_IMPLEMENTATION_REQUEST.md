@@ -217,7 +217,7 @@ When `aln.hierarchical_meta != nullptr` (`orig_col_map`), `LandscapePriors::slic
    - Modeled directly after `include/hyphy/core/hyphaeon.hpp` and `esm_bridge.hpp`:
      - Environment variables:
        - `$HYPHY3_PYTHON` (fallback: `python3` on `PATH`)
-       - `$HYPHAEON_GEN_CHECKPOINT` (optional explicit `.pt` path; otherwise `hyphaeon_gen`'s bundled default)
+       - `$HYPHAEON_GEN_CHECKPOINT` (optional explicit `.pt` path; otherwise `hyphaeon_gen`'s bundled default or SHA-256-verified Hugging Face Hub cache from `sergeilkp/hyphaeon-gen`)
      - If `opts.landscape_json_path` is provided: loads `LandscapePriors::from_json(opts.landscape_json_path)` directly in C++20 with zero Python subprocess (works in `build-wasm`!).
      - Otherwise (`#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)`): writes materialized in-frame codon FASTA + Newick tree to `TempDir`, spawns `$HYPHY3_PYTHON -m hyphaeon_gen.cli analyze --fasta <tmp.fa> --tree <tmp.nwk> --skip-fel --n-bridges 0 --export-hyphy3-json <tmp.json> --out-dir <tmp_dir>`, checks exit code, and parses `<tmp.json>` into `LandscapePriors`. Clear actionable installation message (`pip install -e /path/to/hyphaeon-gen`) if `hyphaeon_gen` is missing.
 

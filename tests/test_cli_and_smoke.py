@@ -309,3 +309,48 @@ def test_g01_g11_sdist_and_wheel_manifest_and_example_env(tmp_path: Path, monkey
     with pytest.raises(FileNotFoundError, match="HYPHAEON_GEN_EXAMPLE_DIR"):
         cli_main(["smoke-test", "--device", "cpu"])
 
+
+def test_hf_checkpoint_cache_verification_and_offline_fail_closed(tmp_path: Path, monkeypatch):
+    """Wheel installs verify cached SHA-256, reject corrupted downloads fail-closed, and respect offline flags."""
+    import hashlib
+    import hyphaeon_gen.inference as inf_mod
+
+    monkeypatch.delenv("HYPHAEON_GEN_CHECKPOINT", raising=False)
+    fake_pkg_dir = tmp_path / "site_packages" / "hyphaeon_gen"
+    fake_pkg_dir.mkdir(parents=True)
+    cache_root = tmp_path / "hf_cache"
+    monkeypatch.setenv("HYPHAEON_GEN_CACHE_DIR", str(cache_root))
+
+    # 1. Offline mode with empty cache fails closed with actionable HF URL error
+    monkeypatch.setenv("HYPHAEON_GEN_OFFLINE", "1")
+    with pytest.raises(FileNotFoundError, match="sergeilkp/hyphaeon-gen"):
+        default_checkpoint_path(_pkg_dir=fake_pkg_dir)
+
+    # 2. Valid SHA-256 cached checkpoint resolves offline with zero network calls
+    good_bytes = b"verified_checkpoint_payload"
+    good_sha = hashlib.sha256(good_bytes).hexdigest()
+    cached_pt = cache_root / "checkpoints" / inf_mod.DEFAULT_CHECKPOINT_FILENAME
+    cached_pt.parent.mkdir(parents=True, exist_ok=True)
+    cached_pt.write_bytes(good_bytes)
+    monkeypatch.setenv("HYPHAEON_GEN_CHECKPOINT_SHA256", good_sha)
+    assert default_checkpoint_path(_pkg_dir=fake_pkg_dir) == cached_pt
+
+    # 3. Tampered download fails SHA-256 verification and leaves no corrupted checkpoint behind
+    cached_pt.unlink()
+    monkeypatch.setenv("HYPHAEON_GEN_OFFLINE", "0")
+    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
+
+    def bad_download(_repo, filename, dest_path, expected_sha):
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_bad = dest_path.parent / f".{filename}.bad.tmp"
+        tmp_bad.write_bytes(b"corrupted_bytes")
+        got = hashlib.sha256(tmp_bad.read_bytes()).hexdigest()
+        tmp_bad.unlink()
+        raise RuntimeError(f"SHA-256 mismatch: expected {expected_sha}, got {got}")
+
+    monkeypatch.setattr(inf_mod, "_download_hf_checkpoint_verified", bad_download)
+    with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
+        default_checkpoint_path(_pkg_dir=fake_pkg_dir)
+    assert not cached_pt.exists()
+
+

@@ -11,6 +11,8 @@ import os
 import re
 import shutil
 import time
+import urllib.error
+import urllib.request
 import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
@@ -137,8 +139,50 @@ def _safe_eigh_np_f64(S_np: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         return ev_out, vec_out
 
 
-def default_checkpoint_path() -> Path:
-    """Locate the locked HyphAeon-Gen v4 Sparse-J checkpoint via $HYPHAEON_GEN_CHECKPOINT or source tree."""
+DEFAULT_HF_REPO_ID = "sergeilkp/hyphaeon-gen"
+DEFAULT_CHECKPOINT_FILENAME = "hyphaeon_gen_v4_sparsej.pt"
+DEFAULT_CHECKPOINT_SHA256 = "0bee3f81d574615720a3383cb5ebfe3db5e07872d3db8481e1bc0a92fe9cfbfb"
+
+
+def _download_hf_checkpoint_verified(repo_id: str, filename: str, dest_path: Path, expected_sha256: str) -> Path:
+    """Atomically fetch checkpoint from Hugging Face Hub and verify SHA-256 before publishing."""
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_p = dest_path.parent / f".{filename}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    try:
+        fetched_via_hub = False
+        try:
+            from huggingface_hub import hf_hub_download  # type: ignore
+
+            hub_file = hf_hub_download(repo_id=repo_id, filename=filename)
+            shutil.copy2(hub_file, tmp_p)
+            fetched_via_hub = True
+        except ImportError:
+            fetched_via_hub = False
+
+        if not fetched_via_hub:
+            url = f"https://huggingface.co/{repo_id}/resolve/main/{filename}"
+            req = urllib.request.Request(url, headers={"User-Agent": "hyphaeon-gen/0.4.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp, open(tmp_p, "wb") as out_fh:
+                shutil.copyfileobj(resp, out_fh)
+
+        got_sha = _sha256_file(tmp_p)
+        if expected_sha256 and got_sha != expected_sha256:
+            raise RuntimeError(
+                f"SHA-256 mismatch for downloaded checkpoint {repo_id}/{filename}: "
+                f"expected {expected_sha256}, got {got_sha}."
+            )
+        os.replace(tmp_p, dest_path)
+        return dest_path
+    finally:
+        if tmp_p.exists():
+            try:
+                tmp_p.unlink()
+            except OSError:
+                pass
+
+
+def default_checkpoint_path(allow_download: bool = True, _pkg_dir: Optional[Path] = None) -> Path:
+    """Locate the locked HyphAeon-Gen v4 Sparse-J checkpoint via $HYPHAEON_GEN_CHECKPOINT, source tree, or SHA-256-verified Hugging Face Hub cache."""
     env_ckpt = os.environ.get("HYPHAEON_GEN_CHECKPOINT", "").strip()
     if env_ckpt:
         env_p = Path(env_ckpt).expanduser()
@@ -148,18 +192,54 @@ def default_checkpoint_path() -> Path:
             )
         return env_p
 
-    pkg_dir = Path(__file__).resolve().parent
+    pkg_dir = _pkg_dir if _pkg_dir is not None else Path(__file__).resolve().parent
     candidates = [
-        pkg_dir.parent.parent / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt",
-        pkg_dir / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt",
+        pkg_dir.parent.parent / "checkpoints" / DEFAULT_CHECKPOINT_FILENAME,
+        pkg_dir / "checkpoints" / DEFAULT_CHECKPOINT_FILENAME,
     ]
     for p in candidates:
         if p.is_file():
             return p
+
+    cache_root = Path(os.environ.get("HYPHAEON_GEN_CACHE_DIR", "~/.cache/hyphaeon-gen")).expanduser()
+    cached_p = cache_root / "checkpoints" / DEFAULT_CHECKPOINT_FILENAME
+    repo_id = os.environ.get("HYPHAEON_GEN_HF_REPO", DEFAULT_HF_REPO_ID).strip() or DEFAULT_HF_REPO_ID
+    expected_sha = os.environ.get(
+        "HYPHAEON_GEN_CHECKPOINT_SHA256",
+        DEFAULT_CHECKPOINT_SHA256 if repo_id == DEFAULT_HF_REPO_ID else "",
+    ).strip().lower()
+
+    if cached_p.is_file():
+        if not expected_sha or _sha256_file(cached_p) == expected_sha:
+            return cached_p
+        try:
+            cached_p.unlink()
+        except OSError:
+            pass
+
+    offline = (
+        not allow_download
+        or os.environ.get("HYPHAEON_GEN_OFFLINE", "").strip().lower() in {"1", "true", "yes"}
+        or os.environ.get("HF_HUB_OFFLINE", "").strip().lower() in {"1", "true", "yes"}
+    )
+    if not offline:
+        try:
+            return _download_hf_checkpoint_verified(repo_id, DEFAULT_CHECKPOINT_FILENAME, cached_p, expected_sha)
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            raise FileNotFoundError(
+                f"Could not locate {DEFAULT_CHECKPOINT_FILENAME} locally and automatic download from "
+                f"https://huggingface.co/{repo_id} failed ({exc}). Pass --checkpoint "
+                f"/path/to/{DEFAULT_CHECKPOINT_FILENAME} or set $HYPHAEON_GEN_CHECKPOINT."
+            ) from exc
+
     raise FileNotFoundError(
-        "Could not locate hyphaeon_gen_v4_sparsej.pt. Code-only wheel/sdist installations omit "
-        "CC-BY-NC-4.0 model weights; run from a repository checkout, pass --checkpoint "
-        "/path/to/hyphaeon_gen_v4_sparsej.pt, or set $HYPHAEON_GEN_CHECKPOINT."
+        f"Could not locate {DEFAULT_CHECKPOINT_FILENAME} (offline mode active). Code-only wheel/sdist "
+        f"installations omit CC-BY-NC-4.0 model weights ({repo_id}); run from a repository checkout, "
+        f"unset $HYPHAEON_GEN_OFFLINE / $HF_HUB_OFFLINE to allow automatic SHA-256-verified download from "
+        f"https://huggingface.co/{repo_id}, pass --checkpoint /path/to/{DEFAULT_CHECKPOINT_FILENAME}, "
+        "or set $HYPHAEON_GEN_CHECKPOINT."
     )
 
 

@@ -34,7 +34,7 @@ source .venv/bin/activate
 pip install -U pip
 pip install -e ".[pretrained,test]"
 ```
-*(Source checkouts bundle `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/`; wheel/sdist builds distribute Python code only so code (`LICENSE`) and non-commercial weight (`LICENSE-WEIGHTS`) terms stay cleanly separated. When running outside a source checkout, set `HYPHAEON_GEN_CHECKPOINT=/path/to/hyphaeon_gen_v4_sparsej.pt` or pass `--checkpoint`.)*
+*(Source checkouts bundle `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/`; wheel/sdist builds distribute Python code only so code (`LICENSE`) and non-commercial weight (`LICENSE-WEIGHTS`) terms stay cleanly separated. When running from a wheel/sdist install without local weights, `hyphaeon-gen` automatically downloads and SHA-256-verifies `hyphaeon_gen_v4_sparsej.pt` from [`sergeilkp/hyphaeon-gen`](https://huggingface.co/sergeilkp/hyphaeon-gen) into `~/.cache/hyphaeon-gen/checkpoints/`; set `HYPHAEON_GEN_CHECKPOINT=/path/to/hyphaeon_gen_v4_sparsej.pt` or `--checkpoint` to override, or `HYPHAEON_GEN_OFFLINE=1` for air-gapped environments.)*
 
 ### 2. Offline Smoke & Numerical Regression Test (No External Downloads Needed)
 ```bash
@@ -80,7 +80,7 @@ hyphaeon-gen score-variants \
 ## Licensing & Distribution Boundaries
 
 - **Source Code & Tests (`src/`, `tests/`, `docs/` — `LICENSE`):** [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/) (academic, university, non-profit, and peer-review research). Distributed in both `sdist` and `wheel` builds along with `LICENSE` and `LICENSE-WEIGHTS` notices.
-- **Trained Model Checkpoints (`checkpoints/*.pt` — `LICENSE-WEIGHTS`):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use). Omitted from `sdist` and `wheel` archives so Python software distribution remains decoupled from weight redistribution; point installed wheels at a local checkout via `HYPHAEON_GEN_CHECKPOINT` / `--checkpoint` (and `HYPHAEON_GEN_EXAMPLE_DIR` / `--example-dir` for `smoke-test`).
+- **Trained Model Checkpoints (`checkpoints/*.pt` — `LICENSE-WEIGHTS`, hosted on Hugging Face at [`sergeilkp/hyphaeon-gen`](https://huggingface.co/sergeilkp/hyphaeon-gen)):** [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial research use). Omitted from `sdist` and `wheel` archives so Python software distribution remains decoupled from weight redistribution; wheel installs automatically fetch and SHA-256-verify `hyphaeon_gen_v4_sparsej.pt` (`0bee3f81d574615720a3383cb5ebfe3db5e07872d3db8481e1bc0a92fe9cfbfb`) from [`https://huggingface.co/sergeilkp/hyphaeon-gen`](https://huggingface.co/sergeilkp/hyphaeon-gen) (or point at an offline file via `HYPHAEON_GEN_CHECKPOINT` / `--checkpoint`, and `HYPHAEON_GEN_EXAMPLE_DIR` / `--example-dir` for `smoke-test`).
 - **Source-Checkout Examples & Manuscript Assets (`examples/`, `paper/`):** Retained in the Git repository only (pruned from `sdist`/`wheel` via `MANIFEST.in`). Note that `examples/*/*_landscape.hyphy3.json` and `*_k4_esm2_cache.npz` contain model/checkpoint-derived parameters, and `LICENSE-WEIGHTS` includes upstream non-commercial usage language covering model weights and outputs; consult the upstream rights holder before redistributing `examples/`, `paper/`, or commercializing outputs.
 - **Commercial Licensing:** Available upon request — contact Sergei L. Kosakovsky Pond (`spond@temple.edu`).
 
