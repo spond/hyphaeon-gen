@@ -80,6 +80,210 @@ def compute_onesided_steric_clash_matrix(
     return e_raw - e_raw[:, wv : wv + 1] - e_raw[wu : wu + 1, :] + e_raw[wu, wv]
 
 
+def project_stagewise_frob_residual(j_cand: np.ndarray, j_prev: Optional[np.ndarray]) -> np.ndarray:
+    """Subtract the positive collinear Frobenius projection of `j_cand` onto an earlier stage's `j_prev`
+    so Rung 4b boosts only the residual unexplained by Rung 4a (`Sparse-J`)."""
+    if j_prev is None:
+        return j_cand
+    denom = float(np.sum(j_prev * j_prev))
+    if denom <= 1e-12:
+        return j_cand
+    coef = float(np.sum(j_cand * j_prev)) / denom
+    if coef <= 0.0:
+        return j_cand
+    return j_cand - min(coef, 1.0) * j_prev
+
+
+def hoeffding_decompose_coupling(
+    j_mat: np.ndarray,
+    q_u: Optional[np.ndarray] = None,
+    q_v: Optional[np.ndarray] = None,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Exact Hoeffding / functional ANOVA decomposition `J = P_1^{(q)}(J) + J^{perp_q}` under product
+    measure `q_u x q_v` (`sum_b J^{perp_q}[a,b] q_v[b] == 0` and `sum_a q_u[a] J^{perp_q}[a,b] == 0`)."""
+    jm = np.asarray(j_mat, dtype=np.float64)
+    qu = np.full(20, 0.05, dtype=np.float64) if q_u is None else (np.asarray(q_u, dtype=np.float64) / max(float(np.sum(q_u)), 1e-12))
+    qv = np.full(20, 0.05, dtype=np.float64) if q_v is None else (np.asarray(q_v, dtype=np.float64) / max(float(np.sum(q_v)), 1e-12))
+    m_u = jm @ qv
+    m_v = qu @ jm
+    m_0 = float(qu @ m_u)
+    p1 = m_u[:, None] + m_v[None, :] - m_0
+    return p1, jm - p1
+
+
+def _dihedral_deg(p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray) -> float:
+    b0, b1, b2 = p0 - p1, p2 - p1, p3 - p2
+    n1 = float(np.linalg.norm(b1))
+    if n1 < 1e-8:
+        return float("nan")
+    b1u = b1 / n1
+    v = b0 - np.dot(b0, b1u) * b1u
+    w = b2 - np.dot(b2, b1u) * b1u
+    nv, nw = float(np.linalg.norm(v)), float(np.linalg.norm(w))
+    if nv < 1e-8 or nw < 1e-8:
+        return float("nan")
+    return math.degrees(math.atan2(float(np.dot(np.cross(b1u, v), w)), float(np.dot(v, w))))
+
+
+def compute_pdb_backbone_ramachandran_and_crowding_potentials(
+    pdb_path: Union[str, Path],
+    orig_codon_pos_1based: np.ndarray,
+    wt_aa_indices: np.ndarray,
+) -> np.ndarray:
+    """Orthogonal 3D structural base learner `h_struct3d[L, 20]` (zero-mean per site) computed strictly
+    from wild-type PDB backbone `(N, CA, C, O)` torsional/H-bond geometry and `5.5 A` all-heavy-atom
+    sidechain crowding, with automatic `pLDDT >= 70` (predicted PDBs) / `B-factor <= 85` (experimental PDBs)
+    confidence gating so disordered loops never inject spurious dihedral penalties."""
+    p = Path(pdb_path)
+    pos_arr = np.asarray(orig_codon_pos_1based, dtype=np.int64)
+    L = int(pos_arr.size)
+    if not p.is_file() or L == 0:
+        return np.zeros((L, 20), dtype=np.float64)
+
+    pos_to_idx = {int(pos): i for i, pos in enumerate(pos_arr.tolist())}
+    wt_seq = "".join(AA_ORDER[int(a)] for a in wt_aa_indices)
+
+    is_pred_plddt = False
+    chain_res_aa: Dict[str, Dict[int, str]] = {}
+    bb_atoms: Dict[Tuple[str, int], Dict[str, np.ndarray]] = {}
+    ca_bfac: Dict[Tuple[str, int], float] = {}
+    heavy_by_chain_res: Dict[Tuple[str, int], List[np.ndarray]] = {}
+    with open(p, "r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("ENDMDL"):
+                break
+            if line.startswith(("HEADER", "TITLE", "REMARK", "COMPND")):
+                up_hdr = line.upper()
+                if any(k in up_hdr for k in ("ALPHAFOLD", "ESMFOLD", "OMEGAFOLD", "COLABFOLD", "PLDDT")):
+                    is_pred_plddt = True
+                continue
+            if not (line.startswith("ATOM  ") or line.startswith("HETATM")):
+                continue
+            if line[16].strip() not in ("", "A", "1") or line[26].strip() != "":
+                continue
+            rname = line[17:20].strip().upper()
+            if rname in _SOLVENT_IGNORE:
+                continue
+            elem = line[76:78].strip().upper() if len(line) >= 78 else ""
+            aname = line[12:16].strip().upper()
+            if elem == "H" or aname.startswith("H"):
+                continue
+            cid = line[21].strip() or "A"
+            try:
+                rseq = int(line[22:26].strip())
+                xyz = np.array([float(line[30:38]), float(line[38:46]), float(line[46:54])], dtype=np.float64)
+                bfac = float(line[60:66].strip()) if len(line) >= 66 and line[60:66].strip() else 20.0
+            except ValueError:
+                continue
+            heavy_by_chain_res.setdefault((cid, rseq), []).append(xyz)
+            if line.startswith("ATOM  ") and rname in _THREE_TO_ONE:
+                if aname == "CA":
+                    chain_res_aa.setdefault(cid, {})[rseq] = _THREE_TO_ONE[rname]
+                    ca_bfac[(cid, rseq)] = bfac
+                if aname in ("N", "CA", "C", "O", "CB"):
+                    bb_atoms.setdefault((cid, rseq), {})[aname] = xyz
+
+    best_cid = None
+    best_map: Dict[int, int] = {}
+    best_score = (-1, 0.0)
+    for cid, rmap in chain_res_aa.items():
+        rseqs = sorted(rmap.keys())
+        if not rseqs:
+            continue
+        direct = {r: pos_to_idx[r] for r in rseqs if r in pos_to_idx}
+        id_d = (sum(1 for r, ii in direct.items() if rmap[r] == wt_seq[ii]) / float(len(direct))) if direct else 0.0
+        cm, cc, ci = direct, len(direct), id_d
+        if ci < 0.70 or cc < min(15, max(3, L // 4)):
+            shifts = {int(pos_arr[iw]) - anc for anc in (rseqs[0], rseqs[len(rseqs) // 2], rseqs[-1]) for iw in range(L) if wt_seq[iw] == rmap[anc]}
+            for sh in shifts:
+                mp = {r: pos_to_idx[r + sh] for r in rseqs if (r + sh) in pos_to_idx}
+                if len(mp) >= min(L, min(15, max(3, L // 4))):
+                    ids = sum(1 for r, ii in mp.items() if rmap[r] == wt_seq[ii]) / float(len(mp))
+                    if (ids > ci + 0.05) or (abs(ids - ci) <= 0.05 and len(mp) > cc):
+                        ci, cc, cm = ids, len(mp), mp
+        if (cc, ci) > best_score and ci >= 0.65:
+            best_score = (cc, ci)
+            best_cid, best_map = cid, cm
+
+    if best_cid is None or not best_map:
+        return np.zeros((L, 20), dtype=np.float64)
+
+    chain_b_vals = [v for (c, _), v in ca_bfac.items() if c == best_cid]
+    plddt_unit_scale = 100.0 if (is_pred_plddt and chain_b_vals and max(chain_b_vals) <= 1.0) else 1.0
+
+    def _is_confident_res(rseq_q: int) -> bool:
+        bf = ca_bfac.get((best_cid, rseq_q), 20.0)
+        if is_pred_plddt:
+            return (bf * plddt_unit_scale) >= 70.0
+        return bf <= 85.0
+
+    all_heavy_pts, all_heavy_rseq = [], []
+    for (cid, rseq), pts in heavy_by_chain_res.items():
+        if cid == best_cid and _is_confident_res(rseq):
+            for pt in pts:
+                all_heavy_pts.append(pt)
+                all_heavy_rseq.append(rseq)
+    heavy_mat = np.stack(all_heavy_pts, axis=0) if all_heavy_pts else np.zeros((0, 3))
+    heavy_rseq_arr = np.asarray(all_heavy_rseq, dtype=np.int64)
+    oxy_list = [(rseq, ad["O"]) for (cid, rseq), ad in bb_atoms.items() if cid == best_cid and "O" in ad and _is_confident_res(rseq)]
+
+    idx_g, idx_p = AA_TO_IDX["G"], AA_TO_IDX["P"]
+    beta_fav = [AA_TO_IDX[c] for c in "VITFYW"]
+    beta_branched = [AA_TO_IDX[c] for c in "VITP"]
+    v_std = PHI_PHYSICOCHEM_BASIS[2]
+    h_3d = np.zeros((L, 20), dtype=np.float64)
+
+    for rseq, ii in best_map.items():
+        if not _is_confident_res(rseq):
+            continue
+        ad = bb_atoms.get((best_cid, rseq), {})
+        if not ("N" in ad and "CA" in ad and "C" in ad):
+            continue
+        n_pt, ca_pt, c_pt = ad["N"], ad["CA"], ad["C"]
+        cb_pt = ad.get("CB")
+        if cb_pt is None:
+            bv, cv = ca_pt - n_pt, c_pt - ca_pt
+            bn, cn = bv / max(float(np.linalg.norm(bv)), 1e-8), cv / max(float(np.linalg.norm(cv)), 1e-8)
+            an = np.cross(bn, cn)
+            an = an / max(float(np.linalg.norm(an)), 1e-8)
+            cb_pt = ca_pt - 0.58273431 * bn + 0.56802827 * cn - 0.54067466 * an
+
+        ad_prev = bb_atoms.get((best_cid, rseq - 1), {}) if _is_confident_res(rseq - 1) else {}
+        ad_next = bb_atoms.get((best_cid, rseq + 1), {}) if _is_confident_res(rseq + 1) else {}
+        phi = _dihedral_deg(ad_prev["C"], n_pt, ca_pt, c_pt) if "C" in ad_prev else float("nan")
+        psi = _dihedral_deg(n_pt, ca_pt, c_pt, ad_next["N"]) if "N" in ad_next else float("nan")
+        has_nh_hb = any(abs(rseq - ro) >= 3 and float(np.linalg.norm(n_pt - o_pt)) <= 3.45 for ro, o_pt in oxy_list)
+
+        vec = np.zeros(20, dtype=np.float64)
+        if math.isfinite(phi) and 38.0 <= phi <= 145.0:
+            vec[:] -= 2.2
+            vec[beta_branched] -= 0.8
+            vec[idx_g] = +0.6
+        if math.isfinite(phi):
+            if not (-88.0 <= phi <= -40.0):
+                vec[idx_p] -= 2.4
+            elif has_nh_hb:
+                vec[idx_p] -= 2.0
+            else:
+                vec[idx_p] += 0.7
+        elif has_nh_hb:
+            vec[idx_p] -= 1.8
+        if math.isfinite(phi) and math.isfinite(psi) and (-165.0 <= phi <= -95.0) and (95.0 <= psi <= 175.0) and has_nh_hb:
+            vec[beta_fav] += 0.35
+            vec[idx_g] -= 0.75
+        if len(heavy_mat) > 0:
+            nonlocal_m = np.abs(heavy_rseq_arr - rseq) >= 2
+            if np.any(nonlocal_m):
+                n_crowd = int(np.sum(np.linalg.norm(heavy_mat[nonlocal_m] - cb_pt[None, :], axis=-1) <= 5.5))
+                if n_crowd >= 10:
+                    dv_exp = np.maximum(0.0, v_std - float(v_std[int(wt_aa_indices[ii])]) - 0.25)
+                    vec -= (0.45 * min((n_crowd - 8.0) / 10.0, 1.8)) * (dv_exp * dv_exp)
+
+        vec -= np.mean(vec)
+        h_3d[ii] = vec
+    return h_3d
+
+
 @torch.no_grad()
 def extract_rung4b_plm_couplings(
     wt_aa: np.ndarray,
@@ -802,15 +1006,16 @@ def apply_rung4b_pathway(
             edge_meta_map.setdefault((u0, v0), k4_feat_lookup.get((u0, v0), np.zeros(6, dtype=np.float32)))
             edge_support_source.setdefault((u0, v0), "continuous_prior_only")
 
+    j4b_accum: Dict[Tuple[int, int], np.ndarray] = {}
     if sc_plm > 0.0:
         plm_j = extract_rung4b_plm_couplings(ref_aa, aas, es_p, ed_p, ef_p, device, orig_codon_pos_1based=pos_1b)
         for (u0, v0), jm in sorted(plm_j.items()):
-            _accum_edge(u0, v0, sc_plm * _veto_w(u0, v0) * jm)
+            j4b_accum[(u0, v0)] = j4b_accum.get((u0, v0), np.zeros((20, 20))) + sc_plm * _veto_w(u0, v0) * jm
 
     if pdb_path is not None and sc_ani > 0.0:
         aniso = compute_anisotropic_burial_pdb_couplings(pdb_path, pos_1b, wt_aa_indices=ref_aa, onesided_steric=True)
         for (u0, v0), jm_a in sorted(aniso["j_aniso_pairs"].items()):
-            _accum_edge(u0, v0, sc_ani * jm_a)
+            j4b_accum[(u0, v0)] = j4b_accum.get((u0, v0), np.zeros((20, 20))) + sc_ani * jm_a
             if abs(int(pos_1b[v0]) - int(pos_1b[u0])) >= 5 and (u0, v0) not in called_support_edges:
                 unrefuted = _has_comut(u0, v0) or (min(int(n_mut_br[u0]), int(n_mut_br[v0])) <= 1)
                 if unrefuted and float(np.linalg.norm(jm_a)) >= 0.35:
@@ -826,20 +1031,31 @@ def apply_rung4b_pathway(
             w_p = sc_phy * vw * cp_v * (0.35 + 0.65 * 0.5 * (seq_burial[u0] + seq_burial[v0]))
             w_e = sc_phy * vw * cp_v * (0.35 + 0.65 * seq_burial[u0] * seq_burial[v0])
             j_st = compute_onesided_steric_clash_matrix(int(ref_aa[u0]), int(ref_aa[v0]), tolerance_sd=0.35)
-            _accum_edge(u0, v0, -w_e * m_chg + w_p * (m_pack_nv + 0.45 * j_st))
+            j4b_accum[(u0, v0)] = j4b_accum.get((u0, v0), np.zeros((20, 20))) + (-w_e * m_chg + w_p * (m_pack_nv + 0.45 * j_st))
             if cp_v >= cc_prob and abs(int(pos_1b[v0]) - int(pos_1b[u0])) >= 5 and (u0, v0) not in called_support_edges:
                 if _has_comut(u0, v0) or (min(int(n_mut_br[u0]), int(n_mut_br[v0])) <= 1):
                     called_support_edges.add((u0, v0))
                     edge_support_source[(u0, v0)] = "rung4b_conserved_contact"
 
+    # Hoeffding ANOVA orthogonalization (nu_1 = 0.80, nu_2 = 1.35) + stagewise Rung-4a Frobenius residual projection:
+    for (u0, v0), jb_raw in sorted(j4b_accum.items()):
+        p1, j_perp = hoeffding_decompose_coupling(jb_raw)
+        jb_res = project_stagewise_frob_residual(0.80 * p1 + 1.35 * j_perp, base_pair_map.get((u0, v0)))
+        _accum_edge(u0, v0, jb_res)
+
     if pdb_path is not None and sc_hol > 0.0:
         hd = parse_pdb_homodimer_and_directional_partner(pdb_path, pos_1b, ref_aa)
-        land_state["w_r4_unary"] = land_state["w_r4_unary"] + sc_hol * (hd["h_partner_dir"] + hd["j_homodimer_diag"])
+        h_3d = compute_pdb_backbone_ramachandran_and_crowding_potentials(pdb_path, pos_1b, ref_aa)
+        sc_3d = 2.0 * sc_hol  # 0.50 default when sc_hol == 0.25
+        beta_0 = max(float(land_state.get("beta_0", 0.8409375)), 1e-6)
+        land_state["w_r4_unary"] = land_state["w_r4_unary"] + sc_hol * (hd["h_partner_dir"] + hd["j_homodimer_diag"]) + sc_3d * h_3d
         for (u0, v0), j_h in sorted(hd["j_homodimer_pairs"].items()):
             _accum_edge(u0, v0, sc_hol * j_h)
         if hd["partner_protein_seq"]:
             w_holo = extract_holo_complex_esm2_logp(ref_aa, hd["partner_protein_seq"], device)
-            land_state["w_esm"] = 0.50 * land_state["w_esm"] + 0.50 * w_holo
+            land_state["w_esm"] = 0.50 * land_state["w_esm"] + 0.50 * w_holo + (sc_3d / beta_0) * h_3d
+        else:
+            land_state["w_esm"] = land_state["w_esm"] + (sc_3d / beta_0) * h_3d
 
     land_state["base_pair_map"] = base_pair_map
     land_state["called_support_edges"] = called_support_edges

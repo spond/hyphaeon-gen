@@ -25,15 +25,15 @@ Per-assay results for all 69 assays are in [`data/proteingym_69_per_assay_by_run
 | **`Rung 2a` (`K=4 ESM-2`)** | `0.371` / `0.500` / `—` | `0.354` / `0.498` / `0.500` | `0.369` | `0.3625` / `0.5033` / `0.3015` / `0.2005` | `0.0000` / `0.5000` / `—` |
 | **`Rung 3` (`HyphAeon Site`)** | `0.389` / `0.500` / `—` | `0.375` / `0.467` / `0.500` | `0.391` | `0.3825` / `0.4719` / `0.2817` / `0.3401` | `0.0000` / `0.5000` / `—` |
 | **`Rung 4a` (`Sparse-J` only)** | `0.388` / `0.488` / `-0.021` | `0.374` / `0.471` / `0.496` | `0.390` | `0.3813` / `0.4763` / `0.2840` / `0.3551` | `-0.0551` / `0.4980` / `-0.0136` |
-| **`Rung 4 + Rung 4b` (`--rung4b` only)** | `0.405` / `0.629` / **`+0.093`** | `0.391` / `0.489` / `0.625` | `0.405` | `0.3970` / `0.4933` / `0.2933` / `0.3463` | **`+0.2021` / `0.6328` / `+0.0841`** |
-| **`Rung 4a + Rung 5` (`--rung5` only)** | `0.455` / `0.664` / `+0.015` | `0.428` / `0.532` / `0.648` | `0.461` | `0.4518` / `0.5459` / `0.3199` / **`0.3554`** | `+0.2891` / `0.6581` / `+0.0123` |
-| **`Rung 4b + Rung 5` (`Seq-Only`)** | **`0.4589` / `0.7127` / `+0.093`** | **`0.4315` / `0.5370` / `0.6811`** | **`0.4648`** | **`0.4549` / `0.5508` / `0.3318` / `0.3521`** | **`+0.3501` / `0.6909` / `+0.0841`** |
-| **`Rung 4b + Rung 5 + --pdb`** | **`0.4587` / `0.7239` / `+0.083`** | **`0.4338` / `0.5403` / `0.7000`** | **`0.4661`** | **`0.4563` / `0.5547` / `0.3404` / `0.3526`** | **`+0.3792` / `0.7065` / `+0.0635`** |
+| **`Rung 4 + Rung 4b` (`--rung4b` only)** | `0.416` / `0.598` / **`+0.095`** | `0.393` / `0.493` / `0.625` | `0.409` | `0.4004` / `0.4982` / `0.2980` / `0.3413` | **`+0.2146` / `0.6369` / `+0.0814`** |
+| **`Rung 4a + Rung 5` (`--rung5` only)** | `0.455` / `0.694` / `+0.015` | `0.429` / `0.533` / `0.656` | `0.461` | `0.4518` / `0.5459` / `0.3199` / **`0.3554`** | `+0.2891` / `0.6581` / `+0.0123` |
+| **`Rung 4b + Rung 5` (`Seq-Only`)** | **`0.4602` / `0.7138` / `+0.095`** | **`0.4323` / `0.5388` / `0.6846`** | **`0.4656`** | **`0.4557` / `0.5527` / `0.3365` / `0.3507`** | **`+0.3603` / `0.6952` / `+0.0814`** |
+| **`Rung 4b + Rung 5 + --pdb`** | **`0.4680` / `0.7316` / `+0.088`** | **`0.4490` / `0.5473` / `0.7111`** | **`0.4800`** | **`0.4700` / `0.5630` / `0.3545` / `0.3540`** | **`+0.4102` / `0.7163` / `+0.0676`** |
 
-1. **`Rung 4b` rescues phylogenetically silent 3D contacts:** On the 50 excised `Tsuboyama_2023` folding domains (`EpistasisBench`), hydrophobic core contacts are nearly invariant across natural orthologs, so `Rung 4a` prunes them (`AUROC = 0.4980`, `TC_u = -0.0136`). Enabling **`Rung 4b` alone** (bidirectional disjoint `ESM-2` couplings + burial-screened one-sided steric clash) lifts `AUROC` by **`+0.135`** (`0.4980 -> 0.6328`) and flips uncensored latent thermodynamic coupling `TC` to **`+0.0841`**.
+1. **`Rung 4b` rescues phylogenetically silent 3D contacts & adds an orthogonal 3D backbone dimension:** On the 50 excised `Tsuboyama_2023` folding domains (`EpistasisBench`), hydrophobic core contacts are nearly invariant across natural orthologs, so `Rung 4a` prunes them (`AUROC = 0.4980`, `TC_u = -0.0136`). Enabling **`Rung 4b` alone** (Hoeffding-orthogonalized bidirectional `ESM-2` couplings + burial-screened one-sided steric clash) lifts `AUROC` by **`+0.139`** (`0.4980 -> 0.6369`) and flips uncensored latent thermodynamic coupling `TC` to **`+0.0814`**. When `--pdb` is supplied, `Rung 4b`'s confidence-gated (`pLDDT >= 70` / `B <= 85`) $(\phi,\psi)$ Ramachandran Gly/Pro strain, `N…O` backbone H-bond, and `5.5 Å` crowding learner (`max |Corr| = 0.194` with sequence learners) expands the 1-body Gram SVD effective rank from **`2.205 -> 3.037` (`+0.832` orthogonal dimension)**, breaking through the sequence-PLM reweighting ceiling.
 2. **`Rung 5` resolves the PLM-vs-phylogeny depth crossover and assay censoring:**
-   - At `Depth 1–2` on shallow/ultraconserved alignments, ACL inverse-Simpson Empirical-Bayes shrinkage ($N_{\mathrm{eff},i} H_{\mathrm{ACL},i}$) retains `ESM-2`'s fine packing marginals while preserving `Rung 4`'s **`+0.15` advantage over `ESM-2` at `Depth 5+` (`0.352` vs `0.201`)** via gauge-invariant $(2/k)$ contact-unary damping (`R_{5+} = 0.036` variance-composition audit).
-   - Applying `proteolysis-floor` censoring ($g(u) = \ln(1 + e^{u+m}) - \ln(1 + e^m)$) separates non-specific lower-bound saturation from `specific_contact_ddE`, lifting `EpistasisBench AUROC` to **`0.6909` (sequence-only) / `0.7065` (`--pdb`; `0.7239` on `ConfirmB-22`)**.
+   - At `Depth 1–2` on shallow/ultraconserved alignments, ACL inverse-Simpson Empirical-Bayes shrinkage ($N_{\mathrm{eff},i} H_{\mathrm{ACL},i}$) retains `ESM-2`'s fine packing marginals while preserving `Rung 4`'s **`+0.15` advantage over `ESM-2` at `Depth 5+` (`0.354` vs `0.201`)** via gauge-invariant $(2/k)$ contact-unary damping (`R_{5+} = 0.036` variance-composition audit).
+   - Applying `proteolysis-floor` censoring ($g(u) = \ln(1 + e^{u+m}) - \ln(1 + e^m)$) separates non-specific lower-bound saturation from `specific_contact_ddE`, lifting `EpistasisBench AUROC` to **`0.6952` (sequence-only) / `0.7163` (`--pdb`; `0.7316` on `ConfirmB-22`)**.
    - Applying `abundance-burial` core-folding weighting prevents ultra-conserved surface signaling loops (`RASK_HUMAN` Switch-I/II) from triggering false cellular-unfolding penalties (`RASK_HUMAN_Weng_2022_abundance`: `+0.305 -> +0.379`), while `--pdb` prosthetic `HETATM` (`CRO`/`GYS`) inclusion lifts fluorescent-protein $\beta$-barrel assays (`GFP_AEQVI`: `+0.633 -> +0.637`, `D7PM05_CLYGR`: `+0.477 -> +0.485`) and homodimer/holo-`ESM-2` + 3-body $K_{ijk}$ lifts `SPG1_STRSG_Olson_2014` **`+0.126 -> +0.320` (`2.55x`)**.
 
 ---
@@ -51,9 +51,9 @@ Comparator figures from official `ProteinGym v1.3` multi-mutant benchmark tables
 | `TranceptEVE-L` | Autoregressive PLM + family VAE | `0.538` | `0.453` | `0.278` | `0.354` |
 | `PoET` | Alignment-prompted transformer | `0.540` | `0.467` | `—` | `—` |
 | **`HyphAeon-Gen` (`Rung 4a`)** | Zero-shot codon CTMC (`Sparse-J`) | `0.476` | `0.381` | `0.284` | **`0.355`** |
-| **`HyphAeon-Gen` (`Rung 4b + Rung 5`, Seq-Only)** | `+ Conserved-Contact + ACL-EB` | **`0.551`** | **`0.455`** | **`0.332`** | **`0.352`** |
-| **`HyphAeon-Gen` (`Rung 4b + Rung 5 + --pdb`)** | `+ Structure / Holo / Prosthetic PDB` | **`0.555`** | **`0.456`** | **`0.340`** | **`0.353`** |
+| **`HyphAeon-Gen` (`Rung 4b + Rung 5`, Seq-Only)** | `+ Conserved-Contact + ACL-EB` | **`0.553`** | **`0.456`** | **`0.337`** | **`0.351`** |
+| **`HyphAeon-Gen` (`Rung 4b + Rung 5 + --pdb`)** | `+ Structure / Ramachandran-3D / Holo PDB` | **`0.563`** | **`0.470`** | **`0.355`** | **`0.354`** |
 
 **Statistical certainty (5,000-replicate two-stage protein$\to$assay hierarchical bootstrap vs `Rung 4a`):**
-- `Rung 4b + Rung 5 (Seq-Only)`: $\Delta\text{SelBal} = \mathbf{+0.0736}$ (`95% CI: [+0.0449, +0.1066]`, $P(\Delta > 0) = 1.0000$).
-- `Rung 4b + Rung 5 (--pdb)`: $\Delta\text{SelBal} = \mathbf{+0.0750}$ (`95% CI: [+0.0475, +0.1069]`, $P(\Delta > 0) = 1.0000$).
+- `Rung 4b + Rung 5 (Seq-Only)`: $\Delta\text{SelBal} = \mathbf{+0.0744}$ (`95% CI: [+0.0403, +0.1088]`, $P(\Delta > 0) = 1.0000$).
+- `Rung 4b + Rung 5 (--pdb)`: $\Delta\text{SelBal} = \mathbf{+0.0887}$ (`95% CI: [+0.0524, +0.1230]`, $P(\Delta > 0) = 1.0000$).

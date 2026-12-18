@@ -152,3 +152,62 @@ def test_nan_gates_bootstrap_contracts_and_cli_flags():
     assert ns_a.rung4b is True and ns_a.pdb == "s.pdb"
     ns_v = p.parse_args(["score-variants", "--landscape", "l.npz", "--mutations", "A1C", "--rung5", "--observation-link", "abundance-burial"])
     assert ns_v.rung5 is True and ns_v.observation_link == "abundance-burial"
+
+
+def test_rung4b_ramachandran_3d_plddt_gate_and_hoeffding_orthogonality(tmp_path: Path):
+    from hyphaeon_gen.rung4b import (
+        compute_pdb_backbone_ramachandran_and_crowding_potentials,
+        hoeffding_decompose_coupling,
+        project_stagewise_frob_residual,
+    )
+
+    rng = np.random.default_rng(7)
+    jm = rng.normal(size=(20, 20))
+    qu, qv = rng.dirichlet(np.ones(20)), rng.dirichlet(np.ones(20))
+    p1, jp = hoeffding_decompose_coupling(jm, qu, qv)
+    assert np.allclose(p1 + jp, jm, atol=1e-12)
+    assert np.allclose(jp @ qv, 0.0, atol=1e-12) and np.allclose(qu @ jp, 0.0, atol=1e-12)
+    j_prev = np.eye(20)
+    assert float(np.sum(project_stagewise_frob_residual(0.5 * j_prev, j_prev) * j_prev)) == pytest.approx(0.0, abs=1e-12)
+
+    # 3-residue turn with left-handed phi > +40 deg at GLY2
+    base_atoms = [
+        ("N  ", "ALA", 1, -1.458, 0.000, 0.000, "N"),
+        ("CA ", "ALA", 1,  0.000, 0.000, 0.000, "C"),
+        ("C  ", "ALA", 1,  0.550, 1.420, 0.000, "C"),
+        ("O  ", "ALA", 1, -0.150, 2.420, 0.000, "O"),
+        ("N  ", "GLY", 2,  1.880, 1.500, 0.000, "N"),
+        ("CA ", "GLY", 2,  2.600, 2.770, 0.000, "C"),
+        ("C  ", "GLY", 2,  2.200, 3.580, 1.230, "C"),
+        ("O  ", "GLY", 2,  1.500, 3.100, 2.120, "O"),
+        ("N  ", "ALA", 3,  2.650, 4.830, 1.250, "N"),
+        ("CA ", "ALA", 3,  2.350, 5.750, 2.340, "C"),
+        ("C  ", "ALA", 3,  3.500, 6.700, 2.600, "C"),
+    ]
+    def _write_pdb(path: Path, hdr: str, bfac_gly: float, bfac_flank: float):
+        lns = [hdr] if hdr else []
+        for idx_a, (an, rn, rs, x, y, z, el) in enumerate(base_atoms, 1):
+            bf = bfac_gly if rs == 2 else bfac_flank
+            lns.append(f"ATOM  {idx_a:5d}  {an:3s} {rn:3s} A{rs:4d}    {x:8.3f}{y:8.3f}{z:8.3f}  1.00{bf:6.2f}           {el:>2s}")
+        path.write_text("\n".join(lns) + "\nEND\n")
+
+    wt3 = np.array([AA_TO_IDX["A"], AA_TO_IDX["G"], AA_TO_IDX["A"]])
+    pos3 = np.array([1, 2, 3])
+    # 1. Crystal B-factor = 18.0 (well-ordered) -> Gly strongly favored over Val/Pro
+    p_xray = tmp_path / "xray.pdb"
+    _write_pdb(p_xray, "TITLE     CRYSTAL STRUCTURE", 18.0, 18.0)
+    h_x = compute_pdb_backbone_ramachandran_and_crowding_potentials(p_xray, pos3, wt3)
+    assert h_x[1, AA_TO_IDX["G"]] > h_x[1, AA_TO_IDX["V"]] + 2.0
+
+    # 2. AlphaFold low-confidence disordered loop (pLDDT = 45.0 < 70.0) -> gated to exact 0.0!
+    p_af_low = tmp_path / "af_low.pdb"
+    _write_pdb(p_af_low, "REMARK   1 ALPHAFOLD PLDDT IN BFACTOR", 45.0, 92.0)
+    h_af_low = compute_pdb_backbone_ramachandran_and_crowding_potentials(p_af_low, pos3, wt3)
+    assert np.allclose(h_af_low[1], 0.0)
+
+    # 3. ESMFold 0..1 scaled high-confidence (pLDDT = 0.88 >= 0.70) -> active!
+    p_esm_hi = tmp_path / "esm_hi.pdb"
+    _write_pdb(p_esm_hi, "REMARK   1 ESMFOLD PREDICTED STRUCTURE", 0.88, 0.91)
+    h_esm_hi = compute_pdb_backbone_ramachandran_and_crowding_potentials(p_esm_hi, pos3, wt3)
+    assert h_esm_hi[1, AA_TO_IDX["G"]] > h_esm_hi[1, AA_TO_IDX["V"]] + 2.0
+
