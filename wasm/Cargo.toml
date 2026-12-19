@@ -1,0 +1,27 @@
+[package]
+name = "hyphaeon_wasm"
+version = "0.1.0"
+edition = "2021"
+authors = ["Sergei L. Kosakovsky Pond <spond@temple.edu>", "Steven Weaver", "Simon D. W. Frost"]
+description = "Zero-server WASM engine combining SQUINT codon alignment, BUSHWHACKER tree induction, and HyphAeon-Gen Sparse-J evolutionary inference"
+license = "MIT"
+
+[lib]
+name = "hyphaeon_wasm"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+squint = { git = "https://github.com/veg/squint.git", rev = "c605371f24559606108771f1b9eb9187204f2065" }
+bushwhacker = { git = "https://github.com/veg/bushwhacker.git", rev = "09809ecd419c1df29b7ddf7842605852bc51ab11" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

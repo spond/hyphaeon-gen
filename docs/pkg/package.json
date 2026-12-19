@@ -1,0 +1,22 @@
+{
+  "name": "hyphaeon_wasm",
+  "type": "module",
+  "collaborators": [
+    "Sergei L. Kosakovsky Pond <spond@temple.edu>",
+    "Steven Weaver",
+    "Simon D. W. Frost"
+  ],
+  "description": "Zero-server WASM engine combining SQUINT codon alignment, BUSHWHACKER tree induction, and HyphAeon-Gen Sparse-J evolutionary inference",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "hyphaeon_wasm_bg.wasm",
+    "hyphaeon_wasm.js",
+    "hyphaeon_wasm.d.ts"
+  ],
+  "main": "hyphaeon_wasm.js",
+  "types": "hyphaeon_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

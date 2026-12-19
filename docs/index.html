@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HyphAeon-Gen — Client-Side Phylogenetic Protein &amp; Codon Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Single-Row 46px Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand">
+        <span class="brand-title">HyphAeon-Gen</span>
+        <span class="brand-sub">Codon WASM · 0 Server</span>
+      </div>
+      <select id="sampleSelect" class="select-pack" aria-label="Select dataset">
+        <option value="./packs/tpk1_64mammals.pack.json">TPK1 (64 Mammals · Aligned)</option>
+        <option value="./packs/foxp3_64mammals.pack.json">FOXP3 (64 Mammals · Conserved)</option>
+        <option value="./packs/tpk1_unaligned_16mammals.pack.json">TPK1 (16 Mammals · Raw CDS · Live SQUINT + BUSHWHACKER)</option>
+      </select>
+      <button id="openInputBtn" type="button">+ Input CDS</button>
+    </div>
+
+    <div class="header-right">
+      <div class="dropdown-wrap">
+        <button id="exportMenuBtn" type="button">Export ▾</button>
+        <div id="exportMenu" class="dropdown-menu" role="menu">
+          <button class="dropdown-item" data-export="tsv"><span>Site Table (.tsv)</span><span class="mono">TSV</span></button>
+          <button class="dropdown-item" data-export="csv"><span>Site Table (.csv)</span><span class="mono">CSV</span></button>
+          <button class="dropdown-item" data-export="json"><span>Full Results (.json)</span><span class="mono">JSON</span></button>
+          <button class="dropdown-item" data-export="fasta"><span>Aligned Codon FASTA</span><span class="mono">.fas</span></button>
+          <button class="dropdown-item" data-export="newick"><span>Phylogeny (.nwk)</span><span class="mono">.nwk</span></button>
+          <button class="dropdown-item" data-export="svg"><span>Inspector Vector (.svg)</span><span class="mono">SVG</span></button>
+          <button class="dropdown-item" data-export="cli"><span>Copy CLI Command</span><span class="mono">clip</span></button>
+        </div>
+      </div>
+      <button id="helpBtn" type="button" title="Keyboard shortcuts (?)">?</button>
+      <div class="mode-pill" role="group" aria-label="Interface mode">
+        <button id="modeGuidedBtn" class="mode-btn" type="button">Guided</button>
+        <button id="modeWorkbenchBtn" class="mode-btn active" type="button">Workbench</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Non-blocking Progress Banner -->
+  <div id="progressStrip" class="progress-strip" role="status">
+    <span id="progressPhase" style="font-weight:600;">Initializing...</span>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    <span id="progressDetail" class="mono" style="color:var(--ink-secondary);font-size:11px;"></span>
+  </div>
+
+  <!-- Main Viewport -->
+  <main class="app-main">
+    <!-- Cohort Provenance & Rung Ladder Strip -->
+    <section id="cohortSummary" class="cohort-summary">
+      <div class="kpi-inline"><span class="kpi-label">Cohort</span><span id="sumName" class="kpi-val">—</span></div>
+      <div class="kpi-inline"><span class="kpi-label">Taxa × Codons</span><span id="sumDims" class="kpi-val num">—</span></div>
+      <div class="kpi-inline"><span class="kpi-label">Align / Tree</span><span id="sumSources" class="kpi-val">—</span></div>
+      <div class="kpi-inline"><span class="kpi-label">R0 → R1 → R2a → R3 LL</span><span id="sumLadder" class="kpi-val num teal">—</span></div>
+      <div class="kpi-inline"><span class="kpi-label">R4 ΔW</span><span id="sumBridge" class="kpi-val num amber">—</span></div>
+      <div class="kpi-inline"><span class="kpi-label">Contacts</span><span id="sumContacts" class="kpi-val num">—</span></div>
+    </section>
+
+    <!-- GUIDED MODE VIEW -->
+    <section id="guidedView" class="guided-shell hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-badge">1</span>Cohort Evolutionary Ladder &amp; Model Provenance</h2>
+            <div id="guidedCohortDesc" class="card-sub">Client-side coding DNA alignment, phylogeny, and Felsenstein-updated ESM-2 priors.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="guidedRunLiveBtn" type="button">Run Live Browser ESM-2</button>
+            <button id="guidedToWorkbenchBtn" class="btn-primary" type="button">Open in Workbench →</button>
+          </div>
+        </div>
+        <div class="score-cards-row" id="guidedKpiCards"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-badge">2</span>Sequence-Wide Constraint, Adaptation &amp; Epistatic Hubs</h2>
+            <div class="card-sub">Click any track position or top finding chip below to inspect residue-level constraints.</div>
+          </div>
+          <div id="guidedFindingPills" class="finding-pills"></div>
+        </div>
+        <div class="tracks-container">
+          <canvas id="guidedTracksCanvas" class="tracks-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="guidedSiteTitle"><span class="step-badge">3</span>Selected Residue Landscape</h2>
+              <div id="guidedSiteSub" class="card-sub">—</div>
+            </div>
+          </div>
+          <div id="guidedGateStrip" class="gate-grid"></div>
+          <canvas id="guidedAaCanvas" style="width:100%;height:220px;display:block;"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Quick Multi-Mutant &amp; Coding Homolog Explorer</h2>
+              <div class="card-sub">Instant epistasis decomposition and 61-codon generative evolution in WASM.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="guidedMutInput" type="text" value="" placeholder="e.g. D54R, R76E" style="flex:1;">
+            <button id="guidedScoreBtn" class="btn-primary" type="button">Score Variants</button>
+          </div>
+          <div id="guidedMutResult" style="font-size:12px;color:var(--ink-secondary);margin-bottom:12px;">Enter comma-separated mutations (WT+Pos+Mut).</div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:11px;font-weight:600;color:var(--ink-secondary);">Homologs t=</label>
+            <input id="guidedBranchT" type="text" value="0.50" style="width:58px;" class="num">
+            <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
+              <input id="guidedRung6Chk" type="checkbox" checked> Rung 6 CpG/RSCU
+            </label>
+            <button id="guidedGenBtn" type="button">Generate 3 Coding Homologs</button>
+          </div>
+          <pre id="guidedGenOut" class="mono" style="margin:8px 0 0;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:11px;max-height:140px;overflow:auto;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKBENCH MODE VIEW (Master-Detail Pro Interface) -->
+    <section id="workbenchView" class="hidden">
+      <!-- Sticky 1-Line Parameter Ribbon -->
+      <div class="param-ribbon">
+        <div class="param-group">
+          <span class="param-label">Preset</span>
+          <select id="presetSelect" aria-label="Parameter preset">
+            <option value="balanced">Balanced Default</option>
+            <option value="blind_eb">Blind-EB DMS</option>
+            <option value="strict_epi">Strict Epistasis</option>
+            <option value="adaptive">Adaptive Scan</option>
+          </select>
+        </div>
+        <div class="param-group">
+          <span class="param-label">Readout</span>
+          <select id="readoutSelect" aria-label="Energy readout mode">
+            <option value="pure_de">Pure ΔE</option>
+            <option value="blind_eb">Blind EB</option>
+          </select>
+        </div>
+        <div class="param-group">
+          <span class="param-label" title="Pairwise Frobenius coupling threshold">τ_J</span>
+          <input id="tauJSlider" type="range" min="0" max="2.0" step="0.05" value="0.50">
+          <span id="tauJVal" class="param-val num">0.50</span>
+        </div>
+        <div class="param-group">
+          <span class="param-label" title="Motif-shift threshold η">η_min</span>
+          <input id="etaMinSlider" type="range" min="0" max="2.5" step="0.05" value="0.00">
+          <span id="etaMinVal" class="param-val num">0.00</span>
+        </div>
+        <div class="param-group">
+          <span class="param-label" title="Diversifying ω threshold">ω_min</span>
+          <input id="omegaMinSlider" type="range" min="0.5" max="3.0" step="0.05" value="1.25">
+          <span id="omegaMinVal" class="param-val num">1.25</span>
+        </div>
+        <span id="deltaPill" class="delta-pill num">0 changed</span>
+        <button id="resetParamsBtn" type="button" title="Reset parameters (r)">Reset (r)</button>
+        <div class="ribbon-spacer"></div>
+        <div class="param-group">
+          <select id="tierQuickSelect" aria-label="ESM-2 Tier" title="Active browser ESM-2 model tier">
+            <option value="35m">ESM-2 35M</option>
+            <option value="150m" selected>ESM-2 150M</option>
+            <option value="650m">ESM-2 650M</option>
+          </select>
+          <select id="passModeSelect" aria-label="ESM-2 Pass Mode">
+            <option value="4pass">Fast 4-pass</option>
+            <option value="10pass">Strided 10-pass</option>
+          </select>
+          <button id="runLiveOnnxBtn" class="btn-accent" type="button">Run Live ESM-2</button>
+        </div>
+      </div>
+
+      <!-- Master-Detail 36% / 64% Split -->
+      <div class="workbench-split">
+        <!-- Left: Compact Cohort Site Matrix -->
+        <aside class="pane-left">
+          <div class="matrix-controls">
+            <div class="matrix-search-row">
+              <input id="siteSearchInput" type="text" placeholder="Filter: pos, D54, >1.5  (/)" aria-label="Filter sites">
+              <select id="sortSelect" aria-label="Sort sites">
+                <option value="pos">Pos ↑</option>
+                <option value="omega">ω ↓</option>
+                <option value="fro">Σ‖J‖ ↓</option>
+                <option value="dll">ΔLL ↓</option>
+                <option value="eta">η ↓</option>
+              </select>
+            </div>
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all" type="button">All <span id="cntAll" class="num">0</span></button>
+              <button class="filter-pill" data-filter="diversifying" type="button">Diversifying <span id="cntDiv" class="num">0</span></button>
+              <button class="filter-pill" data-filter="coupled" type="button">Coupled <span id="cntCoupled" class="num">0</span></button>
+              <button class="filter-pill" data-filter="shift" type="button">Shift <span id="cntShift" class="num">0</span></button>
+              <button class="filter-pill" data-filter="changed" type="button">Changed <span id="cntChanged" class="num">0</span></button>
+            </div>
+          </div>
+
+          <div class="matrix-scroll" id="matrixScroll">
+            <table class="site-table">
+              <thead>
+                <tr>
+                  <th class="num">Pos</th>
+                  <th>WT</th>
+                  <th>Call</th>
+                  <th class="num">ω</th>
+                  <th class="num">η</th>
+                  <th class="num">Σ‖J‖</th>
+                  <th class="num">ΔLL</th>
+                  <th>Gates</th>
+                </tr>
+              </thead>
+              <tbody id="siteTableBody"></tbody>
+            </table>
+          </div>
+        </aside>
+
+        <!-- Right: Synchronized Multi-Track Inspector + Tabs -->
+        <div class="pane-right">
+          <!-- 4 Synchronized Tracks -->
+          <div class="card" style="padding:10px 12px;">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <h2 class="card-title">Synchronized Codon Coordinate Tracks</h2>
+                <span id="trackRangeLabel" class="card-sub num">Showing all codons · Scrub to inspect, click to lock focal residue</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="zoomFocusBtn" type="button">±30 Around Site</button>
+                <button id="zoomAllBtn" type="button">Full Length</button>
+              </div>
+            </div>
+            <div class="tracks-container">
+              <canvas id="wbTracksCanvas" class="tracks-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Detail Sub-Tabs -->
+          <div class="card" style="padding:0;">
+            <div class="tab-bar" style="padding:0 10px;">
+              <button class="tab-btn active" data-tab="site" type="button">1 · Site &amp; Gate Scorecard</button>
+              <button class="tab-btn" data-tab="contacts" type="button">2 · Pairwise Sparse-J Contacts</button>
+              <button class="tab-btn" data-tab="variants" type="button">3 · Multi-Mutant &amp; CPD Stack</button>
+              <button class="tab-btn" data-tab="generate" type="button">4 · Coding Homolog Generator</button>
+            </div>
+
+            <!-- Tab 1: Site & Gate Scorecard -->
+            <div id="tab-site" class="tab-panel" style="padding:12px 14px;">
+              <div class="card-header">
+                <div>
+                  <h3 id="siteDetailTitle" class="card-title">Site —</h3>
+                  <div id="siteDetailMeta" class="card-sub num">—</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button id="addWorstMutBtn" type="button">Test Top Variant in Stack</button>
+                </div>
+              </div>
+              <div id="wbGateStrip" class="gate-grid"></div>
+              <div class="two-col">
+                <div>
+                  <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--ink);">ESM-2 (Rung 2a) vs Felsenstein-Updated (Rung 3) Profile</div>
+                  <canvas id="wbAaCanvas" style="width:100%;height:280px;display:block;"></canvas>
+                </div>
+                <div>
+                  <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--ink);">20-AA Preferences &amp; Single-Mutant ΔE</div>
+                  <div style="max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);">
+                    <table class="data-table">
+                      <thead>
+                        <tr><th>AA</th><th class="num">Obs</th><th class="num">ESM w</th><th class="num">R3 π</th><th class="num">Pure ΔE</th><th class="num">Blind EB</th></tr>
+                      </thead>
+                      <tbody id="siteAaTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Pairwise Sparse-J Contacts -->
+            <div id="tab-contacts" class="tab-panel hidden" style="padding:12px 14px;">
+              <div class="two-col">
+                <div>
+                  <div class="card-header">
+                    <h3 class="card-title">Active Pairwise Contacts (Top Coupled)</h3>
+                    <span class="card-sub">Click row to inspect J_ij(a,b)</span>
+                  </div>
+                  <div style="max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);">
+                    <table class="data-table">
+                      <thead>
+                        <tr><th>Edge</th><th class="num">Sep</th><th class="num">‖J‖_F</th><th class="num">ESM2 c</th><th class="num">Aeon z</th><th class="num">Co-subs</th></tr>
+                      </thead>
+                      <tbody id="contactsTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div class="card-header">
+                    <h3 id="contactDetailTitle" class="card-title">Select a contact edge</h3>
+                    <span id="contactDetailMeta" class="card-sub num">—</span>
+                  </div>
+                  <canvas id="jHeatmapCanvas" style="width:280px;height:280px;display:block;border:1px solid var(--border);border-radius:4px;"></canvas>
+                  <div id="contactChannelsBox" style="margin-top:10px;"></div>
+                  <div id="cherryEventsBox" style="margin-top:8px;font-size:11px;color:var(--ink-secondary);"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Multi-Mutant & CPD Epistasis Stack -->
+            <div id="tab-variants" class="tab-panel hidden" style="padding:12px 14px;">
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div class="form-field">
+                  <label>Mutations (comma-separated, e.g. D54R, R76E)</label>
+                  <input id="wbMutInput" type="text" placeholder="e.g. A12V, D54R">
+                </div>
+                <div class="form-field">
+                  <label>Focal Taxon</label>
+                  <select id="focalTaxonSelect"></select>
+                </div>
+                <div class="form-field">
+                  <label>Carrier Taxon (Optional CPD Background Contrast)</label>
+                  <select id="carrierTaxonSelect"><option value="">None (single focal sequence)</option></select>
+                </div>
+                <div class="form-field" style="justify-content:flex-end;align-items:flex-end;flex-direction:row;gap:8px;">
+                  <button id="wbSuggestMutBtn" type="button">Suggest Coupled Pair</button>
+                  <button id="wbScoreMutBtn" class="btn-primary" type="button">Compute Rung 2a → 4 Score</button>
+                </div>
+              </div>
+              <div id="wbMutOutput"></div>
+            </div>
+
+            <!-- Tab 4: Coding Homolog Generator -->
+            <div id="tab-generate" class="tab-panel hidden" style="padding:12px 14px;">
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div class="form-field">
+                  <label>Sequences (1–20)</label>
+                  <input id="genNSeqsInput" type="text" value="5" class="num">
+                </div>
+                <div class="form-field">
+                  <label>Branch Length t (in expected subs/site)</label>
+                  <input id="genBranchTInput" type="text" value="0.50" class="num">
+                </div>
+                <div class="form-field">
+                  <label>Starting Regime</label>
+                  <select id="genEqSelect">
+                    <option value="false">Forward Gillespie from Reference CDS</option>
+                    <option value="true">Equilibrium Stationary Gibbs Sampler</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Codon Naturalness Layer</label>
+                  <label style="font-weight:500;font-size:12px;display:flex;align-items:center;gap:6px;padding-top:4px;">
+                    <input id="genRung6Chk" type="checkbox" checked> Enable Rung 6 (CpG C3pG1 + Synonymous RSCU)
+                  </label>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <button id="wbGenRunBtn" class="btn-primary" type="button">Generate Coding Homologs</button>
+                <button id="wbGenDownloadBtn" type="button" disabled>Download Coding FASTA</button>
+              </div>
+              <div id="wbGenSummary"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 24px Bottom Telemetry Bar -->
+  <footer class="status-bar">
+    <div class="status-left">
+      <span><span class="status-dot"></span><span id="statusBackend">WASM initializing...</span></span>
+      <span id="statusTier" class="mono">tier: 650m</span>
+      <span id="statusAlignTree">align: — · tree: —</span>
+    </div>
+    <div class="status-right">
+      <span id="statusLatency" class="num">latency: — ms</span>
+      <button id="clearCacheBtn" class="btn-ghost" type="button" style="padding:0 6px;height:18px;font-size:11px;">Cache: Check</button>
+    </div>
+  </footer>
+
+  <!-- Floating Tooltip for Synchronized Tracks -->
+  <div id="tracksTooltip" class="tracks-tooltip mono"></div>
+
+  <!-- Custom Coding FASTA Input Drawer/Modal -->
+  <div id="inputModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="card-title">Load Coding DNA Cohort (Codon-Only · Client-Side WASM)</h3>
+        <button id="closeInputModalBtn" class="btn-ghost" type="button">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <div id="fastaDropZone" class="drop-zone">Drop coding DNA `.fa` / `.fasta` / `.aln` file here, or paste sequences below</div>
+          <input id="fastaFileInput" type="file" accept=".fa,.fasta,.fna,.aln,.txt" style="margin-top:4px;">
+        </div>
+        <div class="form-field full">
+          <label>Coding DNA FASTA (aligned OR unaligned triplets — automatic SQUINT frame alignment)</label>
+          <textarea id="customFastaInput" rows="7" class="mono" placeholder=">Taxon1&#10;ATGGAGCAT..."></textarea>
+        </div>
+        <div class="form-field full">
+          <label>Optional Newick Tree (leave blank to induce phylogeny via BUSHWHACKER in WASM)</label>
+          <textarea id="customNewickInput" rows="2" class="mono" placeholder="((Taxon1:0.05,Taxon2:0.04):0.02,Taxon3:0.08);"></textarea>
+        </div>
+        <div class="form-field">
+          <label>ESM-2 ONNX Tier (Cached in Browser)</label>
+          <select id="modalTierSelect">
+            <option value="35m">ESM-2 35M INT8 (~36 MB · Fastest)</option>
+            <option value="150m" selected>ESM-2 150M INT8 (~155 MB · Recommended Default)</option>
+            <option value="650m">ESM-2 650M INT8 (~660 MB · WebGPU Opt-In)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Medoid Extraction Passes &amp; Alignment</label>
+          <select id="modalPassSelect">
+            <option value="4pass">Fast 4-pass (1 unmasked pass/medoid)</option>
+            <option value="10pass">Strided 10-pass (masked marginal exact)</option>
+          </select>
+          <label style="font-weight:400;margin-top:4px;display:flex;align-items:center;gap:6px;">
+            <input id="modalForceSquintChk" type="checkbox"> Force SQUINT re-alignment even if equal lengths
+          </label>
+        </div>
+      </div>
+      <div id="inputValidationError" style="color:var(--crimson);font-size:12px;margin-top:8px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button id="cancelInputBtn" type="button">Cancel</button>
+        <button id="runCustomBtn" class="btn-primary" type="button">Align, Induce Tree &amp; Run Inference</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="card-title">Keyboard Shortcuts</h3>
+        <button id="closeHelpModalBtn" class="btn-ghost" type="button">✕</button>
+      </div>
+      <table class="data-table">
+        <tbody>
+          <tr><td class="mono" style="width:110px;">m</td><td>Toggle Guided ↔ Workbench mode</td></tr>
+          <tr><td class="mono">/</td><td>Focus site filter search box</td></tr>
+          <tr><td class="mono">j / ArrowDown</td><td>Select next codon site</td></tr>
+          <tr><td class="mono">k / ArrowUp</td><td>Select previous codon site</td></tr>
+          <tr><td class="mono">r</td><td>Reset ribbon parameters to balanced defaults</td></tr>
+          <tr><td class="mono">1 – 4</td><td>Switch Workbench inspector tabs</td></tr>
+          <tr><td class="mono">Escape</td><td>Close dialog / clear active search</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

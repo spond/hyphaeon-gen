@@ -74,6 +74,23 @@ hyphaeon-gen score-variants \
   --mutations "V45A,D118N,V45A:D118N"
 ```
 
+### 6. Zero-Server Browser Workbench (`docs/` + `wasm/`)
+Run full client-side codon alignment ([SQUINT](https://github.com/veg/squint)), Neighbor-Joining phylogeny induction ([BUSHWHACKER](https://github.com/veg/bushwhacker)), Felsenstein likelihood rungs (`R0 → R3`), Rank-6 `Sparse-J` co-evolution (`R4`), and `Rung 6` coding DNA generation inside any modern browser via Rust WebAssembly + `onnxruntime-web` (WebGPU / WASM):
+
+```bash
+# Serve the static web app locally (no backend server required)
+python3 -m http.server -d docs 8080
+# Open http://localhost:8080/ in Chromium/Safari/Firefox
+
+# Optional: rebuild the Rust WASM core (docs/pkg/) from source
+RUSTFLAGS="-C target-feature=+simd128" wasm-pack build wasm --target web --release --out-dir docs/pkg
+rm -f docs/pkg/.gitignore
+```
+
+- **Codon-only inputs:** Accepts aligned or unaligned coding DNA FASTA (with optional Newick tree).
+- **Browser ESM-2 tiers (cached in Browser Cache API):** `ESM-2 35M INT8` (~36 MB fastest fallback), `ESM-2 150M INT8` (~155 MB default), and `ESM-2 650M INT8` (~660 MB WebGPU opt-in), hosted on Hugging Face (`sergeilkp/hyphaeon-gen/onnx/`) and paired with compact `.hgw` Rung 3+4 checkpoints in `docs/weights/`.
+- **Dual-Density UI:** Press `m` (or use `?mode=guided|pro`) to toggle between `Guided` 1-2-3 mode and the `Workbench` Master-Detail site matrix, synchronized 4-track inspector, `Sparse-J` contact heatmap, multi-mutant / CPD stack, and Rung 6 homolog generator.
+
 > **Using an AI coding agent (Claude Code, Antigravity, Cursor, Codex)?** Point your agent at [`AGENT.md`](AGENT.md) for a complete autonomous testing, batch-scanning, and interpretation playbook.
 
 ---

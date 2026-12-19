@@ -1,0 +1,14 @@
+/Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/deps/serde-9dc97c051debf58d.d: /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/build/serde-626046e09404c79e/out/private.rs
+
+/Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/deps/libserde-9dc97c051debf58d.rlib: /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/build/serde-626046e09404c79e/out/private.rs
+
+/Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/deps/libserde-9dc97c051debf58d.rmeta: /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/build/serde-626046e09404c79e/out/private.rs
+
+/Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/Users/sergei/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/build/serde-626046e09404c79e/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/sergei/Projects/full-sequence/hyphaeon-gen/wasm/target/release/build/serde-626046e09404c79e/out

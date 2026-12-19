@@ -1,0 +1,37 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_wasmbushwhacker_free: (a: number, b: number) => void;
+export const __wbg_wasmhyphaeonworkbench_free: (a: number, b: number) => void;
+export const __wbg_wasmsquint_free: (a: number, b: number) => void;
+export const wasmbushwhacker_compress_bwz: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const wasmbushwhacker_decompress_bwz: (a: number, b: number, c: number) => [number, number, number, number];
+export const wasmbushwhacker_infer_alignment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
+export const wasmbushwhacker_infer_alignment_with_options: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number, number];
+export const wasmbushwhacker_infer_fasta: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+export const wasmbushwhacker_infer_squint_with_options: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number, number];
+export const wasmbushwhacker_new: () => number;
+export const wasmhyphaeonworkbench_generate_homologs: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number, number, number];
+export const wasmhyphaeonworkbench_infer_landscape: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_infer_landscape_from_k4_cache: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_inspect_contact: (a: number, b: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_inspect_site: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_load_weights: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_new: () => number;
+export const wasmhyphaeonworkbench_prepare_cohort: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_recompute_ribbon: (a: number, b: number, c: number) => [number, number, number, number];
+export const wasmhyphaeonworkbench_score_variants: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+export const wasmsquint_align_cohort: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+export const wasmsquint_export_cached_fasta: (a: number, b: number) => [number, number, number, number];
+export const wasmsquint_export_cached_hnex: (a: number) => [number, number, number, number];
+export const wasmsquint_inspect_stage0: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+export const wasmsquint_load_hnex: (a: number, b: number, c: number) => [number, number, number, number];
+export const wasmsquint_new: () => number;
+export const wasmsquint_reconstruct_ancestors_cached: (a: number, b: number, c: number) => [number, number, number, number];
+export const wasmsquint_subset_cached: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_start: () => void;
