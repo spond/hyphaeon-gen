@@ -87,4 +87,4 @@ hyphaeon-gen score-variants \
 
 ## Citation
 
-Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reversible Epistasis Unites Protein Language Models and Phylogenetics.* (`paper/main.pdf`).
+Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* (`paper/main.pdf`).
