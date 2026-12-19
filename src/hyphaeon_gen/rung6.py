@@ -612,6 +612,117 @@ def total_energy_rung6(c_seq: np.ndarray, r6: dict, *, h_syn_override: Optional[
     )
 
 
+def compute_rung6_conditional_cds_log_likelihood(
+    c_seq: np.ndarray,
+    pi_cf: np.ndarray,
+    r6: dict,
+    *,
+    h_syn_override: Optional[np.ndarray] = None,
+) -> float:
+    """Exact normalized conditional coding-DNA log-likelihood `log P_{Rung6}(c | a)` in nats,
+    computed in O(L) time via exact forward transfer-matrix dynamic programming over the 1D codon chain."""
+    c_arr = np.asarray(c_seq, dtype=np.int64)
+    L = int(c_arr.size)
+    if L == 0:
+        return 0.0
+    a_seq = CODON_TO_AA_NP[c_arr]
+    log_pi_cf = np.log(np.maximum(np.asarray(pi_cf, dtype=np.float64), 1e-300))
+    h_s = h_syn_override if h_syn_override is not None else r6["h_syn"]
+    log_num = float(np.sum(log_pi_cf[c_arr])) + total_energy_rung6_cds(c_arr, r6, h_syn_override=h_s)
+
+    box0 = AA_TO_CODONS[int(a_seq[0])]
+    lw_prev = log_pi_cf[box0] + h_s[0, box0]
+    c_prev = box0
+    adj = r6["adj_contiguous"]
+    j_di = r6["j_dinuc"]
+
+    for i in range(1, L):
+        box_i = AA_TO_CODONS[int(a_seq[i])]
+        u_i = log_pi_cf[box_i] + h_s[i, box_i]
+        if bool(adj[i - 1]):
+            trans = j_di[CODON_POS3_NUC[c_prev][:, None], CODON_POS1_NUC[box_i][None, :]]
+            mat = lw_prev[:, None] + trans + u_i[None, :]
+            mx = np.max(mat, axis=0)
+            lw_prev = mx + np.log(np.sum(np.exp(mat - mx[None, :]), axis=0))
+        else:
+            mx_p = float(np.max(lw_prev))
+            lz_p = mx_p + math.log(float(np.sum(np.exp(lw_prev - mx_p))))
+            lw_prev = lz_p + u_i
+        c_prev = box_i
+
+    mx_end = float(np.max(lw_prev))
+    log_z = mx_end + math.log(float(np.sum(np.exp(lw_prev - mx_end))))
+    return float(log_num - log_z)
+
+
+def compute_rung6_sequence_pll(c_seq: np.ndarray, land: dict, r6: Optional[dict] = None) -> Dict[str, float]:
+    """Compute exact site-normalized 61-codon pseudo-log-likelihood (`pll_61_nats`, `pll_61_per_codon`),
+    20-AA marginal PLL (`pll_aa_per_codon`), and exact conditional CDS log-likelihood (`cds_cond_ll_per_codon`)."""
+    c_arr = np.asarray(c_seq, dtype=np.int64)
+    L = int(c_arr.size)
+    if L == 0:
+        raise ValueError("c_seq must be non-empty.")
+    a_seq = CODON_TO_AA_NP[c_arr]
+    pi_cf = land["pi_cf"].astype(np.float64)
+    log_pi_cf = np.log(np.maximum(pi_cf, 1e-300))
+    w_u = land["w_r4_unary"].astype(np.float64)
+    nbrs = land["nbrs"]
+    macro = r6.get("macrostate") if r6 is not None else None
+
+    q_tot = float(np.sum(AA_CHARGE_74[a_seq]))
+    h_tot = float(np.sum(AA_KD_HYDRO[a_seq]))
+    nt_cys = int(np.sum(a_seq == IDX_CYS))
+    cons_cys = macro["cons_cys"] if macro is not None else np.zeros(L, dtype=bool)
+    nf_cys = int(np.sum((a_seq == IDX_CYS) & (~cons_cys)))
+
+    pll_61 = 0.0
+    pll_aa = 0.0
+    for i in range(L):
+        h_aa = w_u[i].copy()
+        for jj, Jm in nbrs[i]:
+            h_aa += Jm[:, int(a_seq[jj])]
+        if macro is not None:
+            ao = int(a_seq[i])
+            for b in range(20):
+                qn = q_tot + float(AA_CHARGE_74[b] - AA_CHARGE_74[ao])
+                hn = h_tot + float(AA_KD_HYDRO[b] - AA_KD_HYDRO[ao])
+                dc = (1 if b == IDX_CYS else 0) - (1 if ao == IDX_CYS else 0)
+                h_aa[b] += eval_macrostate_energy_from_sums(
+                    qn, hn, nf_cys + (0 if bool(cons_cys[i]) else dc), nt_cys + dc, macro
+                )
+
+        lw_61 = log_pi_cf + h_aa[CODON_TO_AA_NP]
+        if r6 is not None:
+            lw_61 = lw_61 + r6["h_syn"][i]
+            if i > 0 and bool(r6["adj_contiguous"][i - 1]):
+                lw_61 = lw_61 + r6["j_dinuc"][int(CODON_POS3_NUC[int(c_arr[i - 1])]), CODON_POS1_NUC]
+            if i + 1 < L and bool(r6["adj_contiguous"][i]):
+                lw_61 = lw_61 + r6["j_dinuc"][CODON_POS3_NUC, int(CODON_POS1_NUC[int(c_arr[i + 1])])]
+
+        mx = float(np.max(lw_61))
+        p_61 = np.exp(lw_61 - mx)
+        p_61 /= float(np.sum(p_61))
+        pll_61 += math.log(max(float(p_61[int(c_arr[i])]), 1e-300))
+        pll_aa += math.log(max(float(np.sum(p_61[AA_TO_CODONS[int(a_seq[i])]])), 1e-300))
+
+    if r6 is not None:
+        cds_ll = compute_rung6_conditional_cds_log_likelihood(c_arr, pi_cf, r6)
+    else:
+        cds_ll = 0.0
+        for c in c_arr.tolist():
+            box = AA_TO_CODONS[int(CODON_TO_AA_NP[c])]
+            if box.size > 1:
+                pb = pi_cf[box] / float(np.sum(pi_cf[box]))
+                cds_ll += math.log(max(float(pb[int(np.searchsorted(box, c))]), 1e-300))
+
+    return {
+        "pll_61_nats": round(pll_61, 5),
+        "pll_61_per_codon": round(pll_61 / float(L), 5),
+        "pll_aa_per_codon": round(pll_aa / float(L), 5),
+        "cds_cond_ll_per_codon": round(cds_ll / float(L), 5),
+    }
+
+
 def delta_energy_rung6_cds(
     c_seq: np.ndarray, site_i: int, c_old: int, c_new: int, r6: dict, *, h_syn_override: Optional[np.ndarray] = None
 ) -> float:

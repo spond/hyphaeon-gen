@@ -8,8 +8,11 @@ import pytest
 from hyphaeon_gen.cli import main as cli_main
 from hyphaeon_gen.primitives import AA_TO_IDX, CODON_TO_AA_NP, SENSE_CODONS, build_multihit_qmut, compute_empirical_cf3x4
 from hyphaeon_gen.rung6 import (
+    AA_TO_CODONS,
     apply_gc3_gbgc_shift_to_h_syn,
     check_61L_detailed_balance_rung6,
+    compute_rung6_conditional_cds_log_likelihood,
+    compute_rung6_sequence_pll,
     delta_energy_rung6_cds,
     infer_rung6_naturalness,
     sample_denovo_equilibrium_rung6,
@@ -90,6 +93,22 @@ def test_rung6_aa_marginal_invariance_df61_short_domain_and_detailed_balance():
     land = {"L_core": 16, "w_r4_unary": w_u, "nbrs": nbrs, "pi_cf": pi_cf, "ref_complete_aa": a_good}
     draws = sample_denovo_equilibrium_rung6(land, r6, n_samples=3, mh_steps_per_site=20, seed=41)
     assert len(draws) == 3 and all(len(d["nt_seq"]) == 48 and math.isfinite(d["e_final"]) for d in draws)
+
+    # 6. Exact 1D forward transfer-matrix normalization check: sum_{c: AA(c)=a} P_{R6}(c | a) == 1.0 identically!
+    cod_short = cod[0:4, :]
+    r6_short = infer_rung6_naturalness(cod_short, np.array([1, 2, 3, 4]), pi_cf, include_macrostate=False)
+    a_short = CODON_TO_AA_NP[cod_short[:, 0]]
+    boxes = [AA_TO_CODONS[int(a)].tolist() for a in a_short]
+    total_prob = 0.0
+    for c0 in boxes[0]:
+        for c1 in boxes[1]:
+            for c2 in boxes[2]:
+                for c3 in boxes[3]:
+                    ll = compute_rung6_conditional_cds_log_likelihood(np.array([c0, c1, c2, c3]), pi_cf, r6_short)
+                    total_prob += math.exp(ll)
+    assert total_prob == pytest.approx(1.0, abs=1e-12)
+    pll_stats = compute_rung6_sequence_pll(seq, land, r6)
+    assert all(math.isfinite(v) for v in pll_stats.values())
 
 
 def test_cli_simulate_rung6_tree_and_denovo_restores_mammalian_cpg_suppression(tmp_path: Path):

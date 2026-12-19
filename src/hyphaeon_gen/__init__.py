@@ -17,6 +17,8 @@ from .inference import (
 )
 from .rung6 import (
     check_61L_detailed_balance_rung6,
+    compute_rung6_conditional_cds_log_likelihood,
+    compute_rung6_sequence_pll,
     infer_rung6_naturalness,
     sample_denovo_equilibrium_rung6,
     simulate_coupled_tree_rung6,
@@ -43,4 +45,6 @@ __all__ = [
     "simulate_coupled_tree_rung6",
     "sample_denovo_equilibrium_rung6",
     "check_61L_detailed_balance_rung6",
+    "compute_rung6_conditional_cds_log_likelihood",
+    "compute_rung6_sequence_pll",
 ]
