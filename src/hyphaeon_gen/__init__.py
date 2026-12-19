@@ -15,6 +15,12 @@ from .inference import (
     score_mutation_specs,
     simulate_coupled_tree,
 )
+from .rung6 import (
+    check_61L_detailed_balance_rung6,
+    infer_rung6_naturalness,
+    sample_denovo_equilibrium_rung6,
+    simulate_coupled_tree_rung6,
+)
 
 __version__ = "0.4.0"
 
@@ -33,4 +39,8 @@ __all__ = [
     "simulate_coupled_tree",
     "sample_denovo_equilibrium",
     "score_mutation_specs",
+    "infer_rung6_naturalness",
+    "simulate_coupled_tree_rung6",
+    "sample_denovo_equilibrium_rung6",
+    "check_61L_detailed_balance_rung6",
 ]

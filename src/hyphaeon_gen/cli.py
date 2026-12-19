@@ -423,19 +423,44 @@ def cmd_smoke_test(args: argparse.Namespace) -> int:
 def cmd_simulate(args: argparse.Namespace) -> int:
     land_p = Path(args.landscape)
     out_fasta = Path(args.out_fasta)
+    use_rung6 = bool(getattr(args, "rung6", False))
+    include_macro = not bool(getattr(args, "rung6_cds_only", False))
 
     if args.mode == "tree":
         _ensure_distinct_paths([("--landscape", land_p), ("--out-fasta", out_fasta)])
         bundle, land, _, c_r4 = load_saved_landscape(args.landscape)
-        sim_cod, stats = simulate_coupled_tree(
-            bundle["tree_root"],
-            bundle["taxa"],
-            bundle["enc_codons"],
-            land,
-            c_scale=c_r4,
-            m_max=land.get("m_max"),
-            seed=args.seed,
-        )
+        if use_rung6:
+            from .rung6 import infer_rung6_naturalness, simulate_coupled_tree_rung6
+
+            r6 = infer_rung6_naturalness(
+                bundle["enc_codons"],
+                bundle["orig_codon_pos_1based"],
+                land["pi_cf"],
+                enc_aas=bundle.get("enc_aas"),
+                dist_mat=bundle.get("dist_mat"),
+                include_macrostate=include_macro,
+            )
+            sim_cod, stats = simulate_coupled_tree_rung6(
+                bundle["tree_root"],
+                bundle["taxa"],
+                bundle["enc_codons"],
+                land,
+                c_scale=c_r4,
+                r6=r6,
+                gc3_drift_mode=getattr(args, "gc3_drift_mode", "phylo-ou"),
+                m_max=land.get("m_max"),
+                seed=args.seed,
+            )
+        else:
+            sim_cod, stats = simulate_coupled_tree(
+                bundle["tree_root"],
+                bundle["taxa"],
+                bundle["enc_codons"],
+                land,
+                c_scale=c_r4,
+                m_max=land.get("m_max"),
+                seed=args.seed,
+            )
         lines = [
             f">{tname}\n{''.join(SENSE_CODONS[int(c)] for c in sim_cod[:, ti])}\n"
             for ti, tname in enumerate(bundle["taxa"])
@@ -463,10 +488,25 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             [("--landscape", land_p), ("--out-fasta", out_fasta), ("companion AA FASTA", aa_fasta)]
         )
 
-        _, land, _, _ = load_saved_landscape(args.landscape)
-        samples = sample_denovo_equilibrium(
-            land, n_samples=args.n_samples, mh_steps_per_site=args.mh_steps_per_site, seed=args.seed
-        )
+        bundle, land, _, _ = load_saved_landscape(args.landscape)
+        if use_rung6:
+            from .rung6 import infer_rung6_naturalness, sample_denovo_equilibrium_rung6
+
+            r6 = infer_rung6_naturalness(
+                bundle["enc_codons"],
+                bundle["orig_codon_pos_1based"],
+                land["pi_cf"],
+                enc_aas=bundle.get("enc_aas"),
+                dist_mat=bundle.get("dist_mat"),
+                include_macrostate=include_macro,
+            )
+            samples = sample_denovo_equilibrium_rung6(
+                land, r6, n_samples=args.n_samples, mh_steps_per_site=args.mh_steps_per_site, seed=args.seed
+            )
+        else:
+            samples = sample_denovo_equilibrium(
+                land, n_samples=args.n_samples, mh_steps_per_site=args.mh_steps_per_site, seed=args.seed
+            )
         nt_lines = [
             f">{s['sample_id']} aa_id_vs_ref={s['aa_identity_vs_ref']:.4f} E={s['e_final']:.2f}\n{s['nt_seq']}\n"
             for s in samples
@@ -591,6 +631,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_sim.add_argument("--out-aa-fasta", type=str, default=None, help="Optional amino-acid FASTA path for --mode denovo")
     p_sim.add_argument("--n-samples", type=int, default=5, help="Number of sequences (>=1) for --mode denovo")
     p_sim.add_argument("--mh-steps-per-site", type=int, default=40, help="Coupled MH steps per site (>=1) for --mode denovo")
+    p_sim.add_argument(
+        "--rung6",
+        action="store_true",
+        help="Enable Rung 6 reversible coding-DNA (F61/DF61 RSCU, C3pG1 junction, CpG hypermutability, GC3 drift) & biophysical macrostate layer",
+    )
+    p_sim.add_argument(
+        "--rung6-cds-only",
+        action="store_true",
+        help="With --rung6, restrict strictly to AA-marginal-invariant coding-DNA (CpG/RSCU/GC3) potentials with zero AA macrostate term",
+    )
+    p_sim.add_argument(
+        "--gc3-drift-mode",
+        choices=["phylo-ou", "clade-empirical", "none"],
+        default="phylo-ou",
+        help="Lineage GC3/gBGC synonymous RSCU drift in `--mode tree --rung6` (default: 'phylo-ou')",
+    )
     p_sim.add_argument("--seed", type=int, default=42)
     p_sim.set_defaults(func=cmd_simulate)
 
