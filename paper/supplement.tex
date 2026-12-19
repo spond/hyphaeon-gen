@@ -67,7 +67,7 @@ $n_i,\,\lambda_i(k)$ & 4 (EB) & Clade-debiased ACL effective polymorphism $N^{\m
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Corpus splits, frozen neutral/prior calibration constants, and Stage-A/B neural architecture and training hyperparameters.} Active trained parameter count across \texttt{HyphAeon-Gen} is $1{,}365{,}419$ ($1{,}158{,}611$ Stage-A Rung~3 plus $206{,}808$ Stage-B Unified Rank-$6$ Rung~4 \texttt{Sparse-J}) out of $2{,}379{,}425$ stored checkpoint parameter slots (excluding $147$ non-trainable physical-scale and codon-mapping buffer entries across $11$ registered tensors, alongside external frozen $650\mathrm{M}$ \texttt{ESM-2}), trained on a single Apple \texttt{M3 Ultra} workstation.}
+\caption{\textbf{Corpus splits, frozen neutral calibration constants, and Stage-A/B training hyperparameters.} \texttt{HyphAeon-Gen} trains $1{,}365{,}419$ active parameters ($1{,}158{,}611$ Stage-A Rung~3 plus $206{,}808$ Stage-B Rank-$6$ Rung~4) out of $2{,}379{,}425$ stored checkpoint weights alongside external frozen \texttt{ESM-2 (650M)} on a single Apple \texttt{M3 Ultra} workstation.}
 \label{tab:s2_hyperparams}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -123,7 +123,7 @@ Both expressions in Eq.~\eqref{eq:s_phi_proof} are algebraically identical acros
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_fixation_law.pdf}
-\caption{\textbf{Technical comparison of bounded fixation wrappers and detailed-balance preservation across $\Delta E$ regimes.} (\textbf{A}) Bounded cubic-tangent fixation $\phi(\Delta E)$ ($B=15$; Eq.~\eqref{eq:s_phi_proof}) compared against unbounded Halpern--Bruno $\phi_0(\Delta E)$ and naive hard clipping $\min(\phi_0, 15)$, overlaid on distinct extant amino-acid state contrasts $\Delta E$ (under Rung~2a) from \texttt{TPK1} and \texttt{FOXP3}. (\textbf{B}) Floating-point detailed-balance error $|\log[\phi(\Delta E)/\phi(-\Delta E)] - \Delta E|$ across $|\Delta E|$, showing how hard clipping above $B$ and second-order $(1 - e^{-\Delta E/2})^2$ denominators break time-reversibility whereas Eq.~\eqref{eq:s_phi_proof} satisfies exact analytic reversibility ($\le 2.2\times 10^{-16}$ nats floating-point residual on $|\Delta E|\le 15$).}
+\caption{\textbf{Bounded fixation wrappers and detailed-balance preservation across $\Delta E$ regimes.} (\textbf{A}) Bounded cubic-tangent fixation $\phi(\Delta E)$ ($B=15$; Eq.~\eqref{eq:s_phi_proof}) compared against unbounded Halpern--Bruno $\phi_0(\Delta E)$ and hard clipping $\min(\phi_0, 15)$, overlaid on extant Rung~2a $\Delta E$ contrasts from \texttt{TPK1} and \texttt{FOXP3}. (\textbf{B}) Floating-point detailed-balance error $|\log[\phi(\Delta E)/\phi(-\Delta E)] - \Delta E|$ across $|\Delta E|$; hard clipping and second-order denominators break time-reversibility, whereas Eq.~\eqref{eq:s_phi_proof} preserves analytic reversibility ($\le 2.2\times 10^{-16}$ nats residual on $|\Delta E|\le 15$).}
 \label{fig:s_fixation_caps}
 \end{figure}
 
@@ -200,14 +200,14 @@ In Regime~3 (longitudinal branch-length fold decay, six-judge protein and coding
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s_branch_deterioration.pdf}
-\caption{\textbf{Longitudinal branch-length and divergence-deconfounded structural deterioration across the codon hierarchy on \texttt{TPK1} and \texttt{FOXP3}.} (\textbf{A}--\textbf{C}) \texttt{TPK1} ($L=243$) \texttt{ESMFold} $\mathrm{TM}$-score versus branch length $t_{\mathrm{tree}}\in[0.1, 256]$ and $t=\infty$ (\textbf{A}), realized amino-acid divergence $D_{\mathrm{AA}}(t)$ (\textbf{B}), and rate-deconfounded $\mathrm{TM}$-score versus $D_{\mathrm{AA}}$ (\textbf{C}), including unary-only control \texttt{Rung 4a: $\rho_i w_i$} ($J_{ij}\equiv 0$). (\textbf{D}--\textbf{F}) Same progression on \texttt{FOXP3} Forkhead ($L_{\mathrm{fold}}=85$ inside $L=431$), showing that sitewise \texttt{FEL} delays collapse in branch-length units ($\tau_{0.70}=28.1$ and $46.8$) yet unfolds along the same divergence cliff as \texttt{MG94}, whereas Rungs~2a--4 remain natively folded at $t=\infty$.}
+\caption{\textbf{Longitudinal branch-length and divergence-deconfounded fold retention across the codon hierarchy.} (\textbf{A}--\textbf{C}) \texttt{TPK1} ($L=243$) \texttt{ESMFold} $\mathrm{TM}$-score versus branch length $t_{\mathrm{tree}}\in[0.1, 256]$ and $t=\infty$ (\textbf{A}), realized amino-acid divergence $D_{\mathrm{AA}}(t)$ (\textbf{B}), and rate-deconfounded $\mathrm{TM}$-score versus $D_{\mathrm{AA}}$ (\textbf{C}), including unary control $\rho_i w_i$ ($J_{ij}\equiv 0$). (\textbf{D}--\textbf{F}) Same progression on \texttt{FOXP3} Forkhead ($L_{\mathrm{fold}}=85$); sitewise \texttt{FEL} delays collapse in branch-length units yet unfolds along the same divergence cliff as \texttt{MG94}, whereas Rungs~2a--4 stay folded at $t=\infty$.}
 \label{fig:s_branch_decay}
 \end{figure}
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s_evodiff_matched_div.pdf}
-\caption{\textbf{Matched-divergence protein naturalness and fold retention of \texttt{HyphAeon-Gen} against KL-tilted and stock \texttt{EvoDiff}.} (\textbf{A}--\textbf{D}) \texttt{TPK1} \texttt{ESMFold} $\mathrm{TM}$-score (\textbf{A}), \texttt{ProteinMPNN} $3$D inverse-folding log-likelihood (\textbf{B}), \texttt{ProGen2-Medium} causal log-likelihood (\textbf{C}), and non-human \texttt{HMMER3} homology bit score (\textbf{D}) across $15$--$85\%$ amino-acid divergence from human wild type (green shaded band marks the $59$ non-human placental mammal orthologs). (\textbf{E}--\textbf{H}) Same four orthogonal evaluators on \texttt{FOXP3} Forkhead ($2.3\%$ natural mammalian divergence), contrasting Rungs~3--4 superiority up to their $\sim 28$--$29\%$ narrow-clade stationary horizon against universal \texttt{UniRef}-prior retention (Rung~2a, \texttt{EvoDiff-Seq}) above $35\%$ divergence.}
+\caption{\textbf{Matched-divergence protein naturalness and fold retention compared with \texttt{EvoDiff}.} (\textbf{A}--\textbf{D}) \texttt{TPK1} \texttt{ESMFold} $\mathrm{TM}$-score (\textbf{A}), \texttt{ProteinMPNN} inverse-folding log-likelihood (\textbf{B}), \texttt{ProGen2-Medium} causal log-likelihood (\textbf{C}), and non-human \texttt{HMMER3} homology bit score (\textbf{D}) across $15$--$85\%$ divergence from human wild type (shaded band: $59$ non-human placental mammals). (\textbf{E}--\textbf{H}) Same four evaluators on \texttt{FOXP3} Forkhead ($2.3\%$ mammalian divergence), where Rungs~3--4 lead up to their $\sim 29\%$ clade stationary horizon and broad \texttt{UniRef} priors (Rung~2a, \texttt{EvoDiff-Seq}) lead above $35\%$ divergence.}
 \label{fig:s_evodiff}
 \end{figure}
 
