@@ -22,6 +22,7 @@ paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema
 | **Rung 2b** | `+ Sitewise ExcessFEL` | $2L + 2$ | Per-site residual turnover $\omega_{\mathrm{excess},i}$ after factoring out `ESM-2` purifying constraints |
 | **Rung 3** | `HyphAeon-Gen Site` | $1$ (`c_tree`) | Zero-shot Empirical-Bayes update of site fields $w_i(a)$, rates $\alpha_i$, and excess diversifying turnover $\omega_{e,i} \ge 1$ |
 | **Rung 4** | `HyphAeon-Gen Sparse-J` | $1$ (`c_tree`, proxy) | Zero-shot sparse symmetric $\pi_i$-centered rank-6 Potts couplings $J_{ij}(a,b)$, equilibrium-gated site attenuation $\rho_i$, and 61-state Hobolth–Stone coupled path-integral diagnostic across distance-stratified tip pairs |
+| **Rung 6** *(generative)* | `CDS & Macrostate Naturalness` (`simulate --rung6`) | $0$ (empirical-Bayes) | Three-tier `site → F61 → DF61` synonymous `RSCU` (AA-marginal invariant), Hoeffding `C3pG1` junction coupling, reversible `5mCpG ↔ TpG/CpA` hypermutability, branch `GC3/gBGC` drift, and clade net-charge / hydropathy / disulfide `Cys`-parity macrostates |
 
 ---
 
@@ -59,11 +60,11 @@ Outputs atomically staged and published to `runs/my_gene/`:
 
 ### 4. Simulate Alignments or Sample *De Novo* Sequences via Coupled MH
 ```bash
-# Coupled 61^L continuous-time Gillespie simulation down the phylogeny (initialized from coupled MH over a unary root surrogate)
-hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode tree --out-fasta runs/my_gene/sim_tree.fasta
+# Coupled 61^L continuous-time Gillespie simulation down the phylogeny (add --rung6 for CpG/RSCU/GC3 & macrostate naturalness)
+hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode tree --rung6 --out-fasta runs/my_gene/sim_tree.fasta
 
-# Finite-budget single-site Metropolis-Hastings sampling targeting pi_theta(s) (default 80 sweeps/site from decoupled marginals)
-hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --n-samples 10 --out-fasta runs/my_gene/denovo.fasta
+# Finite-budget single-site Metropolis-Hastings sampling targeting pi_theta(s) with Rung 6 coding-DNA & macrostate naturalness
+hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --rung6 --n-samples 10 --out-fasta runs/my_gene/denovo.fasta
 ```
 
 ### 5. Score Single & Combinatorial Multi-Mutants

@@ -86,17 +86,19 @@ hyphaeon-gen score-variants \
 
 ### Workflow C: Forward Coupled Tree Simulation or Finite-Budget *De Novo* MH Sampling
 ```bash
-# 1. Evolve synthetic coding sequences down the phylogeny from a coupled MH draw over the unary root surrogate
+# 1. Evolve synthetic coding sequences down the phylogeny (add --rung6 for vertebrate CpG suppression, RSCU, & branch GC3/gBGC drift)
 hyphaeon-gen simulate \
   --landscape runs/target_protein/landscape.npz \
   --mode tree \
+  --rung6 \
   --seed 42 \
   --out-fasta runs/target_protein/simulated_alignment.fasta
 
-# 2. Sample coupled sequences targeting pi_theta(s) via single-site Metropolis-Hastings (default 80 sweeps/site)
+# 2. Sample coupled sequences targeting pi_theta(s) via single-site Metropolis-Hastings (--rung6-cds-only omits AA macrostates)
 hyphaeon-gen simulate \
   --landscape runs/target_protein/landscape.npz \
   --mode denovo \
+  --rung6 \
   --n-samples 20 \
   --out-fasta runs/target_protein/denovo_equilibrium.fasta
 ```
