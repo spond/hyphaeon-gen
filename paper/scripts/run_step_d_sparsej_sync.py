@@ -702,7 +702,7 @@ def eval_part2_pinion_sparsej(r3_model, r4_head, cal, r4_cfg, m_max, device) -> 
 
     out_ds = {}
     for ds in ("rubisco", "s9"):
-        _, c_idx = np.unique(np.asarray(ds_clades[ds]), return_inverse=True)
+        c_idx = np.asarray(meta[f"scores_{ds}"]["clade"], dtype=np.int64)
         boot = m4_pin.CladeBootstrap(c_idx, reps=2000, seed=0)
         out_ds[ds] = {}
         for mname, arrays in ds_scores[ds].items():

@@ -1,0 +1,94 @@
+{
+  "schema": "hyphaeon_supplementary_provenance_audit_v1",
+  "generative_fidelity_deduplication": {
+    "schema": "hyphaeon_generative_fidelity_deduplication_manifest_v1",
+    "record_counts": {
+      "hyphaeon_gen_records": 647,
+      "hyphaeon_gen_arms": {
+        "ancestral_root_sensitivity": 24,
+        "branch_length_wt_root": 568,
+        "mixing_check_random_init": 7,
+        "selection_relaxation_matched_divergence": 48
+      },
+      "evodiff_records": 198,
+      "non_human_mammal_ortholog_records": 122,
+      "tpk1_non_human_complete_mammals": 59,
+      "foxp3_forkhead_non_human_complete_mammals": 63,
+      "human_wt_reference_records": 2,
+      "total_evaluated_records": 969
+    },
+    "unique_aa_sha16_counts": {
+      "hyphaeon_gen_unique_sha16": 641,
+      "evodiff_unique_sha16": 190,
+      "generated_union_unique_sha16": 830,
+      "natural_mammals_and_wt_unique_sha16": 80,
+      "grand_union_unique_aa_sequences": 908
+    },
+    "dual_folded_esmfold_omegafold_concordance": {
+      "n_paired_generated_snapshots": 65,
+      "n_dual_folded_wt_references": 2,
+      "n_total_dual_folded_structures": 67,
+      "pearson_r_across_65_paired_snapshots": 0.9933127038914209,
+      "fold_preserve_agreement_tm07_across_65_paired_snapshots": 1.0
+    }
+  },
+  "tpk1_foxp3_fel_and_hg38_audit": {
+    "tpk1": {
+      "L_core": 243,
+      "k4_medoid_taxa": [
+        "HLcepBan1",
+        "HLtenEcau2A",
+        "HLtalEur1B",
+        "HLeleMaxInd3A"
+      ],
+      "k4_includes_hg38": false,
+      "rung1_fel_purifying_p05": 167,
+      "rung1_fel_diversifying_p05": 1,
+      "rung2b_excessfel_purifying_p05": 26,
+      "rung2b_excessfel_diversifying_p05": 32
+    },
+    "foxp3": {
+      "L_core": 431,
+      "k4_medoid_taxa": [
+        "HLdauMad2",
+        "HLblaBrev1",
+        "HLpsaObe1",
+        "eleEdw1"
+      ],
+      "k4_includes_hg38": false,
+      "rung1_fel_purifying_p05": 282,
+      "rung1_fel_diversifying_p05": 3,
+      "rung2b_excessfel_purifying_p05": 252,
+      "rung2b_excessfel_diversifying_p05": 4,
+      "foxp3_regional_breakdown": {
+        "nterm_1_336": {
+          "n_sites": 336,
+          "fel_purifying_p05": 211,
+          "excessfel_purifying_p05": 192
+        },
+        "forkhead_337_421": {
+          "n_sites": 85,
+          "fel_purifying_p05": 67,
+          "excessfel_purifying_p05": 56
+        },
+        "cterm_422_431": {
+          "n_sites": 10,
+          "fel_purifying_p05": 4,
+          "excessfel_purifying_p05": 4
+        }
+      }
+    }
+  },
+  "numerical_primitives_and_svd_audit": {
+    "eq_s4_dense_float64_db_residual_max_nats": {
+      "grid_pm15_20001pts": 1.7763568394002505e-15,
+      "grid_pm80_40001pts": 1.4210854715202004e-14
+    },
+    "loewner_frechet_symtree_backward_vs_central_fd_max_abs_err": 1.2296136038147942e-05,
+    "steric_packing_20x20_zerosum_svd_variance_share": {
+      "rank2": 0.9976201484887658,
+      "rank4": 0.9998937210536156,
+      "rank6": 0.9999989318850453
+    }
+  }
+}

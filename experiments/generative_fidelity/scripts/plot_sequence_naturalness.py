@@ -32,7 +32,7 @@ def binned_curve(xs: np.ndarray, ys: np.ndarray, edges: np.ndarray, min_n: int =
 
 
 def render_fig1_hyphaeon_naturalness_audit(nat_sum: dict, sim_rows: List[dict]) -> Path:
-    plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "ps.fonttype": 42, "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
     fig, axes = plt.subplots(2, 4, figsize=(16.5, 8.2), constrained_layout=True)
 
     hy_styles = [
@@ -145,7 +145,7 @@ def render_fig1_hyphaeon_naturalness_audit(nat_sum: dict, sim_rows: List[dict]) 
 
 
 def render_fig2_evodiff_divergence_control(evo_sum: dict) -> Path:
-    plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "ps.fonttype": 42, "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
     fig, axes = plt.subplots(2, 3, figsize=(14.5, 8.0), constrained_layout=True)
 
     evo_arms = [
@@ -215,18 +215,18 @@ def render_fig2_evodiff_divergence_control(evo_sum: dict) -> Path:
 
 
 def render_fig3_head_to_head(nat_sum: dict, unified_rows: List[dict]) -> Path:
-    plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "ps.fonttype": 42, "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
     fig, axes = plt.subplots(2, 4, figsize=(16.8, 8.2), constrained_layout=True)
 
     comp_models = [
-        ("R3_HyphAeon_Site", "HyphAeon R3: Site (MSA+ESM2)", "#1b9e77", "-", "o", 2.1),
-        ("R4_SparseJ", "HyphAeon R4: Sparse-J", "#006837", "-.", "*", 1.9),
-        ("R2a_ESM2", "HyphAeon R2a: ESM-2 Only", "#7570b3", "-", "D", 1.7),
-        ("R0_MG94", "HyphAeon R0: MG94 Codon", "#d95f02", ":", "s", 1.5),
-        ("EvoDiff_MSA_KLTilt", "EvoDiff-MSA (Fork: KL-Tilt)", "#08519c", "-", "P", 2.2),
-        ("EvoDiff_MSA_Temp", "EvoDiff-MSA (Stock: Temp)", "#de2d26", "--", "^", 1.6),
-        ("EvoDiff_Seq_KLTilt", "EvoDiff-Seq OA (Fork: KL-Tilt)", "#df65b0", "-", "v", 1.6),
-        ("EvoDiff_D3PM_Trunc", "EvoDiff-D3PM BLOSUM (Trunc)", "#8c6bb1", "--", "X", 1.5),
+        ("R3_HyphAeon_Site", "HyphAeon R3: Site (MSA+ESM2)", "#2E7D73", "-", "o", 2.1),
+        ("R4_SparseJ", "HyphAeon R4: Sparse-J", "#2B4C7E", "-.", "*", 1.9),
+        ("R2a_ESM2", "HyphAeon R2a: ESM-2 Only", "#C2882A", "-", "D", 1.7),
+        ("R0_MG94", "HyphAeon R0: MG94 Codon", "#6C5B7B", ":", "s", 1.5),
+        ("EvoDiff_MSA_KLTilt", "EvoDiff-MSA (Fork: KL-Tilt)", "#475569", "-", "P", 2.2),
+        ("EvoDiff_MSA_Temp", "EvoDiff-MSA (Stock: Temp)", "#B5493A", "--", "^", 1.6),
+        ("EvoDiff_Seq_KLTilt", "EvoDiff-Seq OA (Fork: KL-Tilt)", "#8A5E18", "-", "v", 1.6),
+        ("EvoDiff_D3PM_Trunc", "EvoDiff-D3PM BLOSUM (Trunc)", "#94A3B8", "--", "X", 1.5),
     ]
     edges = np.array([0.0, 0.10, 0.22, 0.35, 0.50, 0.62, 0.76, 0.99])
 

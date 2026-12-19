@@ -166,7 +166,7 @@ def main():
 
     ax_a.plot(dw, y_hb, "--", color=OCHRE_DK, lw=1.2, label=r"Unbounded Halpern–Bruno $\phi_0(\Delta E)$")
     ax_a.plot(dw, y_clip, ":", color=TERRA, lw=1.2, label=r"Naive hard clip $\min(\phi_0, 15)$ (breaks DB)")
-    ax_a.plot(dw, y_p4, "-", color=INDIGO, lw=1.55, label=r"Bounded reversible $\phi(\Delta E)$ (Eq. 1)")
+    ax_a.plot(dw, y_p4, "-", color=INDIGO, lw=1.55, label=r"Bounded reversible $\phi(\Delta E)$ (Eq. S4)")
 
     # Overlay empirical extant density histogram strip along bottom (y in [-2.4, -0.3])
     bins = np.linspace(-10.0, 10.0, 45)
@@ -213,9 +213,9 @@ def main():
 
     ax_b.plot(pos_dw, err_p2, "-.", color=PLUM, lw=1.2, label=r"Power-2 term $(1 - e^{-\Delta E/2})^2$ (breaks DB)")
     ax_b.plot(pos_dw, err_clip, ":", color=TERRA, lw=1.3, label=r"Naive hard clip $\min(\phi_0, 15)$ (breaks DB > 15)")
-    ax_b.plot(pos_dw, err_p4, "-", color=INDIGO, lw=1.6, label=r"Eq. 1 power-4 $(1 - e^{-\Delta E/2})^4$ (exact 0)")
+    ax_b.plot(pos_dw, err_p4, "-", color=INDIGO, lw=1.6, label=r"Eq. S4 power-4 $(1 - e^{-\Delta E/2})^4$ (exact 0)")
 
-    ax_b.text(7.5, 0.035, f"Eq. 1 max error = {err_p4.max():.1e} nats",
+    ax_b.text(7.5, 0.035, f"Eq. S4 max error = {err_p4.max():.1e} nats",
               fontsize=5.0, fontweight="bold", color=INDIGO, ha="center")
     ax_b.annotate("Hard-clip kink\nbreaks DB > 15\n(1.87\u00d7 skew)",
                   xy=(18.8, float(np.interp(18.8, pos_dw, err_clip))),

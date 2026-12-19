@@ -176,6 +176,19 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             f"{bundle['gene_id']} (L={bundle['enc_codons'].shape[0]}, N={bundle['enc_codons'].shape[1]})...",
             flush=True,
         )
+    excl_names = [t.strip() for t in (getattr(args, "exclude_taxon", None) or []) if t and t.strip()]
+    excl_indices: List[int] = []
+    if excl_names:
+        t2i = {str(nm): idx for idx, nm in enumerate(bundle["taxa"])}
+        unknown_excl = [nm for nm in excl_names if nm not in t2i]
+        if unknown_excl:
+            raise ValueError(
+                f"Unknown --exclude-taxon value(s) {unknown_excl} not present in alignment taxa {bundle['taxa'][:8]}..."
+            )
+        excl_indices = sorted({t2i[nm] for nm in excl_names})
+        if len(excl_indices) >= len(bundle["taxa"]):
+            raise ValueError("--exclude-taxon excluded all alignment taxa; at least one taxon must remain eligible.")
+
     t_s = time.time()
     k4_priors = extract_k4_esm2_and_graph(
         bundle["gene_id"],
@@ -186,6 +199,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         models["device"],
         cache_path=cache_p,
         overwrite_cache=args.overwrite_cache,
+        exclude_indices=excl_indices or None,
     )
     t_k4 = round(time.time() - t_s, 3)
 
@@ -607,6 +621,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--out-dir", type=str, required=True, help="Output directory for JSON/CSV/NPZ artifacts")
     p_an.add_argument("--gene-id", type=str, default=None, help="Optional gene/protein identifier")
     p_an.add_argument("--ref-taxon", type=str, default=None, help="Optional reference taxon name (defaults to first FASTA record)")
+    p_an.add_argument(
+        "--exclude-taxon",
+        action="append",
+        default=None,
+        help="Optional taxon name to exclude from K=4 ESM-2 medoid selection (repeatable, e.g. --exclude-taxon hg38)",
+    )
     p_an.add_argument("--k4-cache", type=str, default=None, help="Optional path to save/load K=4 ESM-2 .npz cache")
     p_an.add_argument("--overwrite-cache", action="store_true", help="Recompute and overwrite an existing K=4 cache")
     p_an.add_argument(

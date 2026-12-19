@@ -6,7 +6,7 @@ import math
 import os
 import uuid
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import torch
@@ -47,6 +47,7 @@ def compute_k4_cache_fingerprint(
     k_long: int = 16,
     k_coevo: int = 8,
     z_thresh: float = 1.5,
+    exclude_indices: Optional[Sequence[int]] = None,
 ) -> str:
     """Compute deterministic SHA-256 binding K=4 priors & graph to input alignment, tree, options, and backbone."""
     if enc_codons is None or enc_aas is None or dist_mat is None:
@@ -55,7 +56,7 @@ def compute_k4_cache_fingerprint(
     ea = np.ascontiguousarray(np.asarray(enc_aas, dtype=np.int64))
     dm = np.ascontiguousarray(np.round(np.asarray(dist_mat, dtype=np.float64), 9))
     h = hashlib.sha256()
-    meta = {
+    meta: Dict[str, object] = {
         "schema": "hyphaeon_k4_esm2_input_v2",
         "ec_shape": list(ec.shape),
         "ea_shape": list(ea.shape),
@@ -66,6 +67,8 @@ def compute_k4_cache_fingerprint(
         "z_thresh": round(float(z_thresh), 8),
         "esm_backbone": "esm2_t33_650M_UR50D_fp32_mask6",
     }
+    if exclude_indices:
+        meta["exclude_indices_sorted"] = sorted({int(i) for i in exclude_indices})
     h.update(json.dumps(meta, sort_keys=True).encode("utf-8"))
     h.update(ec.tobytes())
     h.update(ea.tobytes())
@@ -91,6 +94,7 @@ def save_verified_k4_cache(
     k_long: int = 16,
     k_coevo: int = 8,
     z_thresh: float = 1.5,
+    exclude_indices: Optional[Sequence[int]] = None,
 ) -> Path:
     """Atomically write a v2-versioned, input-bound K=4 ESM-2 cache archive."""
     norm_p = normalize_npz_path(cache_path)
@@ -104,6 +108,7 @@ def save_verified_k4_cache(
         k_long=k_long,
         k_coevo=k_coevo,
         z_thresh=z_thresh,
+        exclude_indices=exclude_indices,
     )
     to_save = {
         "cache_schema": np.array(K4_CACHE_SCHEMA),
@@ -390,6 +395,7 @@ def extract_k4_esm2_and_graph(
     k_coevo: int = 8,
     z_thresh: float = 1.5,
     overwrite_cache: bool = False,
+    exclude_indices: Optional[Sequence[int]] = None,
 ) -> dict:
     """Compute (or load verified cached) K=4 dispersed float32 ESM-2 priors & 6-feature symmetric graph."""
     if enc_codons is None or enc_aas is None or dist_mat is None:
@@ -411,6 +417,7 @@ def extract_k4_esm2_and_graph(
         k_long=k_long,
         k_coevo=k_coevo,
         z_thresh=z_thresh,
+        exclude_indices=exclude_indices,
     )
 
     if norm_cache_p is not None and norm_cache_p.exists() and not overwrite_cache:
@@ -470,7 +477,10 @@ def extract_k4_esm2_and_graph(
                 med_w = npz["medoid_weights"].astype(np.float32)
             else:
                 chosen_legacy = select_k_dispersed_medoids(
-                    dist_mat.astype(np.float64), enc_codons.astype(np.int64), k=min(k_medoids, max(N, 1))
+                    dist_mat.astype(np.float64),
+                    enc_codons.astype(np.int64),
+                    k=min(k_medoids, max(N, 1)),
+                    exclude_indices=exclude_indices,
                 )
                 dist_sub_l = dist_mat[np.ix_(chosen_legacy, chosen_legacy)].astype(np.float64)
                 cod_sub_l = enc_codons[:, chosen_legacy].astype(np.int64)
@@ -492,7 +502,10 @@ def extract_k4_esm2_and_graph(
 
     core_pos = np.arange(L, dtype=np.int64)
     chosen = select_k_dispersed_medoids(
-        dist_mat.astype(np.float64), enc_codons.astype(np.int64), k=min(k_medoids, max(N, 1))
+        dist_mat.astype(np.float64),
+        enc_codons.astype(np.int64),
+        k=min(k_medoids, max(N, 1)),
+        exclude_indices=exclude_indices,
     )
     K = len(chosen)
 
@@ -610,5 +623,6 @@ def extract_k4_esm2_and_graph(
             k_long=k_long,
             k_coevo=k_coevo,
             z_thresh=z_thresh,
+            exclude_indices=exclude_indices,
         )
     return out

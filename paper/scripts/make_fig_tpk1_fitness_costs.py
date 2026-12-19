@@ -257,7 +257,7 @@ def main():
     ax_b.axvline(0.0, color=HAIR, lw=0.6)
 
     ax_b.plot(dw_grid, y_hb, "--", color=OCHRE_DK, lw=1.05, alpha=0.8, label=r"Classical Kimura $\phi_0(\Delta E)$")
-    ax_b.plot(dw_grid, y_cap, "-", color=INDIGO, lw=1.65, label=r"Bounded reversible $\phi(\Delta E)$ (Eq. 1)")
+    ax_b.plot(dw_grid, y_cap, "-", color=INDIGO, lw=1.65, label=r"Bounded reversible $\phi(\Delta E)$ (Eq. S4)")
 
     # Empirical extant Delta E density along bottom strip
     bins = np.linspace(-10.0, 10.0, 42)

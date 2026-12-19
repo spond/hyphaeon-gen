@@ -71,8 +71,12 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
-    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
-    ov_dir = ext_root / "hyphaeon_gen_toga" / "results_v4_overnight"
+    if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
+        ov_dir = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"]) / "hyphaeon_gen_toga" / "results_v4_overnight"
+    elif (BASE_PAPER / "data" / "eval_sparsej_all.json").exists():
+        ov_dir = BASE_PAPER / "data"
+    else:
+        ov_dir = REPO_ROOT.parent / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
     bars100_p = BASE_PAPER / "data" / "eval_100gene_bars_controls.json"
     preflight_require_paths(
@@ -132,7 +136,7 @@ def main():
     ax_a.axhline(exfel_va, color=TERRA, ls="--", lw=0.75, zorder=1)
     ax_a.text(3.55, exfel_va - 0.14, f"ExcessFEL (83.6k p): {exfel_va:.2f}", fontsize=4.8, color=TERRA, fontweight="bold", ha="right")
     ax_a.plot(x, var_cod, "-s", color=SAGE, lw=1.3, ms=3.5, markeredgecolor="white", markeredgewidth=0.45, label="Var. codons (diag.)")
-    ax_a.plot(x, joint, "-o", color=INK, lw=1.3, ms=3.6, markeredgecolor="white", markeredgewidth=0.45, label=r"Joint ($\pi_{\mathrm{R3}}{+}\mathrm{cond.}$)")
+    ax_a.plot(x, joint, "-o", color=INK, lw=1.3, ms=3.6, markeredgecolor="white", markeredgewidth=0.45, label=r"Hybrid ($\ln\pi_{\mathrm{R3}}{+}\mathrm{cond.}$)")
     ax_a.plot(x, var_aa, "-^", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.45, label="Var. AA (diag.)")
 
     ax_a.text(3.08, var_cod[-1] + 0.06, f"{var_cod[-1]:.2f}", fontsize=5.3, fontweight="bold", color=SAGE, va="center")

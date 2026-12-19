@@ -1,4 +1,5 @@
 {
+  "_legacy_provenance_note": "Archived early-prototype PRIME 5-property biophysical-feature ablation on TPK1 and FOXP3 under the pre-v4 single-hit MG94 calibration (retained solely for historical provenance; superseded in the v4 manuscript by locked MultiHit Rungs 0-4 in paper/data/tpk1/, paper/data/foxp3/, and paper/data/case_studies_rank6_50shard.json).",
   "tpk1": {
     "gene": "TPK1",
     "L_core": 243,

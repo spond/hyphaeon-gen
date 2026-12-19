@@ -1,0 +1,32 @@
+{
+  "schema": "hyphaeon_generative_fidelity_deduplication_manifest_v1",
+  "record_counts": {
+    "hyphaeon_gen_records": 647,
+    "hyphaeon_gen_arms": {
+      "ancestral_root_sensitivity": 24,
+      "branch_length_wt_root": 568,
+      "mixing_check_random_init": 7,
+      "selection_relaxation_matched_divergence": 48
+    },
+    "evodiff_records": 198,
+    "non_human_mammal_ortholog_records": 122,
+    "tpk1_non_human_complete_mammals": 59,
+    "foxp3_forkhead_non_human_complete_mammals": 63,
+    "human_wt_reference_records": 2,
+    "total_evaluated_records": 969
+  },
+  "unique_aa_sha16_counts": {
+    "hyphaeon_gen_unique_sha16": 641,
+    "evodiff_unique_sha16": 190,
+    "generated_union_unique_sha16": 830,
+    "natural_mammals_and_wt_unique_sha16": 80,
+    "grand_union_unique_aa_sequences": 908
+  },
+  "dual_folded_esmfold_omegafold_concordance": {
+    "n_paired_generated_snapshots": 65,
+    "n_dual_folded_wt_references": 2,
+    "n_total_dual_folded_structures": 67,
+    "pearson_r_across_65_paired_snapshots": 0.9933127038914209,
+    "fold_preserve_agreement_tm07_across_65_paired_snapshots": 1.0
+  }
+}

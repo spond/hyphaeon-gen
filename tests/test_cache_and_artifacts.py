@@ -198,3 +198,36 @@ def test_b12_b15_d10_g08_full_artifact_roundtrip_and_nondefault_m_max(tmp_path: 
     json_p = tmp_path / "reexported.hyphy3.json"
     export_hyphy3_landscape_json(json_p, b2, l2, {"calib": l2["calib"], "m_max": l2["m_max"]}, c_r3=c_r3_2, c_r4=c_r4_2)
     assert json_p.exists()
+
+
+def test_cr10e_exclude_taxon_medoids_fingerprint_and_cli():
+    """CR10e: --exclude-taxon strictly excludes focal taxa from K=4 medoids and salts cache fingerprints cleanly."""
+    from hyphaeon_gen.cli import build_parser
+    from hyphaeon_gen.esm2_priors import compute_k4_cache_fingerprint
+    from hyphaeon_gen.primitives import select_k_dispersed_medoids
+
+    ex_tpk1 = REPO_ROOT / "examples" / "tpk1"
+    models = load_hyphaeon_gen(device="cpu")
+    bundle = prepare_alignment_bundle(
+        str(ex_tpk1 / "tpk1_64mammals.fasta"),
+        tree_path=str(ex_tpk1 / "tpk1_64mammals.nwk"),
+        gene_id="TPK1_excl",
+    )
+    cod, aas, dmat = bundle["enc_codons"], bundle["enc_aas"], bundle["dist_mat"]
+    base_meds = select_k_dispersed_medoids(dmat, cod, k=4)
+    assert len(base_meds) == 4 and 0 not in base_meds  # hg38 already excluded on TPK1
+
+    excl_target = base_meds[0]
+    meds_excl = select_k_dispersed_medoids(dmat, cod, k=4, exclude_indices=[excl_target])
+    assert len(meds_excl) == 4 and excl_target not in meds_excl
+
+    fp_none = compute_k4_cache_fingerprint(cod, aas, dmat, models["r3_model"])
+    fp_empty = compute_k4_cache_fingerprint(cod, aas, dmat, models["r3_model"], exclude_indices=[])
+    fp_excl = compute_k4_cache_fingerprint(cod, aas, dmat, models["r3_model"], exclude_indices=[excl_target])
+    assert fp_none == fp_empty
+    assert fp_excl != fp_none
+
+    parsed = build_parser().parse_args(
+        ["analyze", "--fasta", "in.fa", "--out-dir", "out", "--exclude-taxon", "hg38", "--exclude-taxon", "panTro6"]
+    )
+    assert parsed.exclude_taxon == ["hg38", "panTro6"]

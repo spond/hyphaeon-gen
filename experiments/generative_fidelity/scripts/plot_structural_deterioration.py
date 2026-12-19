@@ -22,13 +22,13 @@ FIG_DIR = EXP_DIR / "figures"
 
 PALETTE = {
     "M0_Neutral": ("#94A3B8", ":", "v", "Naive Neutral (MG94, $\\omega{=}1$)"),
-    "R0_MG94": ("#7C3AED", "--", "o", "Rung 0: MG94 + MultiHit ($\\hat{\\omega}_0$)"),
-    "R1_FEL": ("#DC2626", "-.", "s", "Rung 1: + Sitewise FEL ($2L{+}1$)"),
-    "R2a_ESM2": ("#D97706", "--", "^", "Rung 2a: + $K{=}4$ ESM-2"),
-    "R2b_ExcessFEL": ("#CA8A04", ":", "d", "Rung 2b: + ExcessFEL"),
-    "R3_HyphAeon_Site": ("#059669", "-", "D", "Rung 3: HyphAeon-Gen Site"),
-    "R4a_Unary_RhoW": ("#0284C7", "--", "P", "Rung 4a: Unary $\\rho_i w_i$ ($J{=}0$)"),
-    "R4_SparseJ": ("#1E3A8A", "-", "*", "Rung 4: HyphAeon-Gen Sparse-J"),
+    "R0_MG94": ("#6C5B7B", "--", "o", "Rung 0: MG94 + MultiHit ($\\hat{\\omega}_0$)"),
+    "R1_FEL": ("#B5493A", "-.", "s", "Rung 1: + Sitewise FEL ($2L{+}1$)"),
+    "R2a_ESM2": ("#C2882A", "--", "^", "Rung 2a: + $K{=}4$ ESM-2"),
+    "R2b_ExcessFEL": ("#8A5E18", ":", "d", "Rung 2b: + ExcessFEL"),
+    "R3_HyphAeon_Site": ("#2E7D73", "-", "D", "Rung 3: HyphAeon-Gen Site"),
+    "R4a_Unary_RhoW": ("#475569", "--", "P", "Rung 4a: Unary $\\rho_i w_i$ ($J{=}0$)"),
+    "R4_SparseJ": ("#2B4C7E", "-", "*", "Rung 4: HyphAeon-Gen Sparse-J"),
 }
 
 
@@ -36,7 +36,9 @@ def setup_style() -> None:
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
-            "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
             "font.size": 8.5,
             "axes.titlesize": 9.5,
             "axes.titleweight": "bold",

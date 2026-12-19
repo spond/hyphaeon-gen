@@ -6,18 +6,18 @@
 
 $$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_i(a_i) + \sum_{(i,j)\in\mathcal{E},\,i<j} J_{ij}(a_i, a_j)$$
 
-paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema identifier) `+ 1H/2H/3H MultiHit` neutral DNA mutation baseline (normalized to `3.0` expected codon jump events per codon per unit branch length) and a smoothly bounded fourth-order Kimura–Halpern–Bruno fixation law $\phi(\Delta E)$.
+paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema identifier) `+ 1H/2H/3H MultiHit` neutral DNA mutation baseline (normalized to `3.0` expected codon jump events per codon per unit branch length) and a smoothly bounded cubic-order Kimura–Halpern–Bruno fixation law $\phi(\Delta E)$ ($O(\Delta E^4)$ departure near neutrality).
 
 ---
 
-## 6-Rung Evolutionary Ladder
+## Five-Level Evolutionary Hierarchy (Six Named Models + Optional Generative Rung 6)
 
 *(Inclusion relations: `Rung 0` $\subset$ `Rung 1` and `Rung 2a` $\subset$ `Rung 2b`. `Rung 2a` is non-nested with respect to `Rung 1`; `Rung 3` and `Rung 4` fit 1 gene-specific tree-scale scalar `c_tree` conditional on frozen pretrained weights and per-gene empirical `CF3x4` frequencies. At `Rung 4`, exact $61^L$ whole-tree Felsenstein pruning is intractable, so `tree_total_ll`, `AIC`, and `BIC` are reported as `null` (`unsupported`) and coupled branch fit is evaluated via a separate Hobolth–Stone path-integral diagnostic.)*
 
 | Rung | Model | Free Gene Params | Biological Processes Captured |
 | :--- | :--- | :---: | :--- |
 | **Rung 0** | `MG94 + CF3x4 + MultiHit` | $2$ (`c_tree, omega_0`) | Nucleotide mutation bias, genetic-code degeneracy, multi-nucleotide hits, uniform $\omega_0$ |
-| **Rung 1** | `+ Sitewise FEL` | $2L + 1$ | Per-site synonymous rate $\alpha_i$ and nonsynonymous/synonymous ratio $\omega_i$ |
+| **Rung 1** | `+ Sitewise FEL` | $2L + 1$ | Per-site synonymous rate $\alpha_i$ and nonsynonymous rate $\beta_i = \alpha_i \omega_i$ (`FEL`) |
 | **Rung 2a** | `+ K=4 Dispersed ESM-2` | $3$ (`c_tree, beta_0, omega`) | Phylogenetically dispersed (`K=4` medoid, ACL tree-weighted) `ESM-2 (650M)` amino-acid preferences |
 | **Rung 2b** | `+ Sitewise ExcessFEL` | $2L + 2$ | Per-site residual turnover $\omega_{\mathrm{excess},i}$ after factoring out `ESM-2` purifying constraints |
 | **Rung 3** | `HyphAeon-Gen Site` | $1$ (`c_tree`) | Zero-shot Empirical-Bayes update of site fields $w_i(a)$, rates $\alpha_i$, and excess diversifying turnover $\omega_{e,i} \ge 1$ |
@@ -63,7 +63,7 @@ Outputs atomically staged and published to `runs/my_gene/`:
 # Coupled 61^L continuous-time Gillespie simulation down the phylogeny (add --rung6 for CpG/RSCU/GC3 & macrostate naturalness)
 hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode tree --rung6 --out-fasta runs/my_gene/sim_tree.fasta
 
-# Finite-budget single-site Metropolis-Hastings sampling targeting pi_theta(s) with Rung 6 coding-DNA & macrostate naturalness
+# Finite-budget single-site Metropolis-Hastings sampling targeting pi_theta(s) (default 40 sweeps/site; pass --mh-sweeps 350 for full stationary mixing)
 hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --rung6 --n-samples 10 --out-fasta runs/my_gene/denovo.fasta
 ```
 
@@ -87,4 +87,4 @@ hyphaeon-gen score-variants \
 
 ## Citation
 
-Kosakovsky Pond, S. L. & Frost, S. D. W. (2026). *Reversible Epistasis Unites Protein Language Models and Phylogenetics.* (`paper/main.pdf`).
+Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reversible Epistasis Unites Protein Language Models and Phylogenetics.* (`paper/main.pdf`).

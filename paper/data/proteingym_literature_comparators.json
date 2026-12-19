@@ -1,0 +1,70 @@
+{
+  "schema": "proteingym_v1_3_official_literature_comparators_v1",
+  "source": "Official ProteinGym v1.3 multi-mutant substitution leaderboard (Notin et al., NeurIPS 2023; Truong & Bepler, NeurIPS 2023 for PoET), evaluated across the 69 multi-mutant DMS assays (1,840,084 variants).",
+  "depth_reference_markers": {
+    "ESM2_650M": {
+      "depth2_sp": 0.268,
+      "depth5p_sp": 0.212
+    },
+    "TranceptEVE_L": {
+      "depth2_sp": 0.278,
+      "depth5p_sp": 0.354
+    }
+  },
+  "leaderboard_models": [
+    {
+      "id": "EVmutation",
+      "label": "EVmutation",
+      "fit_tag": "per-MSA",
+      "uniprot_avg_sp": 0.481,
+      "selection_balanced_sp": 0.415,
+      "depth2_sp": 0.273,
+      "depth5p_sp": 0.329
+    },
+    {
+      "id": "EVE_ens",
+      "label": "EVE (ens.)",
+      "fit_tag": "per-MSA",
+      "uniprot_avg_sp": 0.506,
+      "selection_balanced_sp": 0.431,
+      "depth2_sp": 0.273,
+      "depth5p_sp": 0.331
+    },
+    {
+      "id": "ESM2_650M",
+      "label": "ESM-2 (650M)",
+      "fit_tag": "<1 s (0 fit)",
+      "uniprot_avg_sp": 0.514,
+      "selection_balanced_sp": 0.414,
+      "depth2_sp": 0.268,
+      "depth5p_sp": 0.212
+    },
+    {
+      "id": "GEMME",
+      "label": "GEMME",
+      "fit_tag": "per-MSA",
+      "uniprot_avg_sp": 0.532,
+      "selection_balanced_sp": 0.455,
+      "depth2_sp": 0.276,
+      "depth5p_sp": 0.351
+    },
+    {
+      "id": "TranceptEVE_L",
+      "label": "TranceptEVE-L",
+      "fit_tag": "per-MSA",
+      "uniprot_avg_sp": 0.538,
+      "selection_balanced_sp": 0.453,
+      "depth2_sp": 0.278,
+      "depth5p_sp": 0.354
+    },
+    {
+      "id": "PoET",
+      "label": "PoET (200M+)",
+      "fit_tag": "MSA prompt",
+      "uniprot_avg_sp": 0.540,
+      "selection_balanced_sp": 0.467,
+      "depth2_sp": null,
+      "depth5p_sp": null
+    }
+  ]
+}

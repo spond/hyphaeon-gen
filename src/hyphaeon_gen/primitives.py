@@ -20,7 +20,7 @@ import math
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.linalg import eigh as scipy_eigh
@@ -691,13 +691,23 @@ def felsenstein_tree_lls_torch(
 # ---------------------------------------------------------------------------
 # Primitive 4: K=4 MaxMin Medoids, Invariant 4D MDS, & Sitewise ACL Weights
 # ---------------------------------------------------------------------------
-def select_k_dispersed_medoids(dist_mat: np.ndarray, enc_codons: np.ndarray, k: int = 4) -> List[int]:
+def select_k_dispersed_medoids(
+    dist_mat: np.ndarray,
+    enc_codons: np.ndarray,
+    k: int = 4,
+    exclude_indices: Optional[Sequence[int]] = None,
+) -> List[int]:
     """Deterministic taxon-order-invariant MaxMin phylogenetic medoid selection (zero Taxon-0 privilege)."""
     n_taxa = dist_mat.shape[0]
+    excl_set = {int(i) for i in exclude_indices} if exclude_indices else set()
+    allowed = np.asarray([i for i in range(n_taxa) if i not in excl_set], dtype=np.int64)
+    if allowed.size == 0:
+        raise ValueError("exclude_indices excluded all taxa; at least one candidate taxon must remain eligible.")
+
     gap_frac = np.mean(enc_codons >= 61, axis=0)
-    eligible = np.nonzero(gap_frac <= 0.15)[0]
-    if eligible.size < min(k, n_taxa):
-        eligible = np.arange(n_taxa)
+    eligible = np.asarray([int(i) for i in allowed if gap_frac[int(i)] <= 0.15], dtype=np.int64)
+    if eligible.size < min(k, allowed.size):
+        eligible = allowed
 
     tot_d = dist_mat[eligible].astype(np.float64).sum(axis=1)
     seq_hashes = [_det_seq_hash(enc_codons[:, int(t)]) for t in eligible]

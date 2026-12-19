@@ -77,11 +77,16 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
-    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
-    ov_dir = ext_root / "hyphaeon_gen_toga" / "results_v4_overnight"
+    if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
+        ov_dir = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"]) / "hyphaeon_gen_toga" / "results_v4_overnight"
+    elif (BASE_PAPER / "data" / "eval_sparsej_all.json").exists():
+        ov_dir = BASE_PAPER / "data"
+    else:
+        ov_dir = REPO_ROOT.parent / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
     v2_loc_p = BASE_PAPER / "data" / "eval_bars_v2_local.json"
     v2_m3_p = BASE_PAPER / "data" / "eval_bars_v2_m3_cpu.json"
+    steven_p = BASE_PAPER / "data" / "eval_steven_weaver_review_controls.json"
     preflight_require_paths(
         [
             ("eval_sparsej_all_json", ov_dir / "eval_sparsej_all.json"),
@@ -89,6 +94,7 @@ def main():
             ("step_d_sparsej_unified_json", unif_p),
             ("eval_bars_v2_local_json", v2_loc_p),
             ("eval_bars_v2_m3_cpu_json", v2_m3_p),
+            ("eval_steven_weaver_review_controls_json", steven_p),
         ],
         script_name="make_fig3_variants.py",
         note="Pre-rendered paper/figures/fig3_variants_clinvar_dms.{pdf,png} is checked into paper/figures/.",
@@ -99,12 +105,19 @@ def main():
     unif = json.loads(unif_p.read_text(encoding="utf-8"))
     v2_loc = json.loads(v2_loc_p.read_text(encoding="utf-8"))
     v2_m3 = json.loads(v2_m3_p.read_text(encoding="utf-8"))
+    steven = json.loads(steven_p.read_text(encoding="utf-8"))
 
     cv = sj_all["part3_clinvar_and_cpd"]["clinvar_pure_delta_E"]
     cpd = sj_all["part3_clinvar_and_cpd"]["cpd_epistatic_rescue"]
-    cpd_lco = v2_m3["cpd_carrier_holdout_and_depth_gate_audit"]["leave_carrier_taxa_out"]
+    cpd_audit = steven["cr3_cr6_v1_stratifications_and_full_carrier_free_cpd"]["cpd_full_vs_100pct_carrier_free_audit"]
+    cpd_cf_all = cpd_audit["strict_100pct_carrier_free_k4_esm2_contacts_coevo"]["all_splits"]
+    cpd_cf_uns = cpd_audit["strict_100pct_carrier_free_k4_esm2_contacts_coevo"]["unseen_test_lt30"]
+    cpd_in_all = cpd_audit["full_alignment_carrier_included"]["all_splits"]
+    cpd_in_uns = cpd_audit["full_alignment_carrier_included"]["unseen_test_lt30"]
     pin_rbc_map = {row["model"]: row for row in pin_all["main_results"]["rubisco"]}
-    sj_rbc = unif["part2_pinion_sparsej"]["datasets"]["rubisco"]["Rung4_SparseJ_ZS_CF3x4"]
+    pin_rep_rbc = steven["mj1_mj18_pinion_and_spike_controls"]["pinion_repaired_clade_bootstraps"]["rubisco"]["models"]
+    sj_rbc = pin_rep_rbc["Rung4_SparseJ_ZS_CF3x4"]
+    r3_rbc = pin_rep_rbc["Rung3_Site_ZS_CF3x4"]
     sj_rbc_hs = unif["part2_pinion_sparsej"]["frames_hobolth_stone"]["rbcL"]
     rbc_eq9 = v2_loc["pinion_rbcL_and_S9_eq_s9_decomposition"]["rbcL"]
 
@@ -135,14 +148,16 @@ def main():
         y = y_pos[row_i]
         m = cv[skey]["models"]
         esm = float(m["ESM2_650M_K4_ZS"][mfield])
+        r2a = float(m["Rung2a_V4_PureDE"][mfield])
         r3 = float(m["Rung3_V4_PureDE"][mfield])
         r4 = float(m["Rung4_SparseJ_PureDE"][mfield])
         am = float(m["AlphaMissense"][mfield]) if (show_am and m["AlphaMissense"][mfield] is not None) else None
 
-        vals = [esm, r3, r4] + ([am] if am is not None else [])
+        vals = [esm, r2a, r3, r4] + ([am] if am is not None else [])
         ax_a.hlines(y, min(vals), max(vals), color=HAIR, lw=1.25, zorder=2)
         pts = [
             (esm, OCHRE, "o", 22, "K=4 ESM-2 (650M)"),
+            (r2a, PLUM, "^", 18, "Rung 2a (scaled)"),
             (r3, SAGE, "D", 22, "HyphAeon R3"),
             (r4, INDIGO, "s", 20, "HyphAeon R4"),
         ]
@@ -156,20 +171,31 @@ def main():
         best_hy = max(r3, r4)
         best_col = INDIGO if r4 >= r3 else SAGE
         min_hy = min(r3, r4)
-        if esm <= min_hy:
-            ax_a.text(esm - 0.003, y, f"{esm:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=OCHRE_DK)
+        min_base = min(esm, r2a)
+        max_base = max(esm, r2a)
+        if max_base <= min_hy:
+            left_val = r2a if r2a < esm - 0.010 else esm
+            left_col = PLUM if r2a < esm - 0.010 else OCHRE_DK
+            ax_a.text(min_base - 0.003, y, f"{left_val:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=left_col)
             if am is not None:
                 ax_a.text(best_hy, y + 0.24, f"{best_hy:.3f}", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=best_col)
                 ax_a.text(am + 0.0025, y, f"{am:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=TERRA)
             else:
                 ax_a.text(best_hy + 0.0035, y, f"{best_hy:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=best_col)
+        elif min_base < min_hy < max_base:
+            ax_a.text(min_base - 0.003, y, f"{r2a:.3f}" if r2a < esm else f"{esm:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=PLUM if r2a < esm else OCHRE_DK)
+            if am is not None:
+                ax_a.text(best_hy, y + 0.24, f"{best_hy:.3f}", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=best_col)
+                ax_a.text(am + 0.0025, y, f"{am:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=TERRA)
+            else:
+                ax_a.text(max(max_base, best_hy) + 0.003, y, f"{max_base:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=PLUM if r2a >= esm else OCHRE_DK)
         else:
             ax_a.text(min_hy - 0.0035, y, f"{best_hy:.3f}", ha="right", va="center", fontsize=4.8, fontweight="bold", color=best_col)
-            ax_a.text(esm + 0.003, y, f"{esm:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=OCHRE_DK)
+            ax_a.text(max_base + 0.003, y, f"{esm:.3f}", ha="left", va="center", fontsize=4.8, fontweight="bold", color=OCHRE_DK)
 
     ax_a.set_yticks(y_pos)
     ax_a.set_yticklabels([c[0] for c in cohorts], fontsize=5.0)
-    ax_a.set_xlim(0.852, 1.012)
+    ax_a.set_xlim(0.820, 1.014)
     ax_a.set_ylim(-0.55, 6.05)
     ax_a.set_xlabel(r"Pure-$\Delta E$ AUROC (higher $\rightarrow$)", fontsize=5.7, color=SUBINK)
     ax_a.grid(axis="x", color=HAIR, lw=0.45)
@@ -181,44 +207,42 @@ def main():
     draw_panel_header(fig, 0.368, 0.942, "B", "Mammalian CPD model contrast")
     ax_b = fig.add_subplot(gs[1])
 
-    c_unseen = cpd["test_split_lt30pct"]["pathogenic_cpd"]["vs_hg38"]
-    c_unseen_lco = cpd_lco["unseen_lt30pct"]
-    c_all = cpd["all_splits"]["pathogenic_cpd"]["vs_hg38"]
-    c_all_lco = cpd_lco["all_splits"]
     c_noncar = cpd["all_splits"]["pathogenic_cpd"]["matched_non_carrier"]
     c_null = cpd["all_splits"]["pathogenic_cpd"]["permuted_partner_null"]
-    cpd_m3_full = v2_m3["cpd_carrier_holdout_and_depth_gate_audit"]["full_alignment_baseline"]
+    n_cf_nz = int(cpd_cf_all["n_cpds"]) - int(cpd_cf_all["n_zero"])
+    n_cf_pos_strict = int(round(float(cpd_cf_all["frac_pos_nonzero"]) * n_cf_nz))
+    n_cf_neg_strict = n_cf_nz - n_cf_pos_strict
 
     cpd_rows = [
         (
-            f"Unseen <30%\n(n = {int(cpd_m3_full['unseen_lt30pct']['n'])})",
-            float(c_unseen["mean"]),
-            f"{int(cpd_m3_full['unseen_lt30pct']['n_pos'])}/{int(cpd_m3_full['unseen_lt30pct']['n'])} > 0",
+            f"All no-car.\n(n = {int(cpd_cf_all['n_cpds'])})",
+            float(cpd_cf_all["mean_nats"]),
+            f"{n_cf_pos_strict}+/{n_cf_neg_strict}\u2212/{int(cpd_cf_all['n_zero'])}=0",
             INDIGO,
         ),
         (
-            f"Unseen no-car.*\n(n = {int(c_unseen_lco['n'])})",
-            float(c_unseen_lco["mean"]),
-            f"{int(c_unseen_lco['n_pos'])}+/{int(c_unseen_lco['n_neg'])}\u2212/{int(c_unseen_lco['n_zero'])}=0",
+            f"Unseen no-car.\n(n = {int(cpd_cf_uns['n_cpds'])}, n.s.)",
+            float(cpd_cf_uns["mean_nats"]),
+            f"{int(cpd_cf_uns['n_pos'])}+/{int(cpd_cf_uns['n_neg'])}\u2212/{int(cpd_cf_uns['n_zero'])}=0",
             PLUM,
         ),
         (
-            f"All CPDs\n(n = {int(cpd_m3_full['all_splits']['n'])})",
-            float(c_all["mean"]),
-            f"{int(cpd_m3_full['all_splits']['n_pos'])}/{int(cpd_m3_full['all_splits']['n'])} > 0",
-            INDIGO,
+            f"All w/ car.\n(n = {int(cpd_in_all['n_cpds'])})",
+            float(cpd_in_all["mean_nats"]),
+            f"{int(cpd_in_all['n_pos'])}/{int(cpd_in_all['n_cpds'])} > 0",
+            SAGE,
         ),
         (
-            f"All no-car.*\n(n = {int(c_all_lco['n'])}, 4 excl.)",
-            float(c_all_lco["mean"]),
-            f"{int(c_all_lco['n_pos'])}+/{int(c_all_lco['n_neg'])}\u2212/{int(c_all_lco['n_zero'])}=0",
-            PLUM,
+            f"Unseen w/ car.\n(n = {int(cpd_in_uns['n_cpds'])})",
+            float(cpd_in_uns["mean_nats"]),
+            f"{int(cpd_in_uns['n_pos'])}/{int(cpd_in_uns['n_cpds'])} > 0",
+            SAGE,
         ),
         (
             "Vs non-carrier\n(n = 476)",
             float(c_noncar["mean"]),
             f"{100*float(c_noncar['frac_pos_all']):.1f}% > 0",
-            SAGE,
+            OCHRE_DK,
         ),
         ("Site-indep.\n(R0\u2013R3, J=0)", 0.0, "0/480 > 0", OCHRE_DK),
         (
@@ -255,7 +279,7 @@ def main():
         ("R2a +ESM-2\n(0 plant ev.)", pin_rbc_map["Rung2a_K4_ESM2_CF3x4"]["ig_aa"], pin_rbc_map["Rung2a_K4_ESM2_CF3x4"]["ig_aa_ci95"], OCHRE_DK, "s"),
         ("ESM-C 600M ZS\n(0 plant ev.)", pin_rbc_map["ESMC_600M_zeroshot"]["ig_aa"], pin_rbc_map["ESMC_600M_zeroshot"]["ig_aa_ci95"], MUTED, "o"),
         ("R1 FEL (989p)\n(0 plant ev.)", pin_rbc_map["Rung1_FEL_CF3x4"]["ig_aa"], pin_rbc_map["Rung1_FEL_CF3x4"]["ig_aa_ci95"], PLUM, "D"),
-        ("HyphAeon R3 ZS\n(0 plant ev.)", pin_rbc_map["Rung3_HyphAeonGen_v4_Site_ZS_CF3x4"]["ig_aa"], pin_rbc_map["Rung3_HyphAeonGen_v4_Site_ZS_CF3x4"]["ig_aa_ci95"], SAGE, "D"),
+        ("HyphAeon R3 ZS\n(0 plant ev.)", r3_rbc["ig_aa"], r3_rbc["ig_aa_ci95"], SAGE, "D"),
         ("HyphAeon R4 ZS\n(0 plant ev.)", sj_rbc["ig_aa"], sj_rbc["ig_aa_ci95"], INDIGO, "^"),
         ("Pinion 600M FT\n(18.5k plant ev.)", pin_rbc_map["pinion_primary_esmc600m"]["ig_aa"], pin_rbc_map["pinion_primary_esmc600m"]["ig_aa_ci95"], TERRA, "*"),
     ]

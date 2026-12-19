@@ -110,7 +110,7 @@ hyphaeon-gen simulate \
 When presenting findings from `<out_dir>/` (`summary.json`, `sites.csv`, `epistatic_pairs.csv`), always inspect and report these four layers:
 
 1. **Model Fit & Generalization (`summary.json` $\to$ `rungs`, schema `hyphaeon_gen_summary_v2`):**
-   - Compare `BIC` and `tree_total_ll` across `Rungs 0–3` (where exact site-independent Felsenstein likelihoods are computed). Note that `Rung 3` fits 1 gene-specific scalar `c_tree` conditional on frozen pretrained mammalian weights (exact training/test split manifests are external to this repository), so `AIC`/`BIC` reflect per-gene optimized scalars rather than pretrained network degrees of freedom.
+   - Compare `BIC` and `tree_total_ll` across `Rungs 0–3` (where exact site-independent Felsenstein likelihoods are computed). Note that `Rung 3` fits 1 gene-specific scalar `c_tree` conditional on frozen pretrained mammalian weights (the complete 15,053-alignment `<30%`-identity train/val/test split manifest is bundled at `paper/data/toga_v4_splits_manifest.json.gz`), so `AIC`/`BIC` reflect per-gene optimized scalars rather than pretrained network degrees of freedom.
    - At `Rung 4`, `tree_total_ll`, `AIC`, and `BIC` are intentionally `null` (`tree_likelihood_status = "unsupported"`). Inspect `hobolth_stone_status`, `hobolth_stone_delta_nats`, `hobolth_stone_delta_se`, and `hobolth_stone_mean_ESS` separately: positive `delta_nats` measures coupled path-integral improvement over `Rung 3` across the sampled distance-stratified tip pairs (`composite_diagnostic_nats` is a descriptive sum, never a full-tree log-likelihood).
 
 2. **Candidate Rapid-Turnover Sites (`sites.csv`):**

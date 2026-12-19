@@ -333,7 +333,7 @@ def main():
         ax_b2.scatter([v_anc], [yy], facecolor=col, edgecolor="white", s=30, lw=0.5, zorder=4,
                       label="Ancestral root posterior" if r_i == 0 else None)
         ax_b2.text(max(v_hg, v_anc) + 0.0025, yy, f"{v_anc:.3f}", fontsize=5.7, fontweight="bold", color=col, va="center")
-    ax_b2.text(0.070, y_rows[1] - 0.50, "FEL drifts +17% without hg38 root", fontsize=5.3, color=TERRA, fontweight="bold")
+    ax_b2.text(0.070, y_rows[1] - 0.50, "Ancestral-root vs. hg38-tip start", fontsize=5.3, color=SUBINK, fontweight="bold")
     ax_b2.set_yticks(y_rows)
     ax_b2.set_yticklabels([r[0] for r in r_sub], fontsize=5.8)
     ax_b2.set_xlim(0.035, 0.138)
@@ -364,11 +364,19 @@ def main():
     ax_c.axvline(336.5, color=INDIGO, ls="--", lw=0.75, alpha=0.7)
     ax_c.axhline(0.0, color=HAIR, lw=0.6)
 
+    g1_nt = float(np.mean((ll1 - ll0)[:336]))
+    g1_fh = float(np.mean((ll1 - ll0)[336:421]))
+    g2a_nt = float(np.mean((ll2a - ll0)[:336]))
+    g2a_fh = float(np.mean((ll2a - ll0)[336:421]))
+    g2b_nt = float(np.mean((ll2b - ll0)[:336]))
+    g2b_fh = float(np.mean((ll2b - ll0)[336:421]))
+    n_pur2b = int(fox_r["Rung2b_Dispersed_ESM2_ExcessFEL"]["biology"]["n_sig_purifying_p05"])
+
     # Shade unmodeled regulatory conservation gap (Rung 2b - Rung 2a)
     ax_c.fill_between(pos1, d_2a, d_2b, where=(d_2b > d_2a), color=SAGE_BG, alpha=0.85, zorder=1)
-    ax_c.plot(pos1, d_2b, color=SAGE, lw=1.35, zorder=4, label="Rung 2b: +ExcessFEL (+4.11 N-term, +5.41 Forkhead; 252 purifying sites)")
-    ax_c.plot(pos1, d_1, color=PLUM, lw=1.0, ls="--", zorder=3, label="Rung 1: Per-site FEL (+3.84 N-term, +3.65 Forkhead)")
-    ax_c.plot(pos1, d_2a, color=OCHRE_DK, lw=1.35, zorder=5, label="Rung 2a: Dispersed K=4 ESM-2 (+0.68 N-term vs. +2.34 Forkhead)")
+    ax_c.plot(pos1, d_2b, color=SAGE, lw=1.35, zorder=4, label=f"Rung 2b: +ExcessFEL (+{g2b_nt:.2f} N-term, +{g2b_fh:.2f} Forkhead; {n_pur2b} purifying sites)")
+    ax_c.plot(pos1, d_1, color=PLUM, lw=1.0, ls="--", zorder=3, label=f"Rung 1: Per-site FEL (+{g1_nt:.2f} N-term, +{g1_fh:.2f} Forkhead)")
+    ax_c.plot(pos1, d_2a, color=OCHRE_DK, lw=1.35, zorder=5, label=f"Rung 2a: Dispersed K=4 ESM-2 (+{g2a_nt:.2f} N-term vs. +{g2a_fh:.2f} Forkhead)")
 
     if has_r34 and "Rung3_HyphAeon_Site" in fox_r and "site_lls" in fox_r["Rung3_HyphAeon_Site"]:
         d_3 = smooth_1d(np.array(fox_r["Rung3_HyphAeon_Site"]["site_lls"], dtype=float) - ll0, 15)
