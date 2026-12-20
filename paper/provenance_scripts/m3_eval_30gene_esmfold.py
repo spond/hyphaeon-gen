@@ -834,7 +834,7 @@ def main():
     parser.add_argument("--aeon-src", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga/aeon_src"))
     parser.add_argument("--esmfold-cache-dir", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga/esmfold_cache"))
     parser.add_argument("--r3-ckpt", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga/checkpoints_v4_locked/hyphaeon_gen_v4_rung3_best.pt"))
-    _def_r4 = "/Users/sergei/Projects/full-sequence/hyphaeon-gen/checkpoints/hyphaeon_gen_v4_sparsej.pt"
+    _def_r4 = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "checkpoints", "hyphaeon_gen_v4_sparsej.pt"))
     if not os.path.exists(_def_r4):
         _def_r4 = os.path.expanduser("~/hyphaeon_gen_toga/checkpoints_v4_rank6_50shard/hyphaeon_gen_v4_rung4_rank6_50shard_best.pt")
     parser.add_argument("--r4-ckpt", type=str, default=_def_r4)

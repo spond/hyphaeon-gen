@@ -157,8 +157,14 @@ def score_detailed_events(
 
 
 def main() -> None:
+    import os
+
     ap = argparse.ArgumentParser()
-    ap.add_argument("--toga-root", type=str, default="/Users/sergei/hyphaeon_gen_toga")
+    ap.add_argument(
+        "--toga-root",
+        type=str,
+        default=os.environ.get("HYPHAEON_TOGA_ROOT", os.path.expanduser("~/hyphaeon_gen_toga")),
+    )
     ap.add_argument("--out-json", type=str, default=str(PAPER_DIR / "data" / "eval_pinion_finegrained_strata.json"))
     args = ap.parse_args()
 

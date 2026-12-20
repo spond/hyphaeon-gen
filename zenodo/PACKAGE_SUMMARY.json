@@ -1,0 +1,92 @@
+{
+  "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
+  "version": "1.0.0",
+  "generated_utc": "2026-12-20T13:38:01Z",
+  "total_files": 267,
+  "total_bytes": 69187092,
+  "total_megabytes": 65.98,
+  "categories": {
+    "AGENT.md": {
+      "files": 1,
+      "megabytes": 0.01
+    },
+    "CITATION.cff": {
+      "files": 1,
+      "megabytes": 0.0
+    },
+    "LICENSE": {
+      "files": 1,
+      "megabytes": 0.0
+    },
+    "LICENSE-WEIGHTS": {
+      "files": 1,
+      "megabytes": 0.0
+    },
+    "MANIFEST.in": {
+      "files": 1,
+      "megabytes": 0.0
+    },
+    "README.md": {
+      "files": 1,
+      "megabytes": 0.01
+    },
+    "checkpoints": {
+      "files": 1,
+      "megabytes": 9.15
+    },
+    "docs": {
+      "files": 18,
+      "megabytes": 20.82
+    },
+    "examples": {
+      "files": 10,
+      "megabytes": 2.91
+    },
+    "experiments": {
+      "files": 41,
+      "megabytes": 10.31
+    },
+    "paper": {
+      "files": 147,
+      "megabytes": 21.88
+    },
+    "pyproject.toml": {
+      "files": 1,
+      "megabytes": 0.0
+    },
+    "scripts": {
+      "files": 5,
+      "megabytes": 0.06
+    },
+    "src": {
+      "files": 8,
+      "megabytes": 0.38
+    },
+    "tests": {
+      "files": 8,
+      "megabytes": 0.08
+    },
+    "wasm": {
+      "files": 9,
+      "megabytes": 0.2
+    },
+    "zenodo": {
+      "files": 13,
+      "megabytes": 0.17
+    }
+  },
+  "prompts_bundled": [
+    "01_figure_aesthetic_specification.md",
+    "02_prose_revision_specification.md",
+    "03_lint_manuscript_style.py",
+    "04_clear_compelling_paper_writing_prompt.md",
+    "05_narrative_revision_guide.md",
+    "06_informatics_workbench_ui_ux_prompt.md",
+    "07_manuscript_style_contract.md",
+    "08_BARS_adversarial_review_round1.md",
+    "09_BARS_adversarial_review_round2.md"
+  ],
+  "tarball_path": "dist/hyphaeon-gen-zenodo-v1.0.tar.gz",
+  "tarball_megabytes": 42.7,
+  "tarball_sha256": "912b6b26c914cca813e5675e05b764df7ebfe544b05b4be6ebd0a47859e6c0f7"
+}

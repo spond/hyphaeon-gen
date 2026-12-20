@@ -160,10 +160,16 @@ def draw_panel_header(fig, x_fig: float, y_fig: float, letter: str, title: str):
 
 
 def main():
-    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
-    esm_cache_dir = DATA / "esmfold_cache"
-    if not esm_cache_dir.is_dir():
+    if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
+        ext_root = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"])
         esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
+    else:
+        ext_root = REPO_ROOT.parent
+        esm_cache_dir = (
+            DATA / "esmfold_cache"
+            if (DATA / "esmfold_cache").is_dir()
+            else (ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache")
+        )
     dn_t = json.loads((DATA / "v4_denovo_fold_targets.json").read_text(encoding="utf-8"))["denovo_records"]["tpk1"]
     wt_pdb_p = esm_cache_dir / f"{dn_t['wt']['sha16']}.pdb"
     r0_pdb_p = esm_cache_dir / f"{dn_t['Rung0_and_1_Flat_CF3x4'][0]['sha16']}.pdb"

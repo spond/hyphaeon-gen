@@ -188,11 +188,22 @@ def main():
     dn_targets_preview = json.loads((DATA / "v4_denovo_fold_targets.json").read_text(encoding="utf-8"))["denovo_records"]["tpk1"]
     sha_flat_pre = dn_targets_preview["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
     sha_k4_pre = dn_targets_preview["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
-    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
-    esm_cache_dir = DATA / "esmfold_cache"
-    if not esm_cache_dir.is_dir():
+    if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
+        ext_root = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"])
         esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
-    t4_p = ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json"
+        t4_p = ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json"
+    else:
+        ext_root = REPO_ROOT.parent
+        esm_cache_dir = (
+            DATA / "esmfold_cache"
+            if (DATA / "esmfold_cache").is_dir()
+            else (ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache")
+        )
+        t4_p = (
+            DATA / "test4_rung4_second_order.json"
+            if (DATA / "test4_rung4_second_order.json").is_file()
+            else (ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json")
+        )
     preflight_require_paths(
         [
             ("v4_sparsej_checkpoint", REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"),

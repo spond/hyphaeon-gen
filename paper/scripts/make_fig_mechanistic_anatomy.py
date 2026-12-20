@@ -296,10 +296,16 @@ def compute_exact_3721_bridge_convergence(tpk: dict, T: float = 0.45):
 
 
 def main():
-    ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(REPO_ROOT.parent)))
-    esm_cache_dir = PAPER_DIR / "data" / "esmfold_cache"
-    if not esm_cache_dir.is_dir():
+    if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
+        ext_root = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"])
         esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
+    else:
+        ext_root = REPO_ROOT.parent
+        esm_cache_dir = (
+            PAPER_DIR / "data" / "esmfold_cache"
+            if (PAPER_DIR / "data" / "esmfold_cache").is_dir()
+            else (ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache")
+        )
     wt_pdb_p = esm_cache_dir / "f0559a57916fe347.pdb"
     preflight_require_paths(
         [

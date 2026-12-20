@@ -1,7 +1,7 @@
 # Rung 4 `Sparse-J` Candidate Contact Graph (`\mathcal{E}`) Coverage & `100% <8 Å` 3D-Contact Injection Audit
 
-**Script:** `/Users/sergei/Projects/full-sequence/hyphaeon_gen_toga/v4_overnight/m3/m3_audit_graph_coverage.py`  
-**Raw Data JSON:** `/Users/sergei/Projects/full-sequence/hyphaeon_gen_paper/data/sparsej_graph_coverage_audit.json`  
+**Script:** `paper/provenance_scripts/m3_audit_graph_coverage.py`  
+**Raw Data JSON:** `paper/data/sparsej_graph_coverage_audit.json`  
 **Frozen Checkpoint Audited (Zero Retraining):** `~/hyphaeon_gen_toga/checkpoints_v4_sparsej/hyphaeon_gen_v4_rung4_sparsej_best.pt` (paired with frozen Rung 3 `hyphaeon_gen_v4_rung3_best.pt`)  
 **Structures & Alignments:** Authentic 64-species mammalian codon alignments + cached strictly-`float32` `facebook/esmfold_v1` wild-type (`hg38`) PDB structures across the exact `30` unseen `<30%`-ID test proteins (`17` natively folded with `WT pLDDT >= 75`, mean `pLDDT = 86.93`), plus `TPK1` (`L=243`, `WT pLDDT = 92.73`) and `FOXP3` (cached winged-helix Forkhead domain `[336:421]`, `L=85`, `WT pLDDT = 82.07`, and full-length `[0:431]`, `WT pLDDT = 54.93`).
 
