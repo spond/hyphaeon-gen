@@ -91,8 +91,22 @@ def main() -> None:
             page.on("pageerror", lambda err: page_errors.append(str(err)))
             page.on("dialog", lambda d: (console_errors.append(f"Alert dialog: {d.message}"), d.dismiss()))
 
-            # 1. Boot on Desktop (1440x900) in Workbench mode
+            # 0. Opt-in Idle Boot Check on Desktop (1440x900)
             page.goto(f"{base_url}?mode=pro", wait_until="domcontentloaded")
+            page.wait_for_selector("#emptyLandingView:not(.hidden)", timeout=30000)
+            page.wait_for_timeout(1000)
+            assert page.locator("#siteTableBody tr").count() == 0, "Expected 0 rows on initial opt-in idle boot"
+            assert not page.locator("#cohortSummary").is_visible(), "Summary strip must stay hidden until user runs analysis"
+            assert not page.locator("#progressStrip").evaluate("el => el.classList.contains('visible')"), "Progress must stay idle on boot"
+            page.keyboard.press("m")
+            page.keyboard.press("r")
+            page.keyboard.press("/")
+            page.keyboard.press("m")
+            page.screenshot(path=str(AUDIT_DIR / "00_landing_optin_1440.png"))
+            print("[Check 0] Opt-in idle landing state verified (0 auto-runs, keyboard idle-safe)")
+
+            # 1. Explicit opt-in run of TPK1 showcase
+            page.click("#runSampleBtn")
             page.wait_for_function(
                 "() => document.querySelectorAll('#siteTableBody tr').length === 243",
                 timeout=90000,
@@ -169,13 +183,16 @@ def main() -> None:
             page.wait_for_selector("#workbenchView:not(.hidden)")
             print("[Check 7] Guided <-> Workbench toggle verified")
 
-            # 8. Switch to FOXP3 showcase pack
+            # 8. Switch sample selector to FOXP3 (must NOT auto-run until Run Analysis clicked)
             page.select_option("#sampleSelect", "./packs/foxp3_64mammals.pack.json")
+            page.wait_for_timeout(400)
+            assert page.locator("#siteTableBody tr").count() == 243, "Dropdown change must NOT auto-run analysis"
+            page.click("#runSampleBtn")
             page.wait_for_function(
                 "() => document.querySelectorAll('#siteTableBody tr').length === 431",
                 timeout=90000,
             )
-            print(f"[Check 8] FOXP3 switched cleanly: {page.inner_text('#sumDims')}")
+            print(f"[Check 8] FOXP3 switched cleanly (explicit run): {page.inner_text('#sumDims')}")
 
             # 9. Laptop viewport check (1180x760)
             page.set_viewport_size({"width": 1180, "height": 760})

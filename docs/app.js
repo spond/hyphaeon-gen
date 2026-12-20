@@ -121,9 +121,15 @@ function setMode(mode) {
   localStorage.setItem('hyphaeon_ui_mode', state.mode);
   document.getElementById('modeGuidedBtn').classList.toggle('active', state.mode === 'guided');
   document.getElementById('modeWorkbenchBtn').classList.toggle('active', state.mode === 'workbench');
-  document.getElementById('guidedView').classList.toggle('hidden', state.mode !== 'guided');
-  document.getElementById('workbenchView').classList.toggle('hidden', state.mode !== 'workbench');
-  renderCurrentModeGraphics();
+
+  const hasData = !!state.landscape;
+  document.getElementById('emptyLandingView').classList.toggle('hidden', hasData);
+  document.getElementById('cohortSummary').classList.toggle('hidden', !hasData);
+  document.getElementById('guidedView').classList.toggle('hidden', !hasData || state.mode !== 'guided');
+  document.getElementById('workbenchView').classList.toggle('hidden', !hasData || state.mode !== 'workbench');
+  if (hasData) {
+    renderCurrentModeGraphics();
+  }
 }
 
 function callBadgeHtml(call) {
@@ -960,7 +966,12 @@ async function applyWorkerCohortResult(res, preferredPackUrl = null) {
   state.latencyMs = res.latencyMs;
   state.selectedEdgeIdx = null;
   state.zoomRange = null;
-  if (preferredPackUrl) state.lastPackUrl = preferredPackUrl;
+  if (preferredPackUrl) {
+    state.lastPackUrl = preferredPackUrl;
+    document.getElementById('sampleSelect').value = preferredPackUrl;
+  }
+  document.getElementById('exportMenuBtn').disabled = false;
+  setMode(state.mode);
 
   syncRibbonControls();
   updateSummaryStrip();
@@ -978,6 +989,8 @@ async function applyWorkerCohortResult(res, preferredPackUrl = null) {
 }
 
 async function loadShowcasePack(packUrl, forceLiveOnnx = false) {
+  const runBtn = document.getElementById('runSampleBtn');
+  if (runBtn) runBtn.disabled = true;
   try {
     const res = await callWorker('load_pack', {
       packUrl,
@@ -990,6 +1003,8 @@ async function loadShowcasePack(packUrl, forceLiveOnnx = false) {
   } catch (err) {
     console.error(err);
     alert(`Failed loading dataset: ${err.message}`);
+  } finally {
+    if (runBtn) runBtn.disabled = false;
   }
 }
 
@@ -1086,7 +1101,25 @@ function wireEvents() {
   document.getElementById('guidedToWorkbenchBtn').addEventListener('click', () => setMode('workbench'));
 
   document.getElementById('sampleSelect').addEventListener('change', (e) => {
-    loadShowcasePack(e.target.value, false);
+    state.lastPackUrl = e.target.value;
+  });
+  document.getElementById('runSampleBtn').addEventListener('click', () => {
+    const packUrl = document.getElementById('sampleSelect').value;
+    loadShowcasePack(packUrl, false);
+  });
+  document.getElementById('landingInputBtn').addEventListener('click', () => {
+    document.getElementById('inputModal').classList.add('open');
+  });
+  document.getElementById('landingTierSelect').addEventListener('change', (e) => {
+    state.tier = e.target.value;
+    document.getElementById('tierQuickSelect').value = e.target.value;
+    document.getElementById('modalTierSelect').value = e.target.value;
+  });
+  document.querySelectorAll('[data-run-pack]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const packUrl = btn.dataset.runPack;
+      loadShowcasePack(packUrl, false);
+    });
   });
 
   // Export menu toggle
@@ -1370,9 +1403,11 @@ function wireEvents() {
       setMode(state.mode === 'guided' ? 'workbench' : 'guided');
     } else if (e.key === '/') {
       e.preventDefault();
+      if (!state.landscape) return;
       if (state.mode !== 'workbench') setMode('workbench');
       document.getElementById('siteSearchInput').focus();
     } else if (e.key === 'r') {
+      if (!state.landscape) return;
       document.getElementById('presetSelect').value = 'balanced';
       state.params = { ...DEFAULT_PARAMS };
       applyRibbonParams();
@@ -1401,8 +1436,9 @@ async function boot() {
   wireEvents();
   try {
     const info = await callWorker('init');
-    document.getElementById('statusBackend').textContent = info.webgpuAvailable ? 'WASM + WebGPU Ready' : 'WASM + ORT-WASM Ready';
-    await loadShowcasePack(state.lastPackUrl, false);
+    document.getElementById('statusBackend').textContent = info.webgpuAvailable
+      ? 'WASM + WebGPU Ready (opt-in idle)'
+      : 'WASM + ORT-WASM Ready (opt-in idle)';
     const cacheSt = await callWorker('cache_status');
     const mb = cacheSt.entries.reduce((acc, e) => acc + (e.bytes || 0), 0) / 1048576;
     document.getElementById('clearCacheBtn').textContent = `Cache: ${mb.toFixed(1)} MB`;

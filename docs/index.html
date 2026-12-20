@@ -19,12 +19,13 @@
         <option value="./packs/foxp3_64mammals.pack.json">FOXP3 (64 Mammals · Conserved)</option>
         <option value="./packs/tpk1_unaligned_16mammals.pack.json">TPK1 (16 Mammals · Raw CDS · Live SQUINT + BUSHWHACKER)</option>
       </select>
+      <button id="runSampleBtn" class="btn-primary" type="button">Run Analysis</button>
       <button id="openInputBtn" type="button">+ Input CDS</button>
     </div>
 
     <div class="header-right">
       <div class="dropdown-wrap">
-        <button id="exportMenuBtn" type="button">Export ▾</button>
+        <button id="exportMenuBtn" type="button" disabled>Export ▾</button>
         <div id="exportMenu" class="dropdown-menu" role="menu">
           <button class="dropdown-item" data-export="tsv"><span>Site Table (.tsv)</span><span class="mono">TSV</span></button>
           <button class="dropdown-item" data-export="csv"><span>Site Table (.csv)</span><span class="mono">CSV</span></button>
@@ -52,8 +53,61 @@
 
   <!-- Main Viewport -->
   <main class="app-main">
+    <!-- Opt-In Empty Landing State (No analysis runs automatically on boot) -->
+    <section id="emptyLandingView" class="landing-shell">
+      <div class="card landing-hero">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <h1 class="card-title" style="font-size:16px;">Client-Side Phylogenetic Protein &amp; Codon Workbench</h1>
+            <p class="card-sub" style="font-size:12px;margin:4px 0 0;">100% browser-side coding DNA alignment (SQUINT), phylogeny induction (BUSHWHACKER), Felsenstein-updated ESM-2 priors, Rank-6 Sparse-J epistasis, and Rung 6 coding synthesis. Nothing runs or downloads weights until you choose a dataset below.</p>
+          </div>
+          <button id="landingInputBtn" class="btn-accent" type="button" style="white-space:nowrap;flex-shrink:0;">+ Paste / Drop Coding FASTA</button>
+        </div>
+      </div>
+
+      <div class="landing-grid">
+        <div class="card landing-card">
+          <div>
+            <div class="badge badge-div" style="margin-bottom:6px;">Showcase · Pre-Extracted K=4</div>
+            <h2 class="card-title">TPK1 (64 Mammals · Aligned)</h2>
+            <p class="card-sub" style="margin:6px 0 0;">Globular thiamin pyrophosphokinase (243 codons, 64 taxa). Evaluates Rung 0–4 likelihoods, Cherry bridges, and Sparse-J contacts locally in WASM.</p>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button class="btn-primary" type="button" data-run-pack="./packs/tpk1_64mammals.pack.json">Run TPK1 Showcase</button>
+          </div>
+        </div>
+
+        <div class="card landing-card">
+          <div>
+            <div class="badge badge-shift" style="margin-bottom:6px;">Showcase · Pre-Extracted K=4</div>
+            <h2 class="card-title">FOXP3 (64 Mammals · Conserved)</h2>
+            <p class="card-sub" style="margin:6px 0 0;">Forkhead transcription factor (431 codons, 64 taxa). Contrasts disordered N-terminus against coupled DNA-binding Forkhead contacts.</p>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button type="button" data-run-pack="./packs/foxp3_64mammals.pack.json">Run FOXP3 Showcase</button>
+          </div>
+        </div>
+
+        <div class="card landing-card">
+          <div>
+            <div class="badge badge-epi" style="margin-bottom:6px;">Live WASM + Browser ONNX</div>
+            <h2 class="card-title">TPK1 Raw CDS (16 Mammals)</h2>
+            <p class="card-sub" style="margin:6px 0 0;">Unaligned coding FASTA with no tree: triggers live SQUINT codon alignment, BUSHWHACKER tree induction, and in-browser ESM-2 ONNX inference.</p>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:6px;align-items:center;justify-content:space-between;">
+            <select id="landingTierSelect" aria-label="Browser ESM-2 Tier" style="flex:1;min-width:0;">
+              <option value="35m">ESM-2 35M (~36 MB)</option>
+              <option value="150m" selected>ESM-2 150M (~155 MB)</option>
+              <option value="650m">ESM-2 650M (WebGPU)</option>
+            </select>
+            <button type="button" style="white-space:nowrap;flex-shrink:0;" data-run-pack="./packs/tpk1_unaligned_16mammals.pack.json">Align &amp; Run</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Cohort Provenance & Rung Ladder Strip -->
-    <section id="cohortSummary" class="cohort-summary">
+    <section id="cohortSummary" class="cohort-summary hidden">
       <div class="kpi-inline"><span class="kpi-label">Cohort</span><span id="sumName" class="kpi-val">—</span></div>
       <div class="kpi-inline"><span class="kpi-label">Taxa × Codons</span><span id="sumDims" class="kpi-val num">—</span></div>
       <div class="kpi-inline"><span class="kpi-label">Align / Tree</span><span id="sumSources" class="kpi-val">—</span></div>

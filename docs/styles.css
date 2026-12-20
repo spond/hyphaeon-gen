@@ -870,7 +870,37 @@ table.site-table tbody td.num {
   display: none !important;
 }
 
+/* Opt-In Empty Landing State */
+.landing-shell {
+  max-width: 1040px;
+  margin: 28px auto;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.landing-hero {
+  padding: 16px 18px;
+}
+
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.landing-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
 @media (max-width: 1080px) {
+  .landing-grid {
+    grid-template-columns: 1fr;
+  }
   .workbench-split {
     grid-template-columns: 1fr;
   }
