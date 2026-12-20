@@ -1,6 +1,6 @@
 # Agentic Workflow, Prompts, Style Contracts, and Adversarial Audit Log
 
-To maintain full methodological transparency for AI-assisted computational biology research, this directory archives the exact user/agent playbook (`AGENT.md`), editorial & figure specifications, deterministic style linter, and anonymized adversarial review reports generated alongside author oversight. Drafting, statistical remediation, software verification, and figure automation were conducted under human author direction; the authors independently verified every derivation, benchmark output, and manuscript claim against disk artifacts.
+To maintain full methodological transparency for AI-assisted computational biology research, this directory archives the exact user/agent playbook (`AGENT.md`), editorial & figure specifications, deterministic style linter, and anonymized adversarial review reports generated alongside author oversight. Agentic coding and language-model tools wrote the software, analysis pipelines, and figure scripts, ran adversarial audits, and drafted the initial manuscript text under author direction; rather than verifying generated code line by line by hand, implementations were validated through automated unit and numerical-invariant tests, null and forward simulations, and independent stress-test experiments, while S.L.K.P. reviewed the mathematical derivations and the authors checked empirical outputs and refined the text.
 
 ---
 
