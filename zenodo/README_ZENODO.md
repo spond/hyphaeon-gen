@@ -5,6 +5,7 @@
 **Source Repository:** <https://github.com/spond/hyphaeon-gen>  
 **Browser Workbench:** <https://spond.github.io/hyphaeon-gen/>  
 **Pretrained Weights Mirror:** <https://huggingface.co/sergeilkp/hyphaeon-gen>  
+**Zenodo DOI:** <https://doi.org/10.5281/zenodo.25453721>  
 **Licenses:** Source code & browser engine under PolyForm Noncommercial License 1.0.0 (`LICENSE`); trained checkpoints, benchmark datasets, figures, and manuscript text under `CC-BY-NC-4.0` (`LICENSE-WEIGHTS`).
 
 ---
