@@ -38,8 +38,8 @@
       </div>
       <button id="helpBtn" type="button" title="Keyboard shortcuts (?)">?</button>
       <div class="mode-pill" role="group" aria-label="Interface mode">
-        <button id="modeGuidedBtn" class="mode-btn" type="button">Guided</button>
-        <button id="modeWorkbenchBtn" class="mode-btn active" type="button">Workbench</button>
+        <button id="modeGuidedBtn" class="mode-btn active" type="button">Guided</button>
+        <button id="modeWorkbenchBtn" class="mode-btn" type="button">Workbench</button>
       </div>
     </div>
   </header>
@@ -58,19 +58,40 @@
       <div class="card landing-hero">
         <div class="card-header" style="margin-bottom:6px;">
           <div>
-            <h1 class="card-title" style="font-size:16px;">Client-Side Phylogenetic Protein &amp; Codon Workbench</h1>
-            <p class="card-sub" style="font-size:12px;margin:4px 0 0;">100% browser-side coding DNA alignment (SQUINT), phylogeny induction (BUSHWHACKER), Felsenstein-updated ESM-2 priors, Rank-6 Sparse-J epistasis, and Rung 6 coding synthesis. Nothing runs or downloads weights until you choose a dataset below.</p>
+            <h1 class="card-title" style="font-size:16px;">Explore Protein Evolution, 3D Structural Coupling &amp; Coding Sequences in Your Browser</h1>
+            <p class="card-sub" style="font-size:12px;margin:4px 0 0;">Analyze how natural selection and 3D protein contacts shape coding genes—100% locally in WebAssembly with zero server uploads. Nothing runs or downloads until you pick an example or load your own FASTA.</p>
           </div>
           <button id="landingInputBtn" class="btn-accent" type="button" style="white-space:nowrap;flex-shrink:0;">+ Paste / Drop Coding FASTA</button>
         </div>
+        <details class="guided-disclosure" id="landingGlossary" style="margin-top:10px;">
+          <summary>How the pipeline works &amp; Glossary of terms</summary>
+          <div class="glossary-grid">
+            <div class="glossary-item">
+              <strong>Codon Alignment (SQUINT)</strong>
+              <span>Aligns raw coding DNA sequences in 3-letter reading-frame triplets so homologous amino-acid positions line up across species.</span>
+            </div>
+            <div class="glossary-item">
+              <strong>Family Tree (BUSHWHACKER)</strong>
+              <span>Reconstructs the evolutionary tree and branch lengths connecting the species in your dataset.</span>
+            </div>
+            <div class="glossary-item">
+              <strong>3D Fold Prior (ESM-2)</strong>
+              <span>A large-scale protein language model predicting which amino acids fit a single protein's 3D fold in isolation.</span>
+            </div>
+            <div class="glossary-item">
+              <strong>Evolutionary Rungs (Rungs 0–4 &amp; 6)</strong>
+              <span>A step-by-step likelihood ladder adding DNA mutation biases (Rung 0), per-site substitution speed (Rung 1), single-protein 3D fold preferences (Rung 2a), family-tree evolutionary survival (Rung 3), co-evolving 3D residue pairs (Rung 4), and natural vertebrate mRNA codon/CpG patterns (Rung 6).</span>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="landing-grid">
         <div class="card landing-card">
           <div>
-            <div class="badge badge-div" style="margin-bottom:6px;">Showcase · Pre-Extracted K=4</div>
+            <div class="badge badge-div" style="margin-bottom:6px;">Instant Example · Globular Enzyme</div>
             <h2 class="card-title">TPK1 (64 Mammals · Aligned)</h2>
-            <p class="card-sub" style="margin:6px 0 0;">Globular thiamin pyrophosphokinase (243 codons, 64 taxa). Evaluates Rung 0–4 likelihoods, Cherry bridges, and Sparse-J contacts locally in WASM.</p>
+            <p class="card-sub" style="margin:6px 0 0;">Thiamin pyrophosphokinase (243 codons across 64 mammals). See how family-tree evolution sharpens 3D fold predictions and uncovers co-evolving structural contact pairs in under a second.</p>
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">
             <button class="btn-primary" type="button" data-run-pack="./packs/tpk1_64mammals.pack.json">Run TPK1 Showcase</button>
@@ -79,9 +100,9 @@
 
         <div class="card landing-card">
           <div>
-            <div class="badge badge-shift" style="margin-bottom:6px;">Showcase · Pre-Extracted K=4</div>
+            <div class="badge badge-shift" style="margin-bottom:6px;">Instant Example · Transcription Factor</div>
             <h2 class="card-title">FOXP3 (64 Mammals · Conserved)</h2>
-            <p class="card-sub" style="margin:6px 0 0;">Forkhead transcription factor (431 codons, 64 taxa). Contrasts disordered N-terminus against coupled DNA-binding Forkhead contacts.</p>
+            <p class="card-sub" style="margin:6px 0 0;">Master immune regulator (431 codons across 64 mammals). Contrast a flexible N-terminal region against tightly conserved, 3D-coupled DNA-binding domain contacts.</p>
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">
             <button type="button" data-run-pack="./packs/foxp3_64mammals.pack.json">Run FOXP3 Showcase</button>
@@ -90,9 +111,9 @@
 
         <div class="card landing-card">
           <div>
-            <div class="badge badge-epi" style="margin-bottom:6px;">Live WASM + Browser ONNX</div>
+            <div class="badge badge-epi" style="margin-bottom:6px;">Live Pipeline · Raw Unaligned DNA</div>
             <h2 class="card-title">TPK1 Raw CDS (16 Mammals)</h2>
-            <p class="card-sub" style="margin:6px 0 0;">Unaligned coding FASTA with no tree: triggers live SQUINT codon alignment, BUSHWHACKER tree induction, and in-browser ESM-2 ONNX inference.</p>
+            <p class="card-sub" style="margin:6px 0 0;">Starts from raw unaligned coding DNA with no tree: runs live in-browser codon alignment, tree reconstruction, and ESM-2 neural network inference.</p>
           </div>
           <div style="margin-top:12px;display:flex;gap:6px;align-items:center;justify-content:space-between;">
             <select id="landingTierSelect" aria-label="Browser ESM-2 Tier" style="flex:1;min-width:0;">
@@ -118,68 +139,228 @@
 
     <!-- GUIDED MODE VIEW -->
     <section id="guidedView" class="guided-shell hidden">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span class="step-badge">1</span>Cohort Evolutionary Ladder &amp; Model Provenance</h2>
-            <div id="guidedCohortDesc" class="card-sub">Client-side coding DNA alignment, phylogeny, and Felsenstein-updated ESM-2 priors.</div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button id="guidedRunLiveBtn" type="button">Run Live Browser ESM-2</button>
-            <button id="guidedToWorkbenchBtn" class="btn-primary" type="button">Open in Workbench →</button>
-          </div>
+      <!-- Top Context Header -->
+      <div class="guided-top-bar">
+        <div>
+          <h1 id="guidedDatasetTitle" class="guided-dataset-title">—</h1>
+          <div id="guidedCohortDesc" class="card-sub">—</div>
         </div>
-        <div class="score-cards-row" id="guidedKpiCards"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span class="step-badge">2</span>Sequence-Wide Constraint, Adaptation &amp; Epistatic Hubs</h2>
-            <div class="card-sub">Click any track position or top finding chip below to inspect residue-level constraints.</div>
-          </div>
-          <div id="guidedFindingPills" class="finding-pills"></div>
-        </div>
-        <div class="tracks-container">
-          <canvas id="guidedTracksCanvas" class="tracks-canvas"></canvas>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="guidedExpandAllBtn" class="btn-ghost" type="button">Expand all steps</button>
+          <button id="guidedToWorkbenchBtn" class="btn-primary" type="button">Expert Workbench →</button>
         </div>
       </div>
 
-      <div class="two-col">
-        <div class="card">
-          <div class="card-header">
+      <!-- Stage 1: Model Summary (Open Initially) -->
+      <article id="guidedStage1" class="guided-stage open" data-stage="1">
+        <button class="guided-stage-header" type="button" data-stage-toggle="1" aria-expanded="true">
+          <div class="guided-stage-title-wrap">
+            <span class="step-badge">1</span>
             <div>
-              <h2 class="card-title" id="guidedSiteTitle"><span class="step-badge">3</span>Selected Residue Landscape</h2>
-              <div id="guidedSiteSub" class="card-sub">—</div>
+              <div class="guided-stage-title">Model Summary</div>
+              <div class="guided-stage-sub">How much did family evolution add beyond single-protein 3D folding?</div>
             </div>
           </div>
-          <div id="guidedGateStrip" class="gate-grid"></div>
-          <canvas id="guidedAaCanvas" style="width:100%;height:220px;display:block;"></canvas>
+          <div class="guided-stage-meta">
+            <span id="guidedStage1Pill" class="stage-summary-pill num">—</span>
+            <span class="stage-chevron" aria-hidden="true">▾</span>
+          </div>
+        </button>
+        <div class="guided-stage-body">
+          <div id="guidedVerdictBox" class="guided-verdict">—</div>
+          <div id="guidedLadderList" class="guided-ladder"></div>
+          <details class="guided-disclosure" id="guidedStage1Details">
+            <summary>What do log-likelihood scores (nats) mean? View exact numbers &amp; live ESM-2 option</summary>
+            <p class="disclosure-note">
+              <strong>Log-likelihood (measured in nats)</strong> is the natural-log probability of observing your sequence family given the evolutionary model along the phylogenetic tree. <strong>Higher (less negative) numbers mean a better statistical fit</strong>: an improvement of <span class="mono">+Δ</span> nats makes the observed sequences <span class="mono">e^Δ</span> times more probable under the model.
+            </p>
+            <div class="score-cards-row" id="guidedKpiCards"></div>
+            <div class="disclosure-action-row">
+              <span class="card-sub">Instant examples use pre-extracted K=4 650M protein features; click to recompute ESM-2 live in WebAssembly/WebGPU:</span>
+              <button id="guidedRunLiveBtn" type="button">Re-run with Live In-Browser ESM-2</button>
+            </div>
+          </details>
+          <div class="guided-stage-footer">
+            <button type="button" class="btn-primary" data-goto-stage="2">Next: Explore Notable Positions Along the Protein →</button>
+          </div>
         </div>
+      </article>
 
-        <div class="card">
-          <div class="card-header">
+      <!-- Stage 2: Protein Sequence Map (Collapsed Initially) -->
+      <article id="guidedStage2" class="guided-stage" data-stage="2">
+        <button class="guided-stage-header" type="button" data-stage-toggle="2" aria-expanded="false">
+          <div class="guided-stage-title-wrap">
+            <span class="step-badge">2</span>
             <div>
-              <h2 class="card-title">Quick Multi-Mutant &amp; Coding Homolog Explorer</h2>
-              <div class="card-sub">Instant epistasis decomposition and 61-codon generative evolution in WASM.</div>
+              <div class="guided-stage-title">Protein Sequence Map</div>
+              <div class="guided-stage-sub">Where are the conserved, fast-adapting, and 3D-coupled positions?</div>
             </div>
           </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <input id="guidedMutInput" type="text" value="" placeholder="e.g. D54R, R76E" style="flex:1;">
-            <button id="guidedScoreBtn" class="btn-primary" type="button">Score Variants</button>
+          <div class="guided-stage-meta">
+            <span id="guidedStage2Pill" class="stage-summary-pill num">—</span>
+            <span class="stage-chevron" aria-hidden="true">▾</span>
           </div>
-          <div id="guidedMutResult" style="font-size:12px;color:var(--ink-secondary);margin-bottom:12px;">Enter comma-separated mutations (WT+Pos+Mut).</div>
-          <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label style="font-size:11px;font-weight:600;color:var(--ink-secondary);">Homologs t=</label>
-            <input id="guidedBranchT" type="text" value="0.50" style="width:58px;" class="num">
-            <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
-              <input id="guidedRung6Chk" type="checkbox" checked> Rung 6 CpG/RSCU
-            </label>
-            <button id="guidedGenBtn" type="button">Generate 3 Coding Homologs</button>
+        </button>
+        <div class="guided-stage-body">
+          <div class="guided-legend-grid">
+            <div class="legend-item">
+              <span class="badge badge-div">Fast-Adapting (Diversifying)</span>
+              <span>Amino acids change faster than silent DNA drift (ω ≥ 1.25), pointing to functional or adaptive innovation.</span>
+            </div>
+            <div class="legend-item">
+              <span class="badge badge-epi">3D Contact Hub (Coupled)</span>
+              <span>Physically touches partner residues in 3D (Σ‖J‖_F ≥ 0.50); mutations here depend on partner amino acids.</span>
+            </div>
+            <div class="legend-item">
+              <span class="badge badge-shift">Family-Shifted (Motif Shift)</span>
+              <span>Family evolutionary survival favors different amino acids than generic single-sequence 3D folding predicts alone.</span>
+            </div>
+            <div class="legend-item">
+              <span class="badge badge-neutral">Conserved / Baseline</span>
+              <span>Maintained by purifying selection or evolving near baseline 3D fold preferences.</span>
+            </div>
           </div>
-          <pre id="guidedGenOut" class="mono" style="margin:8px 0 0;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:11px;max-height:140px;overflow:auto;"></pre>
+
+          <div class="guided-subhead">Notable Positions Found in This Protein <span class="card-sub">(Click any card to inspect its amino-acid preferences in Step 3)</span></div>
+          <div id="guidedStoryCards" class="story-cards-grid"></div>
+
+          <div class="simple-map-box">
+            <div class="card-sub" style="margin-bottom:6px;">
+              Protein positions (N-terminus → C-terminus) · Amber arcs link 3D partners of the selected position · Click any position to inspect
+            </div>
+            <canvas id="guidedSimpleMapCanvas" class="simple-map-canvas"></canvas>
+          </div>
+
+          <details class="guided-disclosure" id="guidedFullTracksDisclosure">
+            <summary>Show detailed 4-track quantitative signal plot (ΔLL, ω, η, coupling strength)</summary>
+            <ul class="disclosure-bullets">
+              <li><strong>ΔLL (R3−R2a):</strong> Per-site evolutionary fit gain from adding the family tree on top of the 3D fold prior (teal = improved, crimson = penalized).</li>
+              <li><strong>ω_i &amp; η_i:</strong> Ratio of amino-acid-changing to silent substitutions (bars) and family motif shift strength (blue line).</li>
+              <li><strong>Σ‖J‖_F + Arcs:</strong> Total pairwise 3D contact coupling strength (amber bars) and arcs to interacting residue partners.</li>
+              <li><strong>WT &amp; T_eff:</strong> Reference amino acid and effective evolutionary tree depth (total observed turnover) at each position.</li>
+            </ul>
+            <div class="tracks-container">
+              <canvas id="guidedTracksCanvas" class="tracks-canvas"></canvas>
+            </div>
+          </details>
+
+          <div class="guided-stage-footer">
+            <button type="button" class="btn-primary" data-goto-stage="3">Inspect Selected Position in Step 3 →</button>
+          </div>
         </div>
-      </div>
+      </article>
+
+      <!-- Stage 3: Position Inspector (Collapsed Initially; Auto-Opens on Site Selection) -->
+      <article id="guidedStage3" class="guided-stage" data-stage="3">
+        <button class="guided-stage-header" type="button" data-stage-toggle="3" aria-expanded="false">
+          <div class="guided-stage-title-wrap">
+            <span class="step-badge">3</span>
+            <div>
+              <div id="guidedSiteTitle" class="guided-stage-title">Position Inspector — What amino acids are tolerated here?</div>
+              <div id="guidedSiteSub" class="guided-stage-sub">Select a notable position card or click the protein map in Step 2.</div>
+            </div>
+          </div>
+          <div class="guided-stage-meta">
+            <span id="guidedStage3Pill" class="stage-summary-pill mono">—</span>
+            <span class="stage-chevron" aria-hidden="true">▾</span>
+          </div>
+        </button>
+        <div class="guided-stage-body">
+          <div id="guidedSiteNarrative" class="guided-verdict">Select a position to read its evolutionary interpretation.</div>
+
+          <div class="guided-chart-wrap">
+            <div class="card-sub" style="margin-bottom:6px;">
+              <strong>Tolerated vs. Disfavored Amino Acids:</strong> Predicted probability (%) of each amino acid at this position. <strong>Slate</strong> = 3D fold alone (ESM-2); <strong>Teal / Blue</strong> = updated with the family evolutionary tree (<span class="mono">*</span> marks the wild-type residue).
+            </div>
+            <canvas id="guidedAaCanvas" style="width:100%;height:230px;display:block;"></canvas>
+          </div>
+
+          <details class="guided-disclosure" id="guidedGatesDisclosure">
+            <summary>How was this position classified? View quantitative metrics (ω, η, Σ‖J‖, ΔLL) &amp; thresholds</summary>
+            <div id="guidedGateStrip" class="gate-grid" style="margin-top:8px;"></div>
+          </details>
+
+          <div class="guided-stage-footer">
+            <button type="button" class="btn-primary" data-goto-stage="4">Next: Test Mutations or Evolve Sequences in Step 4 →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Stage 4: Interactive Sandbox (Collapsed Initially) -->
+      <article id="guidedStage4" class="guided-stage" data-stage="4">
+        <button class="guided-stage-header" type="button" data-stage-toggle="4" aria-expanded="false">
+          <div class="guided-stage-title-wrap">
+            <span class="step-badge">4</span>
+            <div>
+              <div class="guided-stage-title">Interactive Sandbox</div>
+              <div class="guided-stage-sub">Test specific mutations for 3D epistasis or evolve synthetic coding sequences</div>
+            </div>
+          </div>
+          <div class="guided-stage-meta">
+            <span class="stage-summary-pill">Mutations &amp; Homologs</span>
+            <span class="stage-chevron" aria-hidden="true">▾</span>
+          </div>
+        </button>
+        <div class="guided-stage-body">
+          <div class="sandbox-tabs" role="tablist" aria-label="Sandbox tool">
+            <button class="sandbox-tab active" type="button" role="tab" aria-selected="true" data-guided-tool="mut">Test Mutations &amp; 3D Epistasis</button>
+            <button class="sandbox-tab" type="button" role="tab" aria-selected="false" data-guided-tool="gen">Evolve New Coding Sequences</button>
+          </div>
+
+          <!-- Tool A: Mutation Scorer -->
+          <div id="guidedToolMut" class="sandbox-pane">
+            <p class="card-sub" style="margin:0 0 8px;font-size:12px;">
+              Predict how single or double amino-acid substitutions affect fitness under single-protein 3D folding alone vs. family-tree updating + pairwise 3D contact coupling (<strong>epistasis ΔΔE</strong>).
+            </p>
+            <div class="sign-legend">
+              <span><strong style="color:var(--teal);">ΔE &lt; −0.2</strong> Favored over reference</span>
+              <span><strong>ΔE ≈ 0</strong> Tolerated / near-neutral</span>
+              <span><strong style="color:var(--crimson);">ΔE &gt; +1.0</strong> Disruptive cost</span>
+              <span><strong style="color:var(--amber);">ΔΔE &lt; 0</strong> Compensatory rescue · <strong>ΔΔE &gt; 0</strong> Compounded clash</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button id="guidedTryPairBtn" type="button">Try top 3D-coupled pair</button>
+              <button id="guidedTrySingleBtn" type="button">Try disruptive swap at selected site</button>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="guidedMutInput" type="text" value="" placeholder="Enter mutations as WildType+Position+Mutant, e.g. D54R, R76E" style="flex:1;">
+              <button id="guidedScoreBtn" class="btn-primary" type="button">Score Mutation(s)</button>
+            </div>
+            <div id="guidedMutResult" style="font-size:12px;color:var(--ink-secondary);">Choose a quick example above or enter comma-separated mutations to compute 3D and evolutionary effects.</div>
+          </div>
+
+          <!-- Tool B: Synthetic Homolog Generator -->
+          <div id="guidedToolGen" class="sandbox-pane hidden">
+            <p class="card-sub" style="margin:0 0 10px;font-size:12px;">
+              Evolve realistic coding DNA sequences forward from this protein's reference sequence along an evolutionary branch length <strong>t</strong> (expected codon substitutions per site) while respecting 3D structural constraints.
+            </p>
+            <div class="gen-controls-row">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:12px;font-weight:600;color:var(--ink-secondary);">Target divergence:</span>
+                <button type="button" class="preset-t-btn" data-branch-t="0.20">Close (~15% diff, t=0.20)</button>
+                <button type="button" class="preset-t-btn active" data-branch-t="0.50">Moderate (~35% diff, t=0.50)</button>
+                <button type="button" class="preset-t-btn" data-branch-t="1.00">Distant (~55% diff, t=1.00)</button>
+                <label style="font-size:12px;color:var(--ink-secondary);margin-left:4px;">Custom t:</label>
+                <input id="guidedBranchT" type="text" value="0.50" style="width:58px;" class="num">
+              </div>
+            </div>
+            <div style="margin:8px 0 10px;">
+              <label style="font-size:12px;display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
+                <input id="guidedRung6Chk" type="checkbox" checked style="margin-top:2px;">
+                <span>
+                  <strong>Preserve natural vertebrate codon usage &amp; boundary CpG suppression (Rung 6)</strong>
+                  <span class="card-sub" style="display:block;margin-top:2px;">Boundary CpG ratio (<strong>C3pG1 O/E</strong>) measures C-followed-by-G dinucleotides across adjacent codons; real vertebrate mRNAs suppress CpG (&lt; 0.6), whereas naive codon models drift toward 1.0.</span>
+                </span>
+              </label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+              <button id="guidedGenBtn" class="btn-primary" type="button">Generate 3 Synthetic Coding Sequences</button>
+              <button id="guidedGenDownloadBtn" type="button" disabled>Download Coding FASTA</button>
+            </div>
+            <div id="guidedGenOut" style="font-size:12px;color:var(--ink-secondary);">Click Generate above to synthesize 3 viable coding DNA homologs in your browser.</div>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- WORKBENCH MODE VIEW (Master-Detail Pro Interface) -->

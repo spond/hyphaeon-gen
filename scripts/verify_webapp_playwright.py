@@ -226,7 +226,79 @@ def main() -> None:
 
             assert not console_errors, f"Console errors observed: {console_errors}"
             assert not page_errors, f"Uncaught page errors observed: {page_errors}"
-            print("[ALL PASSED] Zero console.error, zero pageerror, all 10 checks passed!")
+            print("[ALL PASSED] Checks 0-10 (Workbench) passed with zero errors!")
+            context.close()
+
+            # 11. Guided Mode Default Boot & Staged Accordion Reveal Audit (Fresh Context)
+            g_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            g_page = g_context.new_page()
+            g_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+            g_page.on("pageerror", lambda err: page_errors.append(str(err)))
+            g_page.on("dialog", lambda d: (console_errors.append(f"Alert dialog: {d.message}"), d.dismiss()))
+
+            g_page.goto(base_url, wait_until="domcontentloaded")
+            g_page.wait_for_selector("#emptyLandingView:not(.hidden)", timeout=30000)
+            g_page.wait_for_timeout(600)
+            assert g_page.locator("#modeGuidedBtn.active").count() == 1, "Fresh boot MUST default to Guided mode"
+            assert not g_page.locator("#cohortSummary").is_visible(), "Top telemetry strip must stay hidden in Guided landing"
+            g_page.click("#landingGlossary summary")
+            g_page.wait_for_timeout(150)
+            g_page.screenshot(path=str(AUDIT_DIR / "07_guided_landing_1440.png"))
+
+            # Run TPK1 showcase from Guided landing
+            g_page.click('[data-run-pack="./packs/tpk1_64mammals.pack.json"]')
+            g_page.wait_for_selector("#guidedView:not(.hidden)", timeout=90000)
+            g_page.wait_for_function(
+                "() => document.querySelectorAll('#guidedLadderList .ladder-row').length === 5",
+                timeout=30000,
+            )
+            g_page.wait_for_timeout(200)
+            assert not g_page.locator("#cohortSummary").is_visible(), "Top #cohortSummary strip must stay hidden in Guided mode"
+            assert g_page.locator("#guidedStage1.open").count() == 1, "Stage 1 must be open initially"
+            assert g_page.locator("#guidedStage2.open").count() == 0, "Stage 2 must be collapsed initially"
+            assert g_page.locator("#guidedStage3.open").count() == 0, "Stage 3 must be collapsed initially"
+            assert g_page.locator("#guidedStage4.open").count() == 0, "Stage 4 must be collapsed initially"
+            g_page.screenshot(path=str(AUDIT_DIR / "08_guided_stage1_initial_1440.png"))
+
+            # Advance to Stage 2 via button
+            g_page.click('[data-goto-stage="2"]')
+            g_page.wait_for_selector("#guidedStage2.open", timeout=5000)
+            g_page.wait_for_timeout(200)
+            map_w = g_page.evaluate("() => document.getElementById('guidedSimpleMapCanvas').width")
+            assert map_w > 0, f"Expected non-zero simple map canvas width, got {map_w}"
+
+            # Click a story card -> auto-opens Stage 3
+            g_page.click("#guidedStoryCards .story-card >> nth=0")
+            g_page.wait_for_selector("#guidedStage3.open", timeout=5000)
+            g_page.wait_for_timeout(200)
+            aa_w = g_page.evaluate("() => document.getElementById('guidedAaCanvas').width")
+            assert aa_w > 0, f"Expected non-zero AA canvas width, got {aa_w}"
+            assert len(g_page.inner_text("#guidedSiteNarrative").strip()) > 20
+            g_page.screenshot(path=str(AUDIT_DIR / "09_guided_stages2_3_1440.png"))
+
+            # Advance to Stage 4 -> score pair + evolve homologs
+            g_page.click('[data-goto-stage="4"]')
+            g_page.wait_for_selector("#guidedStage4.open", timeout=5000)
+            g_page.click("#guidedTryPairBtn")
+            g_page.wait_for_selector("#guidedMutResult .guided-verdict", timeout=10000)
+            g_page.click('[data-guided-tool="gen"]')
+            g_page.wait_for_selector("#guidedToolGen:not(.hidden)", timeout=5000)
+            g_page.click("#guidedGenBtn")
+            g_page.wait_for_selector("#guidedGenOut tbody tr", timeout=15000)
+            assert g_page.locator("#guidedGenOut tbody tr").count() == 3
+            overflow_guided_1440 = g_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_guided_1440 <= 2, f"Guided 1440 horizontal overflow: {overflow_guided_1440}px"
+            g_page.screenshot(path=str(AUDIT_DIR / "10_guided_stage4_1440.png"))
+
+            g_page.set_viewport_size({"width": 1180, "height": 760})
+            g_page.wait_for_timeout(200)
+            overflow_guided_1180 = g_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_guided_1180 <= 2, f"Guided 1180 horizontal overflow: {overflow_guided_1180}px"
+
+            assert not console_errors, f"Console errors observed: {console_errors}"
+            assert not page_errors, f"Uncaught page errors observed: {page_errors}"
+            print("[Check 11] Guided default boot, staged accordion reveal, narratives, and sandbox verified!")
+            g_context.close()
             browser.close()
     finally:
         srv.shutdown()
