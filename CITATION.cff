@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, model weights, or benchmark data, please cite both the manuscript and the repository/archive."
 title: "Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models"
 type: software
-version: "1.0.0"
-date-released: "2026-12-20"
-doi: "10.5281/zenodo.25453721"
+version: "1.0.1"
+date-released: "2026-12-21"
+doi: "10.5281/zenodo.25498335"
 license: "CC-BY-NC-4.0"
 repository-code: "https://github.com/spond/hyphaeon-gen"
 url: "https://spond.github.io/hyphaeon-gen/"
@@ -21,6 +21,7 @@ authors:
     affiliation: "Institute for Genomics and Evolutionary Medicine, Department of Biology, Temple University, Philadelphia, PA, USA"
   - family-names: "Frost"
     given-names: "Simon D. W."
+    orcid: "https://orcid.org/0000-0002-5207-9879"
     affiliation: "Department of Infectious Disease Epidemiology and Dynamics, London School of Hygiene & Tropical Medicine, London, UK"
 keywords:
   - molecular evolution

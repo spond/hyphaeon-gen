@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ZENODO_META = ROOT / "zenodo" / ".zenodo.json"
 DOI_RECORD = ROOT / "zenodo" / "ZENODO_DOI.json"
-DEFAULT_TAR = ROOT / "dist" / "hyphaeon-gen-zenodo-v1.0.tar.gz"
+DEFAULT_TAR = ROOT / "dist" / "hyphaeon-gen-zenodo-v1.0.1.tar.gz"
 
 
 def api_json(method: str, url: str, token: str, payload: dict | None = None) -> dict:
@@ -64,6 +64,7 @@ def write_doi_record(dep: dict) -> dict:
         "state": dep.get("state"),
         "submitted": dep.get("submitted"),
         "draft_edit_url": html_draft,
+        "record_url": f"https://zenodo.org/records/{dep_id}",
     }
     DOI_RECORD.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
     return rec
@@ -74,7 +75,25 @@ def create_or_update_draft(api_base: str, token: str) -> tuple[dict, str]:
     if DOI_RECORD.exists():
         rec = json.loads(DOI_RECORD.read_text(encoding="utf-8"))
         dep_id = rec["deposition_id"]
-        dep = api_json("PUT", f"{api_base}/{dep_id}", token, payload)
+        cur = api_json("GET", f"{api_base}/{dep_id}", token)
+        if cur.get("submitted"):
+            nv = api_json("POST", f"{api_base}/{dep_id}/actions/newversion", token)
+            latest_draft_url = nv.get("links", {}).get("latest_draft") or f"{api_base}/{nv['id']}"
+            dep = api_json("GET", latest_draft_url, token)
+            new_id = dep["id"]
+            if new_id == dep_id or dep.get("submitted"):
+                raise RuntimeError(f"Expected new unsubmitted draft from newversion, got {new_id} (submitted={dep.get('submitted')})")
+            for old_f in dep.get("files", []):
+                fid = old_f.get("id")
+                if fid:
+                    api_json("DELETE", f"{api_base}/{new_id}/files/{fid}", token)
+            dep = api_json("PUT", f"{api_base}/{new_id}", token, payload)
+        else:
+            for old_f in cur.get("files", []):
+                fid = old_f.get("id")
+                if fid:
+                    api_json("DELETE", f"{api_base}/{dep_id}/files/{fid}", token)
+            dep = api_json("PUT", f"{api_base}/{dep_id}", token, payload)
     else:
         dep = api_json("POST", api_base, token, payload)
     write_doi_record(dep)
@@ -88,19 +107,23 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Upload the HyphAeon-Gen replication package to Zenodo.")
     ap.add_argument("--tar", type=Path, default=DEFAULT_TAR)
     ap.add_argument("--sandbox", action="store_true", help="Use https://sandbox.zenodo.org instead of production Zenodo")
+    ap.add_argument("--reserve-only", action="store_true", help="Create/update draft and reserve DOI without uploading tarball")
     ap.add_argument("--publish", action="store_true", help="Publish the draft immediately after upload (default leaves draft unpublished)")
     args = ap.parse_args()
 
     token = os.environ.get("ZENODO_TOKEN", "").strip()
     if not token:
         raise SystemExit("ZENODO_TOKEN environment variable is required.")
-    if not args.tar.is_file():
-        raise SystemExit(f"Tarball not found: {args.tar}. Run `python3 scripts/build_zenodo_package.py --tar` first.")
 
     host = "https://sandbox.zenodo.org" if args.sandbox else "https://zenodo.org"
     api_base = f"{host}/api/deposit/depositions"
 
     dep, bucket_url = create_or_update_draft(api_base, token)
+    if args.reserve_only:
+        print(f"Reserved draft DOI in {DOI_RECORD}")
+        return 0
+    if not args.tar.is_file():
+        raise SystemExit(f"Tarball not found: {args.tar}. Run `python3 scripts/build_zenodo_package.py --tar` first.")
     print(f"Uploading {args.tar} to {bucket_url}/{args.tar.name}...")
     subprocess.run(
         [

@@ -5,7 +5,7 @@
 **Source Repository:** <https://github.com/spond/hyphaeon-gen>  
 **Browser Workbench:** <https://spond.github.io/hyphaeon-gen/>  
 **Pretrained Weights Mirror:** <https://huggingface.co/sergeilkp/hyphaeon-gen>  
-**Zenodo DOI:** <https://doi.org/10.5281/zenodo.25453721>  
+**Zenodo DOI:** <https://doi.org/10.5281/zenodo.25498335>  
 **Licenses:** Source code & browser engine under PolyForm Noncommercial License 1.0.0 (`LICENSE`); trained checkpoints, benchmark datasets, figures, and manuscript text under `CC-BY-NC-4.0` (`LICENSE-WEIGHTS`).
 
 ---
@@ -13,7 +13,7 @@
 ## 1. Archive Structure
 
 ```text
-hyphaeon-gen-zenodo-v1.0/
+hyphaeon-gen-zenodo-v1.0.1/
 ├── .zenodo.json                          # Zenodo deposit metadata
 ├── CITATION.cff                          # Machine-readable citation metadata
 ├── LICENSE / LICENSE-WEIGHTS             # Dual non-commercial licenses
@@ -90,7 +90,7 @@ Adds `hyphaeon-gen smoke-test --device cpu` using bundled `checkpoints/hyphaeon_
 
 ```bash
 python3 scripts/build_zenodo_package.py --tar
-# Creates dist/hyphaeon-gen-zenodo-v1.0.tar.gz (+ .sha256)
+# Creates dist/hyphaeon-gen-zenodo-v1.0.1.tar.gz (+ .sha256)
 
 # Optional: upload unpublished draft with reserved DOI (token only from env var)
 ZENODO_TOKEN=... python3 scripts/upload_to_zenodo.py --sandbox

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ZENODO_DIR = ROOT / "zenodo"
 PROMPTS_OUT = ZENODO_DIR / "prompts"
 DIST_DIR = ROOT / "dist"
-ARCHIVE_NAME = "hyphaeon-gen-zenodo-v1.0"
+ARCHIVE_NAME = "hyphaeon-gen-zenodo-v1.0.1"
 
 EXTERNAL_PROMPTS = [
     (Path("/Users/sergei/Dropbox/PROMPTS/nature_figure_aesthetic_prompt.md"), "01_figure_aesthetic_specification.md"),
@@ -29,6 +29,7 @@ EXTERNAL_PROMPTS = [
     (ROOT / "paper" / "STYLE_SPEC.md", "07_manuscript_style_contract.md"),
     (Path("/Users/sergei/Projects/lit-estimation/reviews_anon/ADHOC_HYPHAEON_GEN.md"), "08_BARS_adversarial_review_round1.md"),
     (Path("/Users/sergei/Projects/lit-estimation/reviews_anon/ADHOC_HYPHAEON_GEN_V2.md"), "09_BARS_adversarial_review_round2.md"),
+    (Path("/Users/sergei/Projects/full-sequence/hyphaeon_gen_paper/BARS_review.md"), "10_BARS_adversarial_review_round3.md"),
 ]
 
 TOP_FILES = [
@@ -94,6 +95,7 @@ def sanitize_prompt_text(txt: str) -> str:
     txt = txt.replace("/Users/sergei/Projects/lit-estimation/reviews_anon/", "zenodo/prompts/")
     txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon-gen/", "")
     txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon-gen", ".")
+    txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon_gen_paper/", "paper/")
     txt = txt.replace("/Users/sergei/Projects/full-sequence/", "")
     txt = txt.replace("/Users/sergei/", "~/")
     return txt
@@ -200,7 +202,7 @@ def build_package(build_tar: bool = False) -> None:
 
     summary: Dict[str, object] = {
         "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_files": len(files),
         "total_bytes": total_bytes,

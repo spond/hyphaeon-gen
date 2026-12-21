@@ -29,6 +29,7 @@ To maintain full methodological transparency for AI-assisted computational biolo
 | `zenodo/prompts/07_manuscript_style_contract.md` | Copy of `paper/STYLE_SPEC.md` defining manuscript notation (`G/E/S-PRIME` vs. `HyphAeon-Gen` Rungs `0–4`). |
 | `zenodo/prompts/08_BARS_adversarial_review_round1.md` | First anonymized BARS adversarial statistical & biological review (`ADHOC_HYPHAEON_GEN.md`). |
 | `zenodo/prompts/09_BARS_adversarial_review_round2.md` | Second-round BARS verification and edge-case follow-up (`ADHOC_HYPHAEON_GEN_V2.md`). |
+| `zenodo/prompts/10_BARS_adversarial_review_round3.md` | Third-round pre-submission BARS audit and controls (`BARS_review.md`). |
 
 ---
 
@@ -46,3 +47,5 @@ To maintain full methodological transparency for AI-assisted computational biolo
    - Verified `float64` detailed-balance residuals (`< 2e-15`), Loewner–Fréchet backward derivative parity vs. central finite differences (`SymTreeFelsensteinFn`), sequence deduplication counts across `969` evaluated folds, and stratified `Pinion` (`rbcL`) novel-vs-recurrent amino-acid substitution comparisons.
 5. **Browser Workbench Deployment (`wasm/`, `docs/`, `scripts/verify_webapp_playwright.py`):**
    - Compiled repo-current `SQUINT` + `BUSHWHACKER` + Rung `0–6` likelihood engine into WebAssembly (`docs/pkg/`), distilled `35M`/`150M` browser `.hgw` checkpoints + dynamic-shape `INT8` `ESM-2` ONNX models (`sergeilkp/hyphaeon-gen`), verified end-to-end via headless Chromium Playwright tests, and deployed opt-in on GitHub Pages (`https://spond.github.io/hyphaeon-gen/`).
+6. **BARS Round 3 & Matched `Holdout-47` `ProteinGym v1.3` Controls (`paper/scripts/eval_bars_v3_controls.py`, `paper/data/eval_bars_v3_controls.json`):**
+   - Verified matched official `ProteinGym v1.3` comparators across `Holdout-47` (zero `Dev-22` overlap), `All-69`, `Strict-Disjoint-27`, and `Non-mammalian-46` with 5,000-rep hierarchical bootstrap CIs, exact $10^{-12}$-tolerance mutually exclusive CPD partitioning (`214 + 115 + 147 = 476`), $K=4$ `ESM-2` MPS runtime & `Midpoint-NJ` vs. `Leaf-Ref` pooling sensitivity, and $M \in \{12, 64, 256\}$ `100`-gene `LCO` bridge scaling.
