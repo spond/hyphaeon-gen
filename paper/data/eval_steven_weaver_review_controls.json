@@ -4381,11 +4381,11 @@
           "n_cpds": 480,
           "n_unique_genes": 271,
           "n_unique_clusters": 196,
-          "n_pos": 313,
+          "n_pos": 312,
           "n_neg": 103,
           "n_zero": 65,
           "n_active_nbr_cpds": 415,
-          "frac_pos_all": 0.6520833333333333,
+          "frac_pos_all": 0.65,
           "frac_pos_all_cluster_ci95": [
             0.6136363636363636,
             0.697790023509448
@@ -4445,11 +4445,11 @@
           "n_cpds": 476,
           "n_unique_genes": 268,
           "n_unique_clusters": 194,
-          "n_pos": 216,
-          "n_neg": 116,
+          "n_pos": 214,
+          "n_neg": 115,
           "n_zero": 147,
           "n_active_nbr_cpds": 326,
-          "frac_pos_all": 0.453781512605042,
+          "frac_pos_all": 0.4495798319327731,
           "frac_pos_all_cluster_ci95": [
             0.4,
             0.5

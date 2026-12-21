@@ -2562,7 +2562,9 @@ def summarize_cpd_with_cluster_bootstrap(
         return {"n_cpds": 0}
     vals = np.array([float(r[val_key]) for r in rows], dtype=np.float64)
     acts = np.array([bool(r[act_key]) for r in rows], dtype=bool)
-    nz = np.abs(vals) > 1e-12
+    pos = vals > 1e-12
+    neg = vals < -1e-12
+    nz = pos | neg
 
     by_cluster: Dict[int, List[float]] = defaultdict(list)
     by_gene: Dict[str, List[float]] = defaultdict(list)
@@ -2575,7 +2577,7 @@ def summarize_cpd_with_cluster_bootstrap(
     c_sums = np.array([sum(by_cluster[c]) for c in ckeys], dtype=np.float64)
     c_cnts = np.array([len(by_cluster[c]) for c in ckeys], dtype=np.float64)
     c_means = c_sums / np.maximum(c_cnts, 1.0)
-    c_pos = np.array([sum(1 for x in by_cluster[c] if x > 0.0) for c in ckeys], dtype=np.float64)
+    c_pos = np.array([sum(1 for x in by_cluster[c] if x > 1e-12) for c in ckeys], dtype=np.float64)
 
     rng = np.random.default_rng(seed)
     draws = rng.integers(0, C, size=(n_boot, C))
@@ -2594,14 +2596,16 @@ def summarize_cpd_with_cluster_bootstrap(
         "n_cpds": int(vals.size),
         "n_unique_genes": len(by_gene),
         "n_unique_clusters": C,
-        "n_pos": int(np.sum(vals > 0.0)),
-        "n_neg": int(np.sum(vals < 0.0)),
+        "n_pos": int(np.sum(pos)),
+        "n_neg": int(np.sum(neg)),
         "n_zero": int(np.sum(~nz)),
+        "n_nonzero": int(np.sum(nz)),
         "n_active_nbr_cpds": int(np.sum(acts)),
-        "frac_pos_all": float(np.mean(vals > 0.0)),
+        "n_pos_active_nbr": int(np.sum(pos & acts)),
+        "frac_pos_all": float(np.mean(pos)),
         "frac_pos_all_cluster_ci95": [float(np.percentile(fpos_b, 2.5)), float(np.percentile(fpos_b, 97.5))],
-        "frac_pos_nonzero": float(np.mean(vals[nz] > 0.0)) if np.any(nz) else 0.0,
-        "frac_pos_active_nbr": float(np.mean(vals[acts] > 0.0)) if np.any(acts) else 0.0,
+        "frac_pos_nonzero": float(np.mean(pos[nz])) if np.any(nz) else 0.0,
+        "frac_pos_active_nbr": float(np.mean(pos[acts])) if np.any(acts) else 0.0,
         "mean_nats": float(np.mean(vals)),
         "mean_nats_cluster_ci95": [float(np.percentile(pooled_mean_b, 2.5)), float(np.percentile(pooled_mean_b, 97.5))],
         "cluster_mean_nats": float(np.mean(c_means)),
@@ -2805,6 +2809,7 @@ def evaluate_full_carrier_free_cpd_and_v1_stratifications(
     cpd_noc_rows: List[dict] = []
     n_medoid_was_carrier = 0
     n_masks_total = 0
+    n_masks_testable = 0
 
     for sname, items in sorted(cpd_cand_by_shard.items()):
         sq_npz = np.load(data_dir / "shards" / sname)
@@ -2852,6 +2857,7 @@ def evaluate_full_carrier_free_cpd_and_v1_stratifications(
                 keep_idx = np.array([t for t in range(cod.shape[1]) if t not in car_set], dtype=np.int64)
 
                 if keep_idx.size >= 4:
+                    n_masks_testable += 1
                     cod_k = cod[:, keep_idx]
                     aas_k = aas[:, keep_idx]
                     dmat_k = dmat[np.ix_(keep_idx, keep_idx)]
@@ -2961,6 +2967,8 @@ def evaluate_full_carrier_free_cpd_and_v1_stratifications(
             },
         },
         "cpd_full_vs_100pct_carrier_free_audit": {
+            "n_masks_total": n_masks_total,
+            "n_masks_testable": n_masks_testable,
             "n_carrier_masks_evaluated": n_masks_total,
             "n_carrier_masks_overlapping_original_k4_medoids": n_medoid_was_carrier,
             "full_alignment_carrier_included": {

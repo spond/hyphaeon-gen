@@ -1,0 +1,4288 @@
+{
+  "schema": "hyphaeon_bars_v3_review_controls_v1",
+  "elapsed_sec": 960.41,
+  "k4_midpoint_nj_vs_leaf_ref_acl_audit": {
+    "flagships": {
+      "tpk1": {
+        "esm2_k4_sec": 0.942,
+        "leaf_ref_neff_global": 1.0652,
+        "leaf_ref_neff_site": 1.0648,
+        "midpoint_nj_neff_global": 2.2325,
+        "midpoint_nj_neff_site": 2.2194,
+        "midpoint_nj_weights": [
+          0.629,
+          0.1892,
+          0.0906,
+          0.0912
+        ],
+        "leaf_ref": {
+          "r2a_tree_ll": -13470.083,
+          "r2a_var_aa": -3.3218,
+          "r2a_variant_score": 0.3085,
+          "r3_tree_ll": -12374.367,
+          "r3_var_aa": -3.2663,
+          "r3_variant_score": 0.2123
+        },
+        "midpoint_nj": {
+          "r2a_tree_ll": -13403.061,
+          "r2a_var_aa": -3.2819,
+          "r2a_variant_score": 0.311,
+          "r3_tree_ll": -12625.639,
+          "r3_var_aa": -3.3648,
+          "r3_variant_score": 0.1784
+        }
+      },
+      "foxp3": {
+        "esm2_k4_sec": 1.824,
+        "leaf_ref_neff_global": 1.0628,
+        "leaf_ref_neff_site": 1.064,
+        "midpoint_nj_neff_global": 3.2045,
+        "midpoint_nj_neff_site": 3.1669,
+        "midpoint_nj_weights": [
+          0.4574,
+          0.1866,
+          0.1297,
+          0.2264
+        ],
+        "leaf_ref": {
+          "r2a_tree_ll": -20791.433,
+          "r2a_var_aa": -5.0112,
+          "r2a_variant_score": 0.8597,
+          "r3_tree_ll": -18505.833,
+          "r3_var_aa": -3.3488,
+          "r3_variant_score": 0.7984
+        },
+        "midpoint_nj": {
+          "r2a_tree_ll": -20869.805,
+          "r2a_var_aa": -4.5712,
+          "r2a_variant_score": 0.8656,
+          "r3_tree_ll": -18875.585,
+          "r3_var_aa": -3.4084,
+          "r3_variant_score": 0.8162
+        }
+      }
+    },
+    "test100": {
+      "n_genes": 100,
+      "esm2_k4_extraction_runtime_sec": {
+        "device": "mps",
+        "median": 1.831,
+        "mean": 2.027,
+        "q25": 0.99,
+        "q75": 2.541
+      },
+      "neff_summary": {
+        "leaf_ref_global_mean": 1.0573,
+        "leaf_ref_site_mean": 1.0627,
+        "midpoint_nj_global_mean": 3.1843,
+        "midpoint_nj_global_iqr": [
+          2.615,
+          3.7399
+        ],
+        "midpoint_nj_site_mean": 3.1248
+      },
+      "leaf_ref_metrics": {
+        "r2a_tree_ll_per_codon": -0.7531,
+        "r2a_var_aa": -4.3129,
+        "r2a_lco_strict_per_codon": -0.7224,
+        "r3_tree_ll_per_codon": -0.6913,
+        "r3_var_aa": -3.5039,
+        "r3_lco_strict_per_codon": -0.6854
+      },
+      "midpoint_nj_metrics": {
+        "r2a_tree_ll_per_codon": -0.7516,
+        "r2a_var_aa": -4.3013,
+        "r2a_lco_strict_per_codon": -0.7212,
+        "r3_tree_ll_per_codon": -0.7035,
+        "r3_var_aa": -3.5546,
+        "r3_lco_strict_per_codon": -0.6872
+      },
+      "midpoint_nj_wins_over_leaf_ref_r3_lco_strict_of_100": 26,
+      "clinvar_test100_subset": {
+        "n_variants": 467,
+        "leaf_ref_r2a_auroc": 0.9083,
+        "midpoint_nj_r2a_auroc": 0.9097,
+        "leaf_ref_r3_auroc": 0.9308,
+        "midpoint_nj_r3_auroc": 0.9327
+      },
+      "static_medoid_r4_stratified": {
+        "at_lam_r3": {
+          "corpus_tree_ll_per_codon": -0.6864,
+          "joint_ll_per_codon": -2.739478,
+          "all_cond_ll_per_codon": -0.70384,
+          "var_codon_cond_ll": -2.915921,
+          "var_aa_cond_ll": -3.431234,
+          "var_aa_by_stratum": {
+            "shallow": -3.449009,
+            "medium": -3.373005,
+            "deep": -3.534676
+          },
+          "all_cond_by_stratum": {
+            "shallow": -0.647754,
+            "medium": -1.244393,
+            "deep": -1.95499
+          },
+          "stratum_counts_var_aa": {
+            "shallow": 38937,
+            "medium": 12877,
+            "deep": 558
+          },
+          "stratum_counts_all": {
+            "shallow": 720085,
+            "medium": 71134,
+            "deep": 1547
+          }
+        },
+        "mle_1param": {
+          "corpus_tree_ll_per_codon": -0.684998,
+          "joint_ll_per_codon": -2.739004,
+          "all_cond_ll_per_codon": -0.703366,
+          "var_codon_cond_ll": -2.825194,
+          "var_aa_cond_ll": -3.313082,
+          "var_aa_by_stratum": {
+            "shallow": -3.338665,
+            "medium": -3.232526,
+            "deep": -3.38689
+          },
+          "all_cond_by_stratum": {
+            "shallow": -0.647978,
+            "medium": -1.237387,
+            "deep": -1.929265
+          },
+          "stratum_counts_var_aa": {
+            "shallow": 38937,
+            "medium": 12877,
+            "deep": 558
+          },
+          "stratum_counts_all": {
+            "shallow": 720085,
+            "medium": 71134,
+            "deep": 1547
+          }
+        }
+      }
+    }
+  },
+  "lco_dynamic_epistasis_diagnosis": {
+    "n_genes": 100,
+    "stratified_pairs_k1_medoid_ref": {
+      "M_12": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16148.33,
+        "delta_med_total_nats": 16923.06,
+        "delta_dyn_total_nats": -774.73,
+        "mean_ess": 9.97,
+        "mean_ess_frac": 0.8307,
+        "n_genes_dyn_positive": 17
+      },
+      "M_64": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16215.81,
+        "delta_med_total_nats": 16923.06,
+        "delta_dyn_total_nats": -707.25,
+        "mean_ess": 51.09,
+        "mean_ess_frac": 0.7983,
+        "n_genes_dyn_positive": 16
+      },
+      "M_256": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16243.86,
+        "delta_med_total_nats": 16923.06,
+        "delta_dyn_total_nats": -679.19,
+        "mean_ess": 201.2,
+        "mean_ess_frac": 0.7859,
+        "n_genes_dyn_positive": 15
+      }
+    },
+    "stratified_pairs_k4_medoid_ref": {
+      "M_12": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16148.33,
+        "delta_med_total_nats": 15681.31,
+        "delta_dyn_total_nats": 467.02,
+        "mean_ess": 9.97,
+        "mean_ess_frac": 0.8307,
+        "n_genes_dyn_positive": 54
+      },
+      "M_64": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16215.81,
+        "delta_med_total_nats": 15681.31,
+        "delta_dyn_total_nats": 534.5,
+        "mean_ess": 51.09,
+        "mean_ess_frac": 0.7983,
+        "n_genes_dyn_positive": 56
+      },
+      "M_256": {
+        "n_pairs": 1600,
+        "delta_r4_total_nats": 16243.86,
+        "delta_med_total_nats": 15681.31,
+        "delta_dyn_total_nats": 562.55,
+        "mean_ess": 201.2,
+        "mean_ess_frac": 0.7859,
+        "n_genes_dyn_positive": 56
+      }
+    },
+    "stratified_shallow_only_k4_ref": {
+      "M_12": {
+        "n_pairs": 705,
+        "delta_r4_total_nats": 3457.33,
+        "delta_med_total_nats": 3411.34,
+        "delta_dyn_total_nats": 45.99,
+        "mean_ess": 11.47,
+        "mean_ess_frac": 0.9557,
+        "n_genes_dyn_positive": 55
+      },
+      "M_64": {
+        "n_pairs": 705,
+        "delta_r4_total_nats": 3457.49,
+        "delta_med_total_nats": 3411.34,
+        "delta_dyn_total_nats": 46.15,
+        "mean_ess": 60.73,
+        "mean_ess_frac": 0.949,
+        "n_genes_dyn_positive": 54
+      },
+      "M_256": {
+        "n_pairs": 705,
+        "delta_r4_total_nats": 3459.24,
+        "delta_med_total_nats": 3411.34,
+        "delta_dyn_total_nats": 47.9,
+        "mean_ess": 242.4,
+        "mean_ess_frac": 0.9469,
+        "n_genes_dyn_positive": 55
+      }
+    },
+    "stratified_medium_only_k4_ref": {
+      "M_12": {
+        "n_pairs": 715,
+        "delta_r4_total_nats": 7218.89,
+        "delta_med_total_nats": 7096.29,
+        "delta_dyn_total_nats": 122.59,
+        "mean_ess": 9.67,
+        "mean_ess_frac": 0.8055,
+        "n_genes_dyn_positive": 51
+      },
+      "M_64": {
+        "n_pairs": 715,
+        "delta_r4_total_nats": 7237.44,
+        "delta_med_total_nats": 7096.29,
+        "delta_dyn_total_nats": 141.15,
+        "mean_ess": 49.19,
+        "mean_ess_frac": 0.7686,
+        "n_genes_dyn_positive": 49
+      },
+      "M_256": {
+        "n_pairs": 715,
+        "delta_r4_total_nats": 7242.96,
+        "delta_med_total_nats": 7096.29,
+        "delta_dyn_total_nats": 146.67,
+        "mean_ess": 192.89,
+        "mean_ess_frac": 0.7535,
+        "n_genes_dyn_positive": 51
+      }
+    },
+    "stratified_deep_only_k4_ref": {
+      "M_12": {
+        "n_pairs": 180,
+        "delta_r4_total_nats": 5472.11,
+        "delta_med_total_nats": 5173.68,
+        "delta_dyn_total_nats": 298.43,
+        "mean_ess": 5.29,
+        "mean_ess_frac": 0.441,
+        "n_genes_dyn_positive": 25
+      },
+      "M_64": {
+        "n_pairs": 180,
+        "delta_r4_total_nats": 5520.88,
+        "delta_med_total_nats": 5173.68,
+        "delta_dyn_total_nats": 347.2,
+        "mean_ess": 20.88,
+        "mean_ess_frac": 0.3262,
+        "n_genes_dyn_positive": 25
+      },
+      "M_256": {
+        "n_pairs": 180,
+        "delta_r4_total_nats": 5541.66,
+        "delta_med_total_nats": 5173.68,
+        "delta_dyn_total_nats": 367.98,
+        "mean_ess": 72.87,
+        "mean_ess_frac": 0.2846,
+        "n_genes_dyn_positive": 26
+      }
+    },
+    "observed_target_sisters_k4_ref": {
+      "M_12": {
+        "n_pairs": 509,
+        "delta_r4_total_nats": 2838.92,
+        "delta_med_total_nats": 2879.71,
+        "delta_dyn_total_nats": -40.79,
+        "mean_ess": 11.47,
+        "mean_ess_frac": 0.9555,
+        "n_genes_dyn_positive": 35
+      },
+      "M_64": {
+        "n_pairs": 509,
+        "delta_r4_total_nats": 2840.98,
+        "delta_med_total_nats": 2879.71,
+        "delta_dyn_total_nats": -38.73,
+        "mean_ess": 60.49,
+        "mean_ess_frac": 0.9452,
+        "n_genes_dyn_positive": 34
+      },
+      "M_256": {
+        "n_pairs": 509,
+        "delta_r4_total_nats": 2842.12,
+        "delta_med_total_nats": 2879.71,
+        "delta_dyn_total_nats": -37.59,
+        "mean_ess": 241.23,
+        "mean_ess_frac": 0.9423,
+        "n_genes_dyn_positive": 35
+      }
+    }
+  },
+  "cpd_exact_1e12_tolerance_reconciliation": {
+    "elapsed_sec": 2961.08,
+    "clinvar_unseen_test_v1_stratified": {
+      "test_all": {
+        "n_variants": 5868,
+        "n_pathogenic": 1791,
+        "n_benign": 4077,
+        "n_genes": 840,
+        "n_clusters": 404,
+        "s_esm": {
+          "auroc": 0.9032315804624738,
+          "auprc": 0.836542532091421
+        },
+        "s_r2a": {
+          "auroc": 0.9052640632097889,
+          "auprc": 0.8374241466950909
+        },
+        "s_r3": {
+          "auroc": 0.9353240187802995,
+          "auprc": 0.864195714247919
+        },
+        "s_r4": {
+          "auroc": 0.9357955394392178,
+          "auprc": 0.8634562052219761
+        }
+      },
+      "test_absent_from_hyphaeon_v1": {
+        "n_variants": 2163,
+        "n_pathogenic": 615,
+        "n_benign": 1548,
+        "n_genes": 338,
+        "n_clusters": 203,
+        "s_esm": {
+          "auroc": 0.8907029264091091,
+          "auprc": 0.8074186837860158
+        },
+        "s_r2a": {
+          "auroc": 0.8888038066427176,
+          "auprc": 0.8001989946239554
+        },
+        "s_r3": {
+          "auroc": 0.9321012163610009,
+          "auprc": 0.8403005019299112
+        },
+        "s_r4": {
+          "auroc": 0.9317272746370875,
+          "auprc": 0.8387362984254392
+        }
+      },
+      "test_strict_lt30_to_hyphaeon_v1": {
+        "n_variants": 1149,
+        "n_pathogenic": 345,
+        "n_benign": 804,
+        "n_genes": 191,
+        "n_clusters": 140,
+        "s_esm": {
+          "auroc": 0.9175174850385752,
+          "auprc": 0.8531823251196075
+        },
+        "s_r2a": {
+          "auroc": 0.9160285528877352,
+          "auprc": 0.8511180275319586
+        },
+        "s_r3": {
+          "auroc": 0.9334559088614897,
+          "auprc": 0.8444591162166405
+        },
+        "s_r4": {
+          "auroc": 0.9344148821111832,
+          "auprc": 0.8425952037102722
+        }
+      }
+    },
+    "foldability_30gene_v1_stratified": {
+      "all_30": {
+        "esmfold_hi": {
+          "n_genes": 17,
+          "n_clusters": 17,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 68,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.07932811500637248
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 68,
+              "frac_tm_ge_07": 0.39705882352941174,
+              "frac_tm_ge_05": 0.6764705882352942,
+              "mean_of_gene_means_tm": 0.5837897232137665
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 68,
+              "frac_tm_ge_07": 0.36764705882352944,
+              "frac_tm_ge_05": 0.6764705882352942,
+              "mean_of_gene_means_tm": 0.583745720149856
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 68,
+              "frac_tm_ge_07": 0.39705882352941174,
+              "frac_tm_ge_05": 0.6764705882352942,
+              "mean_of_gene_means_tm": 0.5814009298388177
+            }
+          }
+        },
+        "omegafold_hi": {
+          "n_genes": 8,
+          "n_clusters": 8,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.08230466963545433
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.5,
+              "frac_tm_ge_05": 0.8125,
+              "mean_of_gene_means_tm": 0.677046002631225
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.5,
+              "frac_tm_ge_05": 0.84375,
+              "mean_of_gene_means_tm": 0.6734153449067661
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.53125,
+              "frac_tm_ge_05": 0.8125,
+              "mean_of_gene_means_tm": 0.6623891427850077
+            }
+          }
+        }
+      },
+      "absent_from_hyphaeon_v1_12": {
+        "esmfold_hi": {
+          "n_genes": 8,
+          "n_clusters": 8,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.08374746139379868
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.46875,
+              "frac_tm_ge_05": 0.78125,
+              "mean_of_gene_means_tm": 0.6297521826619012
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.3125,
+              "frac_tm_ge_05": 0.78125,
+              "mean_of_gene_means_tm": 0.6151603221926669
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 32,
+              "frac_tm_ge_07": 0.40625,
+              "frac_tm_ge_05": 0.8125,
+              "mean_of_gene_means_tm": 0.6409139420319558
+            }
+          }
+        },
+        "omegafold_hi": {
+          "n_genes": 3,
+          "n_clusters": 3,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 12,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.08663979691949349
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 12,
+              "frac_tm_ge_07": 0.6666666666666666,
+              "frac_tm_ge_05": 1.0,
+              "mean_of_gene_means_tm": 0.7759132995701906
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 12,
+              "frac_tm_ge_07": 0.4166666666666667,
+              "frac_tm_ge_05": 0.9166666666666666,
+              "mean_of_gene_means_tm": 0.6784099493006105
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 12,
+              "frac_tm_ge_07": 0.5833333333333334,
+              "frac_tm_ge_05": 0.9166666666666666,
+              "mean_of_gene_means_tm": 0.7145854023078959
+            }
+          }
+        }
+      },
+      "strict_lt30_to_hyphaeon_v1_4": {
+        "esmfold_hi": {
+          "n_genes": 4,
+          "n_clusters": 4,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 16,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.09032459286789901
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 16,
+              "frac_tm_ge_07": 0.5625,
+              "frac_tm_ge_05": 0.8125,
+              "mean_of_gene_means_tm": 0.6582608421003564
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 16,
+              "frac_tm_ge_07": 0.3125,
+              "frac_tm_ge_05": 0.8125,
+              "mean_of_gene_means_tm": 0.6453742018637425
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 16,
+              "frac_tm_ge_07": 0.5,
+              "frac_tm_ge_05": 0.875,
+              "mean_of_gene_means_tm": 0.6862805660117746
+            }
+          }
+        },
+        "omegafold_hi": {
+          "n_genes": 2,
+          "n_clusters": 2,
+          "models": {
+            "Rung0_Rung1_FEL_FlatCF3x4": {
+              "n_draws": 8,
+              "frac_tm_ge_07": 0.0,
+              "frac_tm_ge_05": 0.0,
+              "mean_of_gene_means_tm": 0.07572033715682891
+            },
+            "Rung2a_K4ESM2": {
+              "n_draws": 8,
+              "frac_tm_ge_07": 1.0,
+              "frac_tm_ge_05": 1.0,
+              "mean_of_gene_means_tm": 0.8304454830775648
+            },
+            "Rung3_HyphAeon_Site": {
+              "n_draws": 8,
+              "frac_tm_ge_07": 0.625,
+              "frac_tm_ge_05": 1.0,
+              "mean_of_gene_means_tm": 0.7539521263658624
+            },
+            "Rung4_HyphAeon_SparseJ": {
+              "n_draws": 8,
+              "frac_tm_ge_07": 0.75,
+              "frac_tm_ge_05": 1.0,
+              "mean_of_gene_means_tm": 0.7742878188152627
+            }
+          }
+        }
+      }
+    },
+    "cpd_full_vs_100pct_carrier_free_audit": {
+      "n_carrier_masks_evaluated": 470,
+      "n_carrier_masks_overlapping_original_k4_medoids": 89,
+      "full_alignment_carrier_included": {
+        "all_splits": {
+          "n_cpds": 480,
+          "n_unique_genes": 271,
+          "n_unique_clusters": 196,
+          "n_pos": 312,
+          "n_neg": 103,
+          "n_zero": 65,
+          "n_active_nbr_cpds": 415,
+          "frac_pos_all": 0.65,
+          "frac_pos_all_cluster_ci95": [
+            0.6136363636363636,
+            0.697790023509448
+          ],
+          "frac_pos_nonzero": 0.7518072289156627,
+          "frac_pos_active_nbr": 0.7518072289156627,
+          "mean_nats": 0.08856592499465084,
+          "mean_nats_cluster_ci95": [
+            0.06419169168122035,
+            0.10774632758296081
+          ],
+          "cluster_mean_nats": 0.07900976232365076,
+          "cluster_mean_nats_ci95": [
+            0.05855723030334719,
+            0.10155673797950229
+          ],
+          "median_nats": 0.025357344206823507,
+          "variant_level_wilcoxon_p": 2.089018181300877e-28,
+          "variant_level_ttest_p": 1.205514782248845e-16,
+          "cluster_level_wilcoxon_p": 1.304990507491533e-17,
+          "cluster_level_ttest_p": 2.1166957287781212e-11
+        },
+        "unseen_test_lt30": {
+          "n_cpds": 28,
+          "n_unique_genes": 13,
+          "n_unique_clusters": 12,
+          "n_pos": 16,
+          "n_neg": 5,
+          "n_zero": 7,
+          "n_active_nbr_cpds": 21,
+          "frac_pos_all": 0.5714285714285714,
+          "frac_pos_all_cluster_ci95": [
+            0.4444444444444444,
+            0.8235294117647058
+          ],
+          "frac_pos_nonzero": 0.7619047619047619,
+          "frac_pos_active_nbr": 0.7619047619047619,
+          "mean_nats": 0.04626474376297195,
+          "mean_nats_cluster_ci95": [
+            0.0032171602580249124,
+            0.15092987738988065
+          ],
+          "cluster_mean_nats": 0.09284866185235484,
+          "cluster_mean_nats_ci95": [
+            0.020451604177961366,
+            0.2106233624466714
+          ],
+          "median_nats": 0.014594551233505393,
+          "variant_level_wilcoxon_p": 0.06464958190917969,
+          "variant_level_ttest_p": 0.10784971115299091,
+          "cluster_level_wilcoxon_p": 0.009765625,
+          "cluster_level_ttest_p": 0.12359311937042844
+        }
+      },
+      "strict_100pct_carrier_free_k4_esm2_contacts_coevo": {
+        "all_splits": {
+          "n_cpds": 476,
+          "n_unique_genes": 268,
+          "n_unique_clusters": 194,
+          "n_pos": 214,
+          "n_neg": 115,
+          "n_zero": 147,
+          "n_active_nbr_cpds": 326,
+          "frac_pos_all": 0.4495798319327731,
+          "frac_pos_all_cluster_ci95": [
+            0.4,
+            0.5
+          ],
+          "frac_pos_nonzero": 0.6504559270516718,
+          "frac_pos_active_nbr": 0.647239263803681,
+          "mean_nats": 0.04347170269118256,
+          "mean_nats_cluster_ci95": [
+            0.026572035812547395,
+            0.05778801914613755
+          ],
+          "cluster_mean_nats": 0.03927718630799587,
+          "cluster_mean_nats_ci95": [
+            0.02248093845799439,
+            0.0562808008152011
+          ],
+          "median_nats": 0.0,
+          "variant_level_wilcoxon_p": 6.941644325638816e-12,
+          "variant_level_ttest_p": 3.748923052563915e-10,
+          "cluster_level_wilcoxon_p": 7.631491920901833e-06,
+          "cluster_level_ttest_p": 1.0663069786096834e-05
+        },
+        "unseen_test_lt30": {
+          "n_cpds": 28,
+          "n_unique_genes": 13,
+          "n_unique_clusters": 12,
+          "n_pos": 13,
+          "n_neg": 6,
+          "n_zero": 9,
+          "n_active_nbr_cpds": 19,
+          "frac_pos_all": 0.4642857142857143,
+          "frac_pos_all_cluster_ci95": [
+            0.3,
+            0.5757575757575758
+          ],
+          "frac_pos_nonzero": 0.6842105263157895,
+          "frac_pos_active_nbr": 0.6842105263157895,
+          "mean_nats": 0.045121117603247794,
+          "mean_nats_cluster_ci95": [
+            -0.0007157703089516736,
+            0.14598391687700837
+          ],
+          "cluster_mean_nats": 0.08030571815619592,
+          "cluster_mean_nats_ci95": [
+            0.0010510612896720158,
+            0.19883077816230962
+          ],
+          "median_nats": 0.0,
+          "variant_level_wilcoxon_p": 0.22532272338867188,
+          "variant_level_ttest_p": 0.13933156555606385,
+          "cluster_level_wilcoxon_p": 0.1640625,
+          "cluster_level_ttest_p": 0.173998247947505
+        },
+        "unseen_test_strict_lt30_hyphaeon_v1": {
+          "n_cpds": 13,
+          "n_unique_genes": 3,
+          "n_unique_clusters": 3,
+          "n_pos": 6,
+          "n_neg": 4,
+          "n_zero": 3,
+          "n_active_nbr_cpds": 10,
+          "frac_pos_all": 0.46153846153846156,
+          "frac_pos_all_cluster_ci95": [
+            0.0,
+            0.5454545454545454
+          ],
+          "frac_pos_nonzero": 0.6,
+          "frac_pos_active_nbr": 0.6,
+          "mean_nats": -0.00754901154205768,
+          "mean_nats_cluster_ci95": [
+            -0.03194697255008394,
+            0.0
+          ],
+          "cluster_mean_nats": -0.012654753804472401,
+          "cluster_mean_nats_ci95": [
+            -0.03194697255008394,
+            0.0
+          ],
+          "median_nats": 0.0,
+          "variant_level_wilcoxon_p": 1.0,
+          "variant_level_ttest_p": 0.5745977949963543,
+          "cluster_level_wilcoxon_p": 1.0,
+          "cluster_level_ttest_p": 1.0
+        }
+      }
+    }
+  },
+  "proteingym_matched_official_comparators": {
+    "official_csv_sha256": "f432423b87f79ac9778dfac86e3d95be041d246bc618dc0a406b35b0b7466437",
+    "cohort_dms_ids": {
+      "holdout_47": [
+        "A4_HUMAN_Seuma_2022",
+        "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+        "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+        "CAPSD_AAV2S_Sinai_2021",
+        "CATR_CHLRE_Tsuboyama_2023_2AMI",
+        "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+        "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+        "CUE1_YEAST_Tsuboyama_2023_2MYX",
+        "D7PM05_CLYGR_Somermeyer_2022",
+        "DLG4_HUMAN_Faure_2021",
+        "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+        "DOCK1_MOUSE_Tsuboyama_2023_2M0Y",
+        "F7YBW8_MESOW_Aakre_2015",
+        "F7YBW8_MESOW_Ding_2023",
+        "FECA_ECOLI_Tsuboyama_2023_2D1U",
+        "GCN4_YEAST_Staller_2018",
+        "GFP_AEQVI_Sarkisyan_2016",
+        "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+        "MAFG_MOUSE_Tsuboyama_2023_1K1V",
+        "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "MYO3_YEAST_Tsuboyama_2023_2BTT",
+        "NKX31_HUMAN_Tsuboyama_2023_2L9R",
+        "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+        "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+        "PABP_YEAST_Melamed_2013",
+        "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+        "PITX2_HUMAN_Tsuboyama_2023_2L7M",
+        "PSAE_PICP2_Tsuboyama_2023_1PSE",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "Q8WTC7_9CNID_Somermeyer_2022",
+        "RASK_HUMAN_Weng_2022_abundance",
+        "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+        "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+        "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "RD23A_HUMAN_Tsuboyama_2023_1IFY",
+        "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+        "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "RPC1_BP434_Tsuboyama_2023_1R69",
+        "SPG1_STRSG_Olson_2014",
+        "SPG1_STRSG_Wu_2016",
+        "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "SR43C_ARATH_Tsuboyama_2023_2N88",
+        "THO1_YEAST_Tsuboyama_2023_2WQG",
+        "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+        "VILI_CHICK_Tsuboyama_2023_1YU5",
+        "YAIA_ECOLI_Tsuboyama_2023_2KVT",
+        "YNZC_BACSU_Tsuboyama_2023_2JVD"
+      ],
+      "non_mammalian": [
+        "BBC1_YEAST_Tsuboyama_2023_1TG0",
+        "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+        "CAPSD_AAV2S_Sinai_2021",
+        "CATR_CHLRE_Tsuboyama_2023_2AMI",
+        "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+        "CUE1_YEAST_Tsuboyama_2023_2MYX",
+        "D7PM05_CLYGR_Somermeyer_2022",
+        "DOCK1_MOUSE_Tsuboyama_2023_2M0Y",
+        "F7YBW8_MESOW_Aakre_2015",
+        "F7YBW8_MESOW_Ding_2023",
+        "FECA_ECOLI_Tsuboyama_2023_2D1U",
+        "GCN4_YEAST_Staller_2018",
+        "GFP_AEQVI_Sarkisyan_2016",
+        "HIS7_YEAST_Pokusaeva_2019",
+        "ISDH_STAAW_Tsuboyama_2023_2LHR",
+        "MAFG_MOUSE_Tsuboyama_2023_1K1V",
+        "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "MYO3_YEAST_Tsuboyama_2023_2BTT",
+        "NUSA_ECOLI_Tsuboyama_2023_1WCL",
+        "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+        "ODP2_GEOSE_Tsuboyama_2023_1W4G",
+        "PABP_YEAST_Melamed_2013",
+        "PHOT_CHLRE_Chen_2023",
+        "POLG_PESV_Tsuboyama_2023_2MXD",
+        "PSAE_PICP2_Tsuboyama_2023_1PSE",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "Q8WTC7_9CNID_Somermeyer_2022",
+        "RAD_ANTMA_Tsuboyama_2023_2CJJ",
+        "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+        "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "RPC1_BP434_Tsuboyama_2023_1R69",
+        "SAV1_MOUSE_Tsuboyama_2023_2YSB",
+        "SDA_BACSU_Tsuboyama_2023_1PV0",
+        "SPA_STAAU_Tsuboyama_2023_1LP1",
+        "SPG1_STRSG_Olson_2014",
+        "SPG1_STRSG_Wu_2016",
+        "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "SPTN1_CHICK_Tsuboyama_2023_1TUD",
+        "SR43C_ARATH_Tsuboyama_2023_2N88",
+        "TCRG1_MOUSE_Tsuboyama_2023_1E0L",
+        "THO1_YEAST_Tsuboyama_2023_2WQG",
+        "VILI_CHICK_Tsuboyama_2023_1YU5",
+        "YAIA_ECOLI_Tsuboyama_2023_2KVT",
+        "YNZC_BACSU_Tsuboyama_2023_2JVD"
+      ],
+      "strict_toga_trainval_disjoint_lt30": [
+        "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+        "CAPSD_AAV2S_Sinai_2021",
+        "CUE1_YEAST_Tsuboyama_2023_2MYX",
+        "D7PM05_CLYGR_Somermeyer_2022",
+        "F7YBW8_MESOW_Aakre_2015",
+        "F7YBW8_MESOW_Ding_2023",
+        "FECA_ECOLI_Tsuboyama_2023_2D1U",
+        "GCN4_YEAST_Staller_2018",
+        "GFP_AEQVI_Sarkisyan_2016",
+        "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+        "HIS7_YEAST_Pokusaeva_2019",
+        "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+        "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+        "PHOT_CHLRE_Chen_2023",
+        "PSAE_PICP2_Tsuboyama_2023_1PSE",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "Q8WTC7_9CNID_Somermeyer_2022",
+        "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+        "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "RPC1_BP434_Tsuboyama_2023_1R69",
+        "SPG1_STRSG_Olson_2014",
+        "SPG1_STRSG_Wu_2016",
+        "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+        "YAIA_ECOLI_Tsuboyama_2023_2KVT"
+      ],
+      "strict_toga_and_hyphaeon_v1_disjoint_lt30": [
+        "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+        "CAPSD_AAV2S_Sinai_2021",
+        "CUE1_YEAST_Tsuboyama_2023_2MYX",
+        "D7PM05_CLYGR_Somermeyer_2022",
+        "F7YBW8_MESOW_Aakre_2015",
+        "F7YBW8_MESOW_Ding_2023",
+        "FECA_ECOLI_Tsuboyama_2023_2D1U",
+        "GCN4_YEAST_Staller_2018",
+        "GFP_AEQVI_Sarkisyan_2016",
+        "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+        "HIS7_YEAST_Pokusaeva_2019",
+        "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+        "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+        "PHOT_CHLRE_Chen_2023",
+        "PSAE_PICP2_Tsuboyama_2023_1PSE",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "Q8WTC7_9CNID_Somermeyer_2022",
+        "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+        "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "RPC1_BP434_Tsuboyama_2023_1R69",
+        "SPG1_STRSG_Olson_2014",
+        "SPG1_STRSG_Wu_2016",
+        "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "TNKS2_HUMAN_Tsuboyama_2023_5JRT"
+      ]
+    },
+    "matched_external_comparators": {
+      "EVmutation": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.4628,
+          "selection_balanced_sp": 0.404
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.4361,
+          "selection_balanced_sp": 0.4311
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.4758,
+          "selection_balanced_sp": 0.4076
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.474,
+          "selection_balanced_sp": 0.4062
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.4501,
+          "selection_balanced_sp": 0.4104
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.468,
+          "selection_balanced_sp": 0.4107
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.4627,
+          "selection_balanced_sp": 0.409
+        }
+      },
+      "EVE_ens": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.5158,
+          "selection_balanced_sp": 0.4469
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.5204,
+          "selection_balanced_sp": 0.4652
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5136,
+          "selection_balanced_sp": 0.446
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.4792,
+          "selection_balanced_sp": 0.4047
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.4914,
+          "selection_balanced_sp": 0.4171
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.4709,
+          "selection_balanced_sp": 0.4046
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.4661,
+          "selection_balanced_sp": 0.4033
+        }
+      },
+      "ESM2_650M": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.5061,
+          "selection_balanced_sp": 0.3823
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.5118,
+          "selection_balanced_sp": 0.5608
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5034,
+          "selection_balanced_sp": 0.3532
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.4336,
+          "selection_balanced_sp": 0.3013
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.4701,
+          "selection_balanced_sp": 0.3526
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.4476,
+          "selection_balanced_sp": 0.3413
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.4405,
+          "selection_balanced_sp": 0.3404
+        }
+      },
+      "GEMME": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.5378,
+          "selection_balanced_sp": 0.4636
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.5473,
+          "selection_balanced_sp": 0.4984
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5332,
+          "selection_balanced_sp": 0.4628
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.5106,
+          "selection_balanced_sp": 0.4346
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5228,
+          "selection_balanced_sp": 0.4524
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.5097,
+          "selection_balanced_sp": 0.4414
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.5059,
+          "selection_balanced_sp": 0.4405
+        }
+      },
+      "TranceptEVE_L": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.528,
+          "selection_balanced_sp": 0.4686
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.5231,
+          "selection_balanced_sp": 0.4869
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5304,
+          "selection_balanced_sp": 0.4687
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.491,
+          "selection_balanced_sp": 0.4272
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.503,
+          "selection_balanced_sp": 0.4415
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.4878,
+          "selection_balanced_sp": 0.4309
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.4832,
+          "selection_balanced_sp": 0.4295
+        }
+      },
+      "PoET": {
+        "all_69": {
+          "n_assays": 69,
+          "n_groups": 67,
+          "n_targets": 66,
+          "uniprot_avg_sp": 0.5456,
+          "selection_balanced_sp": 0.4828
+        },
+        "dev_22": {
+          "n_assays": 22,
+          "n_groups": 22,
+          "n_targets": 22,
+          "uniprot_avg_sp": 0.5435,
+          "selection_balanced_sp": 0.5587
+        },
+        "holdout_47": {
+          "n_assays": 47,
+          "n_groups": 45,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5467,
+          "selection_balanced_sp": 0.4782
+        },
+        "holdout_47_strict_toga_disjoint": {
+          "n_assays": 25,
+          "n_groups": 23,
+          "n_targets": 23,
+          "uniprot_avg_sp": 0.5254,
+          "selection_balanced_sp": 0.4573
+        },
+        "non_mammalian": {
+          "n_assays": 46,
+          "n_groups": 44,
+          "n_targets": 44,
+          "uniprot_avg_sp": 0.5287,
+          "selection_balanced_sp": 0.4701
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_assays": 28,
+          "n_groups": 26,
+          "n_targets": 26,
+          "uniprot_avg_sp": 0.5299,
+          "selection_balanced_sp": 0.4647
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_assays": 27,
+          "n_groups": 25,
+          "n_targets": 25,
+          "uniprot_avg_sp": 0.5276,
+          "selection_balanced_sp": 0.4642
+        }
+      }
+    },
+    "holdout_47_hyphaeon_gen_bootstraps": {
+      "holdout_47_upsel45_rung2a": {
+        "n_groups": 45,
+        "estimate": 0.47725,
+        "ci95": [
+          0.40801,
+          0.54313
+        ]
+      },
+      "holdout_47_upsel45_rung3": {
+        "n_groups": 45,
+        "estimate": 0.46389,
+        "ci95": [
+          0.41588,
+          0.50943
+        ]
+      },
+      "holdout_47_upsel45_rank6_raw": {
+        "n_groups": 45,
+        "estimate": 0.47083,
+        "ci95": [
+          0.42243,
+          0.51834
+        ]
+      },
+      "holdout_47_upsel45_rank6_blind_eb": {
+        "n_groups": 45,
+        "estimate": 0.52828,
+        "ci95": [
+          0.47947,
+          0.57733
+        ]
+      },
+      "holdout_47_upsel45_rank4_blind_eb": {
+        "n_groups": 45,
+        "estimate": 0.52936,
+        "ci95": [
+          0.4799,
+          0.57936
+        ]
+      },
+      "holdout_47_upsel45_rank6_eb_minus_rank6_raw": {
+        "n_groups": 45,
+        "delta": 0.05745,
+        "ci95": [
+          0.02189,
+          0.09609
+        ],
+        "p_boot_two_sided": 0.0
+      },
+      "holdout_47_upsel45_rank6_eb_minus_rung2a": {
+        "n_groups": 45,
+        "delta": 0.05103,
+        "ci95": [
+          0.01719,
+          0.09197
+        ],
+        "p_boot_two_sided": 0.0008
+      },
+      "holdout_47_upsel45_rank6_eb_minus_rung3": {
+        "n_groups": 45,
+        "delta": 0.06439,
+        "ci95": [
+          0.03022,
+          0.10363
+        ],
+        "p_boot_two_sided": 0.0
+      }
+    },
+    "hyphaeon_gen_summary": {
+      "rung2a_esm2": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.3625,
+          "pg_uniprot_avg_sp": 0.50334,
+          "pg_uniprot_pure_avg_sp": 0.50409,
+          "pg_flat_assay_avg_sp": 0.49393,
+          "by_selection_type": {
+            "Activity": 0.17736,
+            "Binding": 0.33404,
+            "Expression": 0.25502,
+            "OrganismalFitness": 0.49123,
+            "Stability": 0.55487
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.19705,
+            "d2": 0.13423,
+            "d3": 0.18337,
+            "d4": 0.15285,
+            "d5p": 0.20055
+          },
+          "pg_depth1_sp": 0.46025,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.30152,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.17233,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.12808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.20055,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.56258,
+          "pg_uniprot_avg_sp": 0.55669,
+          "pg_uniprot_pure_avg_sp": 0.55669,
+          "pg_flat_assay_avg_sp": 0.55669,
+          "by_selection_type": {
+            "Activity": 0.65845,
+            "Binding": 0.46442,
+            "OrganismalFitness": 0.57312,
+            "Stability": 0.55433
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.25912,
+            "d2": 0.39901,
+            "d3": 0.47229,
+            "d4": 0.50796,
+            "d5p": 0.58028
+          },
+          "pg_depth1_sp": 0.4877,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.31587,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.47229,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.50796,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.58028,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.32163,
+          "pg_uniprot_avg_sp": 0.47725,
+          "pg_uniprot_pure_avg_sp": 0.47779,
+          "pg_flat_assay_avg_sp": 0.46456,
+          "by_selection_type": {
+            "Activity": 0.05709,
+            "Binding": 0.29058,
+            "Expression": 0.25502,
+            "OrganismalFitness": 0.45028,
+            "Stability": 0.55516
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.17932,
+            "d2": 0.05858,
+            "d3": 0.10082,
+            "d4": 0.05139,
+            "d5p": 0.09205
+          },
+          "pg_depth1_sp": 0.44684,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.2945,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.09734,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.03311,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.09205,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.21254,
+          "pg_uniprot_avg_sp": 0.4804,
+          "pg_uniprot_pure_avg_sp": 0.4804,
+          "pg_flat_assay_avg_sp": 0.46112,
+          "by_selection_type": {
+            "Activity": 0.07591,
+            "Binding": 0.01772,
+            "Stability": 0.54398
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.07955,
+            "d2": 0.00765,
+            "d3": 0.015,
+            "d4": 0.01918,
+            "d5p": 0.04683
+          },
+          "pg_depth1_sp": 0.46133,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.26519,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.03432,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": -0.01883,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.04683,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.34859,
+          "pg_uniprot_avg_sp": 0.47397,
+          "pg_uniprot_pure_avg_sp": 0.47495,
+          "pg_flat_assay_avg_sp": 0.46815,
+          "by_selection_type": {
+            "Activity": 0.03827,
+            "Binding": 0.42701,
+            "Expression": 0.25502,
+            "OrganismalFitness": 0.45028,
+            "Stability": 0.57235
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.21923,
+            "d2": 0.07896,
+            "d3": 0.13515,
+            "d4": 0.06427,
+            "d5p": 0.11014
+          },
+          "pg_depth1_sp": 0.43169,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32515,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.13515,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.06427,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.11014,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.28645,
+          "pg_uniprot_avg_sp": 0.40104,
+          "pg_uniprot_pure_avg_sp": 0.40104,
+          "pg_flat_assay_avg_sp": 0.38517,
+          "by_selection_type": {
+            "Activity": 0.17736,
+            "Binding": 0.10995,
+            "OrganismalFitness": 0.33966,
+            "Stability": 0.51883
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.19705,
+            "d2": 0.13423,
+            "d3": 0.18337,
+            "d4": 0.15285,
+            "d5p": 0.20055
+          },
+          "pg_depth1_sp": 0.36791,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.20507,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.17233,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.12808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.20055,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.29551,
+          "pg_uniprot_avg_sp": 0.41807,
+          "pg_uniprot_pure_avg_sp": 0.41807,
+          "pg_flat_assay_avg_sp": 0.40035,
+          "by_selection_type": {
+            "Activity": 0.17736,
+            "Binding": 0.10995,
+            "OrganismalFitness": 0.33966,
+            "Stability": 0.55507
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.19705,
+            "d2": 0.13423,
+            "d3": 0.18337,
+            "d4": 0.15285,
+            "d5p": 0.20055
+          },
+          "pg_depth1_sp": 0.37859,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.21999,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.17233,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.12808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.20055,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.31299,
+          "pg_uniprot_avg_sp": 0.46293,
+          "pg_uniprot_pure_avg_sp": 0.46293,
+          "pg_flat_assay_avg_sp": 0.45059,
+          "by_selection_type": {
+            "Activity": 0.17736,
+            "Binding": 0.10995,
+            "OrganismalFitness": 0.43349,
+            "Stability": 0.53116
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.19705,
+            "d2": 0.13423,
+            "d3": 0.18337,
+            "d4": 0.15285,
+            "d5p": 0.20055
+          },
+          "pg_depth1_sp": 0.40964,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.26051,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.17233,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.12808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.20055,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.55356,
+          "pg_uniprot_avg_sp": 0.55356,
+          "pg_uniprot_pure_avg_sp": 0.55356,
+          "pg_flat_assay_avg_sp": 0.55356,
+          "by_selection_type": {
+            "Stability": 0.55356
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.61123,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.31967,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rung3_site": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.38254,
+          "pg_uniprot_avg_sp": 0.47189,
+          "pg_uniprot_pure_avg_sp": 0.47485,
+          "pg_flat_assay_avg_sp": 0.46099,
+          "by_selection_type": {
+            "Activity": 0.47809,
+            "Binding": 0.15792,
+            "Expression": 0.29102,
+            "OrganismalFitness": 0.48814,
+            "Stability": 0.49754
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.3031,
+            "d2": 0.28363,
+            "d3": 0.32093,
+            "d4": 0.31507,
+            "d5p": 0.34011
+          },
+          "pg_depth1_sp": 0.38156,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.28173,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.29543,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27482,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34011,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.45023,
+          "pg_uniprot_avg_sp": 0.48824,
+          "pg_uniprot_pure_avg_sp": 0.48824,
+          "pg_flat_assay_avg_sp": 0.48824,
+          "by_selection_type": {
+            "Activity": 0.58499,
+            "Binding": 0.1931,
+            "OrganismalFitness": 0.52799,
+            "Stability": 0.49484
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.22771,
+            "d2": 0.37422,
+            "d3": 0.4516,
+            "d4": 0.4864,
+            "d5p": 0.57282
+          },
+          "pg_depth1_sp": 0.36896,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.27363,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.4516,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.4864,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.57282,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.37116,
+          "pg_uniprot_avg_sp": 0.46389,
+          "pg_uniprot_pure_avg_sp": 0.46815,
+          "pg_flat_assay_avg_sp": 0.44823,
+          "by_selection_type": {
+            "Activity": 0.45137,
+            "Binding": 0.14619,
+            "Expression": 0.29102,
+            "OrganismalFitness": 0.46822,
+            "Stability": 0.49901
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.32464,
+            "d2": 0.25775,
+            "d3": 0.2836,
+            "d4": 0.26611,
+            "d5p": 0.27362
+          },
+          "pg_depth1_sp": 0.38771,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.28569,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.25639,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.22193,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27362,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.31304,
+          "pg_uniprot_avg_sp": 0.47009,
+          "pg_uniprot_pure_avg_sp": 0.47009,
+          "pg_flat_assay_avg_sp": 0.45111,
+          "by_selection_type": {
+            "Activity": 0.42722,
+            "Binding": 0.01476,
+            "Stability": 0.49714
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.34057,
+            "d2": 0.28194,
+            "d3": 0.31186,
+            "d4": 0.31655,
+            "d5p": 0.18279
+          },
+          "pg_depth1_sp": 0.39322,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.26183,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.22989,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.18191,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.18279,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.38971,
+          "pg_uniprot_avg_sp": 0.45742,
+          "pg_uniprot_pure_avg_sp": 0.46603,
+          "pg_flat_assay_avg_sp": 0.44522,
+          "by_selection_type": {
+            "Activity": 0.47551,
+            "Binding": 0.21191,
+            "Expression": 0.29102,
+            "OrganismalFitness": 0.46822,
+            "Stability": 0.50188
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.31827,
+            "d2": 0.24807,
+            "d3": 0.27229,
+            "d4": 0.24594,
+            "d5p": 0.30996
+          },
+          "pg_depth1_sp": 0.38196,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.31064,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.27229,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.24594,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30996,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.36342,
+          "pg_uniprot_avg_sp": 0.44456,
+          "pg_uniprot_pure_avg_sp": 0.44456,
+          "pg_flat_assay_avg_sp": 0.41965,
+          "by_selection_type": {
+            "Activity": 0.47809,
+            "Binding": 0.08824,
+            "OrganismalFitness": 0.40047,
+            "Stability": 0.48689
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.3031,
+            "d2": 0.28363,
+            "d3": 0.32093,
+            "d4": 0.31507,
+            "d5p": 0.34011
+          },
+          "pg_depth1_sp": 0.36799,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.25212,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.29543,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27482,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34011,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.36215,
+          "pg_uniprot_avg_sp": 0.43981,
+          "pg_uniprot_pure_avg_sp": 0.43981,
+          "pg_flat_assay_avg_sp": 0.41433,
+          "by_selection_type": {
+            "Activity": 0.47809,
+            "Binding": 0.08824,
+            "OrganismalFitness": 0.40047,
+            "Stability": 0.48179
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.3031,
+            "d2": 0.28363,
+            "d3": 0.32093,
+            "d4": 0.31507,
+            "d5p": 0.34011
+          },
+          "pg_depth1_sp": 0.37087,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.24504,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.29543,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27482,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34011,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.38713,
+          "pg_uniprot_avg_sp": 0.48022,
+          "pg_uniprot_pure_avg_sp": 0.48022,
+          "pg_flat_assay_avg_sp": 0.46351,
+          "by_selection_type": {
+            "Activity": 0.47809,
+            "Binding": 0.08824,
+            "OrganismalFitness": 0.47755,
+            "Stability": 0.50462
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.3031,
+            "d2": 0.28363,
+            "d3": 0.32093,
+            "d4": 0.31507,
+            "d5p": 0.34011
+          },
+          "pg_depth1_sp": 0.38478,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.28408,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.29543,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27482,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34011,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.43465,
+          "pg_uniprot_avg_sp": 0.43465,
+          "pg_uniprot_pure_avg_sp": 0.43465,
+          "pg_flat_assay_avg_sp": 0.43465,
+          "by_selection_type": {
+            "Stability": 0.43465
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.47733,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.16479,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rung3_blind_acl_eb": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.42995,
+          "pg_uniprot_avg_sp": 0.53878,
+          "pg_uniprot_pure_avg_sp": 0.54009,
+          "pg_flat_assay_avg_sp": 0.5268,
+          "by_selection_type": {
+            "Activity": 0.46761,
+            "Binding": 0.31736,
+            "Expression": 0.28432,
+            "OrganismalFitness": 0.50885,
+            "Stability": 0.57164
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29636,
+            "d2": 0.24507,
+            "d3": 0.32874,
+            "d4": 0.31691,
+            "d5p": 0.34163
+          },
+          "pg_depth1_sp": 0.4791,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.31613,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.30391,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27616,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34163,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.55209,
+          "pg_uniprot_avg_sp": 0.56846,
+          "pg_uniprot_pure_avg_sp": 0.56846,
+          "pg_flat_assay_avg_sp": 0.56846,
+          "by_selection_type": {
+            "Activity": 0.58779,
+            "Binding": 0.43323,
+            "OrganismalFitness": 0.61795,
+            "Stability": 0.5694
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.25476,
+            "d2": 0.40214,
+            "d3": 0.47498,
+            "d4": 0.50021,
+            "d5p": 0.57587
+          },
+          "pg_depth1_sp": 0.48886,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32097,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.47498,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.50021,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.57587,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40556,
+          "pg_uniprot_avg_sp": 0.52427,
+          "pg_uniprot_pure_avg_sp": 0.5259,
+          "pg_flat_assay_avg_sp": 0.5073,
+          "by_selection_type": {
+            "Activity": 0.43756,
+            "Binding": 0.27874,
+            "Expression": 0.28432,
+            "OrganismalFitness": 0.4543,
+            "Stability": 0.57286
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.30825,
+            "d2": 0.20019,
+            "d3": 0.28696,
+            "d4": 0.26454,
+            "d5p": 0.27471
+          },
+          "pg_depth1_sp": 0.47433,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.31376,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.26115,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.22015,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27471,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34334,
+          "pg_uniprot_avg_sp": 0.5358,
+          "pg_uniprot_pure_avg_sp": 0.5358,
+          "pg_flat_assay_avg_sp": 0.51559,
+          "by_selection_type": {
+            "Activity": 0.40614,
+            "Binding": 0.05088,
+            "Stability": 0.57301
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.24453,
+            "d2": 0.16897,
+            "d3": 0.28357,
+            "d4": 0.30865,
+            "d5p": 0.18281
+          },
+          "pg_depth1_sp": 0.48824,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.27205,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.21586,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.17557,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.18281,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.43458,
+          "pg_uniprot_avg_sp": 0.51222,
+          "pg_uniprot_pure_avg_sp": 0.51507,
+          "pg_flat_assay_avg_sp": 0.49864,
+          "by_selection_type": {
+            "Activity": 0.46898,
+            "Binding": 0.39267,
+            "Expression": 0.28432,
+            "OrganismalFitness": 0.4543,
+            "Stability": 0.57262
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.33374,
+            "d2": 0.21268,
+            "d3": 0.28832,
+            "d4": 0.2469,
+            "d5p": 0.31147
+          },
+          "pg_depth1_sp": 0.45979,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.35736,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.28832,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.2469,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.31147,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.37094,
+          "pg_uniprot_avg_sp": 0.47494,
+          "pg_uniprot_pure_avg_sp": 0.47494,
+          "pg_flat_assay_avg_sp": 0.44997,
+          "by_selection_type": {
+            "Activity": 0.46761,
+            "Binding": 0.10782,
+            "OrganismalFitness": 0.3645,
+            "Stability": 0.54383
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29636,
+            "d2": 0.24507,
+            "d3": 0.32874,
+            "d4": 0.31691,
+            "d5p": 0.34163
+          },
+          "pg_depth1_sp": 0.41346,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.23721,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.30391,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27616,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34163,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.37448,
+          "pg_uniprot_avg_sp": 0.48069,
+          "pg_uniprot_pure_avg_sp": 0.48069,
+          "pg_flat_assay_avg_sp": 0.45436,
+          "by_selection_type": {
+            "Activity": 0.46761,
+            "Binding": 0.10782,
+            "OrganismalFitness": 0.3645,
+            "Stability": 0.558
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29636,
+            "d2": 0.24507,
+            "d3": 0.32874,
+            "d4": 0.31691,
+            "d5p": 0.34163
+          },
+          "pg_depth1_sp": 0.42011,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.24928,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.30391,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27616,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34163,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.39635,
+          "pg_uniprot_avg_sp": 0.51587,
+          "pg_uniprot_pure_avg_sp": 0.51587,
+          "pg_flat_assay_avg_sp": 0.49889,
+          "by_selection_type": {
+            "Activity": 0.46761,
+            "Binding": 0.10782,
+            "OrganismalFitness": 0.45462,
+            "Stability": 0.55534
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29636,
+            "d2": 0.24507,
+            "d3": 0.32874,
+            "d4": 0.31691,
+            "d5p": 0.34163
+          },
+          "pg_depth1_sp": 0.43972,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.28272,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.30391,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27616,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34163,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.55147,
+          "pg_uniprot_avg_sp": 0.55147,
+          "pg_uniprot_pure_avg_sp": 0.55147,
+          "pg_flat_assay_avg_sp": 0.55147,
+          "by_selection_type": {
+            "Stability": 0.55147
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.61609,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.30489,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rung3_blind_midpoint_nj_acl_eb": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.42864,
+          "pg_uniprot_avg_sp": 0.53573,
+          "pg_uniprot_pure_avg_sp": 0.53702,
+          "pg_flat_assay_avg_sp": 0.52382,
+          "by_selection_type": {
+            "Activity": 0.46661,
+            "Binding": 0.31393,
+            "Expression": 0.28578,
+            "OrganismalFitness": 0.5089,
+            "Stability": 0.56796
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.27993,
+            "d2": 0.24225,
+            "d3": 0.32093,
+            "d4": 0.31585,
+            "d5p": 0.34141
+          },
+          "pg_depth1_sp": 0.46618,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.3199,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.29589,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.2752,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34141,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.54754,
+          "pg_uniprot_avg_sp": 0.5622,
+          "pg_uniprot_pure_avg_sp": 0.5622,
+          "pg_flat_assay_avg_sp": 0.5622,
+          "by_selection_type": {
+            "Activity": 0.58751,
+            "Binding": 0.42213,
+            "OrganismalFitness": 0.61816,
+            "Stability": 0.56236
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.24796,
+            "d2": 0.39969,
+            "d3": 0.47368,
+            "d4": 0.49913,
+            "d5p": 0.57569
+          },
+          "pg_depth1_sp": 0.47305,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.31256,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.47368,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.49913,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.57569,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40506,
+          "pg_uniprot_avg_sp": 0.52279,
+          "pg_uniprot_pure_avg_sp": 0.52444,
+          "pg_flat_assay_avg_sp": 0.50586,
+          "by_selection_type": {
+            "Activity": 0.43639,
+            "Binding": 0.27786,
+            "Expression": 0.28578,
+            "OrganismalFitness": 0.45427,
+            "Stability": 0.57101
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.28906,
+            "d2": 0.19726,
+            "d3": 0.27729,
+            "d4": 0.26348,
+            "d5p": 0.27448
+          },
+          "pg_depth1_sp": 0.46282,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.32349,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.25144,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21921,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27448,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34402,
+          "pg_uniprot_avg_sp": 0.53674,
+          "pg_uniprot_pure_avg_sp": 0.53674,
+          "pg_flat_assay_avg_sp": 0.51667,
+          "by_selection_type": {
+            "Activity": 0.40265,
+            "Binding": 0.05517,
+            "Stability": 0.57423
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.2862,
+            "d2": 0.19079,
+            "d3": 0.28347,
+            "d4": 0.30771,
+            "d5p": 0.18256
+          },
+          "pg_depth1_sp": 0.48392,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.27794,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.21248,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.17492,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.18256,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.43309,
+          "pg_uniprot_avg_sp": 0.5082,
+          "pg_uniprot_pure_avg_sp": 0.51096,
+          "pg_flat_assay_avg_sp": 0.49457,
+          "by_selection_type": {
+            "Activity": 0.47013,
+            "Binding": 0.38921,
+            "Expression": 0.28578,
+            "OrganismalFitness": 0.45427,
+            "Stability": 0.56607
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.2902,
+            "d2": 0.19985,
+            "d3": 0.27482,
+            "d4": 0.24579,
+            "d5p": 0.31124
+          },
+          "pg_depth1_sp": 0.44076,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.37111,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.27482,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.24579,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.31124,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.37073,
+          "pg_uniprot_avg_sp": 0.47557,
+          "pg_uniprot_pure_avg_sp": 0.47557,
+          "pg_flat_assay_avg_sp": 0.45052,
+          "by_selection_type": {
+            "Activity": 0.46661,
+            "Binding": 0.10949,
+            "OrganismalFitness": 0.36128,
+            "Stability": 0.54556
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.27993,
+            "d2": 0.24225,
+            "d3": 0.32093,
+            "d4": 0.31585,
+            "d5p": 0.34141
+          },
+          "pg_depth1_sp": 0.39892,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.25298,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.29589,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.2752,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34141,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.37342,
+          "pg_uniprot_avg_sp": 0.47921,
+          "pg_uniprot_pure_avg_sp": 0.47921,
+          "pg_flat_assay_avg_sp": 0.45297,
+          "by_selection_type": {
+            "Activity": 0.46661,
+            "Binding": 0.10949,
+            "OrganismalFitness": 0.36128,
+            "Stability": 0.5563
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.27993,
+            "d2": 0.24225,
+            "d3": 0.32093,
+            "d4": 0.31585,
+            "d5p": 0.34141
+          },
+          "pg_depth1_sp": 0.40644,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.261,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.29589,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.2752,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34141,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.39685,
+          "pg_uniprot_avg_sp": 0.51683,
+          "pg_uniprot_pure_avg_sp": 0.51683,
+          "pg_flat_assay_avg_sp": 0.49979,
+          "by_selection_type": {
+            "Activity": 0.46661,
+            "Binding": 0.10949,
+            "OrganismalFitness": 0.45465,
+            "Stability": 0.55666
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.27993,
+            "d2": 0.24225,
+            "d3": 0.32093,
+            "d4": 0.31585,
+            "d5p": 0.34141
+          },
+          "pg_depth1_sp": 0.42998,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.29226,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.29589,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.2752,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.34141,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.53765,
+          "pg_uniprot_avg_sp": 0.53765,
+          "pg_uniprot_pure_avg_sp": 0.53765,
+          "pg_flat_assay_avg_sp": 0.53765,
+          "by_selection_type": {
+            "Stability": 0.53765
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.60234,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.28696,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank4_50shard_raw": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.38159,
+          "pg_uniprot_avg_sp": 0.47629,
+          "pg_uniprot_pure_avg_sp": 0.47949,
+          "pg_flat_assay_avg_sp": 0.46772,
+          "by_selection_type": {
+            "Activity": 0.48933,
+            "Binding": 0.15513,
+            "Expression": 0.26105,
+            "OrganismalFitness": 0.5009,
+            "Stability": 0.50152
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32543,
+            "d2": 0.29649,
+            "d3": 0.33927,
+            "d4": 0.31494,
+            "d5p": 0.35512
+          },
+          "pg_depth1_sp": 0.37428,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.28377,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.31144,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27489,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35512,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.44745,
+          "pg_uniprot_avg_sp": 0.48712,
+          "pg_uniprot_pure_avg_sp": 0.48712,
+          "pg_flat_assay_avg_sp": 0.48712,
+          "by_selection_type": {
+            "Activity": 0.61686,
+            "Binding": 0.17929,
+            "OrganismalFitness": 0.49782,
+            "Stability": 0.49582
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.26403,
+            "d2": 0.39125,
+            "d3": 0.48372,
+            "d4": 0.51294,
+            "d5p": 0.60343
+          },
+          "pg_depth1_sp": 0.36102,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.26292,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.48372,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.51294,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.60343,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.37453,
+          "pg_uniprot_avg_sp": 0.47099,
+          "pg_uniprot_pure_avg_sp": 0.47567,
+          "pg_flat_assay_avg_sp": 0.45864,
+          "by_selection_type": {
+            "Activity": 0.45745,
+            "Binding": 0.14708,
+            "Expression": 0.26105,
+            "OrganismalFitness": 0.50244,
+            "Stability": 0.50463
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.34297,
+            "d2": 0.26942,
+            "d3": 0.298,
+            "d4": 0.25837,
+            "d5p": 0.28418
+          },
+          "pg_depth1_sp": 0.38076,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.29397,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.26837,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21538,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.28418,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.31421,
+          "pg_uniprot_avg_sp": 0.46986,
+          "pg_uniprot_pure_avg_sp": 0.46986,
+          "pg_flat_assay_avg_sp": 0.45078,
+          "by_selection_type": {
+            "Activity": 0.43436,
+            "Binding": 0.01197,
+            "Stability": 0.4963
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.3491,
+            "d2": 0.27895,
+            "d3": 0.30473,
+            "d4": 0.31418,
+            "d5p": 0.22696
+          },
+          "pg_depth1_sp": 0.38009,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.26724,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.22348,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.18094,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.22696,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.39522,
+          "pg_uniprot_avg_sp": 0.47218,
+          "pg_uniprot_pure_avg_sp": 0.48205,
+          "pg_flat_assay_avg_sp": 0.46684,
+          "by_selection_type": {
+            "Activity": 0.48054,
+            "Binding": 0.21464,
+            "Expression": 0.26105,
+            "OrganismalFitness": 0.50244,
+            "Stability": 0.51744
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.34051,
+            "d2": 0.26561,
+            "d3": 0.2953,
+            "d4": 0.23605,
+            "d5p": 0.30707
+          },
+          "pg_depth1_sp": 0.38146,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32191,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.2953,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.23605,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30707,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.3811,
+          "pg_uniprot_avg_sp": 0.45273,
+          "pg_uniprot_pure_avg_sp": 0.45273,
+          "pg_flat_assay_avg_sp": 0.4333,
+          "by_selection_type": {
+            "Activity": 0.48933,
+            "Binding": 0.08615,
+            "OrganismalFitness": 0.46387,
+            "Stability": 0.48503
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32543,
+            "d2": 0.29649,
+            "d3": 0.33927,
+            "d4": 0.31494,
+            "d5p": 0.35512
+          },
+          "pg_depth1_sp": 0.3654,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.26195,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.31144,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27489,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35512,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.3792,
+          "pg_uniprot_avg_sp": 0.44689,
+          "pg_uniprot_pure_avg_sp": 0.44689,
+          "pg_flat_assay_avg_sp": 0.42717,
+          "by_selection_type": {
+            "Activity": 0.48933,
+            "Binding": 0.08615,
+            "OrganismalFitness": 0.46387,
+            "Stability": 0.47744
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32543,
+            "d2": 0.29649,
+            "d3": 0.33927,
+            "d4": 0.31494,
+            "d5p": 0.35512
+          },
+          "pg_depth1_sp": 0.36971,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.25419,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.31144,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27489,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35512,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40142,
+          "pg_uniprot_avg_sp": 0.48931,
+          "pg_uniprot_pure_avg_sp": 0.48931,
+          "pg_flat_assay_avg_sp": 0.47589,
+          "by_selection_type": {
+            "Activity": 0.48933,
+            "Binding": 0.08615,
+            "OrganismalFitness": 0.52022,
+            "Stability": 0.51
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32543,
+            "d2": 0.29649,
+            "d3": 0.33927,
+            "d4": 0.31494,
+            "d5p": 0.35512
+          },
+          "pg_depth1_sp": 0.38133,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.29708,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.31144,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27489,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35512,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.43129,
+          "pg_uniprot_avg_sp": 0.43129,
+          "pg_uniprot_pure_avg_sp": 0.43129,
+          "pg_flat_assay_avg_sp": 0.43129,
+          "by_selection_type": {
+            "Stability": 0.43129
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.45275,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.14524,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank6_50shard_raw": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.38754,
+          "pg_uniprot_avg_sp": 0.47775,
+          "pg_uniprot_pure_avg_sp": 0.4808,
+          "pg_flat_assay_avg_sp": 0.46876,
+          "by_selection_type": {
+            "Activity": 0.4914,
+            "Binding": 0.16116,
+            "Expression": 0.28141,
+            "OrganismalFitness": 0.50142,
+            "Stability": 0.50231
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32844,
+            "d2": 0.30172,
+            "d3": 0.34053,
+            "d4": 0.31531,
+            "d5p": 0.35466
+          },
+          "pg_depth1_sp": 0.37989,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.28466,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.31487,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27802,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35466,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.46121,
+          "pg_uniprot_avg_sp": 0.49191,
+          "pg_uniprot_pure_avg_sp": 0.49191,
+          "pg_flat_assay_avg_sp": 0.49191,
+          "by_selection_type": {
+            "Activity": 0.63728,
+            "Binding": 0.19539,
+            "OrganismalFitness": 0.51435,
+            "Stability": 0.49781
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.25816,
+            "d2": 0.39899,
+            "d3": 0.4976,
+            "d4": 0.53134,
+            "d5p": 0.62299
+          },
+          "pg_depth1_sp": 0.36808,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.27035,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.4976,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.53134,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.62299,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.37716,
+          "pg_uniprot_avg_sp": 0.47083,
+          "pg_uniprot_pure_avg_sp": 0.47525,
+          "pg_flat_assay_avg_sp": 0.45793,
+          "by_selection_type": {
+            "Activity": 0.45493,
+            "Binding": 0.14975,
+            "Expression": 0.28141,
+            "OrganismalFitness": 0.49496,
+            "Stability": 0.50477
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.34852,
+            "d2": 0.27393,
+            "d3": 0.29565,
+            "d4": 0.25359,
+            "d5p": 0.278
+          },
+          "pg_depth1_sp": 0.38566,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.29166,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.26918,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21469,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.278,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.31615,
+          "pg_uniprot_avg_sp": 0.47233,
+          "pg_uniprot_pure_avg_sp": 0.47233,
+          "pg_flat_assay_avg_sp": 0.45351,
+          "by_selection_type": {
+            "Activity": 0.42856,
+            "Binding": 0.02057,
+            "Stability": 0.4993
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.35077,
+            "d2": 0.27546,
+            "d3": 0.30094,
+            "d4": 0.3118,
+            "d5p": 0.21357
+          },
+          "pg_depth1_sp": 0.38487,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.26313,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.22858,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.18867,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.21357,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.39704,
+          "pg_uniprot_avg_sp": 0.46927,
+          "pg_uniprot_pure_avg_sp": 0.47845,
+          "pg_flat_assay_avg_sp": 0.46255,
+          "by_selection_type": {
+            "Activity": 0.4813,
+            "Binding": 0.21435,
+            "Expression": 0.28141,
+            "OrganismalFitness": 0.49496,
+            "Stability": 0.51318
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.34762,
+            "d2": 0.27332,
+            "d3": 0.29354,
+            "d4": 0.2303,
+            "d5p": 0.30377
+          },
+          "pg_depth1_sp": 0.38649,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32149,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.29354,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.2303,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30377,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.38124,
+          "pg_uniprot_avg_sp": 0.45561,
+          "pg_uniprot_pure_avg_sp": 0.45561,
+          "pg_flat_assay_avg_sp": 0.43504,
+          "by_selection_type": {
+            "Activity": 0.4914,
+            "Binding": 0.08894,
+            "OrganismalFitness": 0.45408,
+            "Stability": 0.49054
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32844,
+            "d2": 0.30172,
+            "d3": 0.34053,
+            "d4": 0.31531,
+            "d5p": 0.35466
+          },
+          "pg_depth1_sp": 0.37051,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.26252,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.31487,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27802,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35466,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.37871,
+          "pg_uniprot_avg_sp": 0.44815,
+          "pg_uniprot_pure_avg_sp": 0.44815,
+          "pg_flat_assay_avg_sp": 0.42737,
+          "by_selection_type": {
+            "Activity": 0.4914,
+            "Binding": 0.08894,
+            "OrganismalFitness": 0.45408,
+            "Stability": 0.48044
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32844,
+            "d2": 0.30172,
+            "d3": 0.34053,
+            "d4": 0.31531,
+            "d5p": 0.35466
+          },
+          "pg_depth1_sp": 0.3734,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.255,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.31487,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27802,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35466,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40114,
+          "pg_uniprot_avg_sp": 0.48834,
+          "pg_uniprot_pure_avg_sp": 0.48834,
+          "pg_flat_assay_avg_sp": 0.4744,
+          "by_selection_type": {
+            "Activity": 0.4914,
+            "Binding": 0.08894,
+            "OrganismalFitness": 0.5154,
+            "Stability": 0.50881
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.32844,
+            "d2": 0.30172,
+            "d3": 0.34053,
+            "d4": 0.31531,
+            "d5p": 0.35466
+          },
+          "pg_depth1_sp": 0.38559,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.29331,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.31487,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27802,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35466,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.42505,
+          "pg_uniprot_avg_sp": 0.42505,
+          "pg_uniprot_pure_avg_sp": 0.42505,
+          "pg_flat_assay_avg_sp": 0.42505,
+          "by_selection_type": {
+            "Stability": 0.42505
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.45746,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.12923,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank4_50shard_blind_acl_eb": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.43615,
+          "pg_uniprot_avg_sp": 0.54394,
+          "pg_uniprot_pure_avg_sp": 0.54537,
+          "pg_flat_assay_avg_sp": 0.5345,
+          "by_selection_type": {
+            "Activity": 0.47059,
+            "Binding": 0.31797,
+            "Expression": 0.27779,
+            "OrganismalFitness": 0.53985,
+            "Stability": 0.57456
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2951,
+            "d2": 0.24347,
+            "d3": 0.34017,
+            "d4": 0.3155,
+            "d5p": 0.35478
+          },
+          "pg_depth1_sp": 0.47853,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.31877,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.31405,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27524,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35478,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.5625,
+          "pg_uniprot_avg_sp": 0.57376,
+          "pg_uniprot_pure_avg_sp": 0.57376,
+          "pg_flat_assay_avg_sp": 0.57376,
+          "by_selection_type": {
+            "Activity": 0.61851,
+            "Binding": 0.43229,
+            "OrganismalFitness": 0.62587,
+            "Stability": 0.57334
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.26494,
+            "d2": 0.40477,
+            "d3": 0.49487,
+            "d4": 0.52049,
+            "d5p": 0.60199
+          },
+          "pg_depth1_sp": 0.49219,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32117,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.49487,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.52049,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.60199,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.41267,
+          "pg_uniprot_avg_sp": 0.52936,
+          "pg_uniprot_pure_avg_sp": 0.53117,
+          "pg_flat_assay_avg_sp": 0.51612,
+          "by_selection_type": {
+            "Activity": 0.43361,
+            "Binding": 0.27987,
+            "Expression": 0.27779,
+            "OrganismalFitness": 0.49684,
+            "Stability": 0.57522
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.30371,
+            "d2": 0.19739,
+            "d3": 0.29597,
+            "d4": 0.25693,
+            "d5p": 0.28415
+          },
+          "pg_depth1_sp": 0.47185,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.3176,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.26885,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21393,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.28415,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34622,
+          "pg_uniprot_avg_sp": 0.53736,
+          "pg_uniprot_pure_avg_sp": 0.53736,
+          "pg_flat_assay_avg_sp": 0.51721,
+          "by_selection_type": {
+            "Activity": 0.41071,
+            "Binding": 0.05374,
+            "Stability": 0.57421
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.25317,
+            "d2": 0.16936,
+            "d3": 0.28072,
+            "d4": 0.30729,
+            "d5p": 0.22349
+          },
+          "pg_depth1_sp": 0.48589,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.27643,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.21349,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.17583,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.22349,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.44017,
+          "pg_uniprot_avg_sp": 0.521,
+          "pg_uniprot_pure_avg_sp": 0.52439,
+          "pg_flat_assay_avg_sp": 0.51498,
+          "by_selection_type": {
+            "Activity": 0.45652,
+            "Binding": 0.39293,
+            "Expression": 0.27779,
+            "OrganismalFitness": 0.49684,
+            "Stability": 0.57677
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.32393,
+            "d2": 0.2086,
+            "d3": 0.30206,
+            "d4": 0.23679,
+            "d5p": 0.30842
+          },
+          "pg_depth1_sp": 0.45716,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.36063,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.30206,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.23679,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30842,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.38857,
+          "pg_uniprot_avg_sp": 0.48454,
+          "pg_uniprot_pure_avg_sp": 0.48454,
+          "pg_flat_assay_avg_sp": 0.46551,
+          "by_selection_type": {
+            "Activity": 0.47059,
+            "Binding": 0.10892,
+            "OrganismalFitness": 0.42841,
+            "Stability": 0.54638
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2951,
+            "d2": 0.24347,
+            "d3": 0.34017,
+            "d4": 0.3155,
+            "d5p": 0.35478
+          },
+          "pg_depth1_sp": 0.41085,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.24392,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.31405,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27524,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35478,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.3921,
+          "pg_uniprot_avg_sp": 0.49053,
+          "pg_uniprot_pure_avg_sp": 0.49053,
+          "pg_flat_assay_avg_sp": 0.47036,
+          "by_selection_type": {
+            "Activity": 0.47059,
+            "Binding": 0.10892,
+            "OrganismalFitness": 0.42841,
+            "Stability": 0.56049
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2951,
+            "d2": 0.24347,
+            "d3": 0.34017,
+            "d4": 0.3155,
+            "d5p": 0.35478
+          },
+          "pg_depth1_sp": 0.41831,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.25726,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.31405,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27524,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35478,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.4103,
+          "pg_uniprot_avg_sp": 0.52395,
+          "pg_uniprot_pure_avg_sp": 0.52395,
+          "pg_flat_assay_avg_sp": 0.51066,
+          "by_selection_type": {
+            "Activity": 0.47059,
+            "Binding": 0.10892,
+            "OrganismalFitness": 0.5018,
+            "Stability": 0.55988
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2951,
+            "d2": 0.24347,
+            "d3": 0.34017,
+            "d4": 0.3155,
+            "d5p": 0.35478
+          },
+          "pg_depth1_sp": 0.43906,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.28835,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.31405,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27524,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35478,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.55186,
+          "pg_uniprot_avg_sp": 0.55186,
+          "pg_uniprot_pure_avg_sp": 0.55186,
+          "pg_flat_assay_avg_sp": 0.55186,
+          "by_selection_type": {
+            "Stability": 0.55186
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.61367,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.30436,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank6_50shard_blind_acl_eb": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.4367,
+          "pg_uniprot_avg_sp": 0.54371,
+          "pg_uniprot_pure_avg_sp": 0.5451,
+          "pg_flat_assay_avg_sp": 0.53389,
+          "by_selection_type": {
+            "Activity": 0.4727,
+            "Binding": 0.31928,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.53659,
+            "Stability": 0.57426
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33647,
+            "d4": 0.31414,
+            "d5p": 0.35315
+          },
+          "pg_depth1_sp": 0.47886,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.31855,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.31237,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27636,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35315,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.56971,
+          "pg_uniprot_avg_sp": 0.57525,
+          "pg_uniprot_pure_avg_sp": 0.57525,
+          "pg_flat_assay_avg_sp": 0.57525,
+          "by_selection_type": {
+            "Activity": 0.6365,
+            "Binding": 0.43465,
+            "OrganismalFitness": 0.63465,
+            "Stability": 0.57305
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.26075,
+            "d2": 0.40426,
+            "d3": 0.50059,
+            "d4": 0.53407,
+            "d5p": 0.62051
+          },
+          "pg_depth1_sp": 0.49181,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32501,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.50059,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.53407,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.62051,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.41115,
+          "pg_uniprot_avg_sp": 0.52828,
+          "pg_uniprot_pure_avg_sp": 0.53003,
+          "pg_flat_assay_avg_sp": 0.51453,
+          "by_selection_type": {
+            "Activity": 0.43175,
+            "Binding": 0.28083,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.48756,
+            "Stability": 0.57492
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.30571,
+            "d2": 0.1932,
+            "d3": 0.28958,
+            "d4": 0.2513,
+            "d5p": 0.27676
+          },
+          "pg_depth1_sp": 0.47254,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.31539,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.26532,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21194,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27676,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34663,
+          "pg_uniprot_avg_sp": 0.53789,
+          "pg_uniprot_pure_avg_sp": 0.53789,
+          "pg_flat_assay_avg_sp": 0.51795,
+          "by_selection_type": {
+            "Activity": 0.40539,
+            "Binding": 0.05945,
+            "Stability": 0.57506
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.2537,
+            "d2": 0.16669,
+            "d3": 0.27272,
+            "d4": 0.30059,
+            "d5p": 0.20685
+          },
+          "pg_depth1_sp": 0.48658,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.27471,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.21363,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.17918,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.20685,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.43852,
+          "pg_uniprot_avg_sp": 0.51825,
+          "pg_uniprot_pure_avg_sp": 0.52142,
+          "pg_flat_assay_avg_sp": 0.51096,
+          "by_selection_type": {
+            "Activity": 0.45811,
+            "Binding": 0.39152,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.48756,
+            "Stability": 0.57471
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.32652,
+            "d2": 0.2038,
+            "d3": 0.29633,
+            "d4": 0.23159,
+            "d5p": 0.30473
+          },
+          "pg_depth1_sp": 0.45785,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.35792,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.29633,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.23159,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30473,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.38776,
+          "pg_uniprot_avg_sp": 0.48463,
+          "pg_uniprot_pure_avg_sp": 0.48463,
+          "pg_flat_assay_avg_sp": 0.46466,
+          "by_selection_type": {
+            "Activity": 0.4727,
+            "Binding": 0.1101,
+            "OrganismalFitness": 0.42119,
+            "Stability": 0.54707
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33647,
+            "d4": 0.31414,
+            "d5p": 0.35315
+          },
+          "pg_depth1_sp": 0.41166,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.23962,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.31237,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27636,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35315,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.39073,
+          "pg_uniprot_avg_sp": 0.48924,
+          "pg_uniprot_pure_avg_sp": 0.48924,
+          "pg_flat_assay_avg_sp": 0.46819,
+          "by_selection_type": {
+            "Activity": 0.4727,
+            "Binding": 0.1101,
+            "OrganismalFitness": 0.42119,
+            "Stability": 0.55892
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33647,
+            "d4": 0.31414,
+            "d5p": 0.35315
+          },
+          "pg_depth1_sp": 0.41822,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.2528,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.31237,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27636,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35315,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40969,
+          "pg_uniprot_avg_sp": 0.52324,
+          "pg_uniprot_pure_avg_sp": 0.52324,
+          "pg_flat_assay_avg_sp": 0.5094,
+          "by_selection_type": {
+            "Activity": 0.4727,
+            "Binding": 0.1101,
+            "OrganismalFitness": 0.49683,
+            "Stability": 0.55913
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33647,
+            "d4": 0.31414,
+            "d5p": 0.35315
+          },
+          "pg_depth1_sp": 0.43941,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.28515,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.31237,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27636,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35315,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.54804,
+          "pg_uniprot_avg_sp": 0.54804,
+          "pg_uniprot_pure_avg_sp": 0.54804,
+          "pg_flat_assay_avg_sp": 0.54804,
+          "by_selection_type": {
+            "Stability": 0.54804
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.61215,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.3012,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank6_50shard_blind_acl_eb_no_2overk": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.43704,
+          "pg_uniprot_avg_sp": 0.54385,
+          "pg_uniprot_pure_avg_sp": 0.54525,
+          "pg_flat_assay_avg_sp": 0.53405,
+          "by_selection_type": {
+            "Activity": 0.47347,
+            "Binding": 0.31927,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.53755,
+            "Stability": 0.57426
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33801,
+            "d4": 0.31607,
+            "d5p": 0.3554
+          },
+          "pg_depth1_sp": 0.47886,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.31855,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.31382,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.3554,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.57078,
+          "pg_uniprot_avg_sp": 0.57554,
+          "pg_uniprot_pure_avg_sp": 0.57554,
+          "pg_flat_assay_avg_sp": 0.57554,
+          "by_selection_type": {
+            "Activity": 0.63862,
+            "Binding": 0.43465,
+            "OrganismalFitness": 0.63682,
+            "Stability": 0.57305
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.26075,
+            "d2": 0.40426,
+            "d3": 0.50272,
+            "d4": 0.53743,
+            "d5p": 0.62414
+          },
+          "pg_depth1_sp": 0.49181,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.32501,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.50272,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.53743,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.62414,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.4113,
+          "pg_uniprot_avg_sp": 0.52835,
+          "pg_uniprot_pure_avg_sp": 0.5301,
+          "pg_flat_assay_avg_sp": 0.51463,
+          "by_selection_type": {
+            "Activity": 0.43218,
+            "Binding": 0.28081,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.48791,
+            "Stability": 0.57492
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.30571,
+            "d2": 0.1932,
+            "d3": 0.29095,
+            "d4": 0.25282,
+            "d5p": 0.27862
+          },
+          "pg_depth1_sp": 0.47254,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.31539,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.2666,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.21325,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27862,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34687,
+          "pg_uniprot_avg_sp": 0.53795,
+          "pg_uniprot_pure_avg_sp": 0.53795,
+          "pg_flat_assay_avg_sp": 0.51801,
+          "by_selection_type": {
+            "Activity": 0.40604,
+            "Binding": 0.05953,
+            "Stability": 0.57506
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.2537,
+            "d2": 0.16669,
+            "d3": 0.2758,
+            "d4": 0.30523,
+            "d5p": 0.21237
+          },
+          "pg_depth1_sp": 0.48658,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.27471,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.21592,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.18223,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.21237,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.43861,
+          "pg_uniprot_avg_sp": 0.51832,
+          "pg_uniprot_pure_avg_sp": 0.5215,
+          "pg_flat_assay_avg_sp": 0.5111,
+          "by_selection_type": {
+            "Activity": 0.45832,
+            "Binding": 0.39144,
+            "Expression": 0.28068,
+            "OrganismalFitness": 0.48791,
+            "Stability": 0.57471
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.32652,
+            "d2": 0.2038,
+            "d3": 0.29701,
+            "d4": 0.23186,
+            "d5p": 0.30512
+          },
+          "pg_depth1_sp": 0.45785,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.35792,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.29701,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.23186,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30512,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.38842,
+          "pg_uniprot_avg_sp": 0.48499,
+          "pg_uniprot_pure_avg_sp": 0.48499,
+          "pg_flat_assay_avg_sp": 0.46505,
+          "by_selection_type": {
+            "Activity": 0.47347,
+            "Binding": 0.11006,
+            "OrganismalFitness": 0.42309,
+            "Stability": 0.54707
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33801,
+            "d4": 0.31607,
+            "d5p": 0.3554
+          },
+          "pg_depth1_sp": 0.41166,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.23962,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.31382,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.3554,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.39139,
+          "pg_uniprot_avg_sp": 0.48962,
+          "pg_uniprot_pure_avg_sp": 0.48962,
+          "pg_flat_assay_avg_sp": 0.4686,
+          "by_selection_type": {
+            "Activity": 0.47347,
+            "Binding": 0.11006,
+            "OrganismalFitness": 0.42309,
+            "Stability": 0.55892
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33801,
+            "d4": 0.31607,
+            "d5p": 0.3554
+          },
+          "pg_depth1_sp": 0.41822,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.2528,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.31382,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.3554,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.41023,
+          "pg_uniprot_avg_sp": 0.52345,
+          "pg_uniprot_pure_avg_sp": 0.52345,
+          "pg_flat_assay_avg_sp": 0.50964,
+          "by_selection_type": {
+            "Activity": 0.47347,
+            "Binding": 0.11006,
+            "OrganismalFitness": 0.49825,
+            "Stability": 0.55913
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.29572,
+            "d2": 0.2401,
+            "d3": 0.33801,
+            "d4": 0.31607,
+            "d5p": 0.3554
+          },
+          "pg_depth1_sp": 0.43941,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.28515,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.31382,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27808,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.3554,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.54804,
+          "pg_uniprot_avg_sp": 0.54804,
+          "pg_uniprot_pure_avg_sp": 0.54804,
+          "pg_flat_assay_avg_sp": 0.54804,
+          "by_selection_type": {
+            "Stability": 0.54804
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.61215,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.3012,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      },
+      "rank6_blind_midpoint_nj_acl_eb": {
+        "all_69": {
+          "n_pg_assays": 69,
+          "n_uniprot_selection_groups": 67,
+          "n_unique_uniprots": 66,
+          "pg_selection_balanced_sp": 0.43339,
+          "pg_uniprot_avg_sp": 0.53725,
+          "pg_uniprot_pure_avg_sp": 0.53858,
+          "pg_flat_assay_avg_sp": 0.5274,
+          "by_selection_type": {
+            "Activity": 0.46855,
+            "Binding": 0.31553,
+            "Expression": 0.28192,
+            "OrganismalFitness": 0.53422,
+            "Stability": 0.56674
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2755,
+            "d2": 0.23409,
+            "d3": 0.32943,
+            "d4": 0.31262,
+            "d5p": 0.35292
+          },
+          "pg_depth1_sp": 0.46092,
+          "n_groups_d1": 67,
+          "pg_depth2_sp": 0.31847,
+          "n_groups_d2": 67,
+          "pg_depth3_sp": 0.30513,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27502,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35292,
+          "n_groups_d5p": 9
+        },
+        "dev_22": {
+          "n_pg_assays": 22,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 22,
+          "pg_selection_balanced_sp": 0.56449,
+          "pg_uniprot_avg_sp": 0.56473,
+          "pg_uniprot_pure_avg_sp": 0.56473,
+          "pg_flat_assay_avg_sp": 0.56473,
+          "by_selection_type": {
+            "Activity": 0.63631,
+            "Binding": 0.42497,
+            "OrganismalFitness": 0.63608,
+            "Stability": 0.56059
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.26401,
+            "d2": 0.40993,
+            "d3": 0.50348,
+            "d4": 0.53391,
+            "d5p": 0.62047
+          },
+          "pg_depth1_sp": 0.47391,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.31134,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.50348,
+          "n_groups_d3": 2,
+          "pg_depth4_sp": 0.53391,
+          "n_groups_d4": 2,
+          "pg_depth5p_sp": 0.62047,
+          "n_groups_d5p": 2
+        },
+        "holdout_47": {
+          "n_pg_assays": 47,
+          "n_uniprot_selection_groups": 45,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40819,
+          "pg_uniprot_avg_sp": 0.52381,
+          "pg_uniprot_pure_avg_sp": 0.52551,
+          "pg_flat_assay_avg_sp": 0.50993,
+          "by_selection_type": {
+            "Activity": 0.42661,
+            "Binding": 0.27904,
+            "Expression": 0.28192,
+            "OrganismalFitness": 0.48328,
+            "Stability": 0.57009
+          },
+          "n_matched_all_depths_groups": 7,
+          "matched_9group_trajectory": {
+            "d1": 0.27878,
+            "d2": 0.18384,
+            "d3": 0.27971,
+            "d4": 0.24939,
+            "d5p": 0.27647
+          },
+          "pg_depth1_sp": 0.45457,
+          "n_groups_d1": 45,
+          "pg_depth2_sp": 0.32195,
+          "n_groups_d2": 45,
+          "pg_depth3_sp": 0.25554,
+          "n_groups_d3": 8,
+          "pg_depth4_sp": 0.2103,
+          "n_groups_d4": 8,
+          "pg_depth5p_sp": 0.27647,
+          "n_groups_d5p": 7
+        },
+        "holdout_a_24": {
+          "n_pg_assays": 24,
+          "n_uniprot_selection_groups": 23,
+          "n_unique_uniprots": 23,
+          "pg_selection_balanced_sp": 0.34272,
+          "pg_uniprot_avg_sp": 0.5352,
+          "pg_uniprot_pure_avg_sp": 0.5352,
+          "pg_flat_assay_avg_sp": 0.51543,
+          "by_selection_type": {
+            "Activity": 0.39449,
+            "Binding": 0.06066,
+            "Stability": 0.573
+          },
+          "n_matched_all_depths_groups": 2,
+          "matched_9group_trajectory": {
+            "d1": 0.27436,
+            "d2": 0.16687,
+            "d3": 0.2649,
+            "d4": 0.29811,
+            "d5p": 0.20669
+          },
+          "pg_depth1_sp": 0.47236,
+          "n_groups_d1": 23,
+          "pg_depth2_sp": 0.2753,
+          "n_groups_d2": 23,
+          "pg_depth3_sp": 0.2054,
+          "n_groups_d3": 3,
+          "pg_depth4_sp": 0.17763,
+          "n_groups_d4": 3,
+          "pg_depth5p_sp": 0.20669,
+          "n_groups_d5p": 2
+        },
+        "confirm_b_23": {
+          "n_pg_assays": 23,
+          "n_uniprot_selection_groups": 22,
+          "n_unique_uniprots": 21,
+          "pg_selection_balanced_sp": 0.43556,
+          "pg_uniprot_avg_sp": 0.51191,
+          "pg_uniprot_pure_avg_sp": 0.51489,
+          "pg_flat_assay_avg_sp": 0.50419,
+          "by_selection_type": {
+            "Activity": 0.45874,
+            "Binding": 0.38823,
+            "Expression": 0.28192,
+            "OrganismalFitness": 0.48328,
+            "Stability": 0.56562
+          },
+          "n_matched_all_depths_groups": 5,
+          "matched_9group_trajectory": {
+            "d1": 0.28055,
+            "d2": 0.19063,
+            "d3": 0.28563,
+            "d4": 0.2299,
+            "d5p": 0.30439
+          },
+          "pg_depth1_sp": 0.43597,
+          "n_groups_d1": 22,
+          "pg_depth2_sp": 0.37072,
+          "n_groups_d2": 22,
+          "pg_depth3_sp": 0.28563,
+          "n_groups_d3": 5,
+          "pg_depth4_sp": 0.2299,
+          "n_groups_d4": 5,
+          "pg_depth5p_sp": 0.30439,
+          "n_groups_d5p": 5
+        },
+        "strict_toga_trainval_disjoint_lt30": {
+          "n_pg_assays": 28,
+          "n_uniprot_selection_groups": 26,
+          "n_unique_uniprots": 26,
+          "pg_selection_balanced_sp": 0.38418,
+          "pg_uniprot_avg_sp": 0.48134,
+          "pg_uniprot_pure_avg_sp": 0.48134,
+          "pg_flat_assay_avg_sp": 0.46107,
+          "by_selection_type": {
+            "Activity": 0.46855,
+            "Binding": 0.11019,
+            "OrganismalFitness": 0.41352,
+            "Stability": 0.54445
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2755,
+            "d2": 0.23409,
+            "d3": 0.32943,
+            "d4": 0.31262,
+            "d5p": 0.35292
+          },
+          "pg_depth1_sp": 0.38864,
+          "n_groups_d1": 26,
+          "pg_depth2_sp": 0.25335,
+          "n_groups_d2": 26,
+          "pg_depth3_sp": 0.30513,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27502,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35292,
+          "n_groups_d5p": 9
+        },
+        "strict_toga_and_hyphaeon_v1_disjoint_lt30": {
+          "n_pg_assays": 27,
+          "n_uniprot_selection_groups": 25,
+          "n_unique_uniprots": 25,
+          "pg_selection_balanced_sp": 0.38659,
+          "pg_uniprot_avg_sp": 0.48461,
+          "pg_uniprot_pure_avg_sp": 0.48461,
+          "pg_flat_assay_avg_sp": 0.46334,
+          "by_selection_type": {
+            "Activity": 0.46855,
+            "Binding": 0.11019,
+            "OrganismalFitness": 0.41352,
+            "Stability": 0.5541
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2755,
+            "d2": 0.23409,
+            "d3": 0.32943,
+            "d4": 0.31262,
+            "d5p": 0.35292
+          },
+          "pg_depth1_sp": 0.39782,
+          "n_groups_d1": 25,
+          "pg_depth2_sp": 0.26454,
+          "n_groups_d2": 25,
+          "pg_depth3_sp": 0.30513,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27502,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35292,
+          "n_groups_d5p": 9
+        },
+        "non_mammalian": {
+          "n_pg_assays": 46,
+          "n_uniprot_selection_groups": 44,
+          "n_unique_uniprots": 44,
+          "pg_selection_balanced_sp": 0.40671,
+          "pg_uniprot_avg_sp": 0.51954,
+          "pg_uniprot_pure_avg_sp": 0.51954,
+          "pg_flat_assay_avg_sp": 0.50554,
+          "by_selection_type": {
+            "Activity": 0.46855,
+            "Binding": 0.11019,
+            "OrganismalFitness": 0.49276,
+            "Stability": 0.55533
+          },
+          "n_matched_all_depths_groups": 9,
+          "matched_9group_trajectory": {
+            "d1": 0.2755,
+            "d2": 0.23409,
+            "d3": 0.32943,
+            "d4": 0.31262,
+            "d5p": 0.35292
+          },
+          "pg_depth1_sp": 0.42226,
+          "n_groups_d1": 44,
+          "pg_depth2_sp": 0.29164,
+          "n_groups_d2": 44,
+          "pg_depth3_sp": 0.30513,
+          "n_groups_d3": 10,
+          "pg_depth4_sp": 0.27502,
+          "n_groups_d4": 10,
+          "pg_depth5p_sp": 0.35292,
+          "n_groups_d5p": 9
+        },
+        "strict_disjoint_human_only": {
+          "n_pg_assays": 3,
+          "n_uniprot_selection_groups": 3,
+          "n_unique_uniprots": 3,
+          "pg_selection_balanced_sp": 0.53304,
+          "pg_uniprot_avg_sp": 0.53304,
+          "pg_uniprot_pure_avg_sp": 0.53304,
+          "pg_flat_assay_avg_sp": 0.53304,
+          "by_selection_type": {
+            "Stability": 0.53304
+          },
+          "n_matched_all_depths_groups": 0,
+          "matched_9group_trajectory": {
+            "d1": 0.0,
+            "d2": 0.0,
+            "d3": 0.0,
+            "d4": 0.0,
+            "d5p": 0.0
+          },
+          "pg_depth1_sp": 0.59129,
+          "n_groups_d1": 3,
+          "pg_depth2_sp": 0.27804,
+          "n_groups_d2": 3,
+          "pg_depth3_sp": 0.0,
+          "n_groups_d3": 0,
+          "pg_depth4_sp": 0.0,
+          "n_groups_d4": 0,
+          "pg_depth5p_sp": 0.0,
+          "n_groups_d5p": 0
+        }
+      }
+    }
+  }
+}

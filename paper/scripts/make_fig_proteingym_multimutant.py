@@ -82,7 +82,8 @@ def main():
     t100_path = DATA / "test100_78cluster_rank6_50shard.json"
     ctrl_path = DATA / "proteingym69_steven_review_controls.json"
     lit_path = DATA / "proteingym_literature_comparators.json"
-    for req_p in (pg_path, t100_path, ctrl_path, lit_path):
+    bars_path = DATA / "eval_bars_v3_controls.json"
+    for req_p in (pg_path, t100_path, ctrl_path, lit_path, bars_path):
         if not req_p.exists():
             raise FileNotFoundError(f"Missing required bundled JSON artifact: {req_p}")
 
@@ -90,11 +91,11 @@ def main():
     t100 = json.loads(t100_path.read_text(encoding="utf-8"))
     ctrl = json.loads(ctrl_path.read_text(encoding="utf-8"))
     lit = json.loads(lit_path.read_text(encoding="utf-8"))
+    bars_v3 = json.loads(bars_path.read_text(encoding="utf-8"))
 
     m_sum = doc["proteingym_69_summary_by_model"]
     c_sum = ctrl["proteingym_summary"]
-    boots = doc["hierarchical_bootstraps_5000"]["all_69"]
-    c_boots = ctrl["proteingym_bootstraps"]
+    h47_boots = bars_v3["proteingym_matched_official_comparators"]["holdout_47_hyphaeon_gen_bootstraps"]
     eb = doc["epistasisbench_50_summary"]
     c_eb = ctrl["epistasisbench_summary"]
     b1b_pg = doc["single_pass_mps_latency"]["proteingym_66targets_bucket1b_conserved_contact_active_frac"]
@@ -168,44 +169,42 @@ def main():
                 framealpha=0.96, fontsize=4.95, handlelength=1.35, borderpad=0.24, labelspacing=0.16)
 
     # =========================================================================
-    # PANEL B: All-69 Multi-Mutant Leaderboard (including Rung 3 + Blind EB)
+    # PANEL B: Holdout-47 Multi-Mutant Leaderboard (0 Dev-22 Calibration Overlap)
     # =========================================================================
     ax_b = fig.add_subplot(gs[0, 1])
-    draw_panel_header(fig, 0.355, 0.942, "B", "All-69 multi-mutant leaderboard (0 target fit)")
+    draw_panel_header(fig, 0.355, 0.942, "B", "Holdout-47 leaderboard (0 Dev-22 overlap)")
 
-    r6_raw_up = float(c_sum["rank6_50shard_raw"]["all_69"]["pg_uniprot_avg_sp"])
-    r6_raw_sb = float(c_sum["rank6_50shard_raw"]["all_69"]["pg_selection_balanced_sp"])
-    r6_raw_ci = (
-        float(boots["uniprot_avg"]["rank6_raw_vs_rank4_raw"]["ci95_low"]),
-        float(boots["uniprot_avg"]["rank6_raw_vs_rank4_raw"]["ci95_high"]),
-    )
+    r6_raw_up = float(c_sum["rank6_50shard_raw"]["holdout_47"]["pg_uniprot_avg_sp"])
+    r6_raw_sb = float(c_sum["rank6_50shard_raw"]["holdout_47"]["pg_selection_balanced_sp"])
+    r6_raw_ci = tuple(float(x) for x in h47_boots["holdout_47_upsel45_rank6_raw"]["ci95"])
 
-    r3_eb_up = float(c_sum["rung3_blind_acl_eb"]["all_69"]["pg_uniprot_avg_sp"])
-    r3_eb_sb = float(c_sum["rung3_blind_acl_eb"]["all_69"]["pg_selection_balanced_sp"])
+    r3_eb_up = float(c_sum["rung3_blind_acl_eb"]["holdout_47"]["pg_uniprot_avg_sp"])
+    r3_eb_sb = float(c_sum["rung3_blind_acl_eb"]["holdout_47"]["pg_selection_balanced_sp"])
 
-    r6_eb_up = float(c_sum["rank6_50shard_blind_acl_eb"]["all_69"]["pg_uniprot_avg_sp"])
-    r6_eb_sb = float(c_sum["rank6_50shard_blind_acl_eb"]["all_69"]["pg_selection_balanced_sp"])
-    r6_eb_ci = tuple(float(x) for x in c_boots["all_69_upsel67_rank6_eb_damped_vs_rung3_eb"]["ci95"])
+    r6_eb_up = float(c_sum["rank6_50shard_blind_acl_eb"]["holdout_47"]["pg_uniprot_avg_sp"])
+    r6_eb_sb = float(c_sum["rank6_50shard_blind_acl_eb"]["holdout_47"]["pg_selection_balanced_sp"])
+    r6_eb_ci = tuple(float(x) for x in h47_boots["holdout_47_upsel45_rank6_blind_eb"]["ci95"])
 
     lit_by_id = {m["id"]: m for m in lit["leaderboard_models"]}
     rows_b = [
         ("Rung 4 (Rank-6 raw)", r6_raw_up, r6_raw_sb, PLUM, PLUM_BG, f"{lat_ms:.0f} ms (0 fit)", r6_raw_ci),
-        (lit_by_id["EVmutation"]["label"], lit_by_id["EVmutation"]["uniprot_avg_sp"], lit_by_id["EVmutation"]["selection_balanced_sp"], MUTED, SURFACE, lit_by_id["EVmutation"]["fit_tag"], None),
-        (lit_by_id["EVE_ens"]["label"], lit_by_id["EVE_ens"]["uniprot_avg_sp"], lit_by_id["EVE_ens"]["selection_balanced_sp"], MUTED, SURFACE, lit_by_id["EVE_ens"]["fit_tag"], None),
-        (lit_by_id["ESM2_650M"]["label"], lit_by_id["ESM2_650M"]["uniprot_avg_sp"], lit_by_id["ESM2_650M"]["selection_balanced_sp"], OCHRE, OCHRE_BG, lit_by_id["ESM2_650M"]["fit_tag"], None),
-        (lit_by_id["GEMME"]["label"], lit_by_id["GEMME"]["uniprot_avg_sp"], lit_by_id["GEMME"]["selection_balanced_sp"], SUBINK, SURFACE, lit_by_id["GEMME"]["fit_tag"], None),
-        (lit_by_id["TranceptEVE_L"]["label"], lit_by_id["TranceptEVE_L"]["uniprot_avg_sp"], lit_by_id["TranceptEVE_L"]["selection_balanced_sp"], SUBINK, SURFACE, lit_by_id["TranceptEVE_L"]["fit_tag"], None),
+        (lit_by_id["EVmutation"]["label"], lit_by_id["EVmutation"]["holdout_47_uniprot_sp"], lit_by_id["EVmutation"]["holdout_47_selbal_sp"], MUTED, SURFACE, lit_by_id["EVmutation"]["fit_tag"], None),
+        (lit_by_id["ESM2_650M"]["label"], lit_by_id["ESM2_650M"]["holdout_47_uniprot_sp"], lit_by_id["ESM2_650M"]["holdout_47_selbal_sp"], OCHRE, OCHRE_BG, lit_by_id["ESM2_650M"]["fit_tag"], None),
+        (lit_by_id["EVE_ens"]["label"], lit_by_id["EVE_ens"]["holdout_47_uniprot_sp"], lit_by_id["EVE_ens"]["holdout_47_selbal_sp"], MUTED, SURFACE, lit_by_id["EVE_ens"]["fit_tag"], None),
         ("Rung 3 + Blind EB", r3_eb_up, r3_eb_sb, SAGE, SAGE_BG, "J=0 (0 fit)", None),
-        (lit_by_id["PoET"]["label"], lit_by_id["PoET"]["uniprot_avg_sp"], lit_by_id["PoET"]["selection_balanced_sp"], TERRA, TERRA_BG, lit_by_id["PoET"]["fit_tag"], None),
         ("Rank-6 + Blind EB", r6_eb_up, r6_eb_sb, INDIGO, INDIGO_BG, f"{lat_ms:.0f} ms (0 fit)", r6_eb_ci),
+        (lit_by_id["TranceptEVE_L"]["label"], lit_by_id["TranceptEVE_L"]["holdout_47_uniprot_sp"], lit_by_id["TranceptEVE_L"]["holdout_47_selbal_sp"], SUBINK, SURFACE, lit_by_id["TranceptEVE_L"]["fit_tag"], None),
+        (lit_by_id["GEMME"]["label"], lit_by_id["GEMME"]["holdout_47_uniprot_sp"], lit_by_id["GEMME"]["holdout_47_selbal_sp"], SUBINK, SURFACE, lit_by_id["GEMME"]["fit_tag"], None),
+        (lit_by_id["PoET"]["label"], lit_by_id["PoET"]["holdout_47_uniprot_sp"], lit_by_id["PoET"]["holdout_47_selbal_sp"], TERRA, TERRA_BG, lit_by_id["PoET"]["fit_tag"], None),
     ]
+    rows_b.sort(key=lambda r: r[1])
 
     yb = np.arange(len(rows_b), dtype=float)
-    ax_b.axvline(float(lit_by_id["PoET"]["uniprot_avg_sp"]), ls=":", lw=0.75, color=MUTED, zorder=1)
+    ax_b.axvline(float(lit_by_id["PoET"]["holdout_47_uniprot_sp"]), ls=":", lw=0.75, color=MUTED, zorder=1)
 
     for idx, (lbl, up_v, sb_v, col, bg, tag, ci) in enumerate(rows_b):
         is_feat = lbl.startswith("Rank-6") or lbl.startswith("Rung ")
-        ax_b.barh(idx, up_v - 0.34, left=0.34, height=0.58, color=bg, edgecolor=col,
+        ax_b.barh(idx, up_v - 0.30, left=0.30, height=0.58, color=bg, edgecolor=col,
                   lw=(1.1 if lbl == "Rank-6 + Blind EB" else 0.7), zorder=2)
         ax_b.scatter([up_v], [idx], s=(22 if is_feat else 15), color=col, zorder=4)
         if ci is not None:
@@ -228,9 +227,9 @@ def main():
         if r[0] == "Rank-6 + Blind EB":
             tick.set_fontweight("bold")
             tick.set_color(INDIGO)
-    ax_b.set_xlim(0.34, 0.736)
+    ax_b.set_xlim(0.30, 0.736)
     ax_b.set_xticks([0.35, 0.45, 0.55])
-    ax_b.set_xlabel(r"All-69 Spearman $\rho_s$ (95% bootstrap CI)", fontsize=6.3)
+    ax_b.set_xlabel(r"Holdout-47 Spearman $\rho_s$ (95% bootstrap CI)", fontsize=6.3)
     ax_b.legend(loc="lower right", bbox_to_anchor=(0.99, 1.00), ncol=2, frameon=False,
                 fontsize=5.3, handletextpad=0.25, columnspacing=0.8)
 

@@ -79,6 +79,7 @@ def main():
         ov_dir = REPO_ROOT.parent / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
     bars100_p = BASE_PAPER / "data" / "eval_100gene_bars_controls.json"
+    bars_v3_p = BASE_PAPER / "data" / "eval_bars_v3_controls.json"
     preflight_require_paths(
         [
             ("eval_sparsej_all_json", ov_dir / "eval_sparsej_all.json"),
@@ -87,6 +88,7 @@ def main():
             ("eval_null_and_n_scaling_json", ov_dir / "eval_null_and_n_scaling.json"),
             ("step_d_sparsej_unified_json", unif_p),
             ("eval_100gene_bars_controls_json", bars100_p),
+            ("eval_bars_v3_controls_json", bars_v3_p),
         ],
         script_name="make_fig2_corpus_sim.py",
         note="Pre-rendered paper/figures/fig2_corpus_physics_sim.{pdf,png} is checked into paper/figures/.",
@@ -98,6 +100,8 @@ def main():
     null_n = json.loads((ov_dir / "eval_null_and_n_scaling.json").read_text(encoding="utf-8"))
     unif = json.loads(unif_p.read_text(encoding="utf-8"))
     bars100 = json.loads(bars100_p.read_text(encoding="utf-8"))
+    bars_v3 = json.loads(bars_v3_p.read_text(encoding="utf-8"))
+    smed_r4 = bars_v3["k4_midpoint_nj_vs_leaf_ref_acl_audit"]["test100"]["static_medoid_r4_stratified"]["at_lam_r3"]
     ess_st = bars100["rung4_test100_decomposition_and_stratum_ess"]["ess_of_64_by_stratum"]
     n_sh = int(ess_st["shallow_le_015"]["n_cherries"])
     n_md = int(ess_st["medium_015_to_035"]["n_cherries"])
@@ -117,7 +121,7 @@ def main():
     # TOP ROW: Panel A (Codon Decomposition) + Panel B (Divergence Strata) + Panel C (N_in Scaling)
     # =========================================================================
     draw_panel_header(fig, 0.012, 0.962, "A", "Sister-cherry scores (100 genes)")
-    draw_panel_header(fig, 0.355, 0.962, "B", "Var-AA diagnostic by branch stratum")
+    draw_panel_header(fig, 0.355, 0.962, "B", "Var-AA cond. logL by branch stratum")
     draw_panel_header(fig, 0.688, 0.962, "C", r"Alignment-depth scaling ($N_{\mathrm{in}}$)")
     gs_top = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.34)
 
@@ -130,14 +134,14 @@ def main():
     ax_a = fig.add_subplot(gs_top[0])
     x = np.arange(len(rungs_dec))
     joint = [dec[k]["joint_ll_per_codon"] for _, k, _ in rungs_dec]
-    var_cod = [dec[k]["var_codon_cond_ll"] for _, k, _ in rungs_dec]
-    var_aa = [dec[k]["var_aa_cond_ll"] for _, k, _ in rungs_dec]
+    var_cod = [smed_r4["var_codon_cond_ll"] if k == "Rung4_SparseJ" else dec[k]["var_codon_cond_ll"] for _, k, _ in rungs_dec]
+    var_aa = [smed_r4["var_aa_cond_ll"] if k == "Rung4_SparseJ" else dec[k]["var_aa_cond_ll"] for _, k, _ in rungs_dec]
 
     ax_a.axhline(exfel_va, color=TERRA, ls="--", lw=0.75, zorder=1)
     ax_a.text(3.55, exfel_va - 0.14, f"ExcessFEL (83.6k p): {exfel_va:.2f}", fontsize=4.8, color=TERRA, fontweight="bold", ha="right")
-    ax_a.plot(x, var_cod, "-s", color=SAGE, lw=1.3, ms=3.5, markeredgecolor="white", markeredgewidth=0.45, label="Var. codons (diag.)")
+    ax_a.plot(x, var_cod, "-s", color=SAGE, lw=1.3, ms=3.5, markeredgecolor="white", markeredgewidth=0.45, label="Var. codons (1-body)")
     ax_a.plot(x, joint, "-o", color=INK, lw=1.3, ms=3.6, markeredgecolor="white", markeredgewidth=0.45, label=r"Hybrid ($\ln\pi_{\mathrm{R3}}{+}\mathrm{cond.}$)")
-    ax_a.plot(x, var_aa, "-^", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.45, label="Var. AA (diag.)")
+    ax_a.plot(x, var_aa, "-^", color=INDIGO, lw=1.4, ms=4.0, markeredgecolor="white", markeredgewidth=0.45, label="Var. AA (1-body)")
 
     ax_a.text(3.08, var_cod[-1] + 0.06, f"{var_cod[-1]:.2f}", fontsize=5.3, fontweight="bold", color=SAGE, va="center")
     ax_a.text(3.08, joint[-1] - 0.08, f"{joint[-1]:.2f}", fontsize=5.3, fontweight="bold", color=INK, va="center")
@@ -156,17 +160,22 @@ def main():
     ax_a.grid(axis="y", color=HAIR, lw=0.45)
     ax_a.legend(loc="lower right", bbox_to_anchor=(1.02, 0.14), frameon=False, fontsize=4.8, handletextpad=0.25)
 
-    # Panel B: Shallow / Medium / Deep Var-AA local-factor diagnostic
+    # Panel B: Shallow / Medium / Deep normalized Var-AA conditional log-likelihood
     ax_b = fig.add_subplot(gs_top[1])
     strata = ["shallow", "medium", "deep"]
     xs = np.arange(len(strata))
     y_by_rung = {}
     for lbl, key, col in rungs_dec:
-        vals = np.array([dec[key]["var_aa_by_stratum"][s] for s in strata])
+        if key == "Rung4_SparseJ":
+            vals = np.array([smed_r4["var_aa_by_stratum"][s] for s in strata])
+            lbl_use = "R4 1-body"
+        else:
+            vals = np.array([dec[key]["var_aa_by_stratum"][s] for s in strata])
+            lbl_use = lbl.replace("\n", " ")
         y_by_rung[key] = vals
         mk = "^" if "SparseJ" in key else ("D" if "Site" in key else ("s" if "ESM" in key else "o"))
         ax_b.plot(xs, vals, f"-{mk}", color=col, lw=1.3, ms=3.8, markeredgecolor="white", markeredgewidth=0.45,
-                  label=lbl.replace("\n", " "))
+                  label=lbl_use)
     y3 = y_by_rung["Rung3_Site"]
     y4 = y_by_rung["Rung4_SparseJ"]
     ax_b.fill_between(xs, y3, y4, color=INDIGO, alpha=0.14)
@@ -178,13 +187,13 @@ def main():
         [
             f"Shallow\n(d\u22640.15, n={n_sh:,})",
             f"Medium\n(0.15\u20130.35, n={n_md})",
-            f"Deep*\n(d>0.35, n={n_dp})",
+            f"Deep\n(d>0.35, n={n_dp})",
         ],
         fontsize=4.95,
     )
     ax_b.set_xlim(-0.34, 2.34)
     ax_b.set_ylim(-5.25, -3.05)
-    ax_b.set_ylabel(r"Var-AA local-factor diagnostic (nats $\rightarrow$)", fontsize=5.6, color=SUBINK)
+    ax_b.set_ylabel(r"Var-AA cond. log-likelihood (nats $\rightarrow$)", fontsize=5.6, color=SUBINK)
     ax_b.grid(axis="y", color=HAIR, lw=0.45)
     ax_b.legend(loc="lower right", frameon=False, fontsize=5.0, ncol=1, handletextpad=0.25)
 

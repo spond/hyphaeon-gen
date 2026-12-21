@@ -162,7 +162,7 @@ def main():
         "Rung2a_K4_ESM2_6p",
         "Rung2b_ExcessFEL_6_plus_2L",
         "Rung3_HyphAeon_Site_1p",
-        "Rung4_SparseJ_64bridge_local_factor_diagnostic",
+        "Static_Medoid_R4_at_c_r3",
     ]
     tx = np.arange(len(sis_keys))
     ty = np.array([float(tpk_sis_rungs[k]["var_aa_cond_ll_mean"]) for k in sis_keys])
@@ -170,10 +170,10 @@ def main():
     fy = np.array([float(fox_sis_rungs[k]["var_aa_cond_ll_mean"]) for k in sis_keys])
     ax_a1.plot(tx, ty, "-o", color=SAGE, lw=1.35, ms=4.0, markeredgecolor="white", markeredgewidth=0.5)
     ax_a1.plot(fx, fy, "-s", color=INDIGO, lw=1.35, ms=3.8, markeredgecolor="white", markeredgewidth=0.5)
-    ax_a1.text(tx[-1] + 0.14, ty[-1] + 0.16, f"TPK1\n{ty[-1]:.2f}*", fontsize=5.4, fontweight="bold", color=SAGE, va="center")
-    ax_a1.text(fx[-1] + 0.14, fy[-1] - 0.28, f"FOXP3\n{fy[-1]:.2f}*", fontsize=5.4, fontweight="bold", color=INDIGO, va="center")
+    ax_a1.text(tx[-1] + 0.14, ty[-1] + 0.16, f"TPK1\n{ty[-1]:.2f}", fontsize=5.4, fontweight="bold", color=SAGE, va="center")
+    ax_a1.text(fx[-1] + 0.14, fy[-1] - 0.28, f"FOXP3\n{fy[-1]:.2f}", fontsize=5.4, fontweight="bold", color=INDIGO, va="center")
     ax_a1.set_xticks(xs)
-    ax_a1.set_xticklabels(["R0", "R1\nFEL", "R2a\nK4", "R2b\nExF", "R3\nSite", "R4*\nPair"], fontsize=5.4)
+    ax_a1.set_xticklabels(["R0", "R1\nFEL", "R2a\nK4", "R2b\nExF", "R3\nSite", "R4\n1-body"], fontsize=5.3)
     ax_a1.set_xlim(-0.3, 6.35)
     ax_a1.set_ylim(-5.18, -2.85)
     ax_a1.set_ylabel("Disjoint-sister Var-AA logL (nats)", fontsize=6.0, color=SUBINK)

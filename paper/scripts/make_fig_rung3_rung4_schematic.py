@@ -549,7 +549,7 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
         ax.plot([cx_i, cx_i + 0.018], [cy_i, cy_i], color=ccol, lw=1.6, ls=ls_c, zorder=4)
         ax.text(cx_i + 0.023, cy_i, clbl, fontsize=6.8, fontweight="bold" if ccol != MUTED else "normal", color=ccol, va="center")
 
-    ax.text(c1_x + c1_w / 2, 0.408, r"$\sim 8.5$ undirected candidates / site ($2.7\%$ of pairs)", fontsize=7.0, color=SUBINK, ha="center")
+    ax.text(c1_x + c1_w / 2, 0.408, r"$\sim 8.6$ undirected candidates / site ($2.7\%$ of pairs)", fontsize=7.0, color=SUBINK, ha="center")
 
     # Bottom Empirical Gate Bar (100 unseen test genes)
     pruned_frac = float(chem["edge_counts"]["pruned_fraction"])
