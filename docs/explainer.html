@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyphAeon-Gen — A Plain-English Guide to Tree-Aware Protein Evolution</title>
+  <meta name="description" content="An interactive, jargon-light guide explaining how HyphAeon-Gen combines family trees and 3D protein contacts with 1.37M parameters to outperform massive protein AI models." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #333333;
+      --text-muted: #505954;
+      --title-bg: #f3f9f5;
+      --surface-soft: #f7faf8;
+      --accent: #2e996a;
+      --accent-hover: #8fc8a9;
+      --accent-bg: #dbece2;
+      --green: #118659;
+      --green-dark: #0c6241;
+      --red: #d93a4b;
+      --red-bg: #fdf1f2;
+      --amber: #9a5404;
+      --amber-bg: #fef7ec;
+      --border: #d5e2da;
+      --border-strong: #b6ccc0;
+      --code-bg: #f4f7f5;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--green);
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      color: var(--green-dark);
+    }
+
+    code, pre, .mono {
+      font-family: var(--mono);
+    }
+
+    code {
+      font-size: 0.88em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #1f2b24;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .topbar-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--green);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      background: var(--title-bg);
+      color: var(--green-dark);
+    }
+
+    .nav-pill.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .nav-pill.primary:hover {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #ffffff;
+    }
+
+    /* Mint Title Band */
+    .hero-band {
+      background: var(--title-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 20px 36px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .wide-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4.2vw, 40px);
+      line-height: 1.15;
+      font-weight: 700;
+      color: #19241e;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 18px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .byline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .byline strong {
+      color: var(--text);
+    }
+
+    /* Takeaway box inside hero / article */
+    .block-takeaway {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 0;
+    }
+
+    .block-takeaway-label {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+
+    .block-takeaway p {
+      margin: 0;
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: #1d2a23;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--green-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .stat-lbl {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    /* 3-Panel Teaser */
+    .teaser-section {
+      padding: 32px 20px 8px;
+    }
+
+    .teaser {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .teaser-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .teaser-step {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .teaser-card h3 {
+      margin: 0;
+      font-size: 17.5px;
+      line-height: 1.3;
+      color: #19241e;
+    }
+
+    .teaser-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Main editorial article */
+    main {
+      padding: 20px 20px 64px;
+    }
+
+    article section {
+      margin-top: 44px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #19241e;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-bg);
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #19241e;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    /* Inline SVG figure boxes */
+    figure.diagram {
+      margin: 24px 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    figure.diagram svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Interactive widgets */
+    .widget-box {
+      margin: 24px 0;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 18px 20px 20px;
+      box-shadow: 0 2px 10px rgba(17, 134, 89, 0.05);
+    }
+
+    .widget-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .widget-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: #19241e;
+    }
+
+    .widget-sub {
+      margin: 3px 0 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--accent);
+      background: var(--title-bg);
+    }
+
+    .seg-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .rung-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .rung-btn {
+      appearance: none;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 11px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.14s ease;
+    }
+
+    .rung-btn:hover {
+      border-color: var(--accent);
+      background: var(--title-bg);
+    }
+
+    .rung-btn.active {
+      background: var(--title-bg);
+      border-color: var(--green);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+
+    .rung-btn-code {
+      display: block;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    .rung-btn-name {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #19241e;
+      margin-top: 2px;
+    }
+
+    .rung-summary {
+      background: var(--title-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 7px 7px 0;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #1d2a23;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .readout-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+
+    .readout-card.bad {
+      border-left: 4px solid var(--red);
+      background: var(--red-bg);
+    }
+
+    .readout-card.good {
+      border-left: 4px solid var(--green);
+      background: var(--title-bg);
+    }
+
+    .readout-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .readout-label {
+      font-weight: 700;
+      font-size: 15px;
+      color: #19241e;
+    }
+
+    .readout-tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .readout-tag.bad {
+      background: #fbd9dd;
+      color: #8f1c29;
+    }
+
+    .readout-tag.good {
+      background: var(--accent-bg);
+      color: var(--green-dark);
+    }
+
+    .readout-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+      color: #19241e;
+    }
+
+    .readout-note {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .gauge-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .gauge-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 14.5px;
+    }
+
+    .gauge-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .gauge-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e1ebe4;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    .gauge-fill.warn {
+      background: var(--red);
+    }
+
+    .gauge-val {
+      font-family: var(--mono);
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Salt bridge sandbox layout */
+    .sb-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .sb-btn {
+      appearance: none;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.14s ease;
+    }
+
+    .sb-btn:hover {
+      border-color: var(--accent);
+      background: var(--title-bg);
+    }
+
+    .sb-btn.active {
+      border-color: var(--green);
+      background: var(--title-bg);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+
+    .sb-btn-title {
+      display: block;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #19241e;
+    }
+
+    .sb-btn-pair {
+      display: block;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sb-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .sb-svg-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .sb-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .sb-score-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      background: #ffffff;
+    }
+
+    .sb-score-box.rescue {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+    }
+
+    .sb-score-box.clash {
+      background: var(--red-bg);
+      border-color: #ebb7bd;
+    }
+
+    .sb-score-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sb-score-val {
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 600;
+      color: #19241e;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+
+    .sb-score-explain {
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table.results {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      background: #ffffff;
+    }
+
+    table.results th {
+      background: var(--title-bg);
+      color: #19241e;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    table.results td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.results tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.results tr.highlight {
+      background: #eef7f2;
+      font-weight: 600;
+    }
+
+    .num-cell {
+      font-family: var(--mono);
+      font-size: 14.5px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Takeji-style underlined tabs (.tp-tabs) */
+    .tp-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tp-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      margin-bottom: -2px;
+      border-bottom: 3px solid transparent;
+      font-family: var(--sans);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.14s, border-color 0.14s;
+    }
+
+    .tp-tab:hover {
+      color: #19241e;
+    }
+
+    .tp-tab.active {
+      color: var(--green-dark);
+      border-bottom-color: var(--green);
+    }
+
+    .tp-panel {
+      display: none;
+    }
+
+    .tp-panel.active {
+      display: block;
+    }
+
+    .code-box {
+      position: relative;
+      background: #f6f9f7;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+
+    .code-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .code-box-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .copy-btn.copied {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    pre.cmd {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1a2620;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .glossary-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .glossary-item dt {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: #19241e;
+      margin-bottom: 4px;
+    }
+
+    .glossary-item dd {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Note / caveats callout */
+    .block-note {
+      background: var(--amber-bg);
+      border-left: 4px solid #d97706;
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .block-note-label {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    /* Collapsible "Under the hood" drawers (Takeji details.trace) */
+    details.trace {
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    details.trace summary {
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      color: #19241e;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    details.trace summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.trace summary::after {
+      content: "Expand +";
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    details.trace[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--title-bg);
+    }
+
+    details.trace[open] summary::after {
+      content: "Collapse −";
+    }
+
+    .trace-body {
+      padding: 16px 18px;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    .math-card {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 14px;
+      margin: 10px 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1a2620;
+      overflow-x: auto;
+    }
+
+    /* Citation box */
+    .post-cite__box {
+      margin-top: 24px;
+      background: var(--title-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px 44px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        font-size: 16.5px;
+      }
+
+      .stat-strip,
+      .teaser,
+      .rung-bar,
+      .sb-controls,
+      .readout-grid,
+      .sb-stage,
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gauge-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .gauge-val {
+        text-align: left;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .hero-band {
+        padding: 28px 16px 26px;
+      }
+
+      main {
+        padding: 14px 16px 48px;
+      }
+
+      .teaser-section {
+        padding: 22px 16px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./explainer.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Guide</span>
+      </a>
+      <nav class="topbar-links" aria-label="External and app links">
+        <a href="./index.html" class="nav-pill primary">Open Live Workbench →</a>
+        <a href="https://doi.org/10.64898/2026.775832" target="_blank" rel="noopener noreferrer" class="nav-pill">Paper</a>
+        <a href="https://github.com/spond/hyphaeon-gen" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub</a>
+        <a href="https://doi.org/10.5281/zenodo.25498335" target="_blank" rel="noopener noreferrer" class="nav-pill">Zenodo</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Plain-English Visual Explainer</span>
+      <h1 class="hero-title">Why Small Tree Physics Beats Brute-Force Protein AI at Evolution</h1>
+      <p class="hero-subtitle">
+        Modern protein language models train billions of weights on static sequences and forget how genes actually evolve. HyphAeon-Gen flips the bet: teach a tiny evolutionary model to read a 3D structural hint and a family tree, and score a whole gene in about a second.
+      </p>
+      <div class="byline">
+        <span><strong>Authors:</strong> Sergei L. Kosakovsky Pond, Steven Weaver &amp; Simon D. W. Frost</span>
+        <span><strong>Reads in:</strong> ~5 minutes · Zero equations in main flow</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — The Big Idea</span>
+        <p>
+          DNA mutates one nucleotide at a time along a branching family tree, while natural selection judges the resulting protein by how well its 3D fold stays intact. By keeping classic phylogenetic physics in the driver's seat and injecting just a lightweight structural cue (<strong>1.37 million active parameters</strong> total), HyphAeon-Gen matches or beats 650-million-parameter brute-force models on multi-mutation fitness, generates folded proteins at 70% divergence where neural generators collapse, and runs directly inside your browser.
+        </p>
+      </div>
+
+      <div class="stat-strip" aria-label="Verified headline metrics">
+        <div class="stat-card">
+          <div class="stat-val">1.37M</div>
+          <div class="stat-lbl">Active trained parameters (vs 650M+ pLMs)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.85 s</div>
+          <div class="stat-lbl">Median cached scoring time per gene</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.544</div>
+          <div class="stat-lbl">ProteinGym Spearman across 69 assays</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">~70%</div>
+          <div class="stat-lbl">Fold survival cliff vs ~51% for EvoDiff</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="teaser-section" aria-label="Visual summary in three steps">
+    <div class="wide-container">
+      <div class="teaser">
+        <div class="teaser-card">
+          <span class="teaser-step">1 · The Problem</span>
+          <h3>Two halves talking past each other</h3>
+          <p>Massive AI fold models know protein shape but ignore evolutionary relatedness. Classic DNA tree models respect the tree but treat sites like disconnected beads—causing generated proteins to unravel.</p>
+        </div>
+        <div class="teaser-card">
+          <span class="teaser-step">2 · The Fix</span>
+          <h3>Climb four small, interpretable rungs</h3>
+          <p>Start with real codon chemistry (<code>R1</code>), add a compact 3D fold cue (<code>R2a</code>), adapt it to your gene's own family tree (<code>R3</code>), and wire in sparse 3D partner couplings (<code>R4</code>).</p>
+        </div>
+        <div class="teaser-card">
+          <span class="teaser-step">3 · The Payoff</span>
+          <h3>Foldable, clinical &amp; epistatic</h3>
+          <p>Unseeded simulated genes stay folded <strong>82–88%</strong> of the time (vs <strong>0/68</strong> for classic codon models), disease variants separate cleanly, and deep 3–5+ mutation landscapes outscore brute-force baselines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="blind-spots">
+        <h2>1. The Two Blind Spots in Protein Modeling</h2>
+        <p>
+          If you want to know whether a mutation breaks a human enzyme—or whether a designed variant will still fold into a working shape—you have two very different traditions to choose from. Each one sees half the truth and misses the other.
+        </p>
+        <p>
+          On one side stand <strong>giant protein language models</strong> (like ESM-2 650M) and neural diffusion generators (like EvoDiff). They read tens of millions of single sequences and build rich intuition about 3D protein geometry. Yet to a plain language model, <em>every</em> sequence in a family alignment looks independent—it cannot easily tell whether two species agree because natural selection forbade change, or simply because they split from a shared ancestor yesterday.
+        </p>
+        <p>
+          On the other side stand <strong>classic phylogenetic codon models</strong> (like MG94 and FEL in HyPhy). They excel at reading DNA chemistry along the branching family tree—distinguishing silent swaps from amino-acid changes and counting independent evolutionary events across branches. Their fatal flaw is treating every position in the protein as an island. When a classic model evolves a sequence forward, buried core residues drift without talking to their neighbors, and the 3D fold falls apart.
+        </p>
+
+        <figure class="diagram" aria-label="Comparison diagram: Fold AI without a tree versus Tree model without a fold">
+          <svg viewBox="0 0 720 260" role="img" aria-labelledby="blindspot-svg-title">
+            <title id="blindspot-svg-title">Side-by-side cartoon of the two blind spots solved by HyphAeon-Gen</title>
+            <!-- Left Panel -->
+            <rect x="8" y="8" width="340" height="244" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
+            <rect x="8" y="8" width="340" height="36" rx="10" fill="#fdf1f2" />
+            <text x="24" y="31" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#8f1c29">Blind Spot A: Fold AI Without a Tree</text>
+            <!-- Flat unlinked species dots -->
+            <circle cx="56" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
+            <text x="56" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Hu</text>
+            <circle cx="116" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
+            <text x="116" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Ch</text>
+            <circle cx="176" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
+            <text x="176" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Mo</text>
+            <circle cx="236" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
+            <text x="236" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Do</text>
+            <circle cx="296" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
+            <text x="296" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Op</text>
+            <text x="176" y="138" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats every homolog as an unrelated sequence bag</text>
+            <rect x="24" y="156" width="308" height="78" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
+            <text x="38" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">What goes wrong:</text>
+            <text x="38" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">FOXP3 F331V (lethal IPEX) looks mild (ΔE = −1.22).</text>
+            <text x="38" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Multi-mutant scoring collapses by Depth 4 (ρ = 0.128).</text>
+
+            <!-- Right Panel -->
+            <rect x="372" y="8" width="340" height="244" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
+            <rect x="372" y="8" width="340" height="36" rx="10" fill="#fef7ec" />
+            <text x="388" y="31" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#9a5404">Blind Spot B: Tree Model Without a Fold</text>
+            <!-- Branching tree with disconnected beads -->
+            <path d="M410 100 H448 V78 H482 M448 100 V122 H482" stroke="#118659" stroke-width="2.5" fill="none" />
+            <circle cx="496" cy="78" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <circle cx="526" cy="78" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <circle cx="556" cy="78" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <circle cx="496" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <circle cx="526" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <circle cx="556" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
+            <text x="635" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#8f1c29">No 3D contacts!</text>
+            <text x="542" y="146" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Knows the tree, but evolves sites like unlinked beads</text>
+            <rect x="388" y="156" width="308" height="78" rx="8" fill="#fef7ec" stroke="#f3c98b" />
+            <text x="402" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#9a5404">What goes wrong:</text>
+            <text x="402" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">0 of 68 unseeded MG94/FEL draws stay folded.</text>
+            <text x="402" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Median ESMFold TM-score plunges to 0.138 (random).</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Giant fold models miss shared ancestry and epistatic context across multiple mutations; classic codon tree models miss the 3D packing constraints that keep a protein folded.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="rung-climber">
+        <h2>2. Climb the Four Rungs</h2>
+        <p>
+          Instead of training a single opaque black box, <strong>HyphAeon-Gen</strong> builds an evolutionary model step by step—each step called a <em>rung</em>. Click through the rungs below to watch real measurements change on two contrasting human genes: <strong>FOXP3</strong> (a tightly conserved master immune regulator, only 2.3% diverged across 64 mammals) and <strong>TPK1</strong> (a moderately diverged vitamin-B1 enzyme with rich co-evolution).
+        </p>
+
+        <div class="widget-box" id="rungClimberWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Interactive Rung Climber</h3>
+              <p class="widget-sub">Switch between genes and rungs to compare verified clinical, likelihood, and fold metrics.</p>
+            </div>
+            <div class="seg-group" role="group" aria-label="Select gene dataset">
+              <button type="button" class="seg-btn active" data-gene="foxp3">FOXP3 (431 sites · 64 mammals)</button>
+              <button type="button" class="seg-btn" data-gene="tpk1">TPK1 (243 sites · 64 mammals)</button>
+            </div>
+          </div>
+
+          <div class="rung-bar" role="group" aria-label="Select model rung">
+            <button type="button" class="rung-btn" data-rung="r1">
+              <span class="rung-btn-code">Rung 1</span>
+              <span class="rung-btn-name">DNA Rules Only</span>
+            </button>
+            <button type="button" class="rung-btn" data-rung="r2a">
+              <span class="rung-btn-code">Rung 2a</span>
+              <span class="rung-btn-name">+ 3D Fold Clue</span>
+            </button>
+            <button type="button" class="rung-btn active" data-rung="r3">
+              <span class="rung-btn-code">Rung 3</span>
+              <span class="rung-btn-name">+ Family Tree</span>
+            </button>
+            <button type="button" class="rung-btn" data-rung="r4">
+              <span class="rung-btn-code">Rung 4</span>
+              <span class="rung-btn-name">+ 3D Partner Bonds</span>
+            </button>
+          </div>
+
+          <div class="rung-summary" id="rcSummary"></div>
+
+          <div class="readout-grid" id="rcReadouts"></div>
+
+          <div class="gauge-panel" aria-label="Visual comparison gauges">
+            <div class="gauge-row">
+              <span id="rcGaugeLabel1">ClinVar AUROC</span>
+              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar1" style="width: 93.5%"></div></div>
+              <span class="gauge-val" id="rcGaugeVal1">0.935</span>
+            </div>
+            <div class="gauge-row">
+              <span id="rcGaugeLabel2">Equilibrium Folded %</span>
+              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar2" style="width: 85%"></div></div>
+              <span class="gauge-val" id="rcGaugeVal2">85%</span>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          Notice the division of labor: <strong>Rung 2a</strong> supplies the broad physical foldability intuition (jumping unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL straight into the <code>82–88%</code> band, median <code>TM = 0.855–0.869</code>). Then <strong>Rung 3</strong> reads your actual alignment tree—sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (pushing unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and pushing the <em>TPK1</em> divergence fold-survival cliff out to <strong>66–70%</strong> divergence, roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> layers sparse Rank-6 3D partner couplings on top to capture multi-mutant epistasis without distorting single-site tree calibration.
+        </p>
+      </section>
+
+      <section id="salt-bridge">
+        <h2>3. Why 3D Partner Bonds Matter (Interactive Salt-Bridge Sandbox)</h2>
+        <p>
+          Independent-site models fail whenever two residues depend on each other in 3D space. Imagine two charged side chains touching across a structural pocket—one negatively charged (<code>−</code>) and one positively charged (<code>+</code>)—holding part of the protein shut like a magnetic clasp.
+        </p>
+        <p>
+          Breaking one side creates two matching charges repelling each other. Flipping <em>both</em> charges swaps who is negative and who is positive, restoring attraction and giving a positive <strong>pairwise rescue</strong> (the double mutant is healthier than adding the two single damages together). Try both verified contacts from <strong>TPK1</strong> below.
+        </p>
+
+        <div class="widget-box" id="saltBridgeWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Interactive 3D Salt-Bridge Sandbox (TPK1 · Rung 4 Sparse-J)</h3>
+              <p class="widget-sub">Inspect how breaking one partner clashes while flipping both creates positive pairwise rescue.</p>
+            </div>
+            <div class="seg-group" role="group" aria-label="Select 3D contact pair">
+              <button type="button" class="seg-btn active" data-contact="core">Core Bridge: Asp54 ↔ Arg76</button>
+              <button type="button" class="seg-btn" data-contact="surface">Surface Pair: Lys169 ↔ Glu230</button>
+            </div>
+          </div>
+
+          <div class="sb-controls" role="group" aria-label="Choose mutation state" id="sbStateButtons"></div>
+
+          <div class="sb-stage">
+            <div class="sb-svg-wrap">
+              <svg viewBox="0 0 420 225" role="img" aria-labelledby="sb-svg-title" id="sbSvg">
+                <title id="sb-svg-title">3D contact charge interaction schematic</title>
+                <!-- Protein pocket arc -->
+                <path d="M 40 172 Q 210 212 380 172" fill="none" stroke="#c5d6cc" stroke-width="14" stroke-linecap="round" />
+                <text x="210" y="208" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13" fill="#505954" id="sbPocketCaption"></text>
+                <!-- Bond line -->
+                <line x1="128" y1="98" x2="292" y2="98" stroke="#118659" stroke-width="5" stroke-dasharray="none" id="sbBondLine" />
+                <rect x="138" y="68" width="144" height="24" rx="12" fill="#dbece2" stroke="#2e996a" id="sbBondPill" />
+                <text x="210" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241" id="sbBondLabel"></text>
+                <!-- Left residue -->
+                <circle cx="88" cy="98" r="40" fill="#f3f9f5" stroke="#2e996a" stroke-width="3" id="sbLeftCircle" />
+                <text x="88" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="17" font-weight="600" fill="#19241e" id="sbLeftAA">D54</text>
+                <text x="88" y="115" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#0c6241" id="sbLeftCharge">Charge (−)</text>
+                <!-- Right residue -->
+                <circle cx="332" cy="98" r="40" fill="#f3f9f5" stroke="#2e996a" stroke-width="3" id="sbRightCircle" />
+                <text x="332" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="17" font-weight="600" fill="#19241e" id="sbRightAA">R76</text>
+                <text x="332" y="115" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#0c6241" id="sbRightCharge">Charge (+)</text>
+                <!-- Coupling metadata top -->
+                <text x="210" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954" id="sbPairMeta"></text>
+              </svg>
+            </div>
+
+            <div class="sb-metrics">
+              <div class="sb-score-box" id="sbTotalBox">
+                <div class="sb-score-label" id="sbTotalLabel">Combined Evolutionary Score (ΔE vs WT)</div>
+                <div class="sb-score-val" id="sbTotalVal">+0.000</div>
+                <p class="sb-score-explain" id="sbTotalExplain"></p>
+              </div>
+              <div class="sb-score-box" id="sbRescueBox">
+                <div class="sb-score-label">Pairwise Rescue Above Independent Sum</div>
+                <div class="sb-score-val" id="sbRescueVal">+0.000</div>
+                <p class="sb-score-explain" id="sbRescueExplain"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="multi-mutant-proof">
+        <h2>4. Where Massive Brute-Force AI Cracks: Deep Mutants</h2>
+        <p>
+          Wait—why shouldn't you just use ESM-2 650M for everything? On <strong>single mutations</strong> (Depth 1), massive protein language models look terrific because 99.7% of the surrounding protein template is still intact. The cracks appear once you stack <strong>2, 3, 4, or 5+ simultaneous mutations</strong>.
+        </p>
+        <p>
+          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), the pure structural prior (<code>Rung 2a</code>) slides steeply from <code>0.460</code> at Depth 1 down to <code>0.128</code> at Depth 4. Meanwhile, <strong>HyphAeon-Gen Rung 4</strong> (combining the family tree with sparse 3D partner couplings) holds dramatically steadier across combinatorial depth—surging back up to <code>0.353</code> at Depth 5+—while using <strong>1.37 million trained parameters</strong> instead of hundreds of millions.
+        </p>
+
+        <figure class="diagram" aria-label="ProteinGym Spearman correlation chart from depth 1 to 5+">
+          <svg viewBox="0 0 720 265" role="img" aria-labelledby="pg-svg-title">
+            <title id="pg-svg-title">Grouped bar chart comparing Rung 2a fold prior vs Rung 4 Sparse-J across ProteinGym mutation depths 1 through 5+</title>
+            <!-- Grid lines -->
+            <line x1="64" y1="212" x2="690" y2="212" stroke="#b6ccc0" stroke-width="1.5" />
+            <line x1="64" y1="176" x2="690" y2="176" stroke="#e4ede8" stroke-dasharray="4,4" />
+            <line x1="64" y1="140" x2="690" y2="140" stroke="#e4ede8" stroke-dasharray="4,4" />
+            <line x1="64" y1="104" x2="690" y2="104" stroke="#e4ede8" stroke-dasharray="4,4" />
+            <line x1="64" y1="68" x2="690" y2="68" stroke="#e4ede8" stroke-dasharray="4,4" />
+            <line x1="64" y1="32" x2="690" y2="32" stroke="#e4ede8" stroke-dasharray="4,4" />
+
+            <!-- Y axis ticks (0.0 to 0.5 -> height 180px, 360px per 1.0) -->
+            <text x="54" y="216" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.0</text>
+            <text x="54" y="180" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.1</text>
+            <text x="54" y="144" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.2</text>
+            <text x="54" y="108" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.3</text>
+            <text x="54" y="72" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.4</text>
+            <text x="54" y="36" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.5</text>
+
+            <!-- Legend -->
+            <rect x="290" y="12" width="14" height="14" rx="3" fill="#9fb9aa" />
+            <text x="310" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#333333">Rung 2a (ESM-2 Fold Prior)</text>
+            <rect x="502" y="12" width="14" height="14" rx="3" fill="#118659" />
+            <text x="522" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#19241e">Rung 4 (Tree + Sparse-J)</text>
+
+            <!-- Depth 1: 0.460 (h=165.6, y=46.4) vs 0.479 (h=172.4, y=39.6) -->
+            <rect x="92" y="46.4" width="38" height="165.6" rx="4" fill="#9fb9aa" />
+            <text x="111" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.460</text>
+            <rect x="134" y="39.6" width="38" height="172.4" rx="4" fill="#118659" />
+            <text x="153" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.479</text>
+            <text x="132" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 1</text>
+
+            <!-- Depth 2: 0.302 (h=108.7, y=103.3) vs 0.319 (h=114.8, y=97.2) -->
+            <rect x="212" y="103.3" width="38" height="108.7" rx="4" fill="#9fb9aa" />
+            <text x="231" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.302</text>
+            <rect x="254" y="97.2" width="38" height="114.8" rx="4" fill="#118659" />
+            <text x="273" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.319</text>
+            <text x="252" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 2</text>
+
+            <!-- Depth 3: 0.172 (h=61.9, y=150.1) vs 0.312 (h=112.3, y=99.7) -->
+            <rect x="332" y="150.1" width="38" height="61.9" rx="4" fill="#9fb9aa" />
+            <text x="351" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.172</text>
+            <rect x="374" y="99.7" width="38" height="112.3" rx="4" fill="#118659" />
+            <text x="393" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.312</text>
+            <text x="372" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 3</text>
+
+            <!-- Depth 4: 0.128 (h=46.1, y=165.9) vs 0.276 (h=99.4, y=112.6) -->
+            <rect x="452" y="165.9" width="38" height="46.1" rx="4" fill="#9fb9aa" />
+            <text x="471" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.128</text>
+            <rect x="494" y="112.6" width="38" height="99.4" rx="4" fill="#118659" />
+            <text x="513" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.276</text>
+            <text x="492" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 4</text>
+
+            <!-- Depth 5+: 0.201 (h=72.4, y=139.6) vs 0.353 (h=127.1, y=84.9) -->
+            <rect x="572" y="139.6" width="38" height="72.4" rx="4" fill="#9fb9aa" />
+            <text x="591" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.201</text>
+            <rect x="614" y="84.9" width="38" height="127.1" rx="4" fill="#118659" />
+            <text x="633" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.353</text>
+            <text x="612" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 5+</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). Notice how pure fold-prior correlation collapses at Depth 3–4 while tree + Sparse-J holds steady across deep combinations.
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="results" aria-label="ProteinGym literature comparator table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Architecture / Training Scale</th>
+                <th class="num-cell">ProteinGym Score</th>
+                <th>Key Takeaway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>EVmutation</td>
+                <td>Per-family pairwise Potts alignment model</td>
+                <td class="num-cell">0.476</td>
+                <td>Captures contacts, no shared prior across families</td>
+              </tr>
+              <tr>
+                <td>ESM-2 (650M)</td>
+                <td>650M-parameter protein language model</td>
+                <td class="num-cell">0.503</td>
+                <td>Strong single mutants; weakens by Depth 2–5+ (0.268 / 0.212)</td>
+              </tr>
+              <tr>
+                <td>EVE</td>
+                <td>Per-family Bayesian VAE on MSAs</td>
+                <td class="num-cell">0.514</td>
+                <td>Needs custom per-gene GPU training (~hours per assay)</td>
+              </tr>
+              <tr>
+                <td>TranceptEVE-L</td>
+                <td>700M+ autoregressive hybrid + EVE</td>
+                <td class="num-cell">0.530</td>
+                <td>Heavy transformer + per-gene VAE overhead</td>
+              </tr>
+              <tr>
+                <td>GEMME</td>
+                <td>Evolutionary tree-trace heuristic</td>
+                <td class="num-cell">0.533</td>
+                <td>Fast heuristic; non-generative over codons</td>
+              </tr>
+              <tr class="highlight">
+                <td>HyphAeon-Gen Rung 4</td>
+                <td>1.37M active tree + Rank-6 Sparse-J parameters</td>
+                <td class="num-cell">0.544 (All-69) / 0.528 (Holdout-47)</td>
+                <td>~0.85 s cached scoring; generative, interpretable &amp; runs in-browser</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="try-it">
+        <h2>5. Try It on Your Own Gene</h2>
+        <p>
+          You do not need a GPU cluster or custom training script to explore your own coding sequence alignment. Pick the workflow that matches how you like to work.
+        </p>
+
+        <div class="widget-box" id="howToWidget">
+          <div class="tp-tabs" role="tablist" aria-label="How-to workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Our <a href="./index.html"><strong>Live Zero-Server Workbench</strong></a> compiles the entire codon alignment, Neighbor-Joining tree builder, Felsenstein rung engine, and Rank-6 Sparse-J scorer directly inside your browser via Rust WebAssembly and <code>onnxruntime-web</code>. <strong>Nothing leaves your computer.</strong>
+            </p>
+            <ol>
+              <li>Open <a href="./index.html">spond.github.io/hyphaeon-gen/</a> in Chrome, Safari, Edge, or Firefox.</li>
+              <li>Click <strong>TPK1 (3D Co-evolution)</strong> or <strong>FOXP3 (Clinical)</strong> for an instant pre-computed guided tour, or click <strong>+ Paste / Drop Coding FASTA</strong> to bring your own unaligned homologous coding DNA sequences.</li>
+              <li>Walk the 4 guided cards: inspect site variation across mammals, test individual mutations, and inspect 3D co-evolving pairs.</li>
+            </ol>
+          </div>
+
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <p>
+              Prefer batch analysis or Python automation? Install the open-source package and score any aligned coding FASTA in seconds:
+            </p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · install &amp; score a gene</span>
+                <button type="button" class="copy-btn" data-copy-target="cliSnippet">Copy</button>
+              </div>
+              <pre class="cmd" id="cliSnippet">git clone https://github.com/spond/hyphaeon-gen.git
+cd hyphaeon-gen
+pip install -e .
+
+# Score every single variant across your coding alignment + tree
+hyphaeon-score --alignment examples/tpk1/tpk1_codons.fas \
+  --tree examples/tpk1/tpk1_tree.nwk \
+  --out tpk1_landscape.hyphy3.json
+
+# Simulate synthetic homologs or generate realistic coding DNA (Rung 6)
+hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre>
+            </div>
+          </div>
+
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <p>
+              Paste this prompt directly into Claude Code, Codex, or Antigravity along with your coding FASTA path to get a plain-English report automatically:
+            </p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · copy &amp; paste to your AI coding assistant</span>
+                <button type="button" class="copy-btn" data-copy-target="agentPrompt">Copy</button>
+              </div>
+              <pre class="cmd" id="agentPrompt">Run HyphAeon-Gen (`hyphaeon-score`) on my coding DNA alignment at &lt;path/to/codons.fas&gt;.
+1. Summarize gene conservation and tree divergence across species.
+2. List the top 10 wild-type residues most sensitive to mutation (lowest Rung 3 ΔE) and any mammal-tolerated substitutions (positive ΔE).
+3. Identify the strongest 3D co-evolving pairs (highest Sparse-J Frobenius norm ‖J‖_F) and check for double-mutant charge-swap rescue.
+4. Present everything in plain biological language for a wet-lab collaborator.</pre>
+            </div>
+          </div>
+        </div>
+
+        <h3>Quick Cheat-Sheet: Reading Your Output</h3>
+        <dl class="glossary-grid">
+          <div class="glossary-item">
+            <dt>Mutation Score (ΔE / log-ratio)</dt>
+            <dd>How evolution favors a swap compared to wild type. Below <code>−2</code> warns of strong intolerance; positive numbers mean other species happily use that amino acid.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Partner Bond Strength (‖J‖_F)</dt>
+            <dd>How tightly two distant sequence positions communicate in 3D space. Near <code>0</code> means independent; values above <code>0.5</code> flag active 3D contacts or bridges.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Site Diversity (N_eff)</dt>
+            <dd>Effective number of amino acids tolerated across your tree. Near <code>1.0</code> means strictly locked; <code>5–12</code> signals surface flexibility or adaptive turnover.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Pairwise Rescue (+)</dt>
+            <dd>Extra stability gained when mutating two 3D partners together instead of separately—a hallmark of complementary charge swaps or steric packing.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="field-guide">
+        <h2>6. Honest Field Guide: When Not to Use It</h2>
+        <div class="block-note">
+          <span class="block-note-label">Known Boundaries &amp; Blind Spots</span>
+          <ul>
+            <li><strong>Ultra-shallow genes clamp long-range generation:</strong> If an alignment only varies by ~2% across species (like mammalian <em>FOXP3</em>), tree-anchored rungs stay faithful near native sequence (~29% ceiling) rather than jumping to 60% de novo design. For distant generation on ultra-conserved genes, lean on <code>Rung 2a</code> rather than <code>Rung 3/4</code>.</li>
+            <li><strong>Core epistasis needs structural distillation:</strong> A naive raw tree-only Stage B coupling fit scored <code>−0.053</code> on buried core <em>EpistasisBench</em> pairs; explicit distillation lifted it to <code>+0.135</code> (<code>AUROC 0.599</code>, retaining 85% of conserved in-graph contacts).</li>
+            <li><strong>Raw Rungs 1–4 aren't realistic mRNA mimics:</strong> Because mammalian vertebrates suppress CpG dinucleotides and exhibit synonymous codon bias, <code>Rung 1–4</code> alone drift 2.5–4.2× on codon usage unless you turn on <strong>Rung 6</strong> for synthetic DNA generation.</li>
+            <li><strong>Do not discard clinical deep-learning models when data exist:</strong> On the 891-variant human subset where supervised <em>AlphaMissense</em> scores exist, AlphaMissense achieves <code>0.961</code> AUROC vs <code>0.936</code> for HyphAeon-Gen. Use HyphAeon-Gen when you want speed, zero-shot multi-species inference, generative fidelity, and mechanistic 3D interpretability.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="under-the-hood">
+        <h2>7. Under the Hood (Optional Technical Drawers)</h2>
+        <p>
+          Everything above explains what HyphAeon-Gen does without a single formula. Open either drawer below if you want the exact training protocol or mathematical definitions.
+        </p>
+
+        <details class="trace">
+          <summary>Training Protocol: How Split-Tree Validation Avoids Memorization</summary>
+          <div class="trace-body">
+            <p>
+              HyphAeon-Gen is trained on <strong>12,795 mammalian TOGA codon alignments</strong> and held-out tested on <strong>1,129 unseen gene families</strong> belonging to <strong>517 sequence clusters</strong> (&lt;30% sequence identity to every training gene)—guaranteeing zero homology leakage.
+            </p>
+            <ul>
+              <li><strong>Stage A (Rung 3):</strong> <code>1,158,611</code> active parameters read site-wise ESM-2 logits plus local alignment summary embeddings and predict branch-consistent evolutionary potentials via leave-branch-out Felsenstein likelihood training.</li>
+              <li><strong>Stage B (Rung 4 Sparse-J):</strong> <code>206,808</code> active parameters (distilled over 50 data shards into a Rank-6 symmetric matrix per ESM-2 candidate edge) capture pairwise 3D epistasis without distorting single-site equilibrium marginals.</li>
+              <li><strong>Total active model size:</strong> <code>1,365,419</code> trained parameters (<code>1.37M</code>).</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="trace">
+          <summary>Optional Math Reference: Energy Landscape &amp; Codon Substitution Kernel</summary>
+          <div class="trace-body">
+            <p>
+              For each sequence <strong>x</strong> = (x₁, …, x_L) along a phylogenetic tree with branch lengths scaled in expected substitutions per codon, the log-probability energy decomposes cleanly into unary site terms and sparse Rank-6 pairwise couplings:
+            </p>
+            <div class="math-card">
+              E(x) = − ∑ᵢ hᵢ(xᵢ) − ∑₍ᵢ,ⱼ₎∈G xᵢᵀ Jᵢⱼ xⱼ , &nbsp;&nbsp;where Jᵢⱼ = Uᵢⱼ diag(sᵢⱼ) Uⱼᵢᵀ &nbsp;(rank ≤ 6)
+            </div>
+            <p>
+              In single-site rungs (<code>R1–R3</code>), sense-codon transition rates between codons u and v coding for amino acids a → b follow DNA mutation physics (κ transition/transversion ratio + stationary nucleotide frequencies π) multiplied by the energy-derived fixation factor:
+            </p>
+            <div class="math-card">
+              Q(u → v) ∝ μ(u → v) · [ Δw(a → b) / (1 − exp(−Δw(a → b))) ], &nbsp;&nbsp;Δw = w(b) − w(a)
+            </div>
+            <p>
+              Because substitution physics and structural potentials factorize cleanly, computing exact Felsenstein tree posteriors takes under a second per gene even on a laptop CPU or WebAssembly worker.
+            </p>
+          </div>
+        </details>
+
+        <div class="post-cite__box" id="citationBox">
+          <div class="code-box-head">
+            <span class="code-box-title">Cite this work (BibTeX)</span>
+            <button type="button" class="copy-btn" data-copy-target="bibtexSnippet">Copy BibTeX</button>
+          </div>
+          <pre class="cmd" id="bibtexSnippet">@article{Pond2026HyphAeonGen,
+  title   = {Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models},
+  author  = {Kosakovsky Pond, Sergei L. and Weaver, Steven and Frost, Simon D. W.},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.775832},
+  note    = {Code and weights at Zenodo 10.5281/zenodo.25498335}
+}</pre>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="./index.html">Live Browser Workbench</a> ·
+        <a href="https://github.com/spond/hyphaeon-gen" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+        <a href="https://doi.org/10.5281/zenodo.25498335" target="_blank" rel="noopener noreferrer">Zenodo Replication</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const RUNG_DATA = {
+        foxp3: {
+          r1: {
+            summary: 'Rung 1 only knows DNA mutation chemistry (codons, silent vs amino-acid swaps). Without 3D fold cues or tree-conditioned ESM-2 hints, every variant looks roughly equivalent relative to codon bias.',
+            cards: [
+              { label: 'Unseen ClinVar AUROC (5,868 variants)', tag: 'Baseline', tone: 'bad', num: '0.500', note: 'Random guessing on unseen mammalian pathogenic vs benign clinical variants.' },
+              { label: 'Equilibrium Fold Survival (ESMFold)', tag: 'Collapses', tone: 'bad', num: '0 / 68 folded', note: 'Pure DNA/codon tree models (MG94/FEL) lose 3D core packing; median TM = 0.138.' }
+            ],
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 50.0, g1Val: '0.500',
+            g2Label: 'Fold Survival (TM ≥ 0.5)', g2Pct: 0.0, g2Val: '0%'
+          },
+          r2a: {
+            summary: 'Rung 2a adds a compact 3D foldability cue derived from ESM-2. Simulated equilibrium proteins immediately start folding cleanly—yet without reading your gene’s own family tree, clinical separation stays rough.',
+            cards: [
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Too Mild', tone: 'bad', num: 'ΔE = −1.22', note: 'Looks only mildly deleterious to the fold prior alone; misses strict mammalian invariance.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−0.82 / +0.60', note: 'Whole N-terminal domain (sites 1–336) gains +0.68 nats over DNA baseline; ClinVar AUROC = 0.905.' }
+            ],
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 90.5, g1Val: '0.905',
+            g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
+          },
+          r3: {
+            summary: 'Rung 3 adapts the fold prior along all 64 mammal branches using exact Felsenstein tree likelihood. Pathogenic forkhead mutations plunge by 3–4× while mammal-tolerated benign variants stand out clearly.',
+            cards: [
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Strong Flag', tone: 'bad', num: 'ΔE = −5.14', note: 'P(F) = 0.564 vs P(V) = 0.0111 — clear evolutionary exclusion across mammals.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Sharpened', tone: 'good', num: '−4.56 / +1.11', note: 'N-terminal gain leaps to +4.52 nats; unseen ClinVar AUROC reaches 0.935 (matched 891 set vs 0.961 AlphaMissense).' }
+            ],
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.5, g1Val: '0.935',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
+          },
+          r4: {
+            summary: 'Rung 4 keeps Rung 3’s crisp single-site tree calibration and adds 1,281 sparse 3D partner couplings on FOXP3 (+150.1 nats sister-cherry tree gain)—giving epistatic context without harming clinical scoring.',
+            cards: [
+              { label: 'Active 3D Edges & Tree Gain', tag: '+150.1 nats', tone: 'good', num: '1,281 edges', note: 'Sister-cherry phylogenetic likelihood climbs +150.1 nats over site-independent Rung 3.' },
+              { label: 'Unseen ClinVar AUROC (5,868)', tag: 'Top Rung', tone: 'good', num: '0.936', note: 'Matches ProteinGym depth resilience (0.544 All-69) with zero single-site regression.' }
+            ],
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.6, g1Val: '0.936',
+            g2Label: 'Equilibrium Folded %', g2Pct: 88.0, g2Val: '82–88%'
+          }
+        },
+        tpk1: {
+          r1: {
+            summary: 'On TPK1 (243 amino acids across 64 mammals), pure DNA codon physics gets the transition/transversion chemistry right, but loses almost all 3D structure once sequences drift away from wild type.',
+            cards: [
+              { label: 'Unseeded Fold Survival (MG94/FEL)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 (TM 0.138)', note: 'Sites mutate without knowing which buried core neighbors they touch.' },
+              { label: 'Evolutionary Depth', tag: 'R1 Baseline', tone: 'bad', num: 'Zero 3D Prior', note: 'Cannot distinguish surface loops from locked salt bridges.' }
+            ],
+            g1Label: 'ProteinGym Fold Retention', g1Pct: 14.0, g1Val: 'TM 0.138',
+            g2Label: 'Equilibrium Folded %', g2Pct: 0.0, g2Val: '0%'
+          },
+          r2a: {
+            summary: 'Rung 2a injects protein folding awareness into TPK1. Suddenly simulated proteins fold reliably (median TM 0.855–0.869), though very deep 4–5+ mutation jumps still fade without family context.',
+            cards: [
+              { label: 'Unseeded Equilibrium Folding', tag: 'Folded!', tone: 'good', num: '82–88% folded', note: 'Median ESMFold TM jumps from 0.138 to 0.855–0.869 across 17 tested families.' },
+              { label: 'ProteinGym Depth 4 Correlation', tag: 'Fades at Depth', tone: 'bad', num: 'ρ_s = 0.128', note: 'Without family tree calibration, deep multi-mutants lose accuracy quickly.' }
+            ],
+            g1Label: 'Depth 4 Multi-Mutant ρ_s', g1Pct: 25.6, g1Val: '0.128',
+            g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
+          },
+          r3: {
+            summary: 'Rung 3 lets TPK1’s actual 64-mammal family tree calibrate every pocket. Evolving outward, Rung 3 retains native 3D folds out to ~70% amino-acid divergence—~18% deeper than neural EvoDiff (~51%).',
+            cards: [
+              { label: 'Divergence Fold Cliff (TPK1)', tag: 'vs ~51% EvoDiff', tone: 'good', num: '66–70% div.', note: 'Holds native fold ~18% deeper into sequence space than KL-controlled EvoDiff.' },
+              { label: 'Sister-Cherry Baseline', tag: 'Site-Independent', tone: 'good', num: 'Tree Calibrated', note: 'Ready for Sparse-J to unlock coupled double mutations across 3D contacts.' }
+            ],
+            g1Label: 'Max Divergence Staying Folded', g1Pct: 70.0, g1Val: '~70%',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
+          },
+          r4: {
+            summary: 'Rung 4 activates 670 sparse Rank-6 3D partner couplings on TPK1 (+65.8 nats tree gain), directly capturing salt bridges like Asp54↔Arg76 and surface pairs like Lys169↔Glu230—plus Depth 5+ ProteinGym resilience (0.353).',
+            cards: [
+              { label: 'TPK1 3D Edges & Tree Gain', tag: '+65.8 nats', tone: 'good', num: '670 edges', note: 'Sister-cherry fit improves by +65.8 nats; recovers +2.016 rescue on Asp54↔Arg76.' },
+              { label: 'ProteinGym Depth 5+ / All-69', tag: 'Top Benchmark', tone: 'good', num: '0.353 / 0.544', note: 'Matches 700M+ hybrids at 1.37M active params; Holdout-47 = 0.528 in 0.85 s.' }
+            ],
+            g1Label: 'Depth 5+ Multi-Mutant ρ_s', g1Pct: 70.6, g1Val: '0.353',
+            g2Label: 'All-69 Average ρ_s', g2Pct: 54.4, g2Val: '0.544'
+          }
+        }
+      };
+
+      const CONTACT_DATA = {
+        core: {
+          meta: '‖J‖_F = 20.66 · ESM-2 Contact = 1.000 · J(R54,E76) = +1.953',
+          pocket: 'Buried core pocket · Strongly anchored by wild-type Asp54 + Arg76',
+          states: [
+            {
+              key: 'wt', label: 'Wild Type', pair: 'D54 (−) · R76 (+)',
+              leftAA: 'D54', leftCharge: 'Charge (−)', rightAA: 'R76', rightCharge: 'Charge (+)',
+              bondType: 'good', bondText: 'Locked Salt Bridge',
+              total: '+0.000', rescue: '+0.000',
+              totalTone: 'good', rescueTone: 'good',
+              totalNote: 'Oppositely charged native residues form an intact, locked core bridge.',
+              rescueNote: 'Reference wild-type pair on the evolutionary landscape.'
+            },
+            {
+              key: 'left', label: 'Break Left', pair: 'D54R (+) · R76 (+)',
+              leftAA: 'R54', leftCharge: 'Charge (+)', rightAA: 'R76', rightCharge: 'Charge (+)',
+              bondType: 'clash', bondText: '+ / + Repulsion!',
+              total: '−8.319', rescue: '0.000 (Single)',
+              totalTone: 'clash', rescueTone: '',
+              totalNote: 'Putting positive Arginine at 54 creates +/+ charge clash next to Arg76.',
+              rescueNote: 'Single mutation penalty; no second swap to compensate.'
+            },
+            {
+              key: 'right', label: 'Break Right', pair: 'D54 (−) · R76E (−)',
+              leftAA: 'D54', leftCharge: 'Charge (−)', rightAA: 'E76', rightCharge: 'Charge (−)',
+              bondType: 'clash', bondText: '− / − Repulsion!',
+              total: '−8.927', rescue: '0.000 (Single)',
+              totalTone: 'clash', rescueTone: '',
+              totalNote: 'Putting negative Glutamate at 76 creates −/− repulsion next to Asp54.',
+              rescueNote: 'Single mutation penalty; bridge attraction broken.'
+            },
+            {
+              key: 'swap', label: 'Charge Swap', pair: 'D54R (+) · R76E (−)',
+              leftAA: 'R54', leftCharge: 'Charge (+)', rightAA: 'E76', rightCharge: 'Charge (−)',
+              bondType: 'rescue', bondText: 'Swapped Polarity',
+              total: '−15.230 (vs −17.246)', rescue: '+2.016 nats rescue',
+              totalTone: '', rescueTone: 'rescue',
+              totalNote: 'Additive model expects −17.246; Sparse-J improves score to −15.230 (buried pocket context still favors native orientation).',
+              rescueNote: 'Genuine +2.016 compensatory rescue because J(R54,E76) = +1.953 restores opposite charges!'
+            }
+          ]
+        },
+        surface: {
+          meta: 'Distance 4.5 Å · ‖J‖_F = 0.868 · ESM-2 Contact = 0.933',
+          pocket: 'Solvent-exposed loop · Co-evolving surface clasp',
+          states: [
+            {
+              key: 'wt', label: 'Wild Type', pair: 'K169 (+) · E230 (−)',
+              leftAA: 'K169', leftCharge: 'Charge (+)', rightAA: 'E230', rightCharge: 'Charge (−)',
+              bondType: 'good', bondText: 'Surface Clasp',
+              total: '+0.000', rescue: '+0.000',
+              totalTone: 'good', rescueTone: 'good',
+              totalNote: 'Positively charged Lys169 meets negatively charged Glu230 at 4.5 Å.',
+              rescueNote: 'Reference wild-type pair.'
+            },
+            {
+              key: 'left', label: 'Break Left', pair: 'K169E (−) · E230 (−)',
+              leftAA: 'E169', leftCharge: 'Charge (−)', rightAA: 'E230', rightCharge: 'Charge (−)',
+              bondType: 'clash', bondText: '− / − Repulsion!',
+              total: '−3.670', rescue: '0.000 (Single)',
+              totalTone: 'clash', rescueTone: '',
+              totalNote: 'Flipping 169 to negative creates a −/− surface repulsion.',
+              rescueNote: 'Single mutation penalty.'
+            },
+            {
+              key: 'right', label: 'Break Right', pair: 'K169 (+) · E230K (+)',
+              leftAA: 'K169', leftCharge: 'Charge (+)', rightAA: 'K230', rightCharge: 'Charge (+)',
+              bondType: 'clash', bondText: '+ / + Repulsion!',
+              total: '−2.424', rescue: '0.000 (Single)',
+              totalTone: 'clash', rescueTone: '',
+              totalNote: 'Flipping 230 to positive creates a +/+ surface repulsion.',
+              rescueNote: 'Single mutation penalty.'
+            },
+            {
+              key: 'swap', label: 'Charge Swap', pair: 'K169E (−) · E230K (+)',
+              leftAA: 'E169', leftCharge: 'Charge (−)', rightAA: 'K230', rightCharge: 'Charge (+)',
+              bondType: 'rescue', bondText: 'Pairwise Rescue',
+              total: '−5.700 (vs −6.094)', rescue: '+0.394 nats rescue',
+              totalTone: '', rescueTone: 'rescue',
+              totalNote: 'Additive score −6.094 improves to −5.700 when both surface partners invert charge together.',
+              rescueNote: '+0.394 compensatory rescue recovered directly by Rung 4 Sparse-J.'
+            }
+          ]
+        }
+      };
+
+      // Widget 1: Rung Climber
+      let activeGene = 'foxp3';
+      let activeRung = 'r3';
+
+      function renderRungClimber() {
+        const d = RUNG_DATA[activeGene][activeRung];
+        document.getElementById('rcSummary').textContent = d.summary;
+        const grid = document.getElementById('rcReadouts');
+        grid.innerHTML = d.cards.map(function (c) {
+          return (
+            '<div class="readout-card ' + c.tone + '">' +
+              '<div class="readout-head">' +
+                '<span class="readout-label">' + c.label + '</span>' +
+                '<span class="readout-tag ' + c.tone + '">' + c.tag + '</span>' +
+              '</div>' +
+              '<div class="readout-num">' + c.num + '</div>' +
+              '<p class="readout-note">' + c.note + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('rcGaugeLabel1').textContent = d.g1Label;
+        const bar1 = document.getElementById('rcGaugeBar1');
+        bar1.style.width = d.g1Pct + '%';
+        bar1.className = 'gauge-fill' + (d.g1Pct < 55 ? ' warn' : '');
+        document.getElementById('rcGaugeVal1').textContent = d.g1Val;
+
+        document.getElementById('rcGaugeLabel2').textContent = d.g2Label;
+        const bar2 = document.getElementById('rcGaugeBar2');
+        bar2.style.width = d.g2Pct + '%';
+        bar2.className = 'gauge-fill' + (d.g2Pct < 20 ? ' warn' : '');
+        document.getElementById('rcGaugeVal2').textContent = d.g2Val;
+      }
+
+      document.querySelectorAll('#rungClimberWidget [data-gene]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeGene = btn.getAttribute('data-gene');
+          document.querySelectorAll('#rungClimberWidget [data-gene]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderRungClimber();
+        });
+      });
+
+      document.querySelectorAll('#rungClimberWidget [data-rung]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeRung = btn.getAttribute('data-rung');
+          document.querySelectorAll('#rungClimberWidget [data-rung]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderRungClimber();
+        });
+      });
+
+      // Widget 2: Salt Bridge Sandbox
+      let activeContact = 'core';
+      let activeStateKey = 'wt';
+
+      function renderSaltBridge() {
+        const contact = CONTACT_DATA[activeContact];
+        const btnWrap = document.getElementById('sbStateButtons');
+        btnWrap.innerHTML = contact.states.map(function (st) {
+          return (
+            '<button type="button" class="sb-btn' + (st.key === activeStateKey ? ' active' : '') + '" data-sb-state="' + st.key + '">' +
+              '<span class="sb-btn-title">' + st.label + '</span>' +
+              '<span class="sb-btn-pair">' + st.pair + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        btnWrap.querySelectorAll('[data-sb-state]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            activeStateKey = b.getAttribute('data-sb-state');
+            renderSaltBridge();
+          });
+        });
+
+        const st = contact.states.find(function (s) { return s.key === activeStateKey; }) || contact.states[0];
+        document.getElementById('sbPairMeta').textContent = contact.meta;
+        document.getElementById('sbPocketCaption').textContent = contact.pocket;
+        document.getElementById('sbLeftAA').textContent = st.leftAA;
+        document.getElementById('sbLeftCharge').textContent = st.leftCharge;
+        document.getElementById('sbRightAA').textContent = st.rightAA;
+        document.getElementById('sbRightCharge').textContent = st.rightCharge;
+        document.getElementById('sbBondLabel').textContent = st.bondText;
+
+        const bondLine = document.getElementById('sbBondLine');
+        const bondPill = document.getElementById('sbBondPill');
+        const bondLabel = document.getElementById('sbBondLabel');
+        const leftCircle = document.getElementById('sbLeftCircle');
+        const rightCircle = document.getElementById('sbRightCircle');
+
+        if (st.bondType === 'clash') {
+          bondLine.setAttribute('stroke', '#d93a4b');
+          bondLine.setAttribute('stroke-dasharray', '6,6');
+          bondPill.setAttribute('fill', '#fdf1f2');
+          bondPill.setAttribute('stroke', '#d93a4b');
+          bondLabel.setAttribute('fill', '#8f1c29');
+          leftCircle.setAttribute('stroke', '#d93a4b');
+          rightCircle.setAttribute('stroke', '#d93a4b');
+        } else if (st.bondType === 'rescue') {
+          bondLine.setAttribute('stroke', '#2e996a');
+          bondLine.setAttribute('stroke-dasharray', '8,4');
+          bondPill.setAttribute('fill', '#dbece2');
+          bondPill.setAttribute('stroke', '#118659');
+          bondLabel.setAttribute('fill', '#0c6241');
+          leftCircle.setAttribute('stroke', '#118659');
+          rightCircle.setAttribute('stroke', '#118659');
+        } else {
+          bondLine.setAttribute('stroke', '#118659');
+          bondLine.setAttribute('stroke-dasharray', 'none');
+          bondPill.setAttribute('fill', '#dbece2');
+          bondPill.setAttribute('stroke', '#2e996a');
+          bondLabel.setAttribute('fill', '#0c6241');
+          leftCircle.setAttribute('stroke', '#2e996a');
+          rightCircle.setAttribute('stroke', '#2e996a');
+        }
+
+        document.getElementById('sbTotalVal').textContent = st.total;
+        document.getElementById('sbTotalExplain').textContent = st.totalNote;
+        document.getElementById('sbTotalBox').className = 'sb-score-box' + (st.totalTone ? ' ' + st.totalTone : '');
+
+        document.getElementById('sbRescueVal').textContent = st.rescue;
+        document.getElementById('sbRescueExplain').textContent = st.rescueNote;
+        document.getElementById('sbRescueBox').className = 'sb-score-box' + (st.rescueTone ? ' ' + st.rescueTone : '');
+      }
+
+      document.querySelectorAll('#saltBridgeWidget [data-contact]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeContact = btn.getAttribute('data-contact');
+          activeStateKey = 'wt';
+          document.querySelectorAll('#saltBridgeWidget [data-contact]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderSaltBridge();
+        });
+      });
+
+      // Widget 3: How-To Tabs
+      document.querySelectorAll('#howToWidget [data-tab]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          const target = tabBtn.getAttribute('data-tab');
+          document.querySelectorAll('#howToWidget [data-tab]').forEach(function (b) {
+            const on = b === tabBtn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          document.querySelectorAll('#howToWidget [data-panel]').forEach(function (panel) {
+            panel.classList.toggle('active', panel.getAttribute('data-panel') === target);
+          });
+        });
+      });
+
+      // Copy buttons
+      document.querySelectorAll('[data-copy-target]').forEach(function (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          const targetId = copyBtn.getAttribute('data-copy-target');
+          const el = document.getElementById(targetId);
+          if (!el) return;
+          const text = el.textContent || '';
+          const orig = copyBtn.textContent;
+          function markCopied() {
+            copyBtn.textContent = 'Copied!';
+            copyBtn.classList.add('copied');
+            setTimeout(function () {
+              copyBtn.textContent = orig;
+              copyBtn.classList.remove('copied');
+            }, 1500);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied, function () {
+              markCopied();
+            });
+          } else {
+            markCopied();
+          }
+        });
+      });
+
+      renderRungClimber();
+      renderSaltBridge();
+    })();
+  </script>
+</body>
+</html>

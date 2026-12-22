@@ -299,6 +299,72 @@ def main() -> None:
             assert not page_errors, f"Uncaught page errors observed: {page_errors}"
             print("[Check 11] Guided default boot, staged accordion reveal, narratives, and sandbox verified!")
             g_context.close()
+
+            # Check 12: Plain-English Visual Explainer (docs/explainer.html)
+            e_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            e_page = e_context.new_page()
+            e_console_errors: List[str] = []
+            e_page_errors: List[str] = []
+            e_page.on("console", lambda msg: e_console_errors.append(msg.text) if msg.type == "error" else None)
+            e_page.on("pageerror", lambda err: e_page_errors.append(str(err)))
+
+            explainer_url = f"http://127.0.0.1:{port}/explainer.html"
+            e_page.goto(explainer_url, wait_until="domcontentloaded", timeout=30000)
+            e_page.wait_for_selector(".hero-title", timeout=15000)
+            e_page.wait_for_timeout(300)
+            assert e_page.locator("h1.hero-title").is_visible()
+            overflow_exp_1440 = e_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_exp_1440 <= 2, f"Explainer 1440 horizontal overflow: {overflow_exp_1440}px"
+            e_page.screenshot(path=str(AUDIT_DIR / "11_explainer_top_1440.png"))
+
+            # Verify Rung Climber widget (FOXP3 -> R2a -> TPK1 -> R4)
+            e_page.click('#rungClimberWidget [data-rung="r2a"]')
+            assert "−1.22" in e_page.inner_text("#rcReadouts")
+            e_page.click('#rungClimberWidget [data-gene="tpk1"]')
+            e_page.click('#rungClimberWidget [data-rung="r4"]')
+            assert "670 edges" in e_page.inner_text("#rcReadouts")
+            e_page.locator("#rungClimberWidget").scroll_into_view_if_needed()
+            e_page.wait_for_timeout(150)
+            e_page.screenshot(path=str(AUDIT_DIR / "12_explainer_rungs_1440.png"))
+
+            # Verify 3D Salt-Bridge Sandbox widget (Asp54<->Arg76 swap -> Lys169<->Glu230 swap)
+            e_page.click('#saltBridgeWidget [data-sb-state="swap"]')
+            assert "+2.016" in e_page.inner_text("#sbRescueVal")
+            e_page.click('#saltBridgeWidget [data-contact="surface"]')
+            e_page.click('#saltBridgeWidget [data-sb-state="swap"]')
+            assert "+0.394" in e_page.inner_text("#sbRescueVal")
+            e_page.locator("#saltBridgeWidget").scroll_into_view_if_needed()
+            e_page.wait_for_timeout(150)
+            e_page.screenshot(path=str(AUDIT_DIR / "13_explainer_saltbridge_1440.png"))
+
+            # Verify How-To tabs, Copy button, and Under-the-hood drawers
+            e_page.click('#howToWidget [data-tab="cli"]')
+            assert e_page.locator('#howToWidget [data-panel="cli"].active').count() == 1
+            e_page.click('#howToWidget [data-tab="agent"]')
+            assert e_page.locator('#howToWidget [data-panel="agent"].active').count() == 1
+            e_page.click('#howToWidget [data-copy-target="agentPrompt"]')
+            e_page.wait_for_timeout(100)
+            assert "Copied" in e_page.inner_text('#howToWidget [data-copy-target="agentPrompt"]')
+
+            assert e_page.locator("#under-the-hood details.trace[open]").count() == 0, "Under-the-hood drawers must be collapsed initially"
+            e_page.click("#under-the-hood details.trace >> nth=0 >> summary")
+            assert e_page.locator("#under-the-hood details.trace[open]").count() == 1
+
+            # Verify cross-links back to workbench exist and point to ./index.html
+            assert e_page.locator('a[href="./index.html"]').count() >= 2
+
+            # Mobile 390x844 overflow check
+            e_page.set_viewport_size({"width": 390, "height": 844})
+            e_page.evaluate("() => window.scrollTo(0, 0)")
+            e_page.wait_for_timeout(200)
+            overflow_exp_390 = e_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_exp_390 <= 2, f"Explainer 390 mobile horizontal overflow: {overflow_exp_390}px"
+            e_page.screenshot(path=str(AUDIT_DIR / "14_explainer_mobile_390.png"))
+
+            assert not e_console_errors, f"Explainer console errors: {e_console_errors}"
+            assert not e_page_errors, f"Explainer uncaught page errors: {e_page_errors}"
+            print("[Check 12] Explainer typography, interactive widgets, tabs, drawers, and mobile responsiveness verified!")
+            e_context.close()
             browser.close()
     finally:
         srv.shutdown()

@@ -75,7 +75,8 @@ hyphaeon-gen score-variants \
 ```
 
 ### 6. Zero-Server Browser Workbench (`docs/` + `wasm/`)
-**Live Workbench:** [https://spond.github.io/hyphaeon-gen/](https://spond.github.io/hyphaeon-gen/)
+**Live Workbench:** [https://spond.github.io/hyphaeon-gen/](https://spond.github.io/hyphaeon-gen/)  
+**Plain-English Interactive Explainer:** [https://spond.github.io/hyphaeon-gen/explainer.html](https://spond.github.io/hyphaeon-gen/explainer.html)
 
 Run full client-side codon alignment ([SQUINT](https://github.com/veg/squint)), Neighbor-Joining phylogeny induction ([BUSHWHACKER](https://github.com/veg/bushwhacker)), Felsenstein likelihood rungs (`R0 → R3`), Rank-6 `Sparse-J` co-evolution (`R4`), and `Rung 6` coding DNA generation inside any modern browser via Rust WebAssembly + `onnxruntime-web` (WebGPU / WASM):
 

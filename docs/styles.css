@@ -100,6 +100,28 @@ button.btn-ghost:hover:not(:disabled) {
   color: var(--ink);
 }
 
+.header-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.header-link-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--surface-muted);
+}
+
 input[type="text"], select, textarea {
   background: var(--surface);
   border: 1px solid var(--border-strong);
