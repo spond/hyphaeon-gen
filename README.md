@@ -4,7 +4,9 @@
 
 `HyphAeon-Gen` (`2.38M` stored float32 parameters [`2,379,425` slots, excluding `147` registered buffer elements] across the Rung-3 `PhyloAxialTransformer` backbone and Unified Rank-6 Rung-4 `Sparse-J` head; `1.37M` [`1,365,419`] active trained parameters: `1,158,611` in Stage-A Rung 3 + `206,808` in Stage-B Rung 4) maps any homologous in-frame coding nucleotide alignment and phylogeny—in a single zero-shot forward pass, without per-gene neural retraining—to an explicit, microscopically reversible continuous-time Markov generator over all $61^L$ sense-codon sequences:
 
-$$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_i(a_i) + \sum_{(i,j)\in\mathcal{E},\,i<j} J_{ij}(a_i, a_j)$$
+$$
+E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i w_i(a_i) + \sum_{(i,j) \in \mathcal{E},\ i < j} J_{ij}(a_i, a_j)
+$$
 
 paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema identifier) `+ 1H/2H/3H MultiHit` neutral DNA mutation baseline (normalized to `3.0` expected codon jump events per codon per unit branch length) and a smoothly bounded cubic-order Kimura–Halpern–Bruno fixation law $\phi(\Delta E)$ ($O(\Delta E^4)$ departure near neutrality).
 
@@ -12,7 +14,7 @@ paired with an empirical per-gene stop-renormalized `F3x4`-style (`CF3x4` schema
 
 ## Five-Level Evolutionary Hierarchy (Six Named Models + Optional Generative Rung 6)
 
-*(Inclusion relations: `Rung 0` $\subset$ `Rung 1` and `Rung 2a` $\subset$ `Rung 2b`. `Rung 2a` is non-nested with respect to `Rung 1`; `Rung 3` and `Rung 4` fit 1 gene-specific tree-scale scalar `c_tree` conditional on frozen pretrained weights and per-gene empirical `CF3x4` frequencies. At `Rung 4`, exact $61^L$ whole-tree Felsenstein pruning is intractable, so `tree_total_ll`, `AIC`, and `BIC` are reported as `null` (`unsupported`) and coupled branch fit is evaluated via a separate Hobolth–Stone path-integral diagnostic.)*
+> **Inclusion relations:** `Rung 0` $\subset$ `Rung 1` and `Rung 2a` $\subset$ `Rung 2b`. `Rung 2a` is non-nested with respect to `Rung 1`; `Rung 3` and `Rung 4` fit 1 gene-specific tree-scale scalar `c_tree` conditional on frozen pretrained weights and per-gene empirical `CF3x4` frequencies. At `Rung 4`, exact $61^L$ whole-tree Felsenstein pruning is intractable, so `tree_total_ll`, `AIC`, and `BIC` are reported as `null` (`unsupported`) and coupled branch fit is evaluated via a separate Hobolth–Stone path-integral diagnostic.
 
 | Rung | Model | Free Gene Params | Biological Processes Captured |
 | :--- | :--- | :---: | :--- |
@@ -35,7 +37,7 @@ source .venv/bin/activate
 pip install -U pip
 pip install -e ".[pretrained,test]"
 ```
-*(Source checkouts bundle `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/`; wheel/sdist builds distribute Python code only so code (`LICENSE`) and non-commercial weight (`LICENSE-WEIGHTS`) terms stay cleanly separated. When running from a wheel/sdist install without local weights, `hyphaeon-gen` automatically downloads and SHA-256-verifies `hyphaeon_gen_v4_sparsej.pt` from [`sergeilkp/hyphaeon-gen`](https://huggingface.co/sergeilkp/hyphaeon-gen) into `~/.cache/hyphaeon-gen/checkpoints/`; set `HYPHAEON_GEN_CHECKPOINT=/path/to/hyphaeon_gen_v4_sparsej.pt` or `--checkpoint` to override, or `HYPHAEON_GEN_OFFLINE=1` for air-gapped environments.)*
+> Source checkouts bundle `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/`; wheel/sdist builds distribute Python code only so code (`LICENSE`) and non-commercial weight (`LICENSE-WEIGHTS`) terms stay cleanly separated. When running from a wheel/sdist install without local weights, `hyphaeon-gen` automatically downloads and SHA-256-verifies `hyphaeon_gen_v4_sparsej.pt` from [`sergeilkp/hyphaeon-gen`](https://huggingface.co/sergeilkp/hyphaeon-gen) into `~/.cache/hyphaeon-gen/checkpoints/`; set `HYPHAEON_GEN_CHECKPOINT=/path/to/hyphaeon_gen_v4_sparsej.pt` or `--checkpoint` to override, or `HYPHAEON_GEN_OFFLINE=1` for air-gapped environments.
 
 ### 2. Offline Smoke & Numerical Regression Test (No External Downloads Needed)
 ```bash
@@ -50,12 +52,12 @@ hyphaeon-gen analyze \
   --tree path/to/tree.nwk \
   --out-dir runs/my_gene
 ```
-*(If `--tree` is omitted, `hyphaeon-gen` deterministically recovers a Saitou–Nei Neighbor-Joining phylogeny from pairwise JC69 codon distances. Add `--skip-fel --n-bridges 0` to skip per-site `FEL`/`ExcessFEL` optimization and bridge sampling for `< 3 s` cached Rung 3/4 inference after model load.)*
+> If `--tree` is omitted, `hyphaeon-gen` deterministically recovers a Saitou–Nei Neighbor-Joining phylogeny from pairwise JC69 codon distances. Add `--skip-fel --n-bridges 0` to skip per-site `FEL`/`ExcessFEL` optimization and bridge sampling for `< 3 s` cached Rung 3/4 inference after model load.
 
 Outputs atomically staged and published to `runs/my_gene/`:
 - `summary.json` (`hyphaeon_gen_summary_v2`) & `run_manifest.json` — Versioned 6-rung log-likelihoods (`Rungs 0–3`), `LL/codon`, `AIC`, `BIC`, Rung-4 Hobolth–Stone coupled path-integral diagnostic (with explicit `not_requested`/`no_observations`/`ok` status), sampled $61^L$ detailed-balance check, input/cache SHA-256 provenance, stage timings, and top epistatic pairs.
 - `sites.csv` — 1-based original alignment codon coordinates, observed AA diversity ($N_{\mathrm{eff}}$), effective tree depth $T_{\mathrm{eff},i}$, `FEL` / `ExcessFEL` $(\alpha_i, \omega_i, p_i)$, `Rung 3` $(\alpha_i, \omega_{e,i}, \gamma_i, \eta_i)$, and `Rung 4` attenuation $\rho_i$ & active partner count.
-- `epistatic_pairs.csv` — All active `Sparse-J` coupled pairs ranked by $\|J_{ij}\|_F$, with `ESM-2` contact score, tree-whitened co-evolution $z$-scores (capped at `10.0`, flagged via `aeon_coevo_z_clipped`), compensatory & clash amino-acid state pairs, and child-order-invariant plurality Fitch branch co-substitution counts + nominal same-branch Fisher exact p-values.
+- `epistatic_pairs.csv` — All active `Sparse-J` coupled pairs ranked by $\lVert J_{ij} \rVert_F$, with `ESM-2` contact score, tree-whitened co-evolution $z$-scores (capped at `10.0`, flagged via `aeon_coevo_z_clipped`), compensatory & clash amino-acid state pairs, and child-order-invariant plurality Fitch branch co-substitution counts + nominal same-branch Fisher exact p-values.
 - `landscape.npz` (`hyphaeon_landscape_npz_v2`), `landscape.hyphy3.json` (`hyphy3_landscape_v1`), & `tree.nwk` — Serialized $(w_i, \rho_i, J_{ij}, Q_{\mathrm{syn}}, Q_{\mathrm{nsyn}}, \pi_{\mathrm{CF}}, M_{\max})$ landscape for downstream simulation and variant scoring.
 
 ### 4. Simulate Alignments or Sample *De Novo* Sequences via Coupled MH
@@ -107,4 +109,4 @@ rm -f docs/pkg/.gitignore
 
 ## Citation
 
-Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* (`paper/main.pdf`). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25498335>.
+Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* ([paper/main.pdf](paper/main.pdf)). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25498335>.
