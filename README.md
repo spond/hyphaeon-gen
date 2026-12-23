@@ -2,7 +2,7 @@
 
 **Amortized reversible codon-level epistatic evolutionary landscapes (`Rungs 0–4 Sparse-J`).**
 
-> **Interactive Browser Suite (Zero Server Uploads):** [Live Workbench](https://spond.github.io/hyphaeon-gen/) · [8 Interactive Showcase Tutorials](https://spond.github.io/hyphaeon-gen/showcases.html) · [Plain-English Visual Explainer](https://spond.github.io/hyphaeon-gen/explainer.html) · [Paper PDF](paper/main.pdf)
+> **Interactive Browser Suite (Zero Server Uploads):** [Live Workbench](https://spond.github.io/hyphaeon-gen/) · [8 Interactive Showcase Tutorials](https://spond.github.io/hyphaeon-gen/showcases.html) · [Plain-English Visual Explainer](https://spond.github.io/hyphaeon-gen/explainer.html) · [bioRxiv Preprint](https://www.biorxiv.org/content/10.64898/2026.12.21.775832v1) · [Paper PDF](paper/main.pdf)
 
 `HyphAeon-Gen` (`2.38M` stored float32 parameters [`2,379,425` slots, excluding `147` registered buffer elements] across the Rung-3 `PhyloAxialTransformer` backbone and Unified Rank-6 Rung-4 `Sparse-J` head; `1.37M` [`1,365,419`] active trained parameters: `1,158,611` in Stage-A Rung 3 + `206,808` in Stage-B Rung 4) maps any homologous in-frame coding nucleotide alignment and phylogeny—in a single zero-shot forward pass, without per-gene neural retraining—to an explicit, microscopically reversible continuous-time Markov generator over all $61^L$ sense-codon sequences:
 
@@ -112,4 +112,4 @@ rm -f docs/pkg/.gitignore
 
 ## Citation
 
-Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* ([paper/main.pdf](paper/main.pdf)). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25498335>.
+Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* bioRxiv, <https://www.biorxiv.org/content/10.64898/2026.12.21.775832v1> (DOI: `10.64898/2026.12.21.775832`; [paper/main.pdf](paper/main.pdf)). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25498335>.

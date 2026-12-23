@@ -32,3 +32,20 @@ keywords:
   - generative biology
   - deep mutational scanning
   - HyPhy
+preferred-citation:
+  type: article
+  title: "Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models"
+  authors:
+    - family-names: "Kosakovsky Pond"
+      given-names: "Sergei L."
+      orcid: "https://orcid.org/0000-0003-4817-4029"
+    - family-names: "Weaver"
+      given-names: "Steven"
+      orcid: "https://orcid.org/0000-0002-6931-7191"
+    - family-names: "Frost"
+      given-names: "Simon D. W."
+      orcid: "https://orcid.org/0000-0002-5207-9879"
+  journal: "bioRxiv"
+  year: 2026
+  doi: "10.64898/2026.12.21.775832"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.21.775832v1"
