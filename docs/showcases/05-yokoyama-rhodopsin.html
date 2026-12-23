@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 05 · Vertebrate Visual Rhodopsin (RH1): Spectral Tuning From Deep Sea to Mammals</title>
-  <meta name="description" content="A leisurely 5-minute guide exploring Yokoyama's 38-vertebrate rhodopsin alignment: how 1 fitted tree scalar beats 661-parameter FEL by +1,132 nats, wires 922 active 3D partner pairs, and adapts twilight pockets from cow to deep-sea viperfish." />
+  <title>Showcase 05 · Vertebrate Visual Rhodopsin (RH1): Spectral Tuning From the Deep Sea to Mammals</title>
+  <meta name="description" content="A concise tutorial exploring Yokoyama's 38-vertebrate rhodopsin alignment: how a single fitted tree scalar improves upon 661-parameter FEL by +1,132 nats, activates 922 three-dimensional partner pairs, and traces twilight pocket shifts from cattle to deep-sea viperfish." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 05 · Live 38-Vertebrate Browser Showcase</span>
-      <h1 class="hero-title">Vertebrate Visual Rhodopsin (RH1): Tuning Light From Abyssal Dragonfish to Mammals</h1>
+      <h1 class="hero-title">Vertebrate Visual Rhodopsin (RH1): Spectral Tuning From Abyssal Dragonfish to Mammals</h1>
       <p class="hero-subtitle">
-        How does one seven-helix membrane receptor shift twilight vision between 503 nm terrestrial daylight and 480 nm deep-sea blue bioluminescence? With zero non-mammalian training examples, HyphAeon-Gen dissects all 38 vertebrate rhodopsins in about a second.
+        Consider how a single seven-helix membrane receptor tunes twilight vision between 503 nm terrestrial daylight and 480 nm deep-sea blue bioluminescence. With no non-mammalian examples in its training set, HyphAeon-Gen analyses all 38 vertebrate rhodopsins in roughly one second.
       </p>
       <div class="byline">
         <span><strong>Dataset:</strong> Yokoyama Vertebrate <code>RH1</code> (38 vertebrates × 330 codons, <code>12,445</code> sense codons)</span>
-        <span><strong>Reads in:</strong> ~5 minutes · Live browser preset ready</span>
+        <span><strong>Reading time:</strong> ~5 minutes · Live browser preset available</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — Generalization Across All Vertebrates</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Even though <code>HyphAeon-Gen</code> never saw a fish, amphibian, or bird protein during training, applying it zero-shot to Yokoyama's 38-vertebrate <code>RH1</code> tree jumps from <code>−13,527</code> nats (<code>MG94</code>) to <strong><code>−11,104</code> nats</strong> using just <strong>1 free parameter</strong>—beating 661-parameter <code>FEL</code> by <strong><code>+1,132</code> nats</strong> (<code>8,488 BIC</code>)—and activates <strong>922 3D partner couplings</strong> for an extra <strong><code>+150.9 ± 1.5</code> nats</strong> branch lift.
+          Although <code>HyphAeon-Gen</code> was trained solely on mammalian sequences—without ever encountering a fish, amphibian, or bird protein—applying it without fine-tuning to Yokoyama's 38-vertebrate <code>RH1</code> phylogeny moves the log-likelihood from <code>−13,527</code> nats (<code>MG94</code>) to <strong><code>−11,104</code> nats</strong> using only <strong>1 free parameter</strong>. That represents an improvement of <strong><code>+1,132</code> nats</strong> over 661-parameter <code>FEL</code> (a difference of <code>8,488 BIC</code> units), whilst activating <strong>922 3D partner couplings</strong> for a further <strong><code>+150.9 ± 1.5</code> nats</strong> of branch-level likelihood gain.
         </p>
       </div>
 
@@ -51,7 +51,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-val">+1,132 nats</div>
-          <div class="stat-lbl">1-param Rung 3 beat over 661-param FEL</div>
+          <div class="stat-lbl">1-param Rung 3 gain over 661-param FEL</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">922 Pairs</div>
@@ -68,12 +68,12 @@
   <main>
     <article class="container">
       <section id="retinal-pocket">
-        <h2>1. Seeing in Daylight vs. Seeing at 2,000 Meters Depth</h2>
+        <h2>1. Seeing in Daylight Versus Seeing at 2,000 Metres Depth</h2>
         <p>
-          Inside the rod photoreceptors of every vertebrate eye sits <strong>rhodopsin (RH1)</strong>, a classic seven-transmembrane receptor cradling a vitamin-A light sensor called <em>11-cis-retinal</em>. Across all 38 vertebrate rods in Yokoyama's famous benchmark alignment—spanning cows, dolphins, chickens, clawed frogs, coelacanths, conger eels, lanternfish, viperfish, black dragonfish, and stoplight loosejaws—one single residue is 100% untouchable: <strong><code>Lys296</code></strong> (<code>N_eff = 1.00</code>, <code>FEL ω = 0.001</code>), the covalent Schiff-base anchor that literally holds retinal in place.
+          Within the rod photoreceptors of every vertebrate eye resides <strong>rhodopsin (RH1)</strong>, a canonical seven-transmembrane receptor that houses a vitamin-A chromophore known as <em>11-cis-retinal</em>. Across all 38 vertebrate rods in Yokoyama's benchmark alignment—a sample spanning cattle, dolphins, chickens, clawed frogs, coelacanths, conger eels, lanternfish, viperfish, black dragonfish, and stoplight loosejaws—one residue remains wholly invariant: <strong><code>Lys296</code></strong> (<code>N_eff = 1.00</code>, <code>FEL ω = 0.001</code>), the covalent Schiff-base anchor that secures the retinal molecule in place.
         </p>
         <p>
-          Right around that locked anchor, however, evolution tunes visual pigment color over a 23-nanometer window! Land vertebrates absorb peak light near <code>~500–503 nm</code> (green-yellow twilight). Deep-diving marine mammals like dolphins (<code>~488 nm</code>) and twilight/bathypelagic fishes like coelacanths (<code>~485 nm</code>) and viperfish (<code>~480 nm</code>) swap small subsets of surrounding pocket residues—<code>Asp83Asn</code>, <code>Glu122Gln</code>, <code>Phe261Tyr</code>, <code>Ala292Ser</code>, and <code>Ala299Ser</code>—to shift sensitivity straight into deep ocean blue.
+          Immediately around that fixed anchor, however, natural selection tunes the absorbance peak of the visual pigment across a 23-nanometre span. Terrestrial vertebrates absorb light maximally near <code>~500–503 nm</code>, matching green-yellow twilight. By contrast, deep-diving marine mammals such as dolphins (<code>~488 nm</code>) and twilight or bathypelagic fishes such as coelacanths (<code>~485 nm</code>) and viperfish (<code>~480 nm</code>) substitute small combinations of neighbouring pocket residues—<code>Asp83Asn</code>, <code>Glu122Gln</code>, <code>Phe261Tyr</code>, <code>Ala292Ser</code>, and <code>Ala299Ser</code>—shifting spectral sensitivity towards the blue wavelengths that penetrate deep ocean water.
         </p>
 
         <figure class="diagram" aria-label="Retinal binding pocket schematic in vertebrate rhodopsin">
@@ -115,27 +115,27 @@
               <text x="602" y="115" text-anchor="middle" fill="#0c6241">Ala299 ↔ Ser</text>
               <text x="602" y="132" text-anchor="middle" font-size="11" fill="#505954">14 partners · +0.80 in dolphin</text>
             </g>
-            <text x="350" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">Extracellular Disulfide Lock: Cys110–Cys187 (‖J‖_F = 10.46, contact 0.988)</text>
+            <text x="350" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">Extracellular Disulphide Lock: Cys110–Cys187 (‖J‖_F = 10.46, contact 0.988)</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Structural layout of vertebrate rhodopsin's retinal pocket. While covalent anchor <code>Lys296</code> and disulfide bridge <code>Cys110–Cys187</code> remain strictly locked, surrounding pocket sites toggle cooperatively to tune underwater wavelength sensitivity.
+            <strong>Figure 1.</strong> Structural organisation of the retinal pocket in vertebrate rhodopsin. Whilst the covalent anchor <code>Lys296</code> and the extracellular disulphide bridge <code>Cys110–Cys187</code> remain strictly conserved, surrounding pocket residues vary cooperatively to shift underwater wavelength sensitivity.
           </figcaption>
         </figure>
       </section>
 
       <section id="ladder">
-        <h2>2. Why 1 Scalar Outscores 661 Free Parameters</h2>
+        <h2>2. Why One Scalar Outperforms 661 Free Parameters</h2>
         <p>
-          How well does a model trained exclusively on mammalian genes read a tree dominated by deep-sea bony fishes, eels, amphibians, and reptiles? Climbing HyphAeon-Gen's six-rung likelihood ladder gives an unambiguous test.
+          At first glance, one might expect a model trained exclusively on mammalian sequences to struggle on a phylogeny dominated by deep-sea bony fishes, eels, amphibians, and reptiles. Moving up HyphAeon-Gen's six-rung likelihood ladder provides a straightforward empirical test of that concern.
         </p>
         <p>
-          Starting at classical <code>MG94</code> (<code>−13,526.8</code> nats, 2 parameters), traditional site-wise <code>FEL</code> spends <strong>661 free parameters</strong> (two evolutionary rates per codon) to reach <code>−12,236.6</code> nats (`BIC = 30,705.9`). Introducing a frozen single-protein <code>ESM-2</code> structural hint (<code>Rung 2a</code>, 3 parameters) already beats 661-parameter <code>FEL</code> by <code>+565.7</code> nats! Adapting that structural hint through HyphAeon-Gen's tree network (<code>Rung 3</code>) climbs another 566 nats to <strong><code>−11,104.4</code> nats</strong> using literally <strong>1 fitted scalar</strong> (<code>BIC = 22,218.3</code>—an 8,488-point BIC victory). Finally, <code>Rung 4</code> wires <strong>922 active 3D partner couplings</strong> across rhodopsin's transmembrane helices, adding <strong><code>+150.88 ± 1.54</code> nats</strong> of 64-bridge coupled branch log-likelihood.
+          Beginning from classical <code>MG94</code> (<code>−13,526.8</code> nats, 2 parameters), conventional site-wise <code>FEL</code> allocates <strong>661 free parameters</strong>—two evolutionary rates per codon—to reach <code>−12,236.6</code> nats (<code>BIC = 30,705.9</code>). Introducing a frozen single-protein <code>ESM-2</code> structural prior (<code>Rung 2a</code>, 3 parameters) already improves upon 661-parameter <code>FEL</code> by <code>+565.7</code> nats. Passing that structural prior through HyphAeon-Gen's phylogenetic network (<code>Rung 3</code>) gains a further 566 nats to reach <strong><code>−11,104.4</code> nats</strong> using only <strong>1 fitted scalar</strong> (<code>BIC = 22,218.3</code>, an improvement of 8,488 BIC points). Finally, <code>Rung 4</code> introduces <strong>922 active 3D partner couplings</strong> across rhodopsin's transmembrane helices, contributing an additional <strong><code>+150.88 ± 1.54</code> nats</strong> of 64-bridge coupled branch log-likelihood.
         </p>
 
         <figure class="diagram" aria-label="Yokoyama RH1 log-likelihood progression across rungs">
           <svg viewBox="0 0 720 220" role="img" aria-labelledby="rh1-fig2-title">
             <title id="rh1-fig2-title">Yokoyama RH1 tree log-likelihood ladder across Rungs 0 through 4</title>
-            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Yokoyama RH1 (38 Vertebrates · 330 Codons): Fit Improves Zero-Shot</text>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Yokoyama RH1 (38 Vertebrates · 330 Codons): Zero-Shot Likelihood Progression</text>
             <g font-family="Source Sans 3, sans-serif" font-size="13">
               <!-- min=-13800, max=-10800 => bar width scale -->
               <text x="16" y="58" font-weight="600" fill="#505954">Rung 0 · MG94 (2p)</text>
@@ -150,9 +150,9 @@
               <rect x="200" y="111" width="242" height="18" rx="4" fill="#1d5bbf" />
               <text x="450" y="125" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">−11,671 nats (BIC 23,370)</text>
 
-              <text x="16" y="160" font-weight="700" fill="#0c6241">Rung 3 · Site (1p!)</text>
+              <text x="16" y="160" font-weight="700" fill="#0c6241">Rung 3 · Site (1p)</text>
               <rect x="200" y="145" width="302" height="18" rx="4" fill="#2e996a" />
-              <text x="510" y="159" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">−11,104 nats (BIC 22,218!)</text>
+              <text x="510" y="159" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">−11,104 nats (BIC 22,218)</text>
 
               <text x="16" y="194" font-weight="700" fill="#0c6241">Rung 4 · Sparse-J</text>
               <rect x="200" y="179" width="322" height="18" rx="4" fill="#118659" />
@@ -160,22 +160,22 @@
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Zero-shot log-likelihood progression across all <code>38</code> vertebrate rhodopsins. Even on non-mammalian fish and amphibian lineages, 1-parameter <code>Rung 3</code> decisively beats 661-parameter <code>FEL</code>.
+            <strong>Figure 2.</strong> Zero-shot log-likelihood progression across all <code>38</code> vertebrate rhodopsins. Even across non-mammalian fish and amphibian lineages, 1-parameter <code>Rung 3</code> improves substantially upon 661-parameter <code>FEL</code>.
           </figcaption>
         </figure>
       </section>
 
       <section id="species-explorer">
-        <h2>3. Interactive Explorer: Watch Pocket Context Shift Across Light Habitats</h2>
+        <h2>3. Interactive Explorer: Pocket Context Across Light Habitats</h2>
         <p>
-          Pick a vertebrate species below to inspect its amino acids across key spectral-tuning pocket sites and see how <code>A299S</code> pairwise compatibility shifts as surrounding neighbors evolve between land mammals and deep-sea swimmers.
+          Select a vertebrate species below to inspect its amino-acid composition at key spectral-tuning sites, and notice how the pairwise compatibility of <code>A299S</code> varies as neighbouring residues shift between terrestrial mammals and deep-water swimmers.
         </p>
 
         <div class="widget-box" id="rh1Widget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Vertebrate Light-Habitat Pocket Explorer</h3>
-              <p class="widget-sub">Sites differing from Cow (<code>BOVINE</code>) highlight in blue; Lys296 anchor in amber.</p>
+              <p class="widget-sub">Sites differing from Cow (<code>BOVINE</code>) are highlighted in blue; the Lys296 anchor is shown in amber.</p>
             </div>
           </div>
 
@@ -188,7 +188,7 @@
       </section>
 
       <section id="try-it">
-        <h2>4. Explore Rhodopsin Live in Your Browser</h2>
+        <h2>4. Exploring Rhodopsin in the Workbench</h2>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -197,7 +197,7 @@
           </div>
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              We pre-packed all 38 aligned vertebrate rhodopsins and IQ-TREE phylogeny directly into the web app: click <a href="../index.html?preset=yokoyama"><strong>Open Yokoyama RH1 in Workbench →</strong></a>, press <strong>Run Analysis</strong>, and inspect the top <code>Sparse-J</code> contacts (<code>Arg177–Asp190</code>, disulfide <code>Cys110–Cys187</code>, and pocket pairs) right inside your browser.
+              All 38 aligned vertebrate rhodopsins and the IQ-TREE phylogeny are preloaded in the web application: open <a href="../index.html?preset=yokoyama"><strong>Yokoyama RH1 in Workbench →</strong></a>, select <strong>Run Analysis</strong>, and examine the leading <code>Sparse-J</code> contacts (<code>Arg177–Asp190</code>, the disulphide pair <code>Cys110–Cys187</code>, and the retinal pocket pairs) directly in your browser.
             </p>
           </div>
           <div class="tp-panel" data-panel="cli" role="tabpanel">
@@ -224,17 +224,17 @@
         </div>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">A Practical Caveat</span>
           <p style="margin:0;">
-            Notice what single-gene codon models know and don't know: `HyphAeon-Gen` recognizes 3D pocket stability shifts (`+0.799` pair lift for `A299S` on dolphin vs `+0.218` on loosejaw) and evolutionary turnover at tuning sites—it does <em>not</em> predict absolute absorbance wavelengths (`λ_max` in nm) directly without mapping onto retinal chromophore quantum chemistry.
+            It is worth being clear about what a single-gene codon model can and cannot infer. <code>HyphAeon-Gen</code> recognises shifts in local 3D pocket stability (<code>+0.799</code> pair lift for <code>A299S</code> in dolphin versus <code>+0.218</code> in loosejaw) as well as evolutionary turnover at tuning positions; however, it does <em>not</em> predict absolute absorbance wavelengths (<code>λ_max</code> in nm) directly without mapping those substitutions onto the quantum chemistry of the retinal chromophore.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Hobolth–Stone 64-Bridge Coupled Gain (+150.88 Nats)</summary>
+          <summary>Technical Note: Hobolth–Stone 64-Bridge Coupled Gain (+150.88 Nats)</summary>
           <div class="trace-body">
             <p>
-              Evaluating exact `61^330` likelihood over a whole tree is intractable, so `Rung 4` tests its dynamic 3D couplings (`922` undirected edges pruned from `5,964` candidates, `65.6%` sparsity) via 64 importance-sampled continuous-time Hobolth–Stone path bridges across 16 distance-stratified vertebrate pairs (`5,198` pair codon observations; `mean ESS = 23.8 / 64`, `max detailed-balance error = 4.5 × 10⁻¹³`), yielding <code>+150.88 ± 1.54</code> nats over uncoupled <code>Rung 3</code>.
+              Evaluating an exact <code>61^330</code> likelihood over the full phylogeny is intractable, so <code>Rung 4</code> assesses its dynamic 3D couplings (<code>922</code> undirected edges retained from <code>5,964</code> candidates, <code>65.6%</code> sparsity) using 64 importance-sampled continuous-time Hobolth–Stone path bridges across 16 distance-stratified vertebrate pairs (<code>5,198</code> pair codon observations; <code>mean ESS = 23.8 / 64</code>, <code>max detailed-balance error = 4.5 × 10⁻¹³</code>), yielding <code>+150.88 ± 1.54</code> nats over uncoupled <code>Rung 3</code>.
             </p>
           </div>
         </details>
@@ -274,31 +274,31 @@
           id: 'BOVINE', title: 'Cow (BOVINE · ~500 nm)', eco: 'Terrestrial mammal twilight vision',
           aas: { 83: 'D', 122: 'E', 261: 'F', 289: 'T', 292: 'A', 296: 'K', 299: 'A' },
           a292s: ['+0.333', '−0.828'], a299s: ['−0.446', '+0.550'],
-          note: 'BOVINE carries D83, E122, F261, A292, A299 around covalent anchor Lys296. Swapping E122Q alone incurs −2.555 nats conservation penalty.'
+          note: 'BOVINE carries D83, E122, F261, A292, and A299 around the covalent anchor Lys296. Introducing E122Q alone incurs a −2.555 nat conservation penalty.'
         },
         {
           id: 'DOLPHIN', title: 'Dolphin (DOLPHIN · ~488 nm)', eco: 'Marine mammal (blue-shifted underwater vision)',
           aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
           a292s: ['+0.392', '−0.769'], a299s: ['−0.197', '+0.799'],
-          note: 'Marine dolphins carry blue-shifting D83N + A292S + A299S. Because neighboring pocket residues already shifted, A299S gains +0.249 nats of extra 3D pair support (+0.799 vs +0.550 in cow).'
+          note: 'Marine dolphins carry the blue-shifting combination D83N + A292S + A299S. Because neighbouring pocket residues have already shifted, A299S gains +0.249 nats of additional 3D pair support (+0.799 compared with +0.550 in cow).'
         },
         {
           id: 'COELACANTH', title: 'Coelacanth (COELACANTH · ~485 nm)', eco: 'Deep-water lobe-finned fish',
           aas: { 83: 'D', 122: 'Q', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
           a292s: ['+0.356', '−0.805'], a299s: ['−0.391', '+0.604'],
-          note: 'Deep-water coelacanth combines E122Q with A292S + A299S to shift twilight peak absorption to ~485 nm blue light.'
+          note: 'The deep-water coelacanth pairs E122Q with A292S + A299S, shifting peak twilight absorption towards ~485 nm blue light.'
         },
         {
           id: 'VIPERFISH', title: 'Viperfish (VIPERFISH · ~480 nm)', eco: 'Bathypelagic deep sea',
           aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'A', 292: 'S', 296: 'K', 299: 'A' },
           a292s: ['+0.355', '−0.805'], a299s: ['−0.563', '+0.433'],
-          note: 'Bathypelagic viperfish pairs D83N + T289A + A292S while retaining A299; A299S pair compatibility drops to +0.433 nats without dolphin-like partner shifts.'
+          note: 'Bathypelagic viperfish combine D83N + T289A + A292S whilst retaining A299; without the accompanying dolphin-like partner shifts, A299S pair compatibility falls to +0.433 nats.'
         },
         {
           id: 'LOOSEJAW', title: 'Stoplight Loosejaw (LOOSEJAW)', eco: 'Far-red / blue bioluminescent deep-sea stomiiform',
           aas: { 83: 'N', 122: 'E', 261: 'Y', 289: 'T', 292: 'I', 296: 'K', 299: 'A' },
           a292s: ['+0.690', '−0.471'], a299s: ['−0.777', '+0.218'],
-          note: 'Stoplight loosejaw introduces aromatic F261Y alongside A292I—reshaping the local retinal cavity and cutting A299S pair favorability down to +0.218 nats.'
+          note: 'Stoplight loosejaws introduce the aromatic substitution F261Y alongside A292I, altering the local retinal cavity and reducing A299S pair favourability to +0.218 nats.'
         }
       ];
 

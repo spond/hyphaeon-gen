@@ -165,7 +165,7 @@ code {
 }
 
 .wide-container {
-  max-width: 960px;
+  max-width: 940px;
   margin: 0 auto;
 }
 
@@ -991,6 +991,10 @@ footer {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.footer-inner.wide-container {
+  max-width: 940px;
 }
 
 @media (max-width: 720px) {

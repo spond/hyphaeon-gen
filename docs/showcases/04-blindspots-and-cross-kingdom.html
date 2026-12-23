@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 04 · Fixing Single-Sequence Blind Spots &amp; Zero-Shot Cross-Kingdom Fitness</title>
-  <meta name="description" content="A leisurely 5-minute walkthrough showing how mammalian tree conditioning rescues flexible regulatory tails like FOXP3 and transfers zero-shot across 1.84M bacterial, algal, yeast, and jellyfish variants in ProteinGym." />
+  <title>Showcase 04 · Resolving Disordered Blind Spots and Generalising Across Kingdoms</title>
+  <meta name="description" content="A concise tutorial showing how mammalian tree conditioning resolves flexible regulatory tails such as FOXP3 and transfers zero-shot across 1.84M bacterial, algal, yeast, and jellyfish variants in ProteinGym." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 04 · Disordered Regions &amp; Cross-Kingdom Enzymes</span>
-      <h1 class="hero-title">Fixing Single-Sequence Blind Spots—and Transferring Zero-Shot Across Kingdoms</h1>
+      <h1 class="hero-title">Resolving Disordered Blind Spots and Generalising Across Kingdoms</h1>
       <p class="hero-subtitle">
-        Single-sequence protein AI goes blurry in disordered regulatory tails—and struggles when 3–5+ mutations stack together. Trained once on mammals, HyphAeon-Gen resolves flexible domains cleanly and transfers directly to bacteria, green algae, yeast, and jellyfish.
+        Single-sequence protein language models lose resolution in flexible regulatory tails—and struggle when three to five or more substitutions accumulate together. Parameterised once on mammals, HyphAeon-Gen recovers constraint in disordered domains and transfers directly to bacteria, green algae, yeast, and jellyfish.
       </p>
       <div class="byline">
         <span><strong>Benchmarks:</strong> Human <code>FOXP3</code> (431 aa) &amp; <code>ProteinGym</code> (<code>1.84M</code> variants across 69 assays)</span>
-        <span><strong>Reads in:</strong> ~5 minutes</span>
+        <span><strong>Reading time:</strong> ~5 minutes</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — Two Ways Evolutionary Context Wins</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Inside <strong><code>FOXP3</code>'s</strong> flexible N-terminal domain (sites <code>1–336</code>), conditioning on the mammalian tree lifts evolutionary fit from <code>+0.68</code> (<code>ESM-2</code>) to <strong><code>+4.52</code> nats/codon</strong>, sharpening disease allele <code>F331V</code> 3.54× while sparing benign <code>R299Q</code>. Better still, those same <code>1.37M</code> parameters transfer zero-shot to 69 combinatorial fitness assays—holding <strong><code>0.353</code> Spearman at <code>5+</code> mutations</strong> where <code>ESM-2</code> slides to <code>0.201</code>.
+          Inside <strong><code>FOXP3</code>'s</strong> flexible N-terminal domain (sites <code>1–336</code>), conditioning on the mammalian tree raises evolutionary fit from <code>+0.68</code> (<code>ESM-2</code>) to <strong><code>+4.52</code> nats/codon</strong>, sharpening disease allele <code>F331V</code> 3.54× while sparing benign <code>R299Q</code>. Equally notable, those same <code>1.37M</code> parameters transfer zero-shot to 69 combinatorial fitness assays—maintaining <strong><code>0.353</code> Spearman at <code>5+</code> mutations</strong> where <code>ESM-2</code> falls to <code>0.201</code>.
         </p>
       </div>
 
@@ -50,7 +50,7 @@
           <div class="stat-lbl">FOXP3 N-terminal nats/codon vs MG94</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">15× Jump</div>
+          <div class="stat-val">15× Lift</div>
           <div class="stat-lbl">Soil bacterium ParD3 (R3 0.023 → R4 0.344)</div>
         </div>
         <div class="stat-card">
@@ -68,18 +68,21 @@
   <main>
     <article class="container">
       <section id="foxp3-tail">
-        <h2>1. Why Single-Sequence AI Goes Blurry in Flexible Domains</h2>
+        <h2>1. Why Single-Sequence Models Lose Resolution in Flexible Domains</h2>
         <p>
-          Master immune regulator <strong>FOXP3</strong> (431 codons) is a tale of two halves. Its C-terminal <strong>Forkhead domain</strong> (<code>337–421</code>) forms a compact globular DNA-binding bundle, so standalone <code>ESM-2</code> reads its structural constraints clearly (<code>+2.34</code> nats/codon over <code>MG94</code>).
+          Consider the master immune regulator <strong>FOXP3</strong> (431 codons), which falls naturally into two contrasting halves. Its C-terminal <strong>Forkhead domain</strong> (<code>337–421</code>) adopts a compact, globular DNA-binding bundle; as a result, standalone <code>ESM-2</code> reads its local packing constraints readily, adding <code>+2.34</code> nats/codon over <code>MG94</code>.
         </p>
         <p>
-          Its long N-terminal <strong>proline-rich repressor and zinc-finger tail</strong> (<code>1–336</code>), however, stays flexible until docking onto partner transcription factors. Looking at one isolated monomer chain, <code>ESM-2 (Rung 2a)</code> gains only <strong><code>+0.68</code> nats/codon</strong> over neutral DNA—leaving real human IPEX disease mutations like <code>F331V</code> looking mild (<code>−1.452</code> nats). Yet across 64 mammals, evolution holds those partner-binding motifs in a tight vise (<code>192 / 336</code> sites clamped in <code>ExcessFEL</code>). Zero-shot tree conditioning lifts <code>FOXP3</code>'s N-terminal likelihood to <strong><code>+4.52</code> nats/codon</strong>, sharpens <code>F331V</code> 3.54× (<code>−5.137</code> nats) and <code>F367L</code> 4.68× (<code>−4.558</code> nats), spares mammal-tolerated benign <code>R299Q</code> (<code>+1.113</code>), and pins zinc-finger clasp <code>Cys199–Cys204</code> (`‖J‖_F = 10.84`).
+          Its long N-terminal <strong>proline-rich repressor and zinc-finger tail</strong> (<code>1–336</code>), by contrast, remains conformationally flexible until docking onto partner transcription factors. Presented with a single isolated monomer chain, <code>ESM-2 (Rung 2a)</code> has little intramolecular contact structure to draw upon and gains only <strong><code>+0.68</code> nats/codon</strong> over neutral DNA—leaving pathogenic human IPEX alleles such as <code>F331V</code> appearing relatively mild (<code>−1.452</code> nats). Across 64 mammals, however, purifying selection holds those partner-binding motifs in close check, clamping <code>192 / 336</code> positions in <code>ExcessFEL</code>.
+        </p>
+        <p>
+          Notice what happens once tree conditioning is brought to bear without any gene-specific supervision: <code>FOXP3</code>'s N-terminal likelihood rises to <strong><code>+4.52</code> nats/codon</strong>, sharpening <code>F331V</code> 3.54× (<code>−5.137</code> nats) and <code>F367L</code> 4.68× (<code>−4.558</code> nats), whilst sparing mammal-tolerated benign <code>R299Q</code> (<code>+1.113</code>) and isolating the zinc-finger clasp <code>Cys199–Cys204</code> (<code>‖J‖_F = 10.84</code>). In short, the phylogeny recovers intermolecular constraints that an isolated monomer sequence cannot show on its own.
         </p>
 
         <figure class="diagram" aria-label="FOXP3 domain map comparing N-terminal disordered tail and folded Forkhead domain">
           <svg viewBox="0 0 720 210" role="img" aria-labelledby="bs-fig1-title">
             <title id="bs-fig1-title">FOXP3 N-terminal tail versus folded Forkhead domain log-likelihood gains</title>
-            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">FOXP3 (431 Codons): Where Single-Sequence ESM-2 Blurs vs. Tree Conditioning</text>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">FOXP3 (431 Codons): Single-Sequence ESM-2 vs. Tree Conditioning</text>
             <rect x="16" y="42" width="510" height="58" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
             <text x="30" y="64" font-size="14" font-weight="700" fill="#8f1c29">Disordered Repressor &amp; Zinc Finger (Codons 1–336)</text>
             <text x="30" y="86" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">ESM-2 Rung 2a alone: +0.68 nats/codon · F331V = −1.45</text>
@@ -94,7 +97,7 @@
             <text x="554" y="112" font-size="12.5" fill="#19241e">F367L: −0.98 → −4.56</text>
             <text x="554" y="138" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">100% ESMFold</text>
             <text x="554" y="158" font-size="12" fill="#505954">(0.883 TM at t = ∞)</text>
-            <text x="16" y="196" font-size="12.5" fill="#505954">Bottom line: Family trees preserve regulatory partner interfaces invisible in a single isolated monomer.</text>
+            <text x="16" y="196" font-size="12.5" fill="#505954">Summary: Family alignments preserve partner interfaces that remain indistinct in a single isolated chain.</text>
           </svg>
           <figcaption>
             <strong>Figure 1.</strong> Per-codon log-likelihood lift over <code>MG94</code> along human <code>FOXP3</code>. Conditioning on 64 mammals restores regulatory constraints in codons <code>1–336</code> while keeping the folded Forkhead DNA-binding bundle 100% foldable.
@@ -103,12 +106,15 @@
       </section>
 
       <section id="cross-kingdom">
-        <h2>2. Trained on Mammals—Tested Zero-Shot Across Bacteria, Algae, Yeast &amp; Jellyfish</h2>
+        <h2>2. Parameterised on Mammals, Applied Zero-Shot Across Kingdoms</h2>
         <p>
-          Because HyphAeon-Gen never memorizes mammalian sequence IDs—its <code>1.37M</code> parameters only learn how 3D structural priors, branch lengths, and co-evolving contact geometry interact—the exact same checkpoint transfers <strong>zero-shot across the entire tree of life</strong>.
+          At first glance, one might expect a model fitted solely on mammalian alignments to falter outside vertebrates. Yet HyphAeon-Gen never memorises mammalian sequence identities or taxonomic labels; its <code>1.37M</code> parameters encode only how structural priors, branch lengths, and co-evolving contact geometry interact. Consequently, the very same checkpoint transfers <strong>zero-shot across distant branches of the tree of life</strong>.
         </p>
         <p>
-          Across all <strong>69 combinatorial assays in ProteinGym v1.3</strong> (<code>1.84 million</code> mutants, zero experimental assay training), HyphAeon-Gen reaches <strong><code>0.544</code> protein-averaged Spearman</strong> (<code>0.528</code> on <code>47</code> held-out assays), matching models that train bespoke per-family VAEs (<code>TranceptEVE-L 0.530</code>) or giant evolutionary traces (<code>GEMME 0.533</code>) in ~0.85 seconds per gene. Even more strikingly, on the co-evolving interface of soil bacterium <em>Mesorhizobium</em> (<code>F7YBW8_MESOW</code>, 9,192 variants), site-independent <code>Rung 3</code> scores nearly random (<code>0.023</code>), whereas adding 3D <code>Sparse-J</code> couplings leaps <strong>15-fold to <code>0.344</code> raw (<code>0.390</code> hybrid)</strong>.
+          Evaluated across all <strong>69 combinatorial assays in ProteinGym v1.3</strong> (<code>1.84 million</code> variants with no assay-specific fitting), HyphAeon-Gen achieves <strong><code>0.544</code> protein-averaged Spearman</strong> (<code>0.528</code> across <code>47</code> held-out assays) in ~0.85 seconds per gene—comparable to models that train bespoke per-family VAEs (<code>TranceptEVE-L 0.530</code>) or large evolutionary trace pipelines (<code>GEMME 0.533</code>). When five or more substitutions combine simultaneously, the advantage of explicit couplings becomes clearer still: HyphAeon-Gen retains <code>0.353</code> Spearman at Depth <code>5+</code> whereas the standalone <code>ESM-2</code> prior drops to <code>0.201</code>.
+        </p>
+        <p>
+          Applied directly to non-mammalian landscapes, the contrast between site-wise and coupled terms is particularly clear on the co-evolving interface of soil bacterium <em>Mesorhizobium</em> (<code>F7YBW8_MESOW</code>, 9,192 variants): site-independent <code>Rung 3</code> scores near random (<code>0.023</code>), whereas turning on 3D <code>Sparse-J</code> couplings lifts correlation <strong>15-fold to <code>0.344</code> raw (<code>0.390</code> hybrid)</strong>. Similar consistency appears in green-algal phototropin (<code>PHOT_CHLRE</code>, <code>0.636</code> overall and <code>0.622</code> at Depth <code>5+</code>), baker's yeast <code>HIS7</code> (<code>0.619</code> overall across 496k variants and <code>0.619</code> at Depth <code>5+</code>), and jellyfish green fluorescent protein (<code>GFP_AEQVI</code>, <code>0.659</code> pure <code>Sparse-J</code> across 51.7k variants).
         </p>
 
         <figure class="diagram" aria-label="Cross-kingdom ProteinGym enzyme spotlight chart">
@@ -120,7 +126,7 @@
               <text x="16" y="60" font-weight="700" fill="#19241e">Soil Bacterium Interface (F7YBW8)</text>
               <rect x="260" y="45" width="10" height="10" rx="2" fill="#d93a4b" />
               <rect x="260" y="57" width="166" height="12" rx="3" fill="#118659" />
-              <text x="434" y="64" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">R3 0.023 → R4 0.344 / 0.390 (15× jump!)</text>
+              <text x="434" y="64" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">R3 0.023 → R4 0.344 / 0.390 (15× lift)</text>
 
               <text x="16" y="102" font-weight="700" fill="#19241e">Green Algae Phototropin (PHOT_CHLRE)</text>
               <rect x="260" y="88" width="270" height="18" rx="4" fill="#118659" />
@@ -143,12 +149,15 @@
       </section>
 
       <section id="sandbox">
-        <h2>3. Interactive Explorer: Disordered Tail &amp; Multi-Kingdom Assays</h2>
+        <h2>3. Interactive Explorer: Disordered Tails and Cross-Kingdom Assays</h2>
+        <p>
+          Switch between Part A (individual human <code>FOXP3</code> alleles and zinc-finger contacts) and Part B (zero-shot multi-mutant assays from bacteria, algae, yeast, and jellyfish) to inspect the underlying values side by side.
+        </p>
         <div class="widget-box" id="bsWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Switch Between FOXP3 Variants &amp; Non-Mammalian Enzymes</h3>
-              <p class="widget-sub">Inspect verified numbers for each biological spotlight.</p>
+              <p class="widget-sub">Inspect verified values for each biological example.</p>
             </div>
             <div class="seg-group" id="bsModeBtns">
               <button type="button" class="seg-btn active" data-bs-mode="foxp3">Part A · FOXP3 Tail</button>
@@ -163,7 +172,10 @@
       </section>
 
       <section id="try-it">
-        <h2>4. Run on Your Own Gene or Enzyme</h2>
+        <h2>4. Applying the Pipeline to Your Own Gene or Enzyme</h2>
+        <p>
+          Whether your alignment comes from a vertebrate regulatory factor or a microbial enzyme assay, the same workflow runs directly in the browser, via the command-line interface, or through an automated script.
+        </p>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -172,13 +184,13 @@
           </div>
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Launch <a href="../index.html?preset=foxp3"><strong>FOXP3 in the Live Workbench</strong></a> to explore the sharp split between disordered regulatory residues and the conserved Forkhead DNA-binding helix, or upload any bacterial, plant, or fungal coding alignment directly into <strong>+ Input CDS</strong>.
+              Open <a href="../index.html?preset=foxp3"><strong>FOXP3 in the Live Workbench</strong></a> to examine the boundary between disordered regulatory residues and the conserved Forkhead DNA-binding helix, or load any bacterial, algal, or fungal coding alignment into <strong>+ Input CDS</strong>.
             </p>
           </div>
           <div class="tp-panel" data-panel="cli" role="tabpanel">
             <div class="code-box">
               <div class="code-box-head">
-                <span class="code-box-title">bash · analyze FOXP3 or batch-score combinatorial variants</span>
+                <span class="code-box-title">bash · analyse FOXP3 or batch-score combinatorial variants</span>
                 <button type="button" class="copy-btn" data-copy-target="bsCli">Copy</button>
               </div>
               <pre class="cmd" id="bsCli">hyphaeon-gen analyze \
@@ -198,17 +210,17 @@
         </div>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice a real trade-off in <code>FOXP3</code>: strengthening conservation across disordered codons <code>1–336</code> lowers single-gene <code>ClinVar</code> <code>AUROC</code> on <code>FOXP3</code>'s 45 curated alleles (<code>0.860 → 0.783</code>) because 17 benign alleles cluster inside those conserved regions—even as genome-wide clinical separation rises strongly to <code>0.936</code>.
+            Notice a genuine trade-off in <code>FOXP3</code>: strengthening conservation priors across disordered codons <code>1–336</code> reduces single-gene <code>ClinVar</code> <code>AUROC</code> on <code>FOXP3</code>'s 45 curated alleles (<code>0.860 → 0.783</code>) because 17 benign alleles fall within those conserved segments—even as genome-wide clinical separation rises to <code>0.936</code>. When interpreting variants inside conserved regulatory motifs, evolutionary constraint should therefore be read alongside residue-level polymorphism rather than in isolation.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Why Shallow Clade Readout Boosts Enzyme Ranking</summary>
+          <summary>Technical Note: Why Shallow Clade Polymorphism Aids Enzyme Ranking</summary>
           <div class="trace-body">
             <p>
-              Across deep ProteinGym assays (where homologous sequences from bacteria or plants vary broadly), blending pure biophysical <code>Rung 4 Sparse-J</code> energy with an empirical-Bayes clade-polymorphism term lifts ProteinGym average Spearman from <code>0.478</code> raw energy to <strong><code>0.544</code></strong> overall (<code>0.528</code> across 47 held-out assays) with zero DMS assay fitting.
+              Across deep ProteinGym assays (where homologous sequences from bacteria or plants vary broadly), blending biophysical <code>Rung 4 Sparse-J</code> energy with an empirical-Bayes clade-polymorphism term raises ProteinGym average Spearman from <code>0.478</code> raw energy to <strong><code>0.544</code></strong> overall (<code>0.528</code> across 47 held-out assays) with no DMS assay fitting.
             </p>
           </div>
         </details>
@@ -217,7 +229,7 @@
       <nav class="pager-grid" aria-label="Tutorial navigation">
         <a href="./03-disease-rescue.html" class="pager-card">
           <span class="pager-dir">← Previous Tutorial</span>
-          <span class="pager-title">03 · Human Disease Mutations Rescued in Mammals</span>
+          <span class="pager-title">03 · Disease Mutations Rescued in Mammals</span>
         </a>
         <a href="./05-yokoyama-rhodopsin.html" class="pager-card next">
           <span class="pager-dir">Next Tutorial →</span>
@@ -257,9 +269,9 @@
           },
           {
             btn: 'R299Q (Benign)',
-            summary: 'Healthy mammals freely tolerate Q299—proving HyphAeon-Gen does not blindly over-penalize every substitution in the N-terminal tail.',
+            summary: 'Healthy mammals tolerate Q299 freely—showing that HyphAeon-Gen does not indiscriminately penalise every substitution in the N-terminal tail.',
             c1: { cls: 'blue', lbl: 'ESM-2 Prior', tag: 'Positive', val: '+0.712 nats', note: 'Neutral surface residue.' },
-            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: 'Benign spared', val: '+1.113 nats', note: 'Mammalian variants remain favored.' }
+            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: 'Benign spared', val: '+1.113 nats', note: 'Mammalian variants remain favoured.' }
           },
           {
             btn: 'Cys199–Cys204',
@@ -271,9 +283,9 @@
         cross: [
           {
             btn: 'F7YBW8 (Bacterium)',
-            summary: 'On 9,192 Mesorhizobium ParD3 variants, single-site Rung 3 scores 0.023 Spearman—virtually random. Turning on 3D Sparse-J couplings jumps 15× to 0.344 zero-shot!',
-            c1: { cls: 'bad', lbl: 'Site-Only Rung 3', tag: 'No pairs', val: '0.023 ρ', note: 'Misses co-evolving interface geometry completely.' },
-            c2: { cls: 'good', lbl: 'Rung 4 Sparse-J', tag: '15× lift', val: '0.344 / 0.390 ρ', note: 'Raw 3D couplings alone unlock interface ranking.' }
+            summary: 'Across 9,192 Mesorhizobium ParD3 variants, single-site Rung 3 scores 0.023 Spearman—near random. Adding 3D Sparse-J couplings raises correlation 15-fold to 0.344 zero-shot.',
+            c1: { cls: 'bad', lbl: 'Site-Only Rung 3', tag: 'No pairs', val: '0.023 ρ', note: 'Omits co-evolving interface geometry.' },
+            c2: { cls: 'good', lbl: 'Rung 4 Sparse-J', tag: '15× lift', val: '0.344 / 0.390 ρ', note: 'Raw 3D couplings alone recover interface ranking.' }
           },
           {
             btn: 'PHOT_CHLRE (Algae)',

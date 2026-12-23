@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 03 · Why Doesn't a Human Disease Mutation Harm Other Mammals?</title>
-  <meta name="description" content="A plain-English 5-minute guide showing how HyphAeon-Gen separates pathogenic human mutations without clinical labels and detects compensating 3D neighbors even when all carrier mammals are deleted from the alignment." />
+  <title>Showcase 03 · Why Human Disease Alleles Persist Benignly in Other Mammals</title>
+  <meta name="description" content="A concise tutorial showing how HyphAeon-Gen separates pathogenic human mutations without clinical labels and detects compensating 3D neighbours even when all carrier mammals are excluded from the alignment." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 03 · Zero-Label Clinical Interpretation</span>
-      <h1 class="hero-title">Why Doesn't a Human Disease Mutation Harm Other Mammals?</h1>
+      <h1 class="hero-title">Why Human Disease Alleles Persist Benignly in Other Mammals</h1>
       <p class="hero-subtitle">
-        Hundreds of genetic mutations that cause severe hereditary disease in humans are completely normal, healthy wild-type amino acids in mice, voles, or other mammals. Here is how 3D partner couplings catch the culprit neighbor—without peeking at the carrier species.
+        Hundreds of single-site substitutions that cause severe hereditary disease in humans appear as fixed, unremarkable wild-type amino acids in mice, voles, or other mammals. Here is how 3D partner couplings identify the compensating neighbour—without inspecting the carrier species.
       </p>
       <div class="byline">
         <span><strong>Dataset:</strong> <code>85,955</code> unambiguous <code>ClinVar</code> variants (<code>5,868</code> in unseen families) &amp; <code>476</code> strictly carrier-free CPD sites</span>
-        <span><strong>Reads in:</strong> ~5 minutes</span>
+        <span><strong>Reading time:</strong> ~5 minutes</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — Context Changes Everything</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Without seeing a single clinical label or human allele frequency, <strong>HyphAeon-Gen</strong> separates pathogenic from benign missense alleles across <code>5,868</code> unseen human test variants at <strong><code>AUROC = 0.936</code></strong>. Better still, when we delete every carrier mammal from an alignment and recompute every neural feature from scratch, <code>Sparse-J</code> 3D contacts recover compensatory upward rescue genome-wide (<code>p = 7.6 × 10⁻⁶</code>).
+          Without access to clinical labels or human allele frequencies, <strong>HyphAeon-Gen</strong> separates pathogenic from benign missense alleles across <code>5,868</code> unseen human test variants at <strong><code>AUROC = 0.936</code></strong>. Moreover, when every carrier mammal is removed from an alignment and every neural feature is recomputed from scratch, <code>Sparse-J</code> 3D contacts recover compensatory upward rescue genome-wide (<code>p = 7.6 × 10⁻⁶</code>).
         </p>
       </div>
 
@@ -68,15 +68,15 @@
   <main>
     <article class="container">
       <section id="cpd-puzzle">
-        <h2>1. Kondrashov's Paradox: Fatal in Humans, Harmless in Voles</h2>
+        <h2>1. Kondrashov's Paradox: Deleterious in Humans, Benign in Voles</h2>
         <p>
-          Two decades ago, evolutionary geneticist Alexey Kondrashov highlighted a striking puzzle now known as <strong>Compensated Pathogenic Deviations (CPDs)</strong>: many single amino-acid substitutions that trigger devastating Mendelian disease in human patients—such as Krabbe leukodystrophy (<code>GALC:T633R</code>) or primary ovarian insufficiency (<code>BMP15:R138H</code>)—occur naturally as the fixed, healthy state in closely related mammals.
+          Two decades ago, the evolutionary geneticist Alexey Kondrashov drew attention to a curious phenomenon now known as <strong>Compensated Pathogenic Deviations (CPDs)</strong>: many single amino-acid substitutions that cause severe Mendelian disease in human patients—such as Krabbe leukodystrophy (<code>GALC:T633R</code>) or primary ovarian insufficiency (<code>BMP15:R138H</code>)—occur naturally as the fixed, healthy state in closely related mammals.
         </p>
         <p>
-          How can the exact same protein mutation be toxic in one mammal and completely benign in another? The secret lies in neighboring amino acids touching across the 3D pocket. Inserting a large positively charged Arginine at codon 633 of human <code>GALC</code> creates a steric clash against human residue <code>Ser649</code>. In the field vole (<em>Microtus agrestis</em>), however, nearby pockets have quietly shifted (<code>S649V</code> and <code>T635S</code>), clearing space so <code>Arg633</code> nests comfortably.
+          How can the very same amino-acid substitution be deleterious in one mammal and benign in another? The explanation lies in neighbouring residues touching across the 3D pocket. Introducing a large, positively charged Arginine at codon 633 of human <code>GALC</code> produces a steric clash against human residue <code>Ser649</code>. In the field vole (<em>Microtus agrestis</em>), however, neighbouring positions have shifted (<code>S649V</code> and <code>T635S</code>), clearing space so that <code>Arg633</code> is accommodated without strain.
         </p>
         <p>
-          To test whether <code>HyphAeon-Gen</code> truly understands this 3D mechanism—rather than memorizing that voles have an Arginine at site 633—we ran a brutal <strong>strict carrier-free audit</strong>: for every CPD variant, we deleted <em>all</em> mammals carrying the disease amino acid from the alignment and recomputed every neural embedding, phylogenetic medoid, and 3D contact graph from scratch.
+          To test whether <code>HyphAeon-Gen</code> captures this 3D mechanism—rather than merely memorising that voles carry an Arginine at site 633—we carried out a <strong>strict carrier-free audit</strong>: for each CPD variant, we excluded <em>all</em> mammals carrying the human disease amino acid from the alignment and recomputed every neural embedding, phylogenetic medoid, and 3D contact graph from scratch.
         </p>
 
         <figure class="diagram" aria-label="Three-panel schematic of human clash versus carrier-free 3D rescue">
@@ -112,7 +112,7 @@
               <line x1="592" y1="98" x2="622" y2="98" stroke="#118659" stroke-width="2.5" />
               <circle cx="650" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
               <text x="650" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">V649</text>
-              <text x="506" y="156" font-size="13.5" fill="#0c6241">Carriers removed from tree!</text>
+              <text x="506" y="156" font-size="13.5" fill="#0c6241">Carriers excluded from tree</text>
               <text x="506" y="178" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">+0.461 nats rescue detected</text>
             </g>
           </svg>
@@ -125,10 +125,10 @@
       <section id="clinvar-bench">
         <h2>2. Zero-Label Clinical Separation Across 5,868 Unseen Variants</h2>
         <p>
-          Pure evolutionary log-fitness shifts (`ΔE`) also turn out to be remarkably accurate disease predictors—with zero clinical supervision. Evaluated across <strong>5,868 unambiguous ClinVar missense alleles</strong> (`1,791` pathogenic vs `4,077` benign across `840` unseen gene families at `&lt;30%` sequence identity to all training genes), adding family-tree conditioning climbs from <code>0.903 AUROC</code> (<code>K=4 ESM-2</code> alone) to <strong><code>0.935</code> at Rung 3</strong> and <strong><code>0.936</code> at Rung 4</strong> (`AUPRC = 0.864`).
+          Purely evolutionary log-fitness shifts (<code>ΔE</code>) also serve as surprisingly accurate predictors of clinical pathogenicity—without any clinical supervision. Evaluated across <strong>5,868 unambiguous ClinVar missense alleles</strong> (<code>1,791</code> pathogenic vs <code>4,077</code> benign across <code>840</code> unseen gene families sharing <code>&lt;30%</code> sequence identity with all training genes), adding family-tree conditioning improves performance from <code>0.903 AUROC</code> (<code>K=4 ESM-2</code> alone) to <strong><code>0.935</code> at Rung 3</strong> and <strong><code>0.936</code> at Rung 4</strong> (<code>AUPRC = 0.864</code>).
         </p>
         <p>
-          Across the matched <code>891</code>-variant subset overlapping population-supervised <code>AlphaMissense</code> (`0.961 AUROC`), mammalian evolutionary likelihoods close <strong>62%</strong> of the accuracy gap over <code>ESM-2</code> (`0.882 → 0.931`) purely from cross-species evolution.
+          Across the matched <code>891</code>-variant subset overlapping population-supervised <code>AlphaMissense</code> (<code>0.961 AUROC</code>), mammalian evolutionary likelihoods close <strong>62%</strong> of the accuracy gap over <code>ESM-2</code> (<code>0.882 → 0.931</code>) purely from cross-species evolution.
         </p>
 
         <figure class="diagram" aria-label="ClinVar AUROC progression across rungs">
@@ -150,12 +150,12 @@
 
               <text x="16" y="162" font-weight="700" fill="#0c6241">HyphAeon Rung 4</text>
               <rect x="210" y="147" width="394" height="20" rx="4" fill="#118659" />
-              <text x="612" y="162" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">0.936 (+ carrier-free rescue!)</text>
+              <text x="612" y="162" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">0.936 (+ carrier-free rescue)</text>
             </g>
             <text x="16" y="192" font-size="12.5" fill="#505954">Also detects modest upward rescue across 476 strict carrier-free CPDs (p = 7.6×10⁻⁶ cluster-level).</text>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Zero-label variant prioritization across <code>5,868</code> unseen <code>ClinVar</code> alleles. Conditioning on mammalian evolutionary conservation accounts for most of the gain over single-sequence fold priors, while <code>Rung 4 Sparse-J</code> captures compensatory background shifts.
+            <strong>Figure 2.</strong> Zero-label variant prioritisation across <code>5,868</code> unseen <code>ClinVar</code> alleles. Conditioning on mammalian evolutionary conservation accounts for most of the gain over single-sequence fold priors, while <code>Rung 4 Sparse-J</code> captures compensatory background shifts.
           </figcaption>
         </figure>
       </section>
@@ -163,14 +163,14 @@
       <section id="explorer">
         <h2>3. Interactive Carrier-Free Rescue Explorer</h2>
         <p>
-          Select any of four verified human disease variants below. Every mammalian species carrying that variant allele was stripped prior to scoring, so every rescue number comes purely from 3D partner residues.
+          Select any of the four verified human disease variants below. Every mammalian species carrying the focal variant allele was excluded prior to scoring, so each rescue shift reflects 3D partner residues alone.
         </p>
 
         <div class="widget-box" id="cpdWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Strictly Carrier-Free CPD Inspector</h3>
-              <p class="widget-sub">Compare the mutation's score in humans vs. its carrier mammal background.</p>
+              <p class="widget-sub">Compare the variant's score in humans against its carrier mammal background.</p>
             </div>
           </div>
 
@@ -196,7 +196,10 @@
       </section>
 
       <section id="try-it">
-        <h2>4. Test Compensatory Rescue on Any Alignment</h2>
+        <h2>4. Testing Compensatory Rescue on Your Own Alignment</h2>
+        <p>
+          The same background-contrast calculation can be run interactively in the browser workbench, directly on the command line, or as part of a carrier-free audit script.
+        </p>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -230,38 +233,38 @@
           </div>
         </div>
 
-        <h3>Quick Cheat-Sheet</h3>
+        <h3>A Short Guide to the Output</h3>
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>ClinVar AUROC (0.936)</dt>
-            <dd>Probability that a random pathogenic allele receives a more deleterious fitness score (ΔE) than a random benign allele—here with zero training labels.</dd>
+            <dd>Probability that a randomly drawn pathogenic allele receives a more deleterious fitness score (<code>ΔE</code>) than a random benign allele—achieved here without training labels.</dd>
           </div>
           <div class="glossary-item">
             <dt>Carrier-Free Masking</dt>
-            <dd>Stripping every species bearing the focal mutant residue before computing all features so no homologous peeking is possible.</dd>
+            <dd>Excluding every species bearing the focal mutant residue before computing all features so that homologous peeking cannot occur.</dd>
           </div>
           <div class="glossary-item">
             <dt>Compensatory Rescue (ΔΔE)</dt>
-            <dd>How much less harmful a mutation becomes once neighboring 3D partner residues take on their carrier-mammal identities.</dd>
+            <dd>How much less unfavourable a substitution becomes once neighbouring 3D partner residues take on their carrier-mammal identities.</dd>
           </div>
           <div class="glossary-item">
             <dt>Cross-Gene vs Within-Gene</dt>
-            <dd>Across all 5,868 unseen variants pooled AUROC reaches <code>0.936</code>; averaged strictly inside 89 two-class unseen genes it rises from <code>0.890 → 0.909</code>.</dd>
+            <dd>Across all 5,868 unseen variants, pooled AUROC reaches <code>0.936</code>; averaged strictly within 89 two-class unseen genes, it rises from <code>0.890 → 0.909</code>.</dd>
           </div>
         </dl>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice the realistic magnitude of within-protein rescue: across 476 strict carrier-free CPDs, 65.0% of non-zero coupled pairs shift upward (mean <code>+0.043 nats</code>, median modest). If your goal is pure human clinical variant classification where supervised deep models apply, <em>AlphaMissense</em> scores <code>0.961</code> vs <code>0.931–0.936</code>; use <code>HyphAeon-Gen</code> when you want zero-shot non-human generalization and explicit 3D partner explanations.
+            Notice the realistic scale of within-protein rescue: across 476 strict carrier-free CPDs, 65.0% of non-zero coupled pairs shift upward (mean <code>+0.043 nats</code>, median modest). Where the goal is pure human clinical variant classification in regimes served by supervised deep models, <em>AlphaMissense</em> scores <code>0.961</code> vs <code>0.931–0.936</code>; <code>HyphAeon-Gen</code> is best suited to zero-shot non-human generalisation and explicit 3D partner explanations.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Computing Background Contrast via Sparse-J</summary>
+          <summary>Technical Note: Background Contrast via Sparse-J</summary>
           <div class="trace-body">
             <p>
-              For a focal substitution <code>a → b</code> at site <code>i</code>, the difference in effect between carrier background <code>C</code> and human wild type <code>H</code> equals the sum of pairwise Potts couplings across all 3D neighbors <code>j</code> whose residues differ between species:
+              For a focal substitution <code>a → b</code> at site <code>i</code>, the difference in effect between carrier background <code>C</code> and human wild type <code>H</code> equals the sum of pairwise Potts couplings across all 3D neighbours <code>j</code> whose residues differ between species:
             </p>
             <div class="math-card">
               Rescue<sub>C vs H</sub> = ∑<sub>j∈nbr(i)</sub> [ (J<sub>ij</sub>(b, C<sub>j</sub>) − J<sub>ij</sub>(a, C<sub>j</sub>)) − (J<sub>ij</sub>(b, H<sub>j</sub>) − J<sub>ij</sub>(a, H<sub>j</sub>)) ]
@@ -273,11 +276,11 @@
       <nav class="pager-grid" aria-label="Tutorial navigation">
         <a href="./02-fold-survival.html" class="pager-card">
           <span class="pager-dir">← Previous Tutorial</span>
-          <span class="pager-title">02 · Watch Classical Codon Models Melt</span>
+          <span class="pager-title">02 · Why Classical Codon Models Unfold</span>
         </a>
         <a href="./04-blindspots-and-cross-kingdom.html" class="pager-card next">
           <span class="pager-dir">Next Tutorial →</span>
-          <span class="pager-title">04 · Blind Spots &amp; Cross-Kingdom Fitness</span>
+          <span class="pager-title">04 · Disordered Blind Spots &amp; Cross-Kingdom Fitness</span>
         </a>
       </nav>
     </article>

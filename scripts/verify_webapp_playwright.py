@@ -402,7 +402,12 @@ def main() -> None:
 
             overflow_sc_1440 = s_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             assert overflow_sc_1440 <= 1, f"Showcases hub 1440 horizontal overflow: {overflow_sc_1440}px"
-            s_page.screenshot(path=str(scratch_dir / "hub_desktop.png"), full_page=False)
+            grid_sym = s_page.evaluate("""() => {
+                const r = document.querySelector('.gallery-grid').getBoundingClientRect();
+                return Math.abs(r.left - (window.innerWidth - r.right));
+            }""")
+            assert grid_sym <= 2, f"Showcases .gallery-grid not horizontally centered (asymmetry={grid_sym}px)"
+            s_page.screenshot(path=str(scratch_dir / "hub_desktop.png"), full_page=True)
 
             s_page.set_viewport_size({"width": 390, "height": 844})
             s_page.wait_for_timeout(150)

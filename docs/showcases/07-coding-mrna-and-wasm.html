@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Showcase 07 · Foldable Coding mRNAs &amp; Raw Unaligned FASTA in Your Browser</title>
-  <meta name="description" content="A leisurely 5-minute guide showing why reverse-translating protein AI produces unnatural DNA—how Rung 6 restores vertebrate CpG methylation and codon usage without breaking protein folds, and how to start from raw unaligned DNA inside your browser." />
+  <meta name="description" content="A concise tutorial showing why reverse-translating protein models produces unnatural DNA, how Rung 6 restores vertebrate CpG methylation and codon usage without disturbing protein folds, and how to run raw unaligned DNA inside a browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 07 · Coding-DNA Chemistry &amp; Client-Side Pipeline</span>
-      <h1 class="hero-title">Foldable Coding mRNAs (Not Reverse-Translated Proteins) + Raw FASTA in Browser</h1>
+      <h1 class="hero-title">Foldable Coding mRNAs (Beyond Reverse-Translated Proteins) and Raw FASTA in the Browser</h1>
       <p class="hero-subtitle">
-        Biology does not synthesize disembodied amino-acid chains—it translates coding mRNAs shaped by cytosine methylation and synonymous codon preferences. Add <code>--rung6</code> to make generated DNA match real vertebrate genes, or drop raw unaligned DNA right into Chrome or Safari.
+        Living cells do not synthesise disembodied amino-acid chains; they translate coding mRNAs shaped by cytosine methylation and synonymous codon preferences. Enabling <code>--rung6</code> aligns generated DNA with natural vertebrate genes, whilst the browser workbench processes raw unaligned DNA locally in Chrome or Safari.
       </p>
       <div class="byline">
         <span><strong>Benchmarks:</strong> <code>TPK1</code> &amp; <code>FOXP3</code> 64-mammal simulations + Live Client-Side WebAssembly Pipeline</span>
-        <span><strong>Reads in:</strong> ~5 minutes</span>
+        <span><strong>Reading time:</strong> ~5 minutes</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — Authentic Coding DNA, Zero Server Uploads</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Even when a codon model folds proteins perfectly, ignoring codon-boundary methylation (<code>C3pG1</code> junctions) inflates mammalian CpG dinucleotides (`0.634` vs real `0.406` in `TPK1`). Enabling <strong><code>--rung6</code></strong> restores vertebrate boundary CpG suppression (`0.387`) and cuts synonymous codon-usage error <strong>2.8–5.5×</strong>—and our browser workbench runs the full raw-DNA workflow locally in ~8 seconds.
+          Even when a codon model preserves protein folding, omitting codon-boundary methylation (<code>C3pG1</code> junctions) inflates mammalian CpG dinucleotides (<code>0.634</code> compared with the natural <code>0.406</code> in <code>TPK1</code>). Enabling <strong><code>--rung6</code></strong> restores vertebrate boundary CpG suppression (<code>0.387</code>) and reduces synonymous codon-usage error by <strong>2.8–5.5×</strong>, whilst the browser workbench executes the complete raw-DNA pipeline locally in roughly 8 seconds with no external server uploads.
         </p>
       </div>
 
@@ -68,22 +68,22 @@
   <main>
     <article class="container">
       <section id="cpg-junction">
-        <h2>1. Why Reverse-Translating Protein AI Fails mRNA Biology</h2>
+        <h2>1. Why Reverse-Translating Protein Models Misses mRNA Biology</h2>
         <p>
-          Imagine designing a synthetic mammalian gene with a pure protein generator, then back-translating each amino acid uniformly to DNA codons. At the protein level, everything folds cleanly. At the RNA level, however, any cellular biologist immediately spots the forgery.
+          Consider what happens if one designs a synthetic mammalian gene using a pure amino-acid generator and then back-translates each residue uniformly into DNA codons. At the protein level, the folded structure may look entirely plausible. At the nucleotide level, however, a molecular biologist examining the sequence will quickly notice telling artefacts.
         </p>
         <p>
-          Whenever a codon ending in <code>C</code> sits immediately upstream of a codon starting with <code>G</code> (<code>...NNC | GNN...</code>, called a <strong><code>C3pG1</code> codon junction</strong>), mammalian DNA methyltransferases tag that cytosine, accelerating spontaneous deamination (`5mCpG → TpG/CpA`). Over millions of years—alongside GC-biased gene conversion (`GC3`) and synonymous codon preferences (`RSCU`)—natural mammalian coding genes become strongly depleted in boundary CpG dinucleotides: observed-over-expected <code>C3pG1</code> sits at <strong><code>0.406</code></strong> in <code>TPK1</code> and <strong><code>0.266</code></strong> in <code>FOXP3</code> (mirroring innate-immune avoidance of excessive unmethylated CpGs!).
+          Whenever a codon ending in <code>C</code> sits immediately upstream of a codon beginning with <code>G</code> (<code>...NNC | GNN...</code>, termed a <strong><code>C3pG1</code> codon junction</strong>), mammalian DNA methyltransferases methylate that cytosine, accelerating spontaneous deamination (<code>5mCpG → TpG/CpA</code>). Over evolutionary time—alongside GC-biased gene conversion (<code>GC3</code>) and synonymous codon bias (<code>RSCU</code>)—natural mammalian coding sequences become markedly depleted in boundary CpG dinucleotides. Observed-over-expected <code>C3pG1</code> stands at <strong><code>0.406</code></strong> in <code>TPK1</code> and <strong><code>0.266</code></strong> in <code>FOXP3</code>, reflecting both mutational decay and cellular avoidance of unmethylated CpG motifs.
         </p>
         <p>
-          Standard protein-coupled models (<code>Rung 4</code> alone) omit those cross-codon DNA dynamics, causing simulated boundary CpGs to drift up to <code>0.634</code> on <code>TPK1</code> and <code>0.600</code> on <code>FOXP3</code>. Adding <strong><code>Rung 6</code></strong> attaches an empirical-Bayes nucleotide chemistry layer that matches vertebrate junction kinetics (`μ<sub>CpG</sub> = 2.25×` on `TPK1`, `3.41×` on `FOXP3`) while leaving the amino-acid folding energy untouched!
+          Protein-coupled models alone (<code>Rung 4</code> without nucleotide chemistry) omit those cross-codon dynamics, allowing simulated boundary CpGs to drift upwards to <code>0.634</code> in <code>TPK1</code> and <code>0.600</code> in <code>FOXP3</code>. Adding <strong><code>Rung 6</code></strong> introduces an empirical-Bayes nucleotide chemistry layer that reproduces vertebrate junction kinetics (<code>μ<sub>CpG</sub> = 2.25×</code> on <code>TPK1</code>, <code>3.41×</code> on <code>FOXP3</code>) whilst leaving the amino-acid folding energy unaltered. Notice that this separation is mathematically deliberate: synonymous substitution rates can be calibrated to nucleotide biology without perturbing the inferred selective constraints acting on protein structure.
         </p>
 
         <figure class="diagram" aria-label="Codon-boundary C3pG1 deamination schematic">
           <svg viewBox="0 0 720 215" role="img" aria-labelledby="r6-fig1-title">
             <title id="r6-fig1-title">How Rung 6 restores natural vertebrate C3pG1 depletion across codon boundaries</title>
             <rect x="8" y="8" width="704" height="198" rx="10" fill="#ffffff" stroke="#d5e2da" />
-            <text x="24" y="34" font-size="15" font-weight="700" fill="#19241e">What Happens at Every Neighboring Codon Boundary (...NNC | GNN...)</text>
+            <text x="24" y="34" font-size="15" font-weight="700" fill="#19241e">Events at a Neighbouring Codon Boundary (...NNC | GNN...)</text>
             <!-- Codon i & i+1 junction highlight -->
             <g transform="translate(26,52)" font-family="JetBrains Mono, monospace">
               <rect x="0" y="0" width="120" height="44" rx="6" fill="#f3f9f5" stroke="#2e996a" />
@@ -103,7 +103,7 @@
             <g font-family="Source Sans 3, sans-serif">
               <rect x="310" y="50" width="382" height="62" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
               <text x="326" y="72" font-size="14" font-weight="700" fill="#8f1c29">Rung 4 Without --rung6 (Protein Fold Only):</text>
-              <text x="326" y="96" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">TPK1 C3pG1 = 0.634 · FOXP3 = 0.600 (over-CpG!)</text>
+              <text x="326" y="96" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">TPK1 C3pG1 = 0.634 · FOXP3 = 0.600 (excess CpG)</text>
 
               <rect x="310" y="124" width="382" height="66" rx="8" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
               <text x="326" y="147" font-size="14" font-weight="700" fill="#0c6241">HyphAeon-Gen + --rung6 (Natural mRNA Chemistry):</text>
@@ -111,18 +111,18 @@
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Enabling <code>--rung6</code> adds vertebrate boundary CpG hypermutability (<code>μ<sub>CpG</sub></code>), synonymous codon usage (<code>RSCU</code>), and <code>GC3</code> drift cleanly on top of the 3D protein fold energy—matching real mammalian mRNA signatures without perturbing amino-acid sequences.
+            <strong>Figure 1.</strong> Enabling <code>--rung6</code> incorporates vertebrate boundary CpG hypermutability (<code>μ<sub>CpG</sub></code>), synonymous codon usage (<code>RSCU</code>), and <code>GC3</code> drift directly atop the 3D protein fold energy, reproducing authentic mammalian mRNA composition without disturbing amino-acid sequences.
           </figcaption>
         </figure>
       </section>
 
       <section id="sandbox">
-        <h2>2. Interactive Toggle: Turn <code>--rung6</code> Chemistry On and Off</h2>
+        <h2>2. Interactive Comparison: Toggling <code>--rung6</code> Chemistry</h2>
         <div class="widget-box" id="r6Widget">
           <div class="widget-header">
             <div>
-              <h3 class="widget-title">Vertebrate mRNA Naturalness Explorer</h3>
-              <p class="widget-sub">Switch between TPK1 and FOXP3 and toggle Rung 6 nucleotide physics.</p>
+              <h3 class="widget-title">Vertebrate mRNA Composition Explorer</h3>
+              <p class="widget-sub">Switch between TPK1 and FOXP3 and toggle the Rung 6 nucleotide layer.</p>
             </div>
             <div class="seg-group" id="r6GeneBtns">
               <button type="button" class="seg-btn active" data-g="tpk1">TPK1 (64 Mammals)</button>
@@ -141,9 +141,9 @@
       </section>
 
       <section id="wasm-pipeline">
-        <h2>3. Starting From Raw Unaligned DNA—100% Inside Your Browser</h2>
+        <h2>3. Starting From Raw Unaligned DNA Inside Your Browser</h2>
         <p>
-          For everyday wet-lab analysis, you shouldn't have to install Python toolchains or ship unpublished sequences to a cloud server. Everything needed to go from raw unaligned homologous coding DNA to 3D partner couplings and Rung 6 sequences runs inside a single static browser tab via compiled Rust WebAssembly and <code>onnxruntime-web</code>.
+          In everyday laboratory work, inspecting a set of homologous coding sequences ought not to require configuring Python environments or transmitting unpublished alignments to an external server. Everything needed to proceed from raw unaligned coding DNA to 3D partner couplings and Rung 6 sequences executes within a single static browser tab via compiled Rust WebAssembly and <code>onnxruntime-web</code>.
         </p>
 
         <figure class="diagram" aria-label="4-stage client-side WASM pipeline diagram">
@@ -160,7 +160,7 @@
               <rect x="196" y="28" width="154" height="106" rx="8" fill="#f3f9f5" stroke="#2e996a" stroke-width="1.5" />
               <text x="273" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">2 · BUSHWHACKER</text>
               <text x="273" y="76" text-anchor="middle" font-size="13" fill="#19241e">Fast client-side</text>
-              <text x="273" y="96" text-anchor="middle" font-size="13" fill="#19241e">Neighbor-Joining</text>
+              <text x="273" y="96" text-anchor="middle" font-size="13" fill="#19241e">Neighbour-Joining</text>
               <text x="273" y="116" text-anchor="middle" font-size="13" fill="#19241e">tree reconstruction</text>
 
               <line x1="354" y1="81" x2="376" y2="81" stroke="#118659" stroke-width="2.5" />
@@ -181,17 +181,17 @@
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Four-stage client-side WebAssembly architecture powering the browser workbench. Try it directly using the <strong>TPK1 Raw CDS (16 Mammals)</strong> button on the workbench landing page.
+            <strong>Figure 2.</strong> Four-stage client-side WebAssembly architecture underlying the browser workbench. It may be tested directly via the <strong>TPK1 Raw CDS (16 Mammals)</strong> preset on the workbench landing page.
           </figcaption>
         </figure>
 
         <p>
-          Putting that entire four-stage stack inside a static browser page solves a practical bottleneck for working biologists. Unaligned viral, vertebrate, or proprietary protein engineering sequences never leave your computer to touch an external GPU server, yet you still obtain a clean codon alignment, a phylogenetic tree, neural structure potentials, and realistic synonymous DNA simulations in seconds. Together, Rung 6 and the browser engine close the loop between fast local sequence triage and biophysically faithful sequence generation.
+          Placing that complete four-stage pipeline within a static web page removes a common practical obstacle. Unaligned vertebrate, microbial, or proprietary protein-engineering sequences remain strictly on your local machine rather than touching an external GPU cluster, yet you still obtain a reading-frame-aware codon alignment, a phylogenetic tree, neural structural priors, and realistic synonymous DNA simulations within seconds. In practice, pairing Rung 6 with the client-side engine connects rapid local sequence triage with biophysically faithful coding-sequence modelling.
         </p>
       </section>
 
       <section id="try-it">
-        <h2>4. Run Raw FASTA Alignment or Rung 6 Design</h2>
+        <h2>4. Running Raw FASTA Alignment or Rung 6 Simulation</h2>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -200,7 +200,7 @@
           </div>
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Open <a href="../index.html?preset=tpk1_raw16"><strong>TPK1 Raw 16-Mammal CDS in the Workbench</strong></a> and click <strong>Align &amp; Run</strong> (or paste your own raw coding FASTA into <strong>+ Paste / Drop Coding FASTA</strong>) to watch live WASM alignment, tree building, neural inference, and Rung 6 simulation execute locally.
+              Open <a href="../index.html?preset=tpk1_raw16"><strong>TPK1 Raw 16-Mammal CDS in the Workbench</strong></a> and select <strong>Align &amp; Run</strong>—or paste your own unaligned coding FASTA into <strong>+ Paste / Drop Coding FASTA</strong>—to observe local WebAssembly alignment, tree inference, neural scoring, and Rung 6 simulation running directly in your browser.
             </p>
           </div>
           <div class="tp-panel" data-panel="cli" role="tabpanel">
@@ -227,10 +227,10 @@
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Exact Amino-Acid Marginal Invariance in Rung 6</summary>
+          <summary>Technical Note: Exact Amino-Acid Marginal Invariance in Rung 6</summary>
           <div class="trace-body">
             <p>
-              <code>Rung 6</code> reweights synonymous codon ratios cleanly inside each amino-acid box (`site → F61 → DF61` hierarchy) plus cross-codon <code>C3pG1</code> Hoeffding coupling—meaning it restores vertebrate methylation and codon-usage signatures while leaving the amino-acid stationary distribution of <code>Rung 4</code> intact.
+              <code>Rung 6</code> reweights synonymous codon ratios within each amino-acid degeneracy class (using a <code>site → F61 → DF61</code> hierarchy) alongside cross-codon <code>C3pG1</code> Hoeffding coupling. Consequently, it restores vertebrate methylation and codon-usage signatures whilst leaving the amino-acid stationary distribution of <code>Rung 4</code> strictly invariant.
             </p>
           </div>
         </details>
@@ -287,16 +287,16 @@
         btn.textContent = on ? '--rung6 Active (ON)' : '--rung6 OFF (Rung 4 Protein Only)';
 
         document.getElementById('r6Cards').innerHTML =
-          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Simulated Boundary CpG (C3pG1)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">Nat ' + d.natC3.toFixed(3) + '</span></div><div class="readout-num">' + cur.c3.toFixed(3) + ' O/E</div><p class="readout-note">' + (on ? 'Restored via μ_CpG = ' + cur.mu + '× deamination rate.' : 'Excess boundary CpGs accumulate when Rung 6 is off.') + '</p></div>' +
-          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Synonymous Error (RSCU JSD)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">' + (on ? 'Near-natural!' : 'Drifting') + '</span></div><div class="readout-num">' + cur.jsd.toFixed(5) + '</div><p class="readout-note">GC3 = ' + cur.gc3 + ' (Nat ' + d.natGc3 + ') · AA div = ' + cur.div + '.</p></div>';
+          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Simulated Boundary CpG (C3pG1)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">Nat ' + d.natC3.toFixed(3) + '</span></div><div class="readout-num">' + cur.c3.toFixed(3) + ' O/E</div><p class="readout-note">' + (on ? 'Restored via μ_CpG = ' + cur.mu + '× deamination rate.' : 'Excess boundary CpGs accumulate when Rung 6 is disabled.') + '</p></div>' +
+          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Synonymous Error (RSCU JSD)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">' + (on ? 'Near-natural' : 'Drifting') + '</span></div><div class="readout-num">' + cur.jsd.toFixed(5) + '</div><p class="readout-note">GC3 = ' + cur.gc3 + ' (Nat ' + d.natGc3 + ') · AA div = ' + cur.div + '.</p></div>';
 
         document.getElementById('r6Gauges').innerHTML =
           '<div class="gauge-row"><span>C3pG1 O/E (Target ' + d.natC3.toFixed(2) + ')</span><div class="gauge-track"><div class="gauge-fill ' + (on ? '' : 'warn') + '" style="width:' + (cur.c3 / 0.70 * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + cur.c3.toFixed(3) + '</span></div>' +
-          '<div class="gauge-row"><span>RSCU Error (lower better)</span><div class="gauge-track"><div class="gauge-fill ' + (on ? '' : 'warn') + '" style="width:' + (cur.jsd / 0.012 * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + cur.jsd.toFixed(5) + '</span></div>';
+          '<div class="gauge-row"><span>RSCU Error (lower is closer)</span><div class="gauge-track"><div class="gauge-fill ' + (on ? '' : 'warn') + '" style="width:' + (cur.jsd / 0.012 * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + cur.jsd.toFixed(5) + '</span></div>';
 
         document.getElementById('r6Summary').textContent = on
-          ? 'With --rung6 ON on ' + d.lbl + ', generated coding sequences match real mammalian C3pG1 suppression (' + cur.c3.toFixed(4) + ' vs ' + d.natC3.toFixed(4) + ') and cut synonymous codon-usage JSD to ' + cur.jsd.toFixed(5) + '.'
-          : 'With --rung6 OFF on ' + d.lbl + ', the protein fold stays intact (' + cur.div + ' AA divergence) while boundary CpGs drift to ' + cur.c3.toFixed(4) + ' and RSCU JSD climbs to ' + cur.jsd.toFixed(5) + '.';
+          ? 'With --rung6 enabled on ' + d.lbl + ', simulated coding sequences match natural mammalian C3pG1 suppression (' + cur.c3.toFixed(4) + ' vs ' + d.natC3.toFixed(4) + ') and reduce synonymous codon-usage JSD to ' + cur.jsd.toFixed(5) + '.'
+          : 'With --rung6 disabled on ' + d.lbl + ', the protein fold remains conserved (' + cur.div + ' AA divergence) whilst boundary CpGs drift upward to ' + cur.c3.toFixed(4) + ' and RSCU JSD rises to ' + cur.jsd.toFixed(5) + '.';
       }
 
       document.querySelectorAll('#r6GeneBtns [data-g]').forEach(function (b) {

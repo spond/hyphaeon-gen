@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 06 · Which Mutation Came First? Stepping Around Broken Chimeras</title>
-  <meta name="description" content="A leisurely 5-minute guide explaining coupled continuous-time Hobolth–Stone bridges on phylogenetic branches, verified to machine precision against exact 3,721-state matrix exponentiation." />
+  <title>Showcase 06 · Which Mutation Came First? Stepping Around Incompatible Intermediates</title>
+  <meta name="description" content="A concise tutorial explaining coupled continuous-time Hobolth–Stone bridges on phylogenetic branches, verified to machine precision against exact 3,721-state matrix exponentiation." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 06 · Order-Aware Phylogenetic Bridges</span>
-      <h1 class="hero-title">Which Mutation Came First? Stepping Around Broken Chimeras on Branches</h1>
+      <h1 class="hero-title">Which Mutation Came First? Stepping Around Incompatible Intermediates on Branches</h1>
       <p class="hero-subtitle">
-        Evolution modifies DNA one codon at a time. To swap a 3D salt bridge without getting trapped in a clashing intermediate, a second compensating mutation has to rescue the first—and continuous-time path bridges let our codon model score which order happened along a branch.
+        Evolution modifies DNA one codon at a time. To exchange a 3D salt bridge without lingering in an unstable intermediate, a second compensating substitution must follow the first—and continuous-time path bridges allow a codon model to score which ordering occurred along a branch.
       </p>
       <div class="byline">
         <span><strong>Verification:</strong> Exact <code>3,721×3,721</code> matrix exponential check &amp; <code>1.12M</code> sister-cherry substitutions across <code>1,129</code> test genes</span>
-        <span><strong>Reads in:</strong> ~5 minutes</span>
+        <span><strong>Reading time:</strong> ~5 minutes</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — Why Paths Along Branches Matter</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Two touching positions can swap partners cleanly (`D54–R76` to `R54–E76`), yet every intermediate (`R54–R76` or `D54–E76`) repels like matching poles of two magnets. <code>HyphAeon-Gen</code> simulates continuous-time Hobolth–Stone bridges across the coupled <code>61 × 61 = 3,721</code> state space—matching exact matrix exponentiation (`1.25 × 10⁻¹⁶` detailed balance error) and detecting positive chimera-avoidance work on <strong>57.1%</strong> of double substitutions across <code>1,129</code> unseen genes.
+          Two contacting residues can exchange their identities cleanly (<code>D54–R76</code> to <code>R54–E76</code>), yet either single-step intermediate (<code>R54–R76</code> or <code>D54–E76</code>) places like charges side by side. <code>HyphAeon-Gen</code> samples continuous-time Hobolth–Stone bridges across the coupled <code>61 × 61 = 3,721</code> state space—agreeing with exact matrix exponentiation (<code>1.25 × 10⁻¹⁶</code> detailed balance error) and detecting positive chimera-avoidance work on <strong>57.1%</strong> of double substitutions across <code>1,129</code> unseen genes.
         </p>
       </div>
 
@@ -68,12 +68,12 @@
   <main>
     <article class="container">
       <section id="chimera-problem">
-        <h2>1. Why Evolution Cannot Jump Diagonally Across a Valley</h2>
+        <h2>1. Why Evolution Cannot Leap Directly Across a Valley</h2>
         <p>
-          Suppose position 54 in human <code>TPK1</code> holds negatively charged Aspartate (<code>D54</code>) touching positively charged Arginine (<code>R76</code>)—an internal electrostatic clasp (<code>‖J‖_F = 20.66</code>, <code>ESM-2</code> contact probability <code>1.000</code>). Swapping both charges together to <code>R54–E76</code> keeps the two residues attracted cleanly (`+2.016` nats pairwise rescue over independent additions!).
+          Consider position 54 in human <code>TPK1</code>, which carries a negatively charged Aspartate (<code>D54</code>) in contact with a positively charged Arginine (<code>R76</code>)—an internal electrostatic clasp (<code>‖J‖_F = 20.66</code>, <code>ESM-2</code> contact probability <code>1.000</code>). Exchanging both charges jointly to <code>R54–E76</code> preserves the electrostatic attraction, yielding <code>+2.016</code> nats of pairwise rescue relative to independent additive changes.
         </p>
         <p>
-          Along a phylogenetic branch, however, two separate point mutations rarely happen in the exact same instant. To walk from <code>D54–R76</code> to <code>R54–E76</code>, a lineage must step horizontally or vertically first—entering either <code>R54–R76</code> (`+/+` repulsion, `ΔE = −8.319`) or <code>D54–E76</code> (`−/−` repulsion, `ΔE = −8.927`). An independent-site model pretends the second site never notices the temporary clash. By contrast, a <strong>coupled continuous-time generator</strong> rewards trajectories that either escape the clashing chimera rapidly or take the gentler path first!
+          Along an actual phylogenetic branch, however, two distinct point mutations will seldom arise at the exact same instant. To traverse from <code>D54–R76</code> to <code>R54–E76</code>, a lineage must step horizontally or vertically first, passing through either <code>R54–R76</code> (<code>+/+</code> repulsion, <code>ΔE = −8.319</code>) or <code>D54–E76</code> (<code>−/−</code> repulsion, <code>ΔE = −8.927</code>). An independent-site model treats the second site as oblivious to the temporary clash. By contrast, a <strong>coupled continuous-time generator</strong> favours trajectories that either traverse the milder intermediate first or resolve the incompatible state promptly.
         </p>
 
         <figure class="diagram" aria-label="Independent site coin-flip vs coupled bridge trajectory along a branch">
@@ -82,17 +82,17 @@
             <g font-family="Source Sans 3, sans-serif">
               <rect x="8" y="8" width="338" height="202" rx="10" fill="#ffffff" stroke="#d5e2da" />
               <rect x="8" y="8" width="338" height="34" rx="10" fill="#fdf1f2" />
-              <text x="22" y="30" font-size="14" font-weight="700" fill="#8f1c29">Uncoupled Model: Blind Coin Flips</text>
+              <text x="22" y="30" font-size="14" font-weight="700" fill="#8f1c29">Uncoupled Model: Independent Sites</text>
               <line x1="36" y1="108" x2="316" y2="108" stroke="#cbd5cf" stroke-width="4" />
               <circle cx="48" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
               <text x="48" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">K–E</text>
               <rect x="122" y="88" width="108" height="38" rx="6" fill="#fdf1f2" stroke="#d93a4b" />
-              <text x="176" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">Harshest Chimera</text>
-              <text x="176" y="121" text-anchor="middle" font-size="11" fill="#8f1c29">Site j ignores crash</text>
+              <text x="176" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">Steeper Chimera</text>
+              <text x="176" y="121" text-anchor="middle" font-size="11" fill="#8f1c29">Site j ignores clash</text>
               <circle cx="304" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
               <text x="304" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">E–K</text>
               <text x="22" y="164" font-size="13.5" fill="#333333">Scores double swap −6.094 (misses +0.394 rescue).</text>
-              <text x="22" y="186" font-size="13.5" fill="#505954">Site 169 &amp; Site 230 evolve as total strangers.</text>
+              <text x="22" y="186" font-size="13.5" fill="#505954">Site 169 &amp; Site 230 evolve without mutual coupling.</text>
 
               <rect x="374" y="8" width="338" height="202" rx="10" fill="#ffffff" stroke="#d5e2da" />
               <rect x="374" y="8" width="338" height="34" rx="10" fill="#f3f9f5" />
@@ -101,24 +101,24 @@
               <circle cx="414" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
               <text x="414" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">K–E</text>
               <rect x="468" y="88" width="128" height="38" rx="6" fill="#fef7ec" stroke="#d97706" />
-              <text x="532" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9a5404">K–K (−2.42) First!</text>
-              <text x="532" y="121" text-anchor="middle" font-size="11" fill="#9a5404">Gentler step + rapid fix</text>
+              <text x="532" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9a5404">K–K (−2.42) First</text>
+              <text x="532" y="121" text-anchor="middle" font-size="11" fill="#9a5404">Milder step + compensation</text>
               <circle cx="670" cy="108" r="14" fill="#dbece2" stroke="#0c6241" stroke-width="2.5" />
               <text x="670" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">E–K</text>
-              <text x="388" y="164" font-size="13.5" fill="#0c6241">Favors permissive-first order (+1.25 nats gentler)</text>
-              <text x="388" y="186" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">Matches exact 3,721-state expm to 3.6×10⁻⁵!</text>
+              <text x="388" y="164" font-size="13.5" fill="#0c6241">Favours permissive-first order (+1.25 nats gentler)</text>
+              <text x="388" y="186" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">Matches exact 3,721-state expm to 3.6×10⁻⁵</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Along a phylogenetic branch connecting compatible endpoints (<code>K169–E230</code> to <code>E169–K230</code> in <code>TPK1</code>), mutating site 230 first (<code>K–K</code>) stays <code>+1.25</code> nats gentler than mutating site 169 first (<code>E–E</code>). Coupled bridges naturally weight the easier historical path.
+            <strong>Figure 1.</strong> Along a phylogenetic branch connecting compatible endpoints (<code>K169–E230</code> to <code>E169–K230</code> in <code>TPK1</code>), substituting site 230 first (<code>K–K</code>) incurs a barrier <code>+1.25</code> nats gentler than substituting site 169 first (<code>E–E</code>). Coupled bridges naturally weight the less costly historical path.
           </figcaption>
         </figure>
       </section>
 
       <section id="sandbox">
-        <h2>2. Interactive 4-Corner Bridge Trajectory Sandbox</h2>
+        <h2>2. Interactive Four-Corner Bridge Trajectory Explorer</h2>
         <p>
-          Explore both verified <code>TPK1</code> 3D contacts below—and toggle between <strong>Path A</strong> (site <em>i</em> mutates first) and <strong>Path B</strong> (site <em>j</em> mutates first) to inspect exact single-mutant intermediates and final double-mutant rescue.
+          Inspect both verified <code>TPK1</code> 3D contacts below, and switch between <strong>Path A</strong> (site <em>i</em> mutates first) and <strong>Path B</strong> (site <em>j</em> mutates first) to compare the exact single-mutant intermediates with the completed double-mutant rescue.
         </p>
 
         <div class="widget-box" id="brWidget">
@@ -152,10 +152,10 @@
       <section id="expm-check">
         <h2>3. Verified Against Exact Matrix Exponentiation &amp; 1.12M Events</h2>
         <p>
-          Importance-sampled Monte Carlo bridges are only trustworthy if they match exact continuous-time physics without sneaky biases. On <code>TPK1</code>'s strongest long-range salt bridge (`Asp54–Arg76`, `T = 0.5`), exact <code>3,721 × 3,721</code> matrix exponentiation proves a <code>+1.77</code>-nat coupled transition lift over uncoupled <code>Rung 3</code> (`−19.655` vs `−21.427`), and 4,096 Hobolth–Stone bridges reproduce it at <strong>96.2% Effective Sample Size (ESS)</strong> (`3,939 / 4,096`). On surface pair `Lys169–Glu230`, 4,096 bridges achieve <strong>99.8% ESS</strong> and match exact matrix exponentiation within <code>0.070</code> nats (or <code>3.6 × 10⁻⁵</code> nats at symmetric equilibrium convergence).
+          Importance-sampled Monte Carlo bridges are only useful if they reproduce the underlying continuous-time dynamics without systematic bias. On <code>TPK1</code>'s strongest long-range salt bridge (<code>Asp54–Arg76</code>, <code>T = 0.5</code>), exact <code>3,721 × 3,721</code> matrix exponentiation establishes a <code>+1.77</code>-nat coupled transition lift over uncoupled <code>Rung 3</code> (<code>−19.655</code> versus <code>−21.427</code>), and 4,096 Hobolth–Stone bridges recover that value at <strong>96.2% Effective Sample Size (ESS)</strong> (<code>3,939 / 4,096</code>). On the surface pair <code>Lys169–Glu230</code>, 4,096 bridges achieve <strong>99.8% ESS</strong> and match exact matrix exponentiation within <code>0.070</code> nats (or <code>3.6 × 10⁻⁵</code> nats under symmetric equilibrium convergence).
         </p>
         <p>
-          Scaled up across all <strong>1,129 unseen mammalian gene families</strong> (`1,120,686` double-substitution cherry events), empirical sister-branch chimera avoidance work (<code>W<sub>cherry</sub> &gt; 0</code>) is positive on <strong>57.1%</strong> of evolutionary double jumps (`p ≈ 0` Wilcoxon)—confirming that coupled 3D transition paths reflect real biology across the genome.
+          Applied across all <strong>1,129 unseen mammalian gene families</strong> (<code>1,120,686</code> double-substitution cherry events), empirical sister-branch chimera-avoidance work (<code>W<sub>cherry</sub> &gt; 0</code>) is positive on <strong>57.1%</strong> of evolutionary double transitions (<code>p ≈ 0</code>, Wilcoxon)—indicating that coupled 3D transition paths capture genuine evolutionary behaviour across the genome.
         </p>
 
         <figure class="diagram" aria-label="Asymmetry between Path A and Path B intermediates on Asp54-Arg76 and Lys169-Glu230">
@@ -166,7 +166,7 @@
               <!-- Bar scale: x=260..680 = 0 down to -20 -> 20px per nat -->
               <text x="16" y="58" font-weight="700" fill="#19241e">Lys169–Glu230 · Path B (K–K first)</text>
               <rect x="260" y="44" width="48" height="16" rx="3" fill="#1d5bbf" />
-              <text x="316" y="57" font-family="JetBrains Mono, monospace" fill="#1d5bbf">−2.424 nats (+1.25 gentler!)</text>
+              <text x="316" y="57" font-family="JetBrains Mono, monospace" fill="#1d5bbf">−2.424 nats (+1.25 gentler)</text>
 
               <text x="16" y="90" font-weight="700" fill="#19241e">Lys169–Glu230 · Path A (E–E first)</text>
               <rect x="260" y="76" width="73" height="16" rx="3" fill="#d97706" />
@@ -178,17 +178,17 @@
 
               <text x="16" y="160" font-weight="700" fill="#0c6241">Asp54–Arg76 · Swapped Sparse-J</text>
               <rect x="260" y="146" width="305" height="16" rx="3" fill="#118659" />
-              <text x="573" y="159" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">−15.230 (+2.016 rescue!)</text>
+              <text x="573" y="159" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">−15.230 (+2.016 rescue)</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Quantified intermediate barriers (`Lys169–Glu230`) and completed double-swap rescue (`Asp54–Arg76`) in <code>TPK1</code>.
+            <strong>Figure 2.</strong> Quantified intermediate barriers (<code>Lys169–Glu230</code>) and completed double-swap rescue (<code>Asp54–Arg76</code>) in <code>TPK1</code>.
           </figcaption>
         </figure>
       </section>
 
       <section id="try-it">
-        <h2>4. Run Bridge Inspection Yourself</h2>
+        <h2>4. Running Bridge Inspection Yourself</h2>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -197,7 +197,7 @@
           </div>
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Launch <a href="../index.html?preset=tpk1&amp;mode=pro"><strong>TPK1 in Expert Workbench</strong></a> and press key <code>2</code> (<strong>3D Contacts</strong>) to sort all <code>670</code> active Sparse-J pairs by coupling norm, inspect compatible amino-acid pairs vs clashes, and click straight through to score double swaps.
+              Open <a href="../index.html?preset=tpk1&amp;mode=pro"><strong>TPK1 in Expert Workbench</strong></a> and press key <code>2</code> (<strong>3D Contacts</strong>) to sort all <code>670</code> active Sparse-J pairs by coupling norm, inspect compatible amino-acid pairings alongside clashes, and score double swaps directly.
             </p>
           </div>
           <div class="tp-panel" data-panel="cli" role="tabpanel">
@@ -224,17 +224,17 @@
         </div>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">A Practical Caveat</span>
           <p style="margin:0;">
-            Notice what our strict held-out decomposition shows across 1,129 genes: much of the raw tree likelihood improvement over <code>Rung 3</code> comes from 1-body equilibrium shift (`onebody_medoid`), whereas dynamic path coupling (`W_cherry`) provides genuine positive signal specifically on co-substituting sister-branch double events (`57.1%` positive).
+            Notice what our held-out decomposition across 1,129 genes makes clear: a substantial share of the overall tree log-likelihood gain over <code>Rung 3</code> stems from one-body equilibrium shifts (<code>onebody_medoid</code>), whereas dynamic path coupling (<code>W_cherry</code>) supplies a distinct positive signal specifically on co-substituting sister-branch double events (<code>57.1%</code> positive).
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Hobolth–Stone Uniformization Bridges</summary>
+          <summary>Technical Note: Hobolth–Stone Uniformisation Bridges</summary>
           <div class="trace-body">
             <p>
-              To evaluate branch likelihood between two sister states without storing a <code>61^L × 61^L</code> matrix, <code>HyphAeon-Gen</code> simulates exact single-site continuous-time Markov bridges independently from <code>Rung 3</code> (proposal), then reweights each continuous-time jump history by the exact Radon–Nikodym likelihood ratio under the coupled Rank-6 Potts energy landscape along the branch.
+              To evaluate branch likelihoods between two sister states without storing a <code>61^L × 61^L</code> matrix, <code>HyphAeon-Gen</code> simulates exact single-site continuous-time Markov bridges independently under <code>Rung 3</code> as a proposal, then reweights each jump history by its exact Radon–Nikodym likelihood ratio under the coupled Rank-6 Potts energy landscape along the branch.
             </p>
           </div>
         </details>
@@ -273,16 +273,16 @@
           iM: ['R54–R76', '−8.319'],
           jM: ['D54–E76', '−8.927'],
           db: ['R54–E76', '−15.230', '−17.246', '+2.016 nats'],
-          noteA: 'Path A steps through R54–R76 (+/+ repulsion, −8.319 nats, 0.61 nats gentler than Path B) before Arg76→Glu restores opposite charges (+2.016 nats rescue).',
-          noteB: 'Path B takes the harsher first step D54–E76 (−/− repulsion, −8.927 nats) before Asp54→Arg finishes the swapped salt bridge.'
+          noteA: 'Path A passes through R54–R76 (+/+ repulsion, −8.319 nats, 0.61 nats gentler than Path B) before Arg76→Glu restores opposite charges (+2.016 nats rescue).',
+          noteB: 'Path B takes the steeper first step D54–E76 (−/− repulsion, −8.927 nats) before Asp54→Arg completes the exchanged salt bridge.'
         },
         surface: {
           wt: ['K169–E230', '0.000'],
           iM: ['E169–E230', '−3.670'],
           jM: ['K169–K230', '−2.424'],
           db: ['E169–K230', '−5.700', '−6.094', '+0.394 nats'],
-          noteA: 'Path A mutates Lys169→Glu first (−3.670 clash penalty)—a steeper uphill barrier than Path B before reaching E169–K230 (+0.394 nats rescue).',
-          noteB: 'Path B takes the permissive route first: Glu230→Lys (−2.424, +1.25 nats easier than mutating site 169 first), then flips Lys169→Glu cleanly.'
+          noteA: 'Path A substitutes Lys169→Glu first (−3.670 clash penalty), a steeper uphill barrier than Path B, before reaching E169–K230 (+0.394 nats rescue).',
+          noteB: 'Path B takes the milder route first: Glu230→Lys (−2.424, +1.25 nats gentler than mutating site 169 first), then exchanges Lys169→Glu without a severe intermediate.'
         }
       };
       var curC = 'salt', curP = 'A';

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 01 · How to Find Natural Selection When 3D Structure Masks dN/dS</title>
-  <meta name="description" content="A leisurely 5-minute guide explaining why classical dN/dS misses adaptive substitutions inside tight protein pockets—and how ExcessFEL and Rung 3 separate structural constraint from true adaptation." />
+  <title>Showcase 01 · Finding Natural Selection When Structure Masks dN/dS</title>
+  <meta name="description" content="A concise tutorial explaining why classical dN/dS overlooks adaptive substitutions inside folded protein pockets—and how ExcessFEL and Rung 3 separate structural constraint from evolutionary turnover." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -27,20 +27,20 @@
 
   <section class="hero-band">
     <div class="container">
-      <span class="hero-kicker">Showcase 01 · Back to Basics: Finding Natural Selection</span>
-      <h1 class="hero-title">How to Find Natural Selection When 3D Structure Masks <em>dN/dS</em></h1>
+      <span class="hero-kicker">Showcase 01 · Molecular Evolution &amp; Protein Geometry</span>
+      <h1 class="hero-title">Finding Natural Selection When Structure Masks <em>dN/dS</em></h1>
       <p class="hero-subtitle">
-        Why did classical evolutionary tests famously miss textbook adaptive mutations in vertebrate vision? Once you tell your codon model which amino acids break the 3D fold, hidden positive selection jumps straight off the page—and noisy low-count false alarms vanish.
+        Why classical codon tests miss well-known adaptive substitutions in folded pockets—and what happens once you account for the geometry of the protein first.
       </p>
       <div class="byline">
         <span><strong>Dataset:</strong> Yokoyama Vertebrate Rhodopsin (<code>RH1</code>, 38 species × 330 codons) &amp; <code>FOXP3</code></span>
-        <span><strong>Reads in:</strong> ~5 minutes · Zero jargon</span>
+        <span><strong>Reading time:</strong> ~5 minutes · Self-contained</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — What You Will Learn</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Classical <code>FEL</code> compares observed amino-acid turnover against an unrealistic baseline where all 19 mutations look equally acceptable. Inside a tight binding pocket where 18 of 20 residues break the protein, even rapid adaptive toggling between two viable amino acids averages out to <code>ω &lt; 1</code>. By plugging a 3D fold prior directly into the codon baseline, <strong><code>HyphAeon-Gen ExcessFEL</code></strong> uncovers <strong>31 adaptive sites</strong> on rhodopsin where classical <code>FEL</code> saw only <strong>1</strong>.
+          Standard site tests (<code>FEL</code>) measure amino-acid turnover against a baseline in which all nineteen possible replacements are treated as equally plausible. Inside a tightly packed pocket where eighteen of those nineteen replacements disrupt the fold, even brisk adaptive switching between the two residues that actually fit will average out to <code>ω &lt; 1</code>. Conditioning the codon baseline on a 3D structural prior (<code>ExcessFEL</code>) separates fold maintenance from genuine turnover, recovering <strong>31 diversifying sites</strong> in vertebrate rhodopsin where classical <code>FEL</code> finds <strong>1</strong>.
         </p>
       </div>
 
@@ -51,7 +51,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-val">10.35×</div>
-          <div class="stat-lbl">Ala292 excess turnover (FEL saw 0.64)</div>
+          <div class="stat-lbl">Ala292 excess turnover (FEL gave 0.64)</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">192 / 336</div>
@@ -59,7 +59,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-val">ω<sub>e</sub> → 1.00</div>
-          <div class="stat-lbl">Low-dS noise spikes cleanly shrunk</div>
+          <div class="stat-lbl">Low-dS noise spikes shrunk cleanly</div>
         </div>
       </div>
     </div>
@@ -68,18 +68,18 @@
   <main>
     <article class="container">
       <section id="paradox">
-        <h2>1. The 20-Sided Die Fallacy in Classical <em>dN/dS</em></h2>
+        <h2>1. The Nineteen-Replacement Fallacy</h2>
         <p>
-          Most biologists encounter molecular evolution through a beautifully simple ratio called <code>dN/dS</code> (often written <code>ω</code>). Silent DNA mutations that leave the amino acid unchanged act like a ticking molecular clock, giving us a neutral mutation rate <code>dS</code>. If amino-acid replacements accumulate slower than that clock (<code>ω &lt; 1</code>), purifying selection is protecting the site; if they race ahead faster than the clock (<code>ω &gt; 1</code>), diversifying selection must be driving repeated innovation.
+          Most biologists first meet molecular evolution through a deceptively simple ratio, <code>dN/dS</code> (customarily written <code>ω</code>). Synonymous substitutions—nucleotide changes that leave the encoded amino acid intact—serve as a background clock, giving a neutral rate <code>dS</code>. When amino-acid replacements accumulate more slowly than that clock (<code>ω &lt; 1</code>), purifying selection is taken to be conserving the site; when they outpace it (<code>ω &gt; 1</code>), diversifying selection is inferred.
         </p>
         <p>
-          That intuition works wonders when a protein site is wide open—like an exposed loop on a pathogen surface. Inside a folded enzyme pocket or receptor cavity, however, classical codon models like <code>MG94</code> and site-wise <code>FEL</code> make a quiet hidden assumption: under neutral evolution, <strong>every single one of the 19 possible amino-acid swaps is treated as equally harmless</strong>.
+          At first glance, one might expect that logic to hold across an entire protein. On an exposed, disordered loop, it usually does. Inside a folded enzyme pocket or receptor cavity, however, classical codon models such as <code>MG94</code> and site-wise <code>FEL</code> rest on a quiet assumption: under neutrality, <strong>every one of the nineteen possible amino-acid replacements is treated as equally viable</strong>.
         </p>
         <p>
-          Imagine rolling a 20-sided die where 18 faces immediately shatter the protein fold, leaving only two chemically viable residues—say, Alanine (<code>A</code>) and Serine (<code>S</code>)—sitting side by side at the retinal binding pocket. Suppose every time a mammal or fish dives into deeper twilight water, natural selection eagerly flips <code>A → S</code>, and every time a lineage returns toward sunlit reefs, selection flips right back <code>S → A</code>. Even if evolution switches between those two permitted states three times faster than the neutral synonymous clock, summing across all 19 possible amino-acid targets makes the raw average look small: <code>ω</code> hovers well below <code>1.0</code>.
+          Consider what happens when you roll a twenty-sided die on which eighteen faces disrupt the fold, leaving only two chemically viable residues—say, Alanine (<code>A</code>) and Serine (<code>S</code>)—beside one another in the retinal binding pocket. Suppose that whenever a vertebrate lineage moves into dimmer, deeper water, natural selection favours <code>A → S</code>, and whenever a lineage returns toward sunlit reefs, selection reverses <code>S → A</code>. Even if evolution toggles between those two permitted states three times faster than the synonymous clock, averaging over all nineteen possible amino-acid targets leaves the raw ratio <code>ω</code> comfortably below <code>1.0</code>.
         </p>
         <p>
-          Nearly twenty years ago, vision biologist Shozo Yokoyama famously pointed out this exact embarrassment on vertebrate rhodopsin (<code>RH1</code>): textbook <code>dN/dS</code> tests looked straight at classic spectral-tuning residues whose causal effects had been proved in the laboratory and confidently called them "purifying" or neutral.
+          Nearly twenty years ago, Shozo Yokoyama pointed out this exact difficulty in vertebrate rhodopsin (<code>RH1</code>): standard <code>dN/dS</code> tests examined classic spectral-tuning residues whose causal effects had already been demonstrated in the laboratory and classified them as purifying or neutral.
         </p>
 
         <figure class="diagram" aria-label="Schematic cartoon of structure-blind dN/dS versus structure-aware ExcessFEL">
@@ -89,7 +89,7 @@
             <rect x="8" y="8" width="336" height="248" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
             <rect x="8" y="8" width="336" height="36" rx="10" fill="#fdf1f2" />
             <text x="24" y="31" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#8f1c29">Classical FEL Baseline: 20-Sided Die</text>
-            <text x="24" y="64" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Assumes all 19 swaps from Ala are viable neutrally:</text>
+            <text x="24" y="64" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats all 19 swaps from Ala as equally neutral:</text>
             <!-- 20 small tiles (19 grey/red, 1 active) -->
             <g transform="translate(24,78)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">
               <rect x="0" y="0" width="26" height="24" rx="4" fill="#dbece2" stroke="#118659" /><text x="13" y="16" text-anchor="middle" fill="#0c6241">A</text>
@@ -115,8 +115,8 @@
             </g>
             <rect x="24" y="152" width="304" height="86" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
             <text x="38" y="176" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">Result at RH1 Site 292 &amp; Site 122:</text>
-            <text x="38" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q flips get diluted across 18 lethal states.</text>
-            <text x="38" y="220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#8f1c29">FEL calls ω = 0.637 &amp; 0.127 (Missed!)</text>
+            <text x="38" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q switches diluted across 18 disallowed states.</text>
+            <text x="38" y="220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#8f1c29">FEL calls ω = 0.637 &amp; 0.127 (Missed by FEL)</text>
 
             <!-- Right box -->
             <rect x="376" y="8" width="336" height="248" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
@@ -137,26 +137,26 @@
               </marker>
             </defs>
             <rect x="392" y="152" width="304" height="86" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
-            <text x="406" y="176" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#0c6241">Excess Turnover Immediately Jumps Out:</text>
-            <text x="406" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q switch 5–10× faster than structural baseline.</text>
+            <text x="406" y="176" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#0c6241">Excess Turnover Stands Out Clearly:</text>
+            <text x="406" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q turn over 5–10× above structural baseline.</text>
             <text x="406" y="220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#0c6241">ExcessFEL = 10.35 (p=0.008) &amp; 5.40 (p=0.041)</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Why classical <em>dN/dS</em> misses adaptive pocket sites. Measuring nonsynonymous speed relative to a flat 20-amino-acid prior penalizes sites where only 2 residues fit the 3D fold. Conditioning the baseline on the 3D fold removes that structural floor so rapid toggling stands out clearly.
+            <strong>Figure 1.</strong> Why classical <em>dN/dS</em> misses adaptive pocket sites. Measuring nonsynonymous rate against a flat 20-amino-acid prior penalises positions where only two residues fit the 3D fold. Conditioning the baseline on the 3D fold removes that structural floor so rapid toggling stands out clearly.
           </figcaption>
         </figure>
       </section>
 
       <section id="rhodopsin-proof">
-        <h2>2. Separating Structural Floors From Evolutionary Speed on Rhodopsin</h2>
+        <h2>2. Accounting for the Pocket First</h2>
         <p>
-          <strong>HyphAeon-Gen</strong> splits natural selection into two intuitive questions instead of forcing one overloaded ratio to do everything. First, <code>Rung 2a</code> asks a structural language model (<code>ESM-2</code>) which amino acids are geometrically compatible with a position's 3D fold neighborhood. Second, <code>Rung 2b (ExcessFEL)</code> and <code>Rung 3</code> ask: <em>"Given what the 3D fold allows at this site, are amino acids turning over faster or slower along the family tree than expected?"</em>
+          Rather than asking a single ratio to represent both fold maintenance and adaptive change, <strong>HyphAeon-Gen</strong> splits the problem into two sequential questions. First, <code>Rung 2a</code> asks a structural language model (<code>ESM-2</code>) which amino acids are geometrically compatible with a site's 3D fold neighbourhood. Second, <code>Rung 2b (ExcessFEL)</code> and <code>Rung 3</code> ask: <em>"Given what the 3D fold permits at this site, are amino acids turning over faster or slower along the phylogeny than expected?"</em>
         </p>
         <p>
-          When we run Yokoyama's classic 38-species vertebrate rhodopsin alignment (<code>RH1</code>, 330 codons) through this pipeline with zero parameter tuning on fish or reptile proteins, the difference is stark. Classical <code>FEL</code> identifies just <strong>1 diversifying codon</strong> at nominal <code>p &lt; 0.10</code> (<code>Phe261</code>, <code>ω = 20.0</code>) while categorizing <strong>243 codons</strong> as purifying. Iconic blue/red spectral-tuning switches sit invisible inside that purifying bucket: <code>Ala292</code> reads <code>ω = 0.637</code>, <code>Glu122</code> reads <code>ω = 0.127</code>, and <code>Tyr96</code> reads <code>ω = 0.104</code>.
+          Applied directly to Yokoyama's 38-species vertebrate rhodopsin alignment (<code>RH1</code>, 330 codons) with no parameter tuning on fish or reptile proteins, the contrast is instructive. Classical <code>FEL</code> identifies a single diversifying codon at nominal <code>p &lt; 0.10</code> (<code>Phe261</code>, <code>ω = 20.0</code>) while placing <strong>243 codons</strong> in the purifying category. Well-established blue/red spectral-tuning switches sit quietly inside that purifying set: <code>Ala292</code> yields <code>ω = 0.637</code>, <code>Glu122</code> yields <code>ω = 0.127</code>, and <code>Tyr96</code> yields <code>ω = 0.104</code>.
         </p>
         <p>
-          Switch to <strong><code>ExcessFEL</code></strong> and the count leaps 31-fold to <strong>31 diversifying sites</strong> (<code>p &lt; 0.10</code>), while <code>Rung 3</code> assigns elevated excess turnover (<code>ω<sub>e</sub> &gt; 1.05</code>) across 88 labile or pocket-tuning codons and shrinks model <code>AIC</code>/<code>BIC</code> by thousands of points.
+          Under <strong><code>ExcessFEL</code></strong>, the number of diversifying sites rises 31-fold to <strong>31 diversifying sites</strong> (<code>p &lt; 0.10</code>), recovering <code>Ala292</code> (<code>0.637 → 10.35</code>, <code>p = 0.0084</code>), <code>Glu122</code> (<code>0.127 → 5.40</code>, <code>p = 0.041</code>), and <code>Tyr96</code> (<code>0.104 → 23.00</code>, <code>p = 0.013</code>), while rejecting low-count noise such as <code>Met317</code> (<code>dS = 0.016</code>, <code>p = 0.91</code>, shrunk to <code>1.00</code> by <code>Rung 3</code>). Across the alignment as a whole, <code>Rung 3</code> assigns elevated excess turnover (<code>ω<sub>e</sub> &gt; 1.05</code>) to 88 labile or pocket-tuning codons and lowers model <code>AIC</code>/<code>BIC</code> by thousands of points.
         </p>
 
         <figure class="diagram" aria-label="Bar chart contrasting classical FEL omega with structure-aware ExcessFEL on RH1 sites">
@@ -180,7 +180,7 @@
               <!-- Row 2: Glu122 -->
               <text x="16" y="106" font-size="13.5" font-weight="700" fill="#19241e">Glu122 (E↔Q twilight switch)</text>
               <rect x="260" y="90" width="9" height="12" rx="3" fill="#d93a4b" />
-              <text x="276" y="100" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.13 (called purifying!)</text>
+              <text x="276" y="100" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.13 (called purifying)</text>
               <rect x="260" y="106" width="142" height="13" rx="3" fill="#118659" />
               <text x="409" y="117" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 5.40 (p=0.041)</text>
 
@@ -211,16 +211,16 @@
       </section>
 
       <section id="decoder">
-        <h2>3. Interactive Four-Regime Decoder: How to Read Your Output</h2>
+        <h2>3. Four Regimes in Practice: Reading Your Output</h2>
         <p>
-          Whether you inspect results in the browser workbench or open <code>sites.csv</code> after a CLI run, almost every interesting column in a protein falls into one of <strong>four unmistakable biological regimes</strong>. Click through each regime below to see real numbers and what to conclude.
+          Whether you examine results in the browser workbench or open <code>sites.csv</code> after a command-line run, almost every informative column in a protein falls into one of <strong>four distinct evolutionary regimes</strong>. Notice how comparing <code>FEL</code>, <code>ExcessFEL</code>, and <code>Rung 3</code> side by side distinguishes genuine pocket adaptation from partner-binding constraint and small-count noise. Select each regime below to inspect representative sites.
         </p>
 
         <div class="widget-box" id="selectionDecoderWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Interactive Site Selection Decoder</h3>
-              <p class="widget-sub">Pick a pattern to inspect real examples from rhodopsin (RH1) and FOXP3.</p>
+              <p class="widget-sub">Select a regime to inspect representative sites from rhodopsin (RH1) and FOXP3.</p>
             </div>
           </div>
 
@@ -253,9 +253,9 @@
       </section>
 
       <section id="try-it">
-        <h2>4. Run This Selection Check on Your Own Gene</h2>
+        <h2>4. Applying This Check to Your Own Gene</h2>
         <p>
-          You can inspect all four columns—<code>fel_omega</code>, <code>excess_fel_omega</code>, <code>r3_omega_e</code>, and active 3D partners—for any aligned or unaligned coding gene in about a second.
+          All four quantities—<code>fel_omega</code>, <code>excess_fel_omega</code>, <code>r3_omega_e</code>, and active 3D partners—can be inspected for any aligned or unaligned coding sequence in roughly a second.
         </p>
 
         <div class="widget-box">
@@ -267,7 +267,7 @@
 
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Launch our <a href="../index.html?preset=yokoyama"><strong>Yokoyama RH1 Preset in the Live Workbench</strong></a>, press <strong>Run Analysis</strong>, and switch the site-table filter pills between <code>Diversifying</code> and <code>Coupled</code> to jump straight to <code>Ala292</code>, <code>Glu122</code>, and <code>Phe261</code>—all inside WebAssembly with zero data leaving your computer.
+              Open the <a href="../index.html?preset=yokoyama"><strong>Yokoyama RH1 Preset in the Live Workbench</strong></a>, press <strong>Run Analysis</strong>, and toggle the site-table filter pills between <code>Diversifying</code> and <code>Coupled</code> to locate <code>Ala292</code>, <code>Glu122</code>, and <code>Phe261</code> directly—running locally in WebAssembly so your alignment remains on your own machine.
             </p>
           </div>
 
@@ -300,44 +300,44 @@ Summarize candidate biological roles in plain English.</pre>
           </div>
         </div>
 
-        <h3>Quick Cheat-Sheet: Reading <code>sites.csv</code></h3>
+        <h3>A Short Guide to <code>sites.csv</code></h3>
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>Classic FEL (ω)</dt>
-            <dd>Rate ratio against a flat 20-AA neutral prior. Below 1 whenever 3D structure forbids most substitutions—even at fast-toggling pocket sites.</dd>
+            <dd>Rate ratio measured against a flat 20-amino-acid neutral prior. It remains below 1 whenever 3D structure forbids most replacements—even at rapidly toggling pocket sites.</dd>
           </div>
           <div class="glossary-item">
             <dt>ExcessFEL (ω<sub>excess</sub>)</dt>
-            <dd>Rate ratio <em>after</em> subtracting 3D fold constraints. Greater than 1 flags hidden adaptation; significantly less than 1 flags non-folding partner clamps.</dd>
+            <dd>Rate ratio <em>after</em> accounting for 3D fold constraints. Values above 1 indicate excess turnover beyond structural expectations; values well below 1 point to non-folding partner constraints.</dd>
           </div>
           <div class="glossary-item">
             <dt>Rung 3 (ω<sub>e</sub>) &amp; Gate (η<sub>i</sub>)</dt>
-            <dd>Empirical-Bayes excess turnover protected from dividing by tiny synonymous counts (<code>dS → 0</code>). Shrinks noisy single-event spikes cleanly to <code>1.00</code>.</dd>
+            <dd>Empirical-Bayes excess turnover protected from dividing by negligible synonymous counts (<code>dS → 0</code>). Isolated single-event spikes are shrunk smoothly back to <code>1.00</code>.</dd>
           </div>
           <div class="glossary-item">
             <dt>Observed Diversity (N<sub>eff</sub>)</dt>
-            <dd>Effective number of distinct amino acids seen at a site across the alignment. <code>1.00</code> marks an invariant catalytic or structural lock like <code>Lys296</code>.</dd>
+            <dd>Effective number of distinct amino acids observed at a column across the alignment. A value of <code>1.00</code> marks an invariant catalytic or structural anchor such as <code>Lys296</code>.</dd>
           </div>
         </dl>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">A Caveat on Small Counts</span>
           <p style="margin:0;">
-            Nominal <code>ExcessFEL</code> p-values assume the <code>Rung 2a</code> language-model prior is fixed without per-gene uncertainty. Whenever a site's synonymous branch length <code>αᵢ</code> is tiny (&lt; 0.03), treat unshrunk <code>ExcessFEL</code> spikes with caution unless both the likelihood-ratio test p-value is small <em>and</em> shrinkage-protected <code>Rung 3 ω<sub>e</sub></code> stays above <code>1.05</code>.
+            Nominal <code>ExcessFEL</code> p-values treat the <code>Rung 2a</code> language-model prior as fixed without per-gene uncertainty. Whenever a site's synonymous branch length <code>αᵢ</code> is very small (&lt; 0.03), treat unshrunk <code>ExcessFEL</code> spikes with caution unless both the likelihood-ratio test p-value is small <em>and</em> shrinkage-protected <code>Rung 3 ω<sub>e</sub></code> remains above <code>1.05</code>.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: How ExcessFEL Plugs Into the Reversible Generator</summary>
+          <summary>Technical Note: How ExcessFEL Enters the Reversible Generator</summary>
           <div class="trace-body">
             <p>
-              In <code>Rung 2b (ExcessFEL)</code>, we first evaluate the fixed 3D structural field from frozen <code>ESM-2</code> (<code>w<sub>esm,i</sub></code> scaled by gene temperature <code>β<sub>0</sub></code>), then add one per-site multiplier <code>ω<sub>excess,i</sub></code> whenever a codon change alters the amino acid:
+              In <code>Rung 2b (ExcessFEL)</code>, we first evaluate the fixed 3D structural field from frozen <code>ESM-2</code> (<code>w<sub>esm,i</sub></code> scaled by gene temperature <code>β<sub>0</sub></code>), then introduce one per-site multiplier <code>ω<sub>excess,i</sub></code> whenever a codon substitution alters the encoded amino acid:
             </p>
             <div class="math-card">
               Q<sub>i</sub>(u → v) = μ(u → v) · ω<sub>excess,i</sub> · [ β<sub>0</sub> Δw<sub>esm,i</sub> / (1 − exp(−β<sub>0</sub> Δw<sub>esm,i</sub>)) ]
             </div>
             <p>
-              Testing <code>ω<sub>excess,i</sub> = 1</code> via a 1-degree-of-freedom likelihood-ratio test gives a direct statistical test for evolutionary turnover above or below what 3D fold physics predicts.
+              Testing <code>ω<sub>excess,i</sub> = 1</code> via a one-degree-of-freedom likelihood-ratio test provides a direct statistical test for evolutionary turnover above or below what 3D fold physics predicts.
             </p>
           </div>
         </details>
@@ -350,7 +350,7 @@ Summarize candidate biological roles in plain English.</pre>
         </a>
         <a href="./02-fold-survival.html" class="pager-card next">
           <span class="pager-dir">Next Tutorial →</span>
-          <span class="pager-title">02 · Watch Classical Codon Models Melt</span>
+          <span class="pager-title">02 · Why Classical Codon Models Unfold</span>
         </a>
       </nav>
     </article>
@@ -372,10 +372,10 @@ Summarize candidate biological roles in plain English.</pre>
     (function () {
       var REGIMES = {
         masked: {
-          summary: 'When FEL reads below 1.0 yet ExcessFEL surges above 1.0 (p < 0.05), only 2–3 residues fit the tight 3D pocket—and evolution is rapidly toggling among them.',
+          summary: 'When FEL sits below 1.0 while ExcessFEL rises above 1.0 (p < 0.05), only two or three residues fit the pocket—and selection is actively toggling among them.',
           cards: [
-            { cls: 'bad', lbl: 'Classic FEL Diversification Hits', tag: 'Missed pocket', val: '1 / 330 sites', note: 'Buried Ala292 (0.64), Glu122 (0.13), and Tyr96 (0.10) as "purifying".' },
-            { cls: 'good', lbl: 'ExcessFEL Diversification Hits', tag: '31× lift', val: '31 / 330 sites', note: 'Separates fold constraint first so rapid pocket toggling jumps right out.' }
+            { cls: 'bad', lbl: 'Classic FEL Diversification Hits', tag: 'Missed pocket', val: '1 / 330 sites', note: 'Classified Ala292 (0.64), Glu122 (0.13), and Tyr96 (0.10) as purifying.' },
+            { cls: 'good', lbl: 'ExcessFEL Diversification Hits', tag: '31× lift', val: '31 / 330 sites', note: 'Accounts for fold constraint first so rapid pocket toggling becomes visible.' }
           ],
           rows: [
             ['RH1 Ala292 (A↔S blue shift)', '2.12', '0.637', '10.35 (p = 0.0084)', 'ωₑ = 1.70 (12 partners)'],
@@ -386,9 +386,9 @@ Summarize candidate biological roles in plain English.</pre>
           ]
         },
         clamp: {
-          summary: 'When ExcessFEL drops significantly below 1.0 (and Rung 3 adds massive log-likelihood over ESM-2), a protein is clamped by partner binding, DNA docking, or regulatory motifs rather than standalone monomer stability.',
+          summary: 'When ExcessFEL falls well below 1.0 (and Rung 3 adds substantial log-likelihood over ESM-2), a domain is constrained by partner binding, DNA docking, or regulatory motifs rather than monomer stability alone.',
           cards: [
-            { cls: 'bad', lbl: 'ESM-2 Gain in FOXP3 Tail (1–336)', tag: 'Near-blind', val: '+0.68 nats/codon', note: 'Disordered regions have weak single-chain contact maps.' },
+            { cls: 'bad', lbl: 'ESM-2 Gain in FOXP3 Tail (1–336)', tag: 'Weak prior', val: '+0.68 nats/codon', note: 'Disordered regions possess sparse single-chain contact maps.' },
             { cls: 'blue', lbl: 'Residual ExcessFEL Clamps', tag: 'Extra constraint', val: '192 / 336 codons', note: 'Rung 3 lifts fit to +4.52 nats/codon and sharpens F331V 3.54×.' }
           ],
           rows: [
@@ -398,10 +398,10 @@ Summarize candidate biological roles in plain English.</pre>
           ]
         },
         noise: {
-          summary: 'Raw ratios explode whenever a codon happens to have zero or near-zero silent substitutions (dS ≈ 0.01). Always cross-check ExcessFEL LRT p-values and Rung 3 ωₑ.',
+          summary: 'Raw ratios become unstable whenever a codon happens to contain few or no synonymous substitutions (dS ≈ 0.01). It is wise to inspect ExcessFEL LRT p-values alongside Rung 3 ωₑ.',
           cards: [
-            { cls: 'bad', lbl: 'Noisy Classic FEL Ratio', tag: 'Divides by tiny α', val: 'Met317 ω = 4.00', note: 'Silent rate α = 0.016 inflates an isolated nonsynonymous event.' },
-            { cls: 'good', lbl: 'Rung 3 Evidence Gate (ηᵢ)', tag: 'Shrunk cleanly', val: 'ωₑ = 1.000', note: 'ExcessFEL confirms p = 0.906 (not significant) and gate keeps ωₑ flat.' }
+            { cls: 'bad', lbl: 'Noisy Classic FEL Ratio', tag: 'Small denominator', val: 'Met317 ω = 4.00', note: 'A synonymous rate of α = 0.016 exaggerates an isolated nonsynonymous event.' },
+            { cls: 'good', lbl: 'Rung 3 Evidence Gate (ηᵢ)', tag: 'Shrunk cleanly', val: 'ωₑ = 1.000', note: 'ExcessFEL confirms p = 0.906 (not significant) and the gate holds ωₑ at unity.' }
           ],
           rows: [
             ['RH1 Met317 (α = 0.016)', '1.28', '4.000', '2.20 (p = 0.906 n.s.)', 'ωₑ = 1.000 (shrunk)'],

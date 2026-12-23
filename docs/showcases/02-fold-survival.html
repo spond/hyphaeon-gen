@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showcase 02 · Watch Classical Codon Models Melt—and Outlast Protein Diffusion</title>
-  <meta name="description" content="A plain-English 5-minute walkthrough showing why independent codon models unfold into disordered spaghetti at deep evolutionary branches, while HyphAeon-Gen stays folded across ESMFold, independent OmegaFold, and deeper divergence than EvoDiff-MSA." />
+  <title>Showcase 02 · Why Classical Codon Models Unfold—and How Structure Preserves Equilibrium</title>
+  <meta name="description" content="A concise tutorial showing why independent codon models unfold into disordered chains along deep branches, whilst HyphAeon-Gen preserves native folds across ESMFold, independent OmegaFold, and deeper divergence than EvoDiff-MSA." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -28,19 +28,19 @@
   <section class="hero-band">
     <div class="container">
       <span class="hero-kicker">Showcase 02 · Reversible Structural Evolution</span>
-      <h1 class="hero-title">Watch Classical Codon Models Melt—and Outlast Protein Diffusion</h1>
+      <h1 class="hero-title">Why Classical Codon Models Unfold—and How 3D Coupling Preserves Structure</h1>
       <p class="hero-subtitle">
-        Simulating a gene forward along a phylogenetic tree is the toughest honesty test in molecular evolution. Classic models slowly unravel proteins into random coils, whereas coupling a lightweight 3D fold potential to tree physics preserves native structure deeper into sequence divergence than diffusion alone.
+        Simulating a gene forward along a phylogeny is a revealing test of whether an evolutionary model captures protein physics. Independent codon models gradually unravel sequences into random coils, whereas coupling a 3D fold potential to tree dynamics preserves native geometry deeper into sequence divergence than diffusion alone.
       </p>
       <div class="byline">
         <span><strong>Benchmarks:</strong> Human <code>TPK1</code> (243 aa), <code>FOXP3</code> Forkhead (85 aa), 30-Gene Equilibrium Panel &amp; <code>EvoDiff-MSA</code></span>
-        <span><strong>Reads in:</strong> ~5 minutes</span>
+        <span><strong>Reading time:</strong> ~5 minutes</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — The Acid Test of an Evolutionary Model</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          If a Markov model truly understands how proteins evolve, sequences sampled from its long-run equilibrium (<code>t = ∞</code>) should still fold into the protein's native 3D shape. Under classical <code>MG94</code> and site-wise <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins fold (<code>TM ~ 0.17</code>). With <strong>HyphAeon-Gen Rung 4</strong>, unseeded draws keep wild-type folds on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in independent <code>OmegaFold</code>—holding folds intact ~18 percentage points deeper in divergence than <code>EvoDiff-MSA</code>.
+          If a Markov model genuinely reflects how proteins evolve, sequences drawn from its long-run stationary distribution (<code>t = ∞</code>) ought still to fold into the native 3D architecture. Under classical <code>MG94</code> and site-wise <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins fold (<code>TM ~ 0.17</code>). With <strong>HyphAeon-Gen Rung 4</strong>, unseeded equilibrium draws retain wild-type folds on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in independent <code>OmegaFold</code>—preserving native geometry ~18 percentage points deeper in sequence divergence than <code>EvoDiff-MSA</code>.
         </p>
       </div>
 
@@ -68,12 +68,12 @@
   <main>
     <article class="container">
       <section id="spaghetti">
-        <h2>1. Why Beads-on-a-String Evolution Unravels Proteins</h2>
+        <h2>1. Why Independent-Site Evolution Unravels the Fold</h2>
         <p>
-          Think of a folded enzyme like a tightly packed stone arch. Every buried hydrophobic residue touches five or six neighbors across the core: if position 54 swaps from a small side chain to a bulky one, its touching partners in 3D space have to give a little room to keep the arch standing.
+          Think of a globular enzyme much like a tightly keyed stone arch. Each buried hydrophobic residue contacts five or six neighbours across the core: if position 54 shifts from a compact side chain to a bulkier one, its touching partners in 3D space must adjust in concert if the arch is to remain standing.
         </p>
         <p>
-          Classical codon models (<code>MG94</code> and <code>FEL</code>) know a lot about DNA nucleotide bias, but they treat every position in the sequence as an isolated island. Near the tips of a short family tree (<code>t = 0.1</code>), simulated proteins still resemble the starting wild-type sequence closely enough to look folded (<code>TM = 0.996</code> on <code>TPK1</code>). Push evolutionary time deeper—past 50% sequence divergence at <code>t = 1–2</code>—and independent mutations begin colliding inside the core. By equilibrium (<code>t = ∞</code>), <code>MG94</code> and <code>FEL</code> have wandered to 94–95% sequence divergence and <strong>melted completely</strong> (`TM = 0.172` and `0.193`, no better than scrambled amino acids).
+          Classical codon models (<code>MG94</code> and <code>FEL</code>) describe nucleotide substitution bias very capably, yet they treat every column in the alignment as an isolated island. Near the tips of a shallow phylogeny (<code>t = 0.1</code>), simulated chains remain close enough to the starting wild-type sequence to retain native geometry (<code>TM = 0.996</code> on <code>TPK1</code>). Extend evolutionary time deeper—beyond 50% sequence divergence at <code>t = 1–2</code>—and independent replacements begin colliding within the core. By equilibrium (<code>t = ∞</code>), <code>MG94</code> and <code>FEL</code> have drifted to 94–95% sequence divergence and <strong>unfolded completely</strong> (<code>TM = 0.172</code> and <code>0.193</code>, indistinguishable from random chains).
         </p>
 
         <figure class="diagram" aria-label="Schematic comparison of classic codon melt versus coupled 3D preservation">
@@ -92,8 +92,8 @@
             <text x="164" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (50%)</text>
             <line x1="196" y1="100" x2="228" y2="100" stroke="#d93a4b" stroke-width="2" />
             <path d="M242 96 Q256 72 272 104 T302 92 T324 114" fill="none" stroke="#d93a4b" stroke-width="3" />
-            <text x="282" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">0.172 (Melted)</text>
-            <text x="24" y="185" font-size="13.5" fill="#333333">Sites drift independently; core clashes destroy the arch</text>
+            <text x="282" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">0.172 (Unfolded)</text>
+            <text x="24" y="185" font-size="13.5" fill="#333333">Sites drift independently; core clashes disrupt the arch</text>
             <text x="24" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#8f1c29">0 / 68 folded draws across 17 test proteins</text>
 
             <rect x="376" y="8" width="336" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" />
@@ -109,8 +109,8 @@
             <line x1="560" y1="100" x2="592" y2="100" stroke="#118659" stroke-width="2" />
             <circle cx="634" cy="100" r="26" fill="#dbece2" stroke="#0c6241" stroke-width="2.6" />
             <text x="634" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">0.988</text>
-            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">t = ∞ (Intact!)</text>
-            <text x="392" y="185" font-size="13.5" fill="#333333">Sparse-J couplings coordinate repacking across deep time</text>
+            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">t = ∞ (Folded)</text>
+            <text x="392" y="185" font-size="13.5" fill="#333333">Sparse-J couplings coordinate repacking over deep time</text>
             <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">41% AA diverged on TPK1, yet TM = 0.988 / 0.975</text>
           </svg>
           <figcaption>
@@ -120,16 +120,16 @@
       </section>
 
       <section id="timemachine">
-        <h2>2. Interactive Structural Time Machine</h2>
+        <h2>2. An Interactive Time Machine Along the Branch</h2>
         <p>
-          Slide evolutionary branch length from near-native divergence (<code>t = 0.1</code>) all the way to infinite stationary equilibrium (<code>t = ∞</code>) across both globular <strong><code>TPK1</code></strong> and the compact DNA-binding <strong><code>FOXP3</code> Forkhead</strong> domain.
+          Move the branch-scale slider from near-native divergence (<code>t = 0.1</code>) out to stationary equilibrium (<code>t = ∞</code>) for both globular <strong><code>TPK1</code></strong> and the compact DNA-binding <strong><code>FOXP3</code> Forkhead</strong> domain. Notice how rapidly the independent baselines lose fold integrity once divergence passes roughly one substitution per site.
         </p>
 
         <div class="widget-box" id="meltWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Branch-Length Fold Survival Explorer</h3>
-              <p class="widget-sub">Drag the slider to compare classical codon models against HyphAeon-Gen and EvoDiff-MSA.</p>
+              <p class="widget-sub">Adjust the slider to compare classical codon models against HyphAeon-Gen across horizons.</p>
             </div>
             <div class="seg-group" id="meltGeneBtns" role="group" aria-label="Choose protein">
               <button type="button" class="seg-btn active" data-gene="TPK1">TPK1 (243 aa)</button>
@@ -154,12 +154,12 @@
       </section>
 
       <section id="evodiff-proof">
-        <h2>3. Why Tree Physics Outlasts Brute-Force Protein Diffusion</h2>
+        <h2>3. Phylogenetic Physics Compared with Protein Diffusion</h2>
         <p>
-          You might wonder: why not just sample sequences from a neural diffusion model like <code>EvoDiff-MSA</code>? When we sweep <code>EvoDiff-MSA</code>'s temperature dial on <code>TPK1</code> to match evolutionary divergence, unconstrained diffusion holds structure near native sequence (<code>7.8%</code> diverged $\to$ <code>TM = 0.999</code>) but slips below the foldability cliff at <code>49.5%</code> divergence (<code>τ = 0.60</code>, <code>TM = 0.684</code>) and melts completely by <code>77.1%</code> divergence (<code>TM = 0.184</code>). Under matched sequence-divergence relaxation, <code>HyphAeon-Gen</code> preserves native folds ~18 percentage points deeper into divergence (out to ~66–70%).
+          A natural question arises: why not simply draw sequences from a neural diffusion model such as <code>EvoDiff-MSA</code>? When we sweep <code>EvoDiff-MSA</code>'s sampling temperature on <code>TPK1</code> to match evolutionary divergence, unconstrained diffusion holds native structure near wild type (<code>7.8%</code> diverged → <code>TM = 0.999</code>) but crosses below the foldability threshold at <code>49.5%</code> divergence (<code>τ = 0.60</code>, <code>TM = 0.684</code>) and unfolds completely by <code>77.1%</code> divergence (<code>TM = 0.184</code>). Under matched sequence-divergence relaxation, <code>HyphAeon-Gen</code> preserves native folds ~18 percentage points deeper into divergence (out to ~66–70%).
         </p>
         <p>
-          Crucially, this fold retention is not an artifact of circularly using <code>ESM-2</code> scores with <code>ESMFold</code>: re-folding 65 generated trajectories in completely independent <strong><code>OmegaFold</code></strong> agrees tightly (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>).
+          Crucially, this fold retention is not an artefact of evaluating <code>ESM-2</code>-derived sequences with <code>ESMFold</code>: re-folding 65 generated trajectories in completely independent <strong><code>OmegaFold</code></strong> agrees closely (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>).
         </p>
 
         <figure class="diagram" aria-label="Divergence vs foldability comparison against EvoDiff-MSA">
@@ -183,7 +183,7 @@
 
             <text x="16" y="150" font-size="13.5" font-weight="700" fill="#0c6241">HyphAeon-Gen (Rung 4)</text>
             <rect x="180" y="134" width="350" height="22" rx="4" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
-            <text x="538" y="150" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">~70% cliff (+18 pts deeper!)</text>
+            <text x="538" y="150" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">~70% cliff (+18 pts deeper)</text>
           </svg>
           <figcaption>
             <strong>Figure 2.</strong> Maximum sequence divergence from wild-type human <code>TPK1</code> before generated folds drop below <code>TM = 0.70</code>. Combining reversible codon evolution with 3D contacts holds native folds ~18 percentage points deeper than diffusion alone.
@@ -192,7 +192,10 @@
       </section>
 
       <section id="try-it">
-        <h2>4. Generate Folded Sequences Yourself</h2>
+        <h2>4. Simulating Folded Sequences Yourself</h2>
+        <p>
+          Whether you are testing equilibrium behaviour or generating homologues at intermediate branch lengths, the same simulation routines run in the browser, on the command line, or via an automated workflow.
+        </p>
         <div class="widget-box">
           <div class="tp-tabs" role="tablist" aria-label="Simulation workflow options">
             <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
@@ -201,7 +204,7 @@
           </div>
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Open <a href="../index.html?preset=tpk1"><strong>TPK1 in the Live Workbench</strong></a>, click <strong>Run Analysis</strong>, then open the final <strong>Evolve Homologs / Generate</strong> card (`key 4` in Expert mode) to synthesize new folded coding sequences directly along the mammalian tree in WebAssembly.
+              Open <a href="../index.html?preset=tpk1"><strong>TPK1 in the Live Workbench</strong></a>, select <strong>Run Analysis</strong>, and then open the <strong>Evolve Homologs / Generate</strong> card (<code>key 4</code> in Expert mode) to synthesise folded coding sequences along the mammalian phylogeny directly in WebAssembly.
             </p>
           </div>
           <div class="tp-panel" data-panel="cli" role="tabpanel">
@@ -227,38 +230,38 @@
           </div>
         </div>
 
-        <h3>Quick Cheat-Sheet</h3>
+        <h3>A Short Guide to the Output</h3>
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>TM-Score (0 to 1)</dt>
-            <dd>Measures whether two 3D protein backbones share the same fold. Above <code>0.70</code> preserves native architecture; below <code>0.30</code> is random coil.</dd>
+            <dd>Quantifies whether two 3D protein backbones share the same fold. Scores above <code>0.70</code> preserve native architecture; values below <code>0.30</code> correspond to random coils.</dd>
           </div>
           <div class="glossary-item">
             <dt>t = ∞ (Equilibrium)</dt>
-            <dd>Running evolution so long that memory of the starting wild type vanishes completely—revealing the true stationary distribution of the model.</dd>
+            <dd>Extending evolution until memory of the starting wild-type sequence vanishes, exposing the model's true stationary distribution.</dd>
           </div>
           <div class="glossary-item">
             <dt>Independent OmegaFold Check</dt>
-            <dd>Folding sequences with a completely separate structure network (not ESMFold) ensures we aren't simply overfitting ESM-2's own score function.</dd>
+            <dd>Re-folding generated sequences with an entirely separate structure predictor (rather than ESMFold) guards against overfitting to ESM-2's own energy surface.</dd>
           </div>
           <div class="glossary-item">
             <dt>Divergence Cliff</dt>
-            <dd>The sequence distance (% amino-acid difference from wild type) where a relaxed generator drops below <code>TM = 0.70</code>.</dd>
+            <dd>The sequence distance (% amino-acid difference from wild type) at which a relaxed generator drops below <code>TM = 0.70</code>.</dd>
           </div>
         </dl>
 
         <div class="block-note">
-          <span class="block-note-label">Honest Field Note</span>
+          <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice how shallowly diverged mammalian alignments like <code>FOXP3</code> naturally anchor tree-conditioned <code>Rung 4</code> around ~28% divergence at equilibrium (<code>0.883 TM</code>). If your engineering goal requires jumping to 60–70% sequence divergence on an ultra-conserved gene, relax temperature on the structural prior (`Rung 2a`) rather than relying strictly on tight clade conservation.
+            Notice how shallowly diverged mammalian alignments such as <code>FOXP3</code> naturally anchor tree-conditioned <code>Rung 4</code> near ~28% divergence at equilibrium (<code>0.883 TM</code>). Should a design problem require 60–70% sequence divergence on a tightly conserved gene, it is more appropriate to relax temperature on the structural prior (<code>Rung 2a</code>) than to rely solely on narrow clade conservation.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Under the Hood: Detailed-Balance &amp; Exact Reversibility</summary>
+          <summary>Technical Note: Detailed Balance and Exact Reversibility</summary>
           <div class="trace-body">
             <p>
-              Unlike autoregressive diffusion models that lack a closed-form equilibrium density, every HyphAeon-Gen rung defines a microscopically reversible Markov generator whose stationary probability over all <code>61^L</code> sense codons is the Potts-Boltzmann energy landscape weighted by codon nucleotide frequencies. Running finite-branch Gillespie dynamics (`t = 0.1..256`) smoothly bridges short-term phylogenetics and long-term protein design.
+              Unlike autoregressive diffusion models that lack a closed-form equilibrium density, every HyphAeon-Gen rung defines a microscopically reversible Markov generator whose stationary probability over all <code>61^L</code> sense codons is the Potts-Boltzmann energy landscape weighted by codon nucleotide frequencies. Running finite-branch Gillespie dynamics (<code>t = 0.1..256</code>) bridges short-term phylogenetics and long-horizon sequence design smoothly.
             </p>
           </div>
         </details>
@@ -267,11 +270,11 @@
       <nav class="pager-grid" aria-label="Tutorial navigation">
         <a href="./01-finding-selection.html" class="pager-card">
           <span class="pager-dir">← Previous Tutorial</span>
-          <span class="pager-title">01 · How to Find Natural Selection</span>
+          <span class="pager-title">01 · Finding Natural Selection</span>
         </a>
         <a href="./03-disease-rescue.html" class="pager-card next">
           <span class="pager-dir">Next Tutorial →</span>
-          <span class="pager-title">03 · Human Disease Mutations Rescued in Mammals</span>
+          <span class="pager-title">03 · Disease Mutations Rescued in Mammals</span>
         </a>
       </nav>
     </article>

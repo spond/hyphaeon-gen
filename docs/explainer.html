@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HyphAeon-Gen — A Plain-English Guide to Tree-Aware Protein Evolution</title>
-  <meta name="description" content="An interactive, jargon-light guide explaining how HyphAeon-Gen combines family trees and 3D protein contacts with 1.37M parameters to outperform massive protein AI models." />
+  <title>HyphAeon-Gen — A Guided Introduction to Tree-Aware Protein Evolution</title>
+  <meta name="description" content="An interactive guide explaining how HyphAeon-Gen combines phylogenetic trees and 3D protein contacts using 1.37M parameters to outperform large protein language models." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -1081,20 +1081,20 @@
 
   <section class="hero-band">
     <div class="container">
-      <span class="hero-kicker">Plain-English Visual Explainer</span>
-      <h1 class="hero-title">Why Small Tree Physics Beats Brute-Force Protein AI at Evolution</h1>
+      <span class="hero-kicker">Illustrated Method Guide</span>
+      <h1 class="hero-title">How Small Phylogenetic Models Outperform Brute-Force Protein AI at Evolution</h1>
       <p class="hero-subtitle">
-        Modern protein language models train billions of weights on static sequences and forget how genes actually evolve. HyphAeon-Gen flips the bet: teach a tiny evolutionary model to read a 3D structural hint and a family tree, and score a whole gene in about a second.
+        Large protein language models fit hundreds of millions of parameters to isolated sequences, setting aside the branching history that produced them. HyphAeon-Gen takes a different view: supply a compact evolutionary model with a lightweight 3D structural prior and a phylogenetic tree, and evaluate an entire gene in roughly a second.
       </p>
       <div class="byline">
         <span><strong>Authors:</strong> Sergei L. Kosakovsky Pond, Steven Weaver &amp; Simon D. W. Frost</span>
-        <span><strong>Reads in:</strong> ~5 minutes · Zero equations in main flow</span>
+        <span><strong>Reading time:</strong> ~5 minutes · Conceptual overview first, equations optional</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">TL;DR — The Big Idea</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          DNA mutates one nucleotide at a time along a branching family tree, while natural selection judges the resulting protein by how well its 3D fold stays intact. By keeping classic phylogenetic physics in the driver's seat and injecting just a lightweight structural cue (<strong>1.37 million active parameters</strong> total), HyphAeon-Gen matches or beats 650-million-parameter brute-force models on multi-mutation fitness, generates folded proteins at 70% divergence where neural generators collapse, and runs directly inside your browser.
+          DNA mutates one nucleotide at a time along a branching family tree, while natural selection evaluates the resulting protein by whether its 3D fold remains intact. By keeping classical phylogenetic substitution kinetics at the centre and adding a compact structural prior (<strong>1.37 million active parameters</strong> in total), HyphAeon-Gen matches or outperforms 650-million-parameter language models on multi-mutation fitness, generates folded proteins out to roughly 70% divergence where neural diffusion models lose structure, and runs directly in the browser.
         </p>
       </div>
 
@@ -1109,11 +1109,11 @@
         </div>
         <div class="stat-card">
           <div class="stat-val">0.544</div>
-          <div class="stat-lbl">ProteinGym Spearman across 69 assays</div>
+          <div class="stat-lbl">ProteinGym Spearman ρ across 69 assays</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">~70%</div>
-          <div class="stat-lbl">Fold survival cliff vs ~51% for EvoDiff</div>
+          <div class="stat-lbl">Fold-survival divergence limit (vs ~51% for EvoDiff)</div>
         </div>
       </div>
     </div>
@@ -1124,18 +1124,18 @@
       <div class="teaser">
         <div class="teaser-card">
           <span class="teaser-step">1 · The Problem</span>
-          <h3>Two halves talking past each other</h3>
-          <p>Massive AI fold models know protein shape but ignore evolutionary relatedness. Classic DNA tree models respect the tree but treat sites like disconnected beads—causing generated proteins to unravel.</p>
+          <h3>Two traditions talking past one another</h3>
+          <p>Large fold models capture protein geometry yet ignore shared ancestry. Classical codon tree models respect the phylogeny yet treat each site in isolation, causing simulated proteins to lose their fold.</p>
         </div>
         <div class="teaser-card">
-          <span class="teaser-step">2 · The Fix</span>
-          <h3>Climb four small, interpretable rungs</h3>
-          <p>Start with real codon chemistry (<code>R1</code>), add a compact 3D fold cue (<code>R2a</code>), adapt it to your gene's own family tree (<code>R3</code>), and wire in sparse 3D partner couplings (<code>R4</code>).</p>
+          <span class="teaser-step">2 · The Approach</span>
+          <h3>Four incremental, interpretable rungs</h3>
+          <p>Begin with nucleotide substitution chemistry (<code>R1</code>), introduce a compact 3D structural prior (<code>R2a</code>), adapt it along the gene’s own phylogeny (<code>R3</code>), and add sparse 3D partner couplings (<code>R4</code>).</p>
         </div>
         <div class="teaser-card">
-          <span class="teaser-step">3 · The Payoff</span>
-          <h3>Foldable, clinical &amp; epistatic</h3>
-          <p>Unseeded simulated genes stay folded <strong>82–88%</strong> of the time (vs <strong>0/68</strong> for classic codon models), disease variants separate cleanly, and deep 3–5+ mutation landscapes outscore brute-force baselines.</p>
+          <span class="teaser-step">3 · The Result</span>
+          <h3>Foldable, clinical, and epistatic</h3>
+          <p>Unseeded equilibrium draws remain folded <strong>82–88%</strong> of the time (compared with <strong>0/68</strong> for classical codon models), clinical variants separate cleanly, and 3–5+ mutation landscapes outperform much larger baselines.</p>
         </div>
       </div>
     </div>
@@ -1144,20 +1144,20 @@
   <main>
     <article class="container">
       <section id="blind-spots">
-        <h2>1. The Two Blind Spots in Protein Modeling</h2>
+        <h2>1. Two Complementary Blind Spots in Protein Modelling</h2>
         <p>
-          If you want to know whether a mutation breaks a human enzyme—or whether a designed variant will still fold into a working shape—you have two very different traditions to choose from. Each one sees half the truth and misses the other.
+          Suppose we wish to ask whether a given mutation compromises a human enzyme, or whether a designed sequence will still adopt its native fold. Two well-established traditions offer answers, yet each captures only half of the biology.
         </p>
         <p>
-          On one side stand <strong>giant protein language models</strong> (like ESM-2 650M) and neural diffusion generators (like EvoDiff). They read tens of millions of single sequences and build rich intuition about 3D protein geometry. Yet to a plain language model, <em>every</em> sequence in a family alignment looks independent—it cannot easily tell whether two species agree because natural selection forbade change, or simply because they split from a shared ancestor yesterday.
+          On one side sit <strong>large protein language models</strong> (such as ESM-2 650M) and neural diffusion generators (such as EvoDiff). Trained across tens of millions of individual sequences, they develop a detailed representation of 3D protein geometry. Yet to a single-sequence model, every member of a protein family appears independent: it cannot easily distinguish a residue conserved by purifying selection from one that merely reflects recent common ancestry.
         </p>
         <p>
-          On the other side stand <strong>classic phylogenetic codon models</strong> (like MG94 and FEL in HyPhy). They excel at reading DNA chemistry along the branching family tree—distinguishing silent swaps from amino-acid changes and counting independent evolutionary events across branches. Their fatal flaw is treating every position in the protein as an island. When a classic model evolves a sequence forward, buried core residues drift without talking to their neighbors, and the 3D fold falls apart.
+          On the other side sit <strong>classical phylogenetic codon models</strong> (such as MG94 and FEL in HyPhy). They model nucleotide mutation along the branching tree with precision, separating synonymous from non-synonymous substitutions and counting independent events across lineages. Their limitation is that every position is treated as an island. When a classical codon model evolves a sequence forward, buried core residues drift without reference to their neighbours, and the 3D fold unravels.
         </p>
 
         <figure class="diagram" aria-label="Comparison diagram: Fold AI without a tree versus Tree model without a fold">
           <svg viewBox="0 0 720 260" role="img" aria-labelledby="blindspot-svg-title">
-            <title id="blindspot-svg-title">Side-by-side cartoon of the two blind spots solved by HyphAeon-Gen</title>
+            <title id="blindspot-svg-title">Side-by-side schematic of the two blind spots addressed by HyphAeon-Gen</title>
             <!-- Left Panel -->
             <rect x="8" y="8" width="340" height="244" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
             <rect x="8" y="8" width="340" height="36" rx="10" fill="#fdf1f2" />
@@ -1173,11 +1173,11 @@
             <text x="236" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Do</text>
             <circle cx="296" cy="96" r="14" fill="#dbece2" stroke="#2e996a" stroke-width="2" />
             <text x="296" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#19241e">Op</text>
-            <text x="176" y="138" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats every homolog as an unrelated sequence bag</text>
+            <text x="176" y="138" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats each homologue as an unrelated sequence</text>
             <rect x="24" y="156" width="308" height="78" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
-            <text x="38" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">What goes wrong:</text>
-            <text x="38" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">FOXP3 F331V (lethal IPEX) looks mild (ΔE = −1.22).</text>
-            <text x="38" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Multi-mutant scoring collapses by Depth 4 (ρ = 0.128).</text>
+            <text x="38" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">Consequence:</text>
+            <text x="38" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">FOXP3 F331V (lethal IPEX) appears mild (ΔE = −1.22).</text>
+            <text x="38" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Multi-mutant scoring degrades by Depth 4 (ρ = 0.128).</text>
 
             <!-- Right Panel -->
             <rect x="372" y="8" width="340" height="244" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
@@ -1191,30 +1191,30 @@
             <circle cx="496" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
             <circle cx="526" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
             <circle cx="556" cy="122" r="10" fill="#ffffff" stroke="#d93a4b" stroke-width="2" />
-            <text x="635" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#8f1c29">No 3D contacts!</text>
-            <text x="542" y="146" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Knows the tree, but evolves sites like unlinked beads</text>
+            <text x="635" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#8f1c29">No 3D contacts</text>
+            <text x="542" y="146" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Follows the tree, but treats sites as unlinked beads</text>
             <rect x="388" y="156" width="308" height="78" rx="8" fill="#fef7ec" stroke="#f3c98b" />
-            <text x="402" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#9a5404">What goes wrong:</text>
-            <text x="402" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">0 of 68 unseeded MG94/FEL draws stay folded.</text>
-            <text x="402" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Median ESMFold TM-score plunges to 0.138 (random).</text>
+            <text x="402" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#9a5404">Consequence:</text>
+            <text x="402" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">0 of 68 unseeded MG94/FEL draws remain folded.</text>
+            <text x="402" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Median ESMFold TM-score falls to 0.138 (random).</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Giant fold models miss shared ancestry and epistatic context across multiple mutations; classic codon tree models miss the 3D packing constraints that keep a protein folded.
+            <strong>Figure 1.</strong> Large structural models overlook shared ancestry and multi-mutant context; classical codon tree models overlook the 3D packing constraints required to preserve a fold.
           </figcaption>
         </figure>
       </section>
 
       <section id="rung-climber">
-        <h2>2. Climb the Four Rungs</h2>
+        <h2>2. Four Incremental Rungs</h2>
         <p>
-          Instead of training a single opaque black box, <strong>HyphAeon-Gen</strong> builds an evolutionary model step by step—each step called a <em>rung</em>. Click through the rungs below to watch real measurements change on two contrasting human genes: <strong>FOXP3</strong> (a tightly conserved master immune regulator, only 2.3% diverged across 64 mammals) and <strong>TPK1</strong> (a moderately diverged vitamin-B1 enzyme with rich co-evolution).
+          Rather than training a single opaque network, <strong>HyphAeon-Gen</strong> constructs an evolutionary model in four explicit stages, which we call <em>rungs</em>. Select each rung below to follow verified measurements on two contrasting human genes: <strong>FOXP3</strong> (a tightly conserved transcriptional regulator, only 2.3% diverged across 64 mammals) and <strong>TPK1</strong> (a more diverged vitamin-B1 enzyme with clear pairwise co-evolution).
         </p>
 
         <div class="widget-box" id="rungClimberWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Interactive Rung Climber</h3>
-              <p class="widget-sub">Switch between genes and rungs to compare verified clinical, likelihood, and fold metrics.</p>
+              <p class="widget-sub">Switch between genes and rungs to compare verified clinical, likelihood, and fold-survival metrics.</p>
             </div>
             <div class="seg-group" role="group" aria-label="Select gene dataset">
               <button type="button" class="seg-btn active" data-gene="foxp3">FOXP3 (431 sites · 64 mammals)</button>
@@ -1229,7 +1229,7 @@
             </button>
             <button type="button" class="rung-btn" data-rung="r2a">
               <span class="rung-btn-code">Rung 2a</span>
-              <span class="rung-btn-name">+ 3D Fold Clue</span>
+              <span class="rung-btn-name">+ 3D Fold Prior</span>
             </button>
             <button type="button" class="rung-btn active" data-rung="r3">
               <span class="rung-btn-code">Rung 3</span>
@@ -1237,7 +1237,7 @@
             </button>
             <button type="button" class="rung-btn" data-rung="r4">
               <span class="rung-btn-code">Rung 4</span>
-              <span class="rung-btn-name">+ 3D Partner Bonds</span>
+              <span class="rung-btn-name">+ 3D Partner Couplings</span>
             </button>
           </div>
 
@@ -1260,24 +1260,24 @@
         </div>
 
         <p>
-          Notice the division of labor: <strong>Rung 2a</strong> supplies the broad physical foldability intuition (jumping unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL straight into the <code>82–88%</code> band, median <code>TM = 0.855–0.869</code>). Then <strong>Rung 3</strong> reads your actual alignment tree—sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (pushing unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and pushing the <em>TPK1</em> divergence fold-survival cliff out to <strong>66–70%</strong> divergence, roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> layers sparse Rank-6 3D partner couplings on top to capture multi-mutant epistasis without distorting single-site tree calibration.
+          Notice the division of labour. <strong>Rung 2a</strong> supplies general structural intuition, raising unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL into the <code>82–88%</code> range (median <code>TM = 0.855–0.869</code>). <strong>Rung 3</strong> then conditions that prior on the alignment’s own phylogeny, sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (lifting unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and extending the <em>TPK1</em> divergence fold-survival limit to <strong>66–70%</strong>—roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> introduces sparse Rank-6 3D partner couplings to model multi-mutant epistasis without disturbing single-site tree calibration.
         </p>
       </section>
 
       <section id="salt-bridge">
-        <h2>3. Why 3D Partner Bonds Matter (Interactive Salt-Bridge Sandbox)</h2>
+        <h2>3. Why 3D Partner Couplings Matter (Salt-Bridge Sandbox)</h2>
         <p>
-          Independent-site models fail whenever two residues depend on each other in 3D space. Imagine two charged side chains touching across a structural pocket—one negatively charged (<code>−</code>) and one positively charged (<code>+</code>)—holding part of the protein shut like a magnetic clasp.
+          Site-independent models break down wherever two residues depend upon one another in 3D space. Consider two oppositely charged side chains meeting across a structural pocket—one negative (<code>−</code>) and one positive (<code>+</code>)—holding a domain closed rather like a magnetic clasp.
         </p>
         <p>
-          Breaking one side creates two matching charges repelling each other. Flipping <em>both</em> charges swaps who is negative and who is positive, restoring attraction and giving a positive <strong>pairwise rescue</strong> (the double mutant is healthier than adding the two single damages together). Try both verified contacts from <strong>TPK1</strong> below.
+          Disrupting one partner leaves two like charges facing each other in repulsion. Inverting <em>both</em> partners exchanges the negative and positive roles, restoring electrostatic attraction and producing a positive <strong>pairwise rescue</strong> (the double mutant is more favourable than the sum of the two single perturbations). Inspect both verified contacts from <strong>TPK1</strong> below.
         </p>
 
         <div class="widget-box" id="saltBridgeWidget">
           <div class="widget-header">
             <div>
               <h3 class="widget-title">Interactive 3D Salt-Bridge Sandbox (TPK1 · Rung 4 Sparse-J)</h3>
-              <p class="widget-sub">Inspect how breaking one partner clashes while flipping both creates positive pairwise rescue.</p>
+              <p class="widget-sub">Examine how perturbing one partner produces a charge clash, whereas inverting both yields positive pairwise rescue.</p>
             </div>
             <div class="seg-group" role="group" aria-label="Select 3D contact pair">
               <button type="button" class="seg-btn active" data-contact="core">Core Bridge: Asp54 ↔ Arg76</button>
@@ -1318,7 +1318,7 @@
                 <p class="sb-score-explain" id="sbTotalExplain"></p>
               </div>
               <div class="sb-score-box" id="sbRescueBox">
-                <div class="sb-score-label">Pairwise Rescue Above Independent Sum</div>
+                <div class="sb-score-label">Pairwise Rescue Above Additive Sum</div>
                 <div class="sb-score-val" id="sbRescueVal">+0.000</div>
                 <p class="sb-score-explain" id="sbRescueExplain"></p>
               </div>
@@ -1328,12 +1328,12 @@
       </section>
 
       <section id="multi-mutant-proof">
-        <h2>4. Where Massive Brute-Force AI Cracks: Deep Mutants</h2>
+        <h2>4. Multi-Mutant Landscapes: Where Large Language Models Lose Ground</h2>
         <p>
-          Wait—why shouldn't you just use ESM-2 650M for everything? On <strong>single mutations</strong> (Depth 1), massive protein language models look terrific because 99.7% of the surrounding protein template is still intact. The cracks appear once you stack <strong>2, 3, 4, or 5+ simultaneous mutations</strong>.
+          One might reasonably ask why a 650M-parameter protein language model is not sufficient on its own. On <strong>single substitutions</strong> (Depth 1), large language models perform very well because 99.7% of the wild-type sequence context remains intact. Their accuracy erodes once <strong>2, 3, 4, or 5+ mutations</strong> are combined simultaneously.
         </p>
         <p>
-          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), the pure structural prior (<code>Rung 2a</code>) slides steeply from <code>0.460</code> at Depth 1 down to <code>0.128</code> at Depth 4. Meanwhile, <strong>HyphAeon-Gen Rung 4</strong> (combining the family tree with sparse 3D partner couplings) holds dramatically steadier across combinatorial depth—surging back up to <code>0.353</code> at Depth 5+—while using <strong>1.37 million trained parameters</strong> instead of hundreds of millions.
+          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), the standalone structural prior (<code>Rung 2a</code>) declines steadily from <code>0.460</code> at Depth 1 to <code>0.128</code> at Depth 4. By contrast, <strong>HyphAeon-Gen Rung 4</strong> (combining the phylogenetic tree with sparse 3D partner couplings) remains far steadier across combinatorial depth—reaching <code>0.353</code> at Depth 5+—while using <strong>1.37 million trained parameters</strong> rather than hundreds of millions.
         </p>
 
         <figure class="diagram" aria-label="ProteinGym Spearman correlation chart from depth 1 to 5+">
@@ -1397,7 +1397,7 @@
             <text x="612" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 5+</text>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). Notice how pure fold-prior correlation collapses at Depth 3–4 while tree + Sparse-J holds steady across deep combinations.
+            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). Notice how the standalone fold prior weakens at Depth 3–4, whereas the tree-conditioned Sparse-J model remains consistent across deeper combinations.
           </figcaption>
         </figure>
 
@@ -1408,7 +1408,7 @@
                 <th>Model</th>
                 <th>Architecture / Training Scale</th>
                 <th class="num-cell">ProteinGym Score</th>
-                <th>Key Takeaway</th>
+                <th>Summary Observation</th>
               </tr>
             </thead>
             <tbody>
@@ -1416,37 +1416,37 @@
                 <td>EVmutation</td>
                 <td>Per-family pairwise Potts alignment model</td>
                 <td class="num-cell">0.476</td>
-                <td>Captures contacts, no shared prior across families</td>
+                <td>Captures contacts; no shared prior across families</td>
               </tr>
               <tr>
                 <td>ESM-2 (650M)</td>
                 <td>650M-parameter protein language model</td>
                 <td class="num-cell">0.503</td>
-                <td>Strong single mutants; weakens by Depth 2–5+ (0.268 / 0.212)</td>
+                <td>Strong on single mutants; weakens by Depth 2–5+ (0.268 / 0.212)</td>
               </tr>
               <tr>
                 <td>EVE</td>
                 <td>Per-family Bayesian VAE on MSAs</td>
                 <td class="num-cell">0.514</td>
-                <td>Needs custom per-gene GPU training (~hours per assay)</td>
+                <td>Requires per-gene GPU training (hours per assay)</td>
               </tr>
               <tr>
                 <td>TranceptEVE-L</td>
                 <td>700M+ autoregressive hybrid + EVE</td>
                 <td class="num-cell">0.530</td>
-                <td>Heavy transformer + per-gene VAE overhead</td>
+                <td>Heavy transformer plus per-gene VAE overhead</td>
               </tr>
               <tr>
                 <td>GEMME</td>
                 <td>Evolutionary tree-trace heuristic</td>
                 <td class="num-cell">0.533</td>
-                <td>Fast heuristic; non-generative over codons</td>
+                <td>Fast tree-trace heuristic; non-generative over codons</td>
               </tr>
               <tr class="highlight">
                 <td>HyphAeon-Gen Rung 4</td>
                 <td>1.37M active tree + Rank-6 Sparse-J parameters</td>
                 <td class="num-cell">0.544 (All-69) / 0.528 (Holdout-47)</td>
-                <td>~0.85 s cached scoring; generative, interpretable &amp; runs in-browser</td>
+                <td>~0.85 s cached scoring; generative, interpretable, and runs in-browser</td>
               </tr>
             </tbody>
           </table>
@@ -1454,32 +1454,32 @@
       </section>
 
       <section id="try-it">
-        <h2>5. Try It on Your Own Gene</h2>
+        <h2>5. Applying the Method to Your Own Gene</h2>
         <p>
-          You do not need a GPU cluster or custom training script to explore your own coding sequence alignment. Pick the workflow that matches how you like to work.
+          No GPU cluster or custom training script is required to analyse a coding-sequence alignment. Choose whichever workflow suits your setting.
         </p>
 
         <div class="widget-box" id="howToWidget">
           <div class="tp-tabs" role="tablist" aria-label="How-to workflow options">
-            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In the Browser</button>
             <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
-            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Via an AI Assistant</button>
           </div>
 
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Our <a href="./index.html"><strong>Live Zero-Server Workbench</strong></a> compiles the entire codon alignment, Neighbor-Joining tree builder, Felsenstein rung engine, and Rank-6 Sparse-J scorer directly inside your browser via Rust WebAssembly and <code>onnxruntime-web</code>. <strong>Nothing leaves your computer.</strong>
+              Our <a href="./index.html"><strong>Live Zero-Server Workbench</strong></a> runs the codon alignment, neighbour-joining tree reconstruction, Felsenstein rung engine, and Rank-6 Sparse-J scorer locally in your browser via Rust WebAssembly and <code>onnxruntime-web</code>. <strong>No sequence data leaves your machine.</strong>
             </p>
             <ol>
               <li>Open <a href="./index.html">spond.github.io/hyphaeon-gen/</a> in Chrome, Safari, Edge, or Firefox.</li>
-              <li>Click <strong>TPK1 (3D Co-evolution)</strong> or <strong>FOXP3 (Clinical)</strong> for an instant pre-computed guided tour, or click <strong>+ Paste / Drop Coding FASTA</strong> to bring your own unaligned homologous coding DNA sequences.</li>
-              <li>Walk the 4 guided cards: inspect site variation across mammals, test individual mutations, and inspect 3D co-evolving pairs.</li>
+              <li>Select <strong>TPK1 (3D Co-evolution)</strong> or <strong>FOXP3 (Clinical)</strong> for a pre-computed walkthrough, or choose <strong>+ Paste / Drop Coding FASTA</strong> to supply your own unaligned homologous coding DNA sequences.</li>
+              <li>Step through the four panels to inspect mammalian conservation, evaluate individual substitutions, and examine 3D co-evolving pairs.</li>
             </ol>
           </div>
 
           <div class="tp-panel" data-panel="cli" role="tabpanel">
             <p>
-              Prefer batch analysis or Python automation? Install the open-source package and score any aligned coding FASTA in seconds:
+              For batch processing or Python workflows, install the open-source package and score any aligned coding FASTA directly:
             </p>
             <div class="code-box">
               <div class="code-box-head">
@@ -1502,7 +1502,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
 
           <div class="tp-panel" data-panel="agent" role="tabpanel">
             <p>
-              Paste this prompt directly into Claude Code, Codex, or Antigravity along with your coding FASTA path to get a plain-English report automatically:
+              Paste the prompt below into Claude Code, Codex, or Antigravity alongside the path to your coding FASTA file to generate a structured summary:
             </p>
             <div class="code-box">
               <div class="code-box-head">
@@ -1518,77 +1518,77 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
           </div>
         </div>
 
-        <h3>Quick Cheat-Sheet: Reading Your Output</h3>
+        <h3>A Short Guide to the Output</h3>
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>Mutation Score (ΔE / log-ratio)</dt>
-            <dd>How evolution favors a swap compared to wild type. Below <code>−2</code> warns of strong intolerance; positive numbers mean other species happily use that amino acid.</dd>
+            <dd>How strongly evolution favours a substitution relative to wild type. Values below <code>−2</code> indicate intolerance; positive values indicate amino acids observed comfortably in related species.</dd>
           </div>
           <div class="glossary-item">
-            <dt>Partner Bond Strength (‖J‖_F)</dt>
-            <dd>How tightly two distant sequence positions communicate in 3D space. Near <code>0</code> means independent; values above <code>0.5</code> flag active 3D contacts or bridges.</dd>
+            <dt>Partner Coupling Strength (‖J‖_F)</dt>
+            <dd>The degree to which two positions separated in sequence interact in 3D space. Values near <code>0</code> indicate independence; values above <code>0.5</code> mark active 3D contacts or bridges.</dd>
           </div>
           <div class="glossary-item">
             <dt>Site Diversity (N_eff)</dt>
-            <dd>Effective number of amino acids tolerated across your tree. Near <code>1.0</code> means strictly locked; <code>5–12</code> signals surface flexibility or adaptive turnover.</dd>
+            <dd>The effective number of amino acids tolerated at a site across the phylogeny. Near <code>1.0</code> denotes strict constraint; <code>5–12</code> reflects surface flexibility or adaptive turnover.</dd>
           </div>
           <div class="glossary-item">
             <dt>Pairwise Rescue (+)</dt>
-            <dd>Extra stability gained when mutating two 3D partners together instead of separately—a hallmark of complementary charge swaps or steric packing.</dd>
+            <dd>Additional evolutionary support gained when two 3D partners mutate together rather than independently—characteristic of complementary charge swaps or steric packing.</dd>
           </div>
         </dl>
       </section>
 
       <section id="field-guide">
-        <h2>6. Honest Field Guide: When Not to Use It</h2>
+        <h2>6. Limitations &amp; Practical Caveats</h2>
         <div class="block-note">
           <span class="block-note-label">Known Boundaries &amp; Blind Spots</span>
           <ul>
-            <li><strong>Ultra-shallow genes clamp long-range generation:</strong> If an alignment only varies by ~2% across species (like mammalian <em>FOXP3</em>), tree-anchored rungs stay faithful near native sequence (~29% ceiling) rather than jumping to 60% de novo design. For distant generation on ultra-conserved genes, lean on <code>Rung 2a</code> rather than <code>Rung 3/4</code>.</li>
-            <li><strong>Core epistasis needs structural distillation:</strong> A naive raw tree-only Stage B coupling fit scored <code>−0.053</code> on buried core <em>EpistasisBench</em> pairs; explicit distillation lifted it to <code>+0.135</code> (<code>AUROC 0.599</code>, retaining 85% of conserved in-graph contacts).</li>
-            <li><strong>Raw Rungs 1–4 aren't realistic mRNA mimics:</strong> Because mammalian vertebrates suppress CpG dinucleotides and exhibit synonymous codon bias, <code>Rung 1–4</code> alone drift 2.5–4.2× on codon usage unless you turn on <strong>Rung 6</strong> for synthetic DNA generation.</li>
-            <li><strong>Do not discard clinical deep-learning models when data exist:</strong> On the 891-variant human subset where supervised <em>AlphaMissense</em> scores exist, AlphaMissense achieves <code>0.961</code> AUROC vs <code>0.936</code> for HyphAeon-Gen. Use HyphAeon-Gen when you want speed, zero-shot multi-species inference, generative fidelity, and mechanistic 3D interpretability.</li>
+            <li><strong>Shallow alignments constrain long-range generation:</strong> Where an alignment varies by only ~2% across species (as in mammalian <em>FOXP3</em>), tree-anchored rungs stay close to the native sequence (~29% ceiling) rather than exploring 60% de novo divergence. For distant sequence generation on highly conserved genes, prefer <code>Rung 2a</code> over <code>Rung 3/4</code>.</li>
+            <li><strong>Core epistasis requires structural distillation:</strong> A raw tree-only Stage B coupling fit scored <code>−0.053</code> on buried core <em>EpistasisBench</em> pairs; explicit distillation raised this to <code>+0.135</code> (<code>AUROC 0.599</code>, retaining 85% of conserved in-graph contacts).</li>
+            <li><strong>Raw Rungs 1–4 do not reproduce native mRNA codon bias:</strong> Because mammalian genomes suppress CpG dinucleotides and exhibit synonymous codon preferences, <code>Rung 1–4</code> alone deviate by 2.5–4.2× on codon usage unless <strong>Rung 6</strong> is enabled for synthetic coding-DNA generation.</li>
+            <li><strong>Retain supervised clinical predictors where available:</strong> On the 891-variant human subset covered by supervised <em>AlphaMissense</em> scores, AlphaMissense reaches <code>0.961</code> AUROC compared with <code>0.936</code> for HyphAeon-Gen. HyphAeon-Gen is best suited where speed, zero-shot multi-species inference, generative foldability, and mechanistic 3D interpretability are needed.</li>
           </ul>
         </div>
       </section>
 
       <section id="under-the-hood">
-        <h2>7. Under the Hood (Optional Technical Drawers)</h2>
+        <h2>7. Technical Notes (Optional)</h2>
         <p>
-          Everything above explains what HyphAeon-Gen does without a single formula. Open either drawer below if you want the exact training protocol or mathematical definitions.
+          The sections above outline the method without mathematical notation. Expand either note below for the training protocol and formal definitions.
         </p>
 
         <details class="trace">
-          <summary>Training Protocol: How Split-Tree Validation Avoids Memorization</summary>
+          <summary>Technical Note: Training Protocol and Split-Tree Validation</summary>
           <div class="trace-body">
             <p>
-              HyphAeon-Gen is trained on <strong>12,795 mammalian TOGA codon alignments</strong> and held-out tested on <strong>1,129 unseen gene families</strong> belonging to <strong>517 sequence clusters</strong> (&lt;30% sequence identity to every training gene)—guaranteeing zero homology leakage.
+              HyphAeon-Gen is trained on <strong>12,795 mammalian TOGA codon alignments</strong> and evaluated on <strong>1,129 held-out gene families</strong> drawn from <strong>517 sequence clusters</strong> (&lt;30% sequence identity to any training gene), preventing homology leakage.
             </p>
             <ul>
-              <li><strong>Stage A (Rung 3):</strong> <code>1,158,611</code> active parameters read site-wise ESM-2 logits plus local alignment summary embeddings and predict branch-consistent evolutionary potentials via leave-branch-out Felsenstein likelihood training.</li>
-              <li><strong>Stage B (Rung 4 Sparse-J):</strong> <code>206,808</code> active parameters (distilled over 50 data shards into a Rank-6 symmetric matrix per ESM-2 candidate edge) capture pairwise 3D epistasis without distorting single-site equilibrium marginals.</li>
+              <li><strong>Stage A (Rung 3):</strong> <code>1,158,611</code> active parameters read site-wise ESM-2 logits together with local alignment summary embeddings and predict branch-consistent evolutionary potentials via leave-branch-out Felsenstein likelihood training.</li>
+              <li><strong>Stage B (Rung 4 Sparse-J):</strong> <code>206,808</code> active parameters (distilled across 50 data shards into a Rank-6 symmetric matrix per ESM-2 candidate edge) capture pairwise 3D epistasis without altering single-site equilibrium marginals.</li>
               <li><strong>Total active model size:</strong> <code>1,365,419</code> trained parameters (<code>1.37M</code>).</li>
             </ul>
           </div>
         </details>
 
         <details class="trace">
-          <summary>Optional Math Reference: Energy Landscape &amp; Codon Substitution Kernel</summary>
+          <summary>Technical Note: Energy Landscape and Codon Substitution Kernel</summary>
           <div class="trace-body">
             <p>
-              For each sequence <strong>x</strong> = (x₁, …, x_L) along a phylogenetic tree with branch lengths scaled in expected substitutions per codon, the log-probability energy decomposes cleanly into unary site terms and sparse Rank-6 pairwise couplings:
+              For each sequence <strong>x</strong> = (x₁, …, x_L) evolving along a phylogenetic tree with branch lengths measured in expected substitutions per codon, the log-probability energy separates into unary site terms and sparse Rank-6 pairwise couplings:
             </p>
             <div class="math-card">
               E(x) = − ∑ᵢ hᵢ(xᵢ) − ∑₍ᵢ,ⱼ₎∈G xᵢᵀ Jᵢⱼ xⱼ , &nbsp;&nbsp;where Jᵢⱼ = Uᵢⱼ diag(sᵢⱼ) Uⱼᵢᵀ &nbsp;(rank ≤ 6)
             </div>
             <p>
-              In single-site rungs (<code>R1–R3</code>), sense-codon transition rates between codons u and v coding for amino acids a → b follow DNA mutation physics (κ transition/transversion ratio + stationary nucleotide frequencies π) multiplied by the energy-derived fixation factor:
+              In single-site rungs (<code>R1–R3</code>), sense-codon transition rates between codons u and v encoding amino acids a → b follow DNA mutation physics (κ transition/transversion ratio plus stationary nucleotide frequencies π) multiplied by the energy-derived fixation factor:
             </p>
             <div class="math-card">
               Q(u → v) ∝ μ(u → v) · [ Δw(a → b) / (1 − exp(−Δw(a → b))) ], &nbsp;&nbsp;Δw = w(b) − w(a)
             </div>
             <p>
-              Because substitution physics and structural potentials factorize cleanly, computing exact Felsenstein tree posteriors takes under a second per gene even on a laptop CPU or WebAssembly worker.
+              Because substitution kinetics and structural potentials factorise cleanly, exact Felsenstein tree posteriors can be computed in under a second per gene on a laptop CPU or WebAssembly worker.
             </p>
           </div>
         </details>
@@ -1628,37 +1628,37 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
       const RUNG_DATA = {
         foxp3: {
           r1: {
-            summary: 'Rung 1 only knows DNA mutation chemistry (codons, silent vs amino-acid swaps). Without 3D fold cues or tree-conditioned ESM-2 hints, every variant looks roughly equivalent relative to codon bias.',
+            summary: 'Rung 1 captures DNA mutation chemistry only (codons and synonymous vs non-synonymous rates). Without 3D structural priors or tree-conditioned cues, variants appear broadly similar apart from codon bias.',
             cards: [
-              { label: 'Unseen ClinVar AUROC (5,868 variants)', tag: 'Baseline', tone: 'bad', num: '0.500', note: 'Random guessing on unseen mammalian pathogenic vs benign clinical variants.' },
-              { label: 'Equilibrium Fold Survival (ESMFold)', tag: 'Collapses', tone: 'bad', num: '0 / 68 folded', note: 'Pure DNA/codon tree models (MG94/FEL) lose 3D core packing; median TM = 0.138.' }
+              { label: 'Unseen ClinVar AUROC (5,868 variants)', tag: 'Baseline', tone: 'bad', num: '0.500', note: 'Equivalent to chance when separating unseen mammalian pathogenic and benign clinical variants.' },
+              { label: 'Equilibrium Fold Survival (ESMFold)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 folded', note: 'Pure codon tree models (MG94/FEL) lose 3D core packing; median TM = 0.138.' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 50.0, g1Val: '0.500',
             g2Label: 'Fold Survival (TM ≥ 0.5)', g2Pct: 0.0, g2Val: '0%'
           },
           r2a: {
-            summary: 'Rung 2a adds a compact 3D foldability cue derived from ESM-2. Simulated equilibrium proteins immediately start folding cleanly—yet without reading your gene’s own family tree, clinical separation stays rough.',
+            summary: 'Rung 2a introduces a compact 3D structural prior derived from ESM-2. Equilibrium sequences now fold reliably, though without conditioning on the gene’s own phylogeny, clinical separation remains incomplete.',
             cards: [
-              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Too Mild', tone: 'bad', num: 'ΔE = −1.22', note: 'Looks only mildly deleterious to the fold prior alone; misses strict mammalian invariance.' },
-              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−0.82 / +0.60', note: 'Whole N-terminal domain (sites 1–336) gains +0.68 nats over DNA baseline; ClinVar AUROC = 0.905.' }
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Understated', tone: 'bad', num: 'ΔE = −1.22', note: 'Appears only mildly deleterious under the structural prior alone; misses strict mammalian conservation.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−0.82 / +0.60', note: 'N-terminal domain (sites 1–336) gains +0.68 nats over the DNA baseline; ClinVar AUROC = 0.905.' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 90.5, g1Val: '0.905',
             g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
           },
           r3: {
-            summary: 'Rung 3 adapts the fold prior along all 64 mammal branches using exact Felsenstein tree likelihood. Pathogenic forkhead mutations plunge by 3–4× while mammal-tolerated benign variants stand out clearly.',
+            summary: 'Rung 3 adapts the structural prior across all 64 mammal branches via exact Felsenstein tree likelihood. Pathogenic forkhead substitutions drop by 3–4× while mammal-tolerated benign variants remain clearly positive.',
             cards: [
-              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Strong Flag', tone: 'bad', num: 'ΔE = −5.14', note: 'P(F) = 0.564 vs P(V) = 0.0111 — clear evolutionary exclusion across mammals.' },
-              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Sharpened', tone: 'good', num: '−4.56 / +1.11', note: 'N-terminal gain leaps to +4.52 nats; unseen ClinVar AUROC reaches 0.935 (matched 891 set vs 0.961 AlphaMissense).' }
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Flagged', tone: 'bad', num: 'ΔE = −5.14', note: 'P(F) = 0.564 vs P(V) = 0.0111 — clear evolutionary exclusion across mammals.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Refined', tone: 'good', num: '−4.56 / +1.11', note: 'N-terminal gain rises to +4.52 nats; unseen ClinVar AUROC reaches 0.935 (matched 891 set vs 0.961 AlphaMissense).' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.5, g1Val: '0.935',
             g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
           },
           r4: {
-            summary: 'Rung 4 keeps Rung 3’s crisp single-site tree calibration and adds 1,281 sparse 3D partner couplings on FOXP3 (+150.1 nats sister-cherry tree gain)—giving epistatic context without harming clinical scoring.',
+            summary: 'Rung 4 preserves Rung 3’s single-site tree calibration and adds 1,281 sparse 3D partner couplings on FOXP3 (+150.1 nats sister-cherry tree gain), supplying epistatic context without compromising clinical scoring.',
             cards: [
-              { label: 'Active 3D Edges & Tree Gain', tag: '+150.1 nats', tone: 'good', num: '1,281 edges', note: 'Sister-cherry phylogenetic likelihood climbs +150.1 nats over site-independent Rung 3.' },
-              { label: 'Unseen ClinVar AUROC (5,868)', tag: 'Top Rung', tone: 'good', num: '0.936', note: 'Matches ProteinGym depth resilience (0.544 All-69) with zero single-site regression.' }
+              { label: 'Active 3D Edges & Tree Gain', tag: '+150.1 nats', tone: 'good', num: '1,281 edges', note: 'Sister-cherry phylogenetic likelihood improves by +150.1 nats over site-independent Rung 3.' },
+              { label: 'Unseen ClinVar AUROC (5,868)', tag: 'Top Rung', tone: 'good', num: '0.936', note: 'Preserves ProteinGym depth resilience (0.544 All-69) with no single-site regression.' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.6, g1Val: '0.936',
             g2Label: 'Equilibrium Folded %', g2Pct: 88.0, g2Val: '82–88%'
@@ -1666,37 +1666,37 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
         },
         tpk1: {
           r1: {
-            summary: 'On TPK1 (243 amino acids across 64 mammals), pure DNA codon physics gets the transition/transversion chemistry right, but loses almost all 3D structure once sequences drift away from wild type.',
+            summary: 'On TPK1 (243 amino acids across 64 mammals), pure DNA codon kinetics capture transition/transversion chemistry accurately, yet lose 3D structure once sequences drift from the wild type.',
             cards: [
-              { label: 'Unseeded Fold Survival (MG94/FEL)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 (TM 0.138)', note: 'Sites mutate without knowing which buried core neighbors they touch.' },
-              { label: 'Evolutionary Depth', tag: 'R1 Baseline', tone: 'bad', num: 'Zero 3D Prior', note: 'Cannot distinguish surface loops from locked salt bridges.' }
+              { label: 'Unseeded Fold Survival (MG94/FEL)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 (TM 0.138)', note: 'Sites evolve without accounting for their buried core neighbours.' },
+              { label: 'Evolutionary Depth', tag: 'R1 Baseline', tone: 'bad', num: 'No 3D Prior', note: 'Cannot distinguish solvent-exposed loops from locked salt bridges.' }
             ],
             g1Label: 'ProteinGym Fold Retention', g1Pct: 14.0, g1Val: 'TM 0.138',
             g2Label: 'Equilibrium Folded %', g2Pct: 0.0, g2Val: '0%'
           },
           r2a: {
-            summary: 'Rung 2a injects protein folding awareness into TPK1. Suddenly simulated proteins fold reliably (median TM 0.855–0.869), though very deep 4–5+ mutation jumps still fade without family context.',
+            summary: 'Rung 2a introduces 3D structural awareness into TPK1. Equilibrium sequences now fold reliably (median TM 0.855–0.869), although deep 4–5+ mutation combinations still weaken without phylogenetic calibration.',
             cards: [
-              { label: 'Unseeded Equilibrium Folding', tag: 'Folded!', tone: 'good', num: '82–88% folded', note: 'Median ESMFold TM jumps from 0.138 to 0.855–0.869 across 17 tested families.' },
-              { label: 'ProteinGym Depth 4 Correlation', tag: 'Fades at Depth', tone: 'bad', num: 'ρ_s = 0.128', note: 'Without family tree calibration, deep multi-mutants lose accuracy quickly.' }
+              { label: 'Unseeded Equilibrium Folding', tag: 'Folded', tone: 'good', num: '82–88% folded', note: 'Median ESMFold TM rises from 0.138 to 0.855–0.869 across 17 tested families.' },
+              { label: 'ProteinGym Depth 4 Correlation', tag: 'Weakens at Depth', tone: 'bad', num: 'ρ_s = 0.128', note: 'Without family-tree calibration, multi-mutant accuracy declines with depth.' }
             ],
             g1Label: 'Depth 4 Multi-Mutant ρ_s', g1Pct: 25.6, g1Val: '0.128',
             g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
           },
           r3: {
-            summary: 'Rung 3 lets TPK1’s actual 64-mammal family tree calibrate every pocket. Evolving outward, Rung 3 retains native 3D folds out to ~70% amino-acid divergence—~18% deeper than neural EvoDiff (~51%).',
+            summary: 'Rung 3 calibrates every site against TPK1’s 64-mammal phylogeny. Evolving outward, Rung 3 retains native 3D folds to ~70% amino-acid divergence—roughly 18% deeper than neural EvoDiff (~51%).',
             cards: [
-              { label: 'Divergence Fold Cliff (TPK1)', tag: 'vs ~51% EvoDiff', tone: 'good', num: '66–70% div.', note: 'Holds native fold ~18% deeper into sequence space than KL-controlled EvoDiff.' },
-              { label: 'Sister-Cherry Baseline', tag: 'Site-Independent', tone: 'good', num: 'Tree Calibrated', note: 'Ready for Sparse-J to unlock coupled double mutations across 3D contacts.' }
+              { label: 'Divergence Fold Limit (TPK1)', tag: 'vs ~51% EvoDiff', tone: 'good', num: '66–70% div.', note: 'Retains the native fold ~18% deeper into sequence space than KL-controlled EvoDiff.' },
+              { label: 'Sister-Cherry Baseline', tag: 'Site-Independent', tone: 'good', num: 'Tree Calibrated', note: 'Provides the calibrated baseline onto which Sparse-J adds coupled 3D contacts.' }
             ],
             g1Label: 'Max Divergence Staying Folded', g1Pct: 70.0, g1Val: '~70%',
             g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
           },
           r4: {
-            summary: 'Rung 4 activates 670 sparse Rank-6 3D partner couplings on TPK1 (+65.8 nats tree gain), directly capturing salt bridges like Asp54↔Arg76 and surface pairs like Lys169↔Glu230—plus Depth 5+ ProteinGym resilience (0.353).',
+            summary: 'Rung 4 activates 670 sparse Rank-6 3D partner couplings on TPK1 (+65.8 nats tree gain), directly resolving salt bridges such as Asp54↔Arg76 and surface pairs such as Lys169↔Glu230, alongside Depth 5+ ProteinGym resilience (0.353).',
             cards: [
               { label: 'TPK1 3D Edges & Tree Gain', tag: '+65.8 nats', tone: 'good', num: '670 edges', note: 'Sister-cherry fit improves by +65.8 nats; recovers +2.016 rescue on Asp54↔Arg76.' },
-              { label: 'ProteinGym Depth 5+ / All-69', tag: 'Top Benchmark', tone: 'good', num: '0.353 / 0.544', note: 'Matches 700M+ hybrids at 1.37M active params; Holdout-47 = 0.528 in 0.85 s.' }
+              { label: 'ProteinGym Depth 5+ / All-69', tag: 'Top Benchmark', tone: 'good', num: '0.353 / 0.544', note: 'Matches 700M+ hybrids with 1.37M active parameters; Holdout-47 = 0.528 in 0.85 s.' }
             ],
             g1Label: 'Depth 5+ Multi-Mutant ρ_s', g1Pct: 70.6, g1Val: '0.353',
             g2Label: 'All-69 Average ρ_s', g2Pct: 54.4, g2Val: '0.544'
@@ -1707,12 +1707,12 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
       const CONTACT_DATA = {
         core: {
           meta: '‖J‖_F = 20.66 · ESM-2 Contact = 1.000 · J(R54,E76) = +1.953',
-          pocket: 'Buried core pocket · Strongly anchored by wild-type Asp54 + Arg76',
+          pocket: 'Buried core pocket · Stabilised by wild-type Asp54 + Arg76',
           states: [
             {
               key: 'wt', label: 'Wild Type', pair: 'D54 (−) · R76 (+)',
               leftAA: 'D54', leftCharge: 'Charge (−)', rightAA: 'R76', rightCharge: 'Charge (+)',
-              bondType: 'good', bondText: 'Locked Salt Bridge',
+              bondType: 'good', bondText: 'Intact Salt Bridge',
               total: '+0.000', rescue: '+0.000',
               totalTone: 'good', rescueTone: 'good',
               totalNote: 'Oppositely charged native residues form an intact, locked core bridge.',
@@ -1721,20 +1721,20 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
             {
               key: 'left', label: 'Break Left', pair: 'D54R (+) · R76 (+)',
               leftAA: 'R54', leftCharge: 'Charge (+)', rightAA: 'R76', rightCharge: 'Charge (+)',
-              bondType: 'clash', bondText: '+ / + Repulsion!',
+              bondType: 'clash', bondText: '+ / + Charge clash',
               total: '−8.319', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
-              totalNote: 'Putting positive Arginine at 54 creates +/+ charge clash next to Arg76.',
-              rescueNote: 'Single mutation penalty; no second swap to compensate.'
+              totalNote: 'Placing positively charged Arginine at 54 creates a +/+ charge clash next to Arg76.',
+              rescueNote: 'Single-substitution penalty; no compensating partner change.'
             },
             {
               key: 'right', label: 'Break Right', pair: 'D54 (−) · R76E (−)',
               leftAA: 'D54', leftCharge: 'Charge (−)', rightAA: 'E76', rightCharge: 'Charge (−)',
-              bondType: 'clash', bondText: '− / − Repulsion!',
+              bondType: 'clash', bondText: '− / − Charge clash',
               total: '−8.927', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
-              totalNote: 'Putting negative Glutamate at 76 creates −/− repulsion next to Asp54.',
-              rescueNote: 'Single mutation penalty; bridge attraction broken.'
+              totalNote: 'Placing negatively charged Glutamate at 76 creates a −/− clash next to Asp54.',
+              rescueNote: 'Single-substitution penalty; electrostatic attraction is lost.'
             },
             {
               key: 'swap', label: 'Charge Swap', pair: 'D54R (+) · R76E (−)',
@@ -1742,8 +1742,8 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               bondType: 'rescue', bondText: 'Swapped Polarity',
               total: '−15.230 (vs −17.246)', rescue: '+2.016 nats rescue',
               totalTone: '', rescueTone: 'rescue',
-              totalNote: 'Additive model expects −17.246; Sparse-J improves score to −15.230 (buried pocket context still favors native orientation).',
-              rescueNote: 'Genuine +2.016 compensatory rescue because J(R54,E76) = +1.953 restores opposite charges!'
+              totalNote: 'An additive model predicts −17.246; Sparse-J improves the score to −15.230 (the buried pocket still favours the native orientation).',
+              rescueNote: 'Genuine +2.016 compensatory rescue, since J(R54,E76) = +1.953 restores opposite charges.'
             }
           ]
         },
@@ -1763,20 +1763,20 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
             {
               key: 'left', label: 'Break Left', pair: 'K169E (−) · E230 (−)',
               leftAA: 'E169', leftCharge: 'Charge (−)', rightAA: 'E230', rightCharge: 'Charge (−)',
-              bondType: 'clash', bondText: '− / − Repulsion!',
+              bondType: 'clash', bondText: '− / − Charge clash',
               total: '−3.670', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
-              totalNote: 'Flipping 169 to negative creates a −/− surface repulsion.',
-              rescueNote: 'Single mutation penalty.'
+              totalNote: 'Inverting 169 to a negative residue produces a −/− surface clash.',
+              rescueNote: 'Single-substitution penalty.'
             },
             {
               key: 'right', label: 'Break Right', pair: 'K169 (+) · E230K (+)',
               leftAA: 'K169', leftCharge: 'Charge (+)', rightAA: 'K230', rightCharge: 'Charge (+)',
-              bondType: 'clash', bondText: '+ / + Repulsion!',
+              bondType: 'clash', bondText: '+ / + Charge clash',
               total: '−2.424', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
-              totalNote: 'Flipping 230 to positive creates a +/+ surface repulsion.',
-              rescueNote: 'Single mutation penalty.'
+              totalNote: 'Inverting 230 to a positive residue produces a +/+ surface clash.',
+              rescueNote: 'Single-substitution penalty.'
             },
             {
               key: 'swap', label: 'Charge Swap', pair: 'K169E (−) · E230K (+)',
@@ -1784,7 +1784,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               bondType: 'rescue', bondText: 'Pairwise Rescue',
               total: '−5.700 (vs −6.094)', rescue: '+0.394 nats rescue',
               totalTone: '', rescueTone: 'rescue',
-              totalNote: 'Additive score −6.094 improves to −5.700 when both surface partners invert charge together.',
+              totalNote: 'The additive expectation of −6.094 improves to −5.700 when both surface partners invert charge together.',
               rescueNote: '+0.394 compensatory rescue recovered directly by Rung 4 Sparse-J.'
             }
           ]
@@ -1953,7 +1953,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
           const text = el.textContent || '';
           const orig = copyBtn.textContent;
           function markCopied() {
-            copyBtn.textContent = 'Copied!';
+            copyBtn.textContent = 'Copied';
             copyBtn.classList.add('copied');
             setTimeout(function () {
               copyBtn.textContent = orig;
