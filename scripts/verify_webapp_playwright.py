@@ -366,7 +366,7 @@ def main() -> None:
             print("[Check 12] Explainer typography, interactive widgets, tabs, drawers, and mobile responsiveness verified!")
             e_context.close()
 
-            # Check 13: Showcases Hub (docs/showcases.html) + Check 13b: All 8 standalone 5-minute tutorials
+            # Check 13: Showcases Hub (docs/showcases.html) + Check 13b: All 9 standalone 5-minute tutorials
             s_context = browser.new_context(viewport={"width": 1440, "height": 900})
             s_page = s_context.new_page()
             s_console_errors: List[str] = []
@@ -382,9 +382,9 @@ def main() -> None:
             s_page.wait_for_selector("h1.hero-title", timeout=15000)
             s_page.wait_for_timeout(300)
 
-            assert s_page.locator(".gallery-card").count() == 8, "Expected 8 gallery cards on showcases.html"
-            assert s_page.locator(".gallery-thumb svg").count() == 8, "Expected 8 thumbnail SVGs on showcases.html"
-            for sec_id in ("#selection", "#melt", "#rescue", "#blindspot", "#rhodopsin", "#bridges", "#mrna", "#globin"):
+            assert s_page.locator(".gallery-card").count() == 9, "Expected 9 gallery cards on showcases.html"
+            assert s_page.locator(".gallery-thumb svg").count() == 9, "Expected 9 thumbnail SVGs on showcases.html"
+            for sec_id in ("#selection", "#melt", "#rescue", "#blindspot", "#rhodopsin", "#bridges", "#mrna", "#globin", "#coupling"):
                 assert s_page.locator(sec_id).is_visible(), f"Missing visible showcase card {sec_id}"
 
             expected_links = [
@@ -396,6 +396,7 @@ def main() -> None:
                 "./showcases/06-branch-bridges.html",
                 "./showcases/07-coding-mrna-and-wasm.html",
                 "./showcases/08-mutation-order-cubes.html",
+                "./showcases/09-when-coupling-matters.html",
             ]
             for href in expected_links:
                 assert s_page.locator(f'a.btn-read[href="{href}"]').count() == 1, f"Missing tutorial link {href}"
@@ -407,6 +408,11 @@ def main() -> None:
                 return Math.abs(r.left - (window.innerWidth - r.right));
             }""")
             assert grid_sym <= 2, f"Showcases .gallery-grid not horizontally centered (asymmetry={grid_sym}px)"
+            odd_sym = s_page.evaluate("""() => {
+                const r = document.querySelector('#coupling').getBoundingClientRect();
+                return Math.abs(r.left - (window.innerWidth - r.right));
+            }""")
+            assert odd_sym <= 2, f"Showcases odd 9th card (#coupling) not centered on desktop (asymmetry={odd_sym}px)"
             s_page.screenshot(path=str(scratch_dir / "hub_desktop.png"), full_page=True)
 
             s_page.set_viewport_size({"width": 390, "height": 844})
@@ -416,9 +422,9 @@ def main() -> None:
             s_page.screenshot(path=str(scratch_dir / "hub_mobile.png"), full_page=False)
             assert not s_console_errors, f"Showcases hub console errors: {s_console_errors}"
             assert not s_page_errors, f"Showcases hub uncaught page errors: {s_page_errors}"
-            print("[Check 13] Showcases visual gallery hub (8 cards, SVGs, desktop & mobile) verified!")
+            print("[Check 13] Showcases visual gallery hub (9 cards, centered 9th card, SVGs, desktop & mobile) verified!")
 
-            # Check 13b: All 8 standalone 5-minute illustrated tutorial pages
+            # Check 13b: All 9 standalone 5-minute illustrated tutorial pages
             tutorial_specs = [
                 ("01-finding-selection.html", "#selRegimeBtns [data-regime=\"clamp\"]", "#selectionDecoderWidget", "192 / 336"),
                 ("02-fold-survival.html", "#meltGeneBtns [data-gene=\"FOXP3_Forkhead\"]", "#meltWidget", "0.883"),
@@ -428,6 +434,7 @@ def main() -> None:
                 ("06-branch-bridges.html", "#brContactBtns [data-c=\"surface\"]", "#brWidget", "+0.394"),
                 ("07-coding-mrna-and-wasm.html", "#r6ToggleBtn", "#r6Widget", "0.634"),
                 ("08-mutation-order-cubes.html", "#glCaseBtns [data-case=\"pard3\"]", "#glWidget", "0.881"),
+                ("09-when-coupling-matters.html", "#cplRegimeBtns [data-regime=\"operon\"]", "#couplingRegimeWidget", "3.02"),
             ]
             for fname, click_sel, check_sel, expected_txt in tutorial_specs:
                 t_console: List[str] = []
@@ -542,6 +549,29 @@ def main() -> None:
             assert not h_console_errors, f"HBB preset console errors: {h_console_errors}"
             assert not h_page_errors, f"HBB preset page errors: {h_page_errors}"
             h_context.close()
+
+            # Check 16: ?preset=pard3 strictly opt-in idle on load + explicit ParD3 (93 codons) execution
+            p_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            p_page = p_context.new_page()
+            p_console_errors: List[str] = []
+            p_page_errors: List[str] = []
+            p_page.on("console", lambda msg: p_console_errors.append(msg.text) if msg.type == "error" else None)
+            p_page.on("pageerror", lambda err: p_page_errors.append(str(err)))
+
+            p_page.goto(f"{base_url}?mode=pro&preset=pard3", wait_until="domcontentloaded", timeout=30000)
+            p_page.wait_for_selector("#emptyLandingView:not(.hidden)", timeout=30000)
+            p_page.wait_for_timeout(500)
+            assert p_page.input_value("#sampleSelect") == "./packs/pard3_64bacteria.pack.json", "Expected #sampleSelect pre-selected for ?preset=pard3"
+            assert p_page.locator("#siteTableBody tr").count() == 0, "?preset=pard3 MUST stay opt-in idle before Run clicked"
+            p_page.click("#runSampleBtn")
+            p_page.wait_for_function("() => document.querySelectorAll('#siteTableBody tr').length === 93", timeout=90000)
+            p_sum = p_page.inner_text("#sumName")
+            p_dims = p_page.inner_text("#sumDims")
+            assert "ParD3" in p_sum, f"Unexpected ParD3 summary: {p_sum}"
+            print(f"[Check 16] ?preset=pard3 opt-in idle + explicit 93-codon execution verified: {p_sum} | {p_dims}")
+            assert not p_console_errors, f"ParD3 preset console errors: {p_console_errors}"
+            assert not p_page_errors, f"ParD3 preset page errors: {p_page_errors}"
+            p_context.close()
             browser.close()
     finally:
         srv.shutdown()

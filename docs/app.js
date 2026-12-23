@@ -1962,6 +1962,8 @@ const PRESET_PACK_MAP = {
   rh1: './packs/yokoyama_rh1_38vertebrates.pack.json',
   hbb: './packs/hbb_64mammals.pack.json',
   globin: './packs/hbb_64mammals.pack.json',
+  pard3: './packs/pard3_64bacteria.pack.json',
+  pard: './packs/pard3_64bacteria.pack.json',
   tpk1_raw16: './packs/tpk1_unaligned_16mammals.pack.json',
 };
 

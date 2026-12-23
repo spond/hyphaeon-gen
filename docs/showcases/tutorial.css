@@ -997,6 +997,14 @@ footer {
   max-width: 940px;
 }
 
+@media (min-width: 721px) {
+  .gallery-grid > .gallery-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - 9px);
+    justify-self: center;
+  }
+}
+
 @media (max-width: 720px) {
   body { font-size: 16.5px; }
   .stat-strip,
