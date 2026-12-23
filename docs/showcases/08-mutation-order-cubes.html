@@ -30,7 +30,7 @@
       <span class="hero-kicker">Showcase 08 · Wet-Lab Trajectory Cubes &amp; 3D Epistasis</span>
       <h1 class="hero-title">Experimental Mutation Clusters &amp; Evolutionary Trajectory Order: Globin Versus 3D Contact Cubes</h1>
       <p class="hero-subtitle">
-        When an organism accumulates multiple adaptive substitutions, why does only a single step-by-step order remain accessible? Contrast Jay Storz's classic high-altitude pika haemoglobin experiments with tightly packed 3D contact clusters in bacterial and human folding domains.
+        When an organism accumulates multiple adaptive substitutions, why are certain step-by-step orderings evolutionarily favoured whilst others encounter steeper barriers? Contrast Jay Storz's classic high-altitude pika haemoglobin experiments—noting that non-monotonic <code>P₅₀</code> paths are only blocked if selection on haemoglobin oxygen affinity is strictly directional at every intermediate step—with tightly packed 3D contact clusters in bacterial and human folding domains.
       </p>
       <div class="byline">
         <span><strong>Experiments:</strong> Tufts &amp; Storz 2015 (<em>MBE</em>, Pika <code>HBB</code>) · Aakre &amp; Laub 2015 (<em>Cell</em>, <code>ParD3</code>) · Tsuboyama 2023 (<em>Nature</em>, <code>CBX4</code>)</span>
@@ -40,7 +40,7 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief — Two Forms of Epistatic Constraint</span>
         <p>
-          Synthesising all <code>2³ = 8</code> genotypes separating an ancestor from a derived triple mutant reveals two distinct physical barriers. On strictly pika-free mammalian <strong>β-globin (<code>HBB</code>)</strong>, HyphAeon-Gen ranks Storz's opening step <code>βG5A</code> first (<code>+1.029 nats</code>) whilst identifying a <code>−2.630</code>-nat valley if <code>βA62T</code> occurs first across non-touching helices more than 18 Å apart. By contrast, on directly contacting 3D clusters (<strong><code>ParD3</code></strong> 59–60–61 and <strong><code>CBX4</code></strong>), <code>Sparse-J</code> penalises inviable intermediates and raises 8-vertex cube correlation from <code>0.286</code> to <strong><code>0.881</code></strong>.
+          Synthesising all <code>2³ = 8</code> genotypes separating an ancestor from a derived triple mutant reveals two distinct regimes. On strictly pika-free mammalian <strong>β-globin (<code>HBB</code>)</strong>, positions <code>5</code>, <code>62</code>, and <code>126</code> lie <code>&gt;18 Å</code> apart with <code>Sparse-J = 0.000</code>, so HyphAeon-Gen's monomer scores are <strong>strictly additive</strong> cross-mammal evolutionary tolerance (<code>ΔE</code> in nats, rather than experimental <code>ΔΔG</code> in kcal/mol): <code>AAA = +1.029</code>, <code>GTA = −2.630</code>, <code>ATA = −1.601</code>, and <code>ATV = −0.841</code>. Acquiring permissive mammalian variants <code>βG5A</code> (<code>+1.029</code>) and <code>βA126V</code> (<code>+0.760</code>) first keeps the cumulative score closer to the ancestral optimum rather than suffering an immediate <code>−2.630</code> drop from conserved distal-pocket <code>βA62T</code>, whilst the non-additive sign epistasis measured by Tufts &amp; Storz on <code>P₅₀</code> arises allosterically across the quaternary <code>α₂β₂</code> tetramer. By contrast, on directly contacting 3D clusters (<strong><code>ParD3</code></strong> 59–60–61 and <strong><code>CBX4</code></strong>), pairwise <code>Sparse-J</code> couplings produce genuine non-additive barriers, penalising inviable intermediates and raising 8-vertex cube correlation from <code>0.286</code> to <strong><code>0.881</code></strong>.
         </p>
       </div>
 
@@ -76,8 +76,8 @@
           Notice that whilst some pathways ascend smoothly, others stall in inviable valleys. Physically, two rather different mechanisms give rise to such constraints:
         </p>
         <ul>
-          <li><strong>Mechanism A · Permissive Stability Buffering (Often Long-Range):</strong> One substitution mildly destabilises a helix or domain whilst shifting function; a benign stabiliser on a separate helix—often quite distant in three-dimensional space—must occur <em>first</em> to widen the stability margin, frequently coupled through multi-subunit allostery.</li>
-          <li><strong>Mechanism B · Direct 3D Contact Epistasis:</strong> Substitutions cluster within ~4–8 Å on the same packing or binding interface. Introducing one bulky side chain prior to its contacting partner disrupts local geometry outright, a steric collision that site-independent models fail to recognise.</li>
+          <li><strong>Mechanism A · Additive Evolutionary Tolerance vs. Quaternary Allostery:</strong> A conserved functional substitution incurs a fixed evolutionary penalty (<code>ΔE</code> in nats across mammals, rather than experimental <code>ΔΔG</code> in kcal/mol). When distant sites sit on separate helices with no direct contact (<code>Sparse-J = 0.000</code>), monomer scores act <strong>additively</strong>: acquiring permissive mammalian variants first keeps the cumulative evolutionary score closer to the ancestral optimum, whilst non-additive <code>P₅₀</code> sign epistasis arises allosterically across the quaternary <code>α₂β₂</code> tetramer (and only blocks non-monotonic paths if selection on O₂ affinity is strictly directional at every step).</li>
+          <li><strong>Mechanism B · Direct 3D Contact Epistasis:</strong> Substitutions cluster within ~4–8 Å on the same packing or binding interface (<code>ParD3</code>, <code>CBX4</code>). Introducing one side chain prior to its contacting partner triggers a genuine non-additive pairwise <code>Sparse-J</code> steric or electrostatic collision that site-independent models fail to recognise.</li>
         </ul>
 
         <figure class="diagram" aria-label="2^3=8 evolutionary cubes comparing Pika HBB buffering vs ParD3 3D contact triangle">
@@ -87,7 +87,7 @@
               <!-- Left panel: Pika HBB -->
               <rect x="8" y="8" width="340" height="228" rx="10" fill="#ffffff" stroke="#d5e2da" />
               <rect x="8" y="8" width="340" height="34" rx="10" fill="#f3f9f5" />
-              <text x="22" y="30" font-size="14" font-weight="700" fill="#0c6241">Case A · Pika β-Globin (Helices &gt;18 Å Apart)</text>
+              <text x="20" y="30" font-size="13.5" font-weight="700" fill="#0c6241">Case A · Pika HBB (Additive Monomer &gt;18 Å)</text>
               <!-- 4-step paths -->
               <rect x="24" y="56" width="54" height="34" rx="6" fill="#dbece2" stroke="#118659" /><text x="51" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">GAA</text>
               <line x1="78" y1="73" x2="102" y2="73" stroke="#118659" stroke-width="2.5" />
@@ -96,13 +96,13 @@
               <rect x="180" y="56" width="54" height="34" rx="6" fill="#eff5ff" stroke="#1d5bbf" /><text x="207" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">ATA</text>
               <line x1="234" y1="73" x2="258" y2="73" stroke="#118659" stroke-width="2.5" />
               <rect x="258" y="56" width="58" height="34" rx="6" fill="#dbece2" stroke="#0c6241" stroke-width="2" /><text x="287" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">ATV</text>
-              <text x="24" y="110" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">βG5A 1st (+1.03) → βA62T (−1.60) → βA126V (−0.84)</text>
+              <text x="22" y="109" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0c6241">AAA(+1.03) → ATA(−1.60) → ATV(−0.84)</text>
 
-              <rect x="24" y="128" width="308" height="92" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
-              <text x="38" y="150" font-size="13.5" font-weight="700" fill="#8f1c29">Blocked βA62T-first (GTA):</text>
-              <text x="38" y="170" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#8f1c29">ΔE = −2.630 nats E-helix valley</text>
-              <text x="38" y="192" font-size="13" fill="#333333">Local Sparse-J = 0.000 (&gt;18 Å apart →</text>
-              <text x="38" y="209" font-size="13" fill="#333333">remaining P₅₀ sign shifts act across α₂β₂ tetramer).</text>
+              <rect x="20" y="124" width="316" height="98" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
+              <text x="32" y="144" font-size="13" font-weight="700" fill="#8f1c29">Additive Tolerance vs α₂β₂ Epistasis:</text>
+              <text x="32" y="164" font-family="JetBrains Mono, monospace" font-size="11" fill="#8f1c29">GTA = −2.630 nats (βA62T step cost fixed)</text>
+              <text x="32" y="185" font-size="12" fill="#333333">Sparse-J = 0.000 (&gt;18 Å); permissive G5A/A126V</text>
+              <text x="32" y="203" font-size="12" fill="#333333">keep ΔE closer to WT; P₅₀ epistasis is α₂β₂.</text>
 
               <!-- Right panel: ParD3 3D triangle -->
               <rect x="372" y="8" width="340" height="228" rx="10" fill="#ffffff" stroke="#d5e2da" />
@@ -115,14 +115,14 @@
               <rect x="606" y="52" width="54" height="26" rx="5" fill="#dbece2" stroke="#118659" /><text x="633" y="69" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">W60</text>
               <rect x="515" y="102" width="54" height="26" rx="5" fill="#dbece2" stroke="#118659" /><text x="542" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">D61</text>
 
-              <rect x="388" y="140" width="308" height="80" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
-              <text x="402" y="162" font-size="13.5" font-weight="700" fill="#0c6241">Sparse-J Flags Inviable Clash LTQ:</text>
-              <text x="402" y="183" font-family="JetBrains Mono, monospace" font-size="12" fill="#8f1c29">Site-only R3: +1.074 (misled) | Exp = −0.005 DEAD</text>
-              <text x="402" y="203" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">Rung 4 Sparse-J: −6.713 (−7.85 pair clash) → ρ=0.881</text>
+              <rect x="386" y="140" width="312" height="80" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
+              <text x="396" y="162" font-size="13" font-weight="700" fill="#0c6241">Sparse-J Flags Inviable Clash LTQ:</text>
+              <text x="396" y="183" font-family="JetBrains Mono, monospace" font-size="10.2" fill="#8f1c29">R3 site-only: +1.074 (misled) | Exp = −0.005</text>
+              <text x="396" y="203" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700" fill="#0c6241">R4 Sparse-J: −6.713 (−7.85 clash) → ρ=0.881</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Two physically distinct regimes revealed by combinatorial cubes: distant within-chain helix buffering in pika <code>HBB</code> (left) versus direct 3D steric collisions within the specificity pocket of <code>ParD3</code> (right).
+            <strong>Figure 1.</strong> Two physically distinct regimes revealed by combinatorial cubes: strictly additive cross-mammal evolutionary tolerance (<code>Sparse-J = 0.000</code>, <code>&gt;18 Å</code> apart, <code>ΔE</code> in nats) paired with quaternary <code>α₂β₂</code> <code>P₅₀</code> sign epistasis in pika <code>HBB</code> (left), versus genuine non-additive pairwise <code>Sparse-J</code> steric barriers within the contacting specificity pocket of <code>ParD3</code> (right).
           </figcaption>
         </figure>
       </section>
@@ -133,10 +133,10 @@
           In a landmark 2015 study (<em>Tufts, Natarajan et al., Mol. Biol. Evol.</em>), Jay Storz and colleagues examined how alpine American pikas (<em>Ochotona princeps</em>, inhabiting elevations near 4,300 m) evolved elevated haemoglobin–oxygen affinity (<code>P₅₀ = 5.20 ± 0.29</code> torr stripped; <code>11.24 ± 0.69</code> torr with KCl+DPG) relative to lowland collared pikas (<code>6.23 ± 0.16</code> stripped; <code>13.24 ± 0.33</code> torr KCl+DPG). Three β-chain substitutions along the <em>princeps</em> lineage account for this shift: <strong><code>βG5A</code></strong> (A-helix), <strong><code>βA62T</code></strong> (E-helix), and <strong><code>βA126V</code></strong> (H-helix).
         </p>
         <p>
-          Synthesising all <code>2³ = 8</code> combinations between the common ancestor <code>Anc1 (GAA)</code> and the derived triple mutant <code>ATV</code> uncovered marked sign epistasis: <code>βA126V</code> lowers <code>P₅₀</code> by <code>32.2%</code> when introduced first versus only <code>5.8%</code> when introduced last, and among all 6 possible orderings, <strong>only <code>βG5A → βA62T → βA126V</code> increases O₂ affinity monotonically</strong>.
+          Synthesising all <code>2³ = 8</code> combinations between the common ancestor <code>Anc1 (GAA)</code> and the derived triple mutant <code>ATV</code> uncovered marked sign epistasis: <code>βA126V</code> lowers <code>P₅₀</code> by <code>32.2%</code> when introduced first versus only <code>5.8%</code> when introduced last, and among all 6 possible orderings, <strong>only <code>βG5A → βA62T → βA126V</code> increases O₂ affinity monotonically</strong> (noting that non-monotonic <code>P₅₀</code> paths are only blocked if selection on haemoglobin oxygen affinity is strictly directional at every intermediate step).
         </p>
         <p>
-          Consider what happens when we exclude <em>all</em> mammals bearing <code>β62T</code>—reducing our mammalian <code>HBB</code> alignment from 64 species to <strong>62 strictly pika-free mammals</strong>—and score the 8 genotypes zero-shot. <code>HyphAeon-Gen</code> places <strong><code>βG5A (+1.029 nats)</code> first among the opening steps</strong> (with <code>βA126V</code> second at <code>+0.760</code>, combining into the permissive intermediate <code>AAV = +1.789</code>), whereas introducing <strong><code>βA62T</code> first drops into a <code>−2.630</code>-nat E-helix valley</strong>. Equally instructive, because codons <code>5</code>, <code>62</code>, and <code>126</code> lie <code>&gt;18 Å</code> apart on separate helices without physical contact, local monomer <code>Sparse-J</code> coupling between them is <code>0.000</code>—consistent with Storz's structural finding that the remaining <code>P₅₀</code> sign epistasis operates across the quaternary <code>α₂β₂</code> tetramer.
+          Consider what happens when we exclude <em>all</em> mammals bearing <code>β62T</code>—reducing our mammalian <code>HBB</code> alignment from 64 species to <strong>62 strictly pika-free mammals</strong>—and score the 8 genotypes zero-shot. Because codons <code>5</code>, <code>62</code>, and <code>126</code> lie <code>&gt;18 Å</code> apart on separate helices with <code>Sparse-J = 0.000</code>, <code>HyphAeon-Gen</code>'s monomer scores on Pika <code>HBB</code> are <strong>strictly additive</strong> (<code>AAA = +1.029</code>, <code>GTA = −2.630</code>, <code>ATA = −1.601</code>, <code>ATV = −0.841</code>—so the step cost of conserved distal-pocket <code>βA62T</code> is <code>−2.630 nats</code> regardless of order, and <code>ΔE</code> measures evolutionary tolerance across mammals rather than experimental <code>ΔΔG</code> in kcal/mol). Acquiring permissive mammalian variants <code>βG5A</code> (<code>+1.029</code>) and <code>βA126V</code> (<code>+0.760</code>, combining into <code>AAV = +1.789</code>) first keeps the cumulative evolutionary score closer to the ancestral optimum (<code>−1.601</code> or <code>−0.841</code> rather than an immediate <code>−2.630</code> drop), whereas the non-additive sign epistasis measured by Tufts &amp; Storz on <code>P₅₀</code> arises allosterically across the quaternary <code>α₂β₂</code> tetramer—contrasting neatly with <code>ParD3</code> and <code>CBX4</code>, where direct within-chain 3D contacts produce genuine non-additive pairwise <code>Sparse-J</code> barriers.
         </p>
       </section>
 
@@ -246,7 +246,7 @@
         <div class="block-note">
           <span class="block-note-label">A Practical Caveat</span>
           <p style="margin:0;">
-            Single-chain monomer models such as HyphAeon-Gen capture within-subunit helix buffering (<code>βG5A</code> and <code>βA126V</code> versus <code>βA62T</code>) and direct intramolecular 3D contacts (<code>ParD3</code>, <code>CBX4</code>) well, yet they cannot by themselves account for quaternary ligand-binding allostery occurring across an <code>α₂β₂</code> tetramer interface unless supplied with concatenated multi-chain sequences.
+            Single-chain monomer models such as HyphAeon-Gen capture additive cross-mammal evolutionary tolerance (<code>βG5A</code> and <code>βA126V</code> keeping cumulative <code>ΔE</code> closer to the ancestral optimum ahead of <code>βA62T</code>) and genuine non-additive intramolecular 3D contact barriers (<code>ParD3</code>, <code>CBX4</code>), yet they cannot by themselves account for quaternary ligand-binding sign epistasis occurring across an <code>α₂β₂</code> tetramer interface unless supplied with concatenated multi-chain sequences.
           </p>
         </div>
 
@@ -290,18 +290,18 @@
       var GL = {
         pika: {
           paths: [
-            { btn: 'Accessible (βG5A → βA62T → βA126V)', hi: ['GAA', 'AAA', 'ATA', 'ATV'], msg: 'The sole monotonic P₅₀ O₂-affinity trajectory observed experimentally (Tufts & Storz 2015). Strictly pika-free HyphAeon ranks βG5A (+1.029 nats) first among opening steps.' },
-            { btn: 'Double-Buffered (βG5A → βA126V → βA62T)', hi: ['GAA', 'AAA', 'AAV', 'ATV'], msg: 'βG5A + βA126V establish a +1.789 nat stability buffer prior to βA62T, though βA126V exerts a smaller effect when added last (5.8% compared with 32.2% first).' },
-            { btn: 'Blocked (βA62T First)', hi: ['GAA', 'GTA', 'GTV', 'ATV'], msg: 'Introducing βA62T first enters a −2.630 nat E-helix valley (a sign-epistatic barrier).' }
+            { btn: 'Monotonic P₅₀ (βG5A → βA62T → βA126V)', hi: ['GAA', 'AAA', 'ATA', 'ATV'], msg: 'The sole monotonic P₅₀ trajectory (Tufts & Storz 2015; non-monotonic paths are only blocked if selection on P₅₀ is strictly directional at every step). Because sites 5, 62, and 126 sit >18 Å apart (Sparse-J = 0.000), monomer scores are strictly additive cross-mammal evolutionary tolerance (ΔE in nats, not experimental ΔΔG in kcal/mol): AAA = +1.029 → ATA = −1.601 → ATV = −0.841, keeping the trajectory closer to the ancestral optimum whilst βA62T retains a fixed −2.630 nat step cost.' },
+            { btn: 'Permissive Pair First (βG5A → βA126V → βA62T)', hi: ['GAA', 'AAA', 'AAV', 'ATV'], msg: 'Acquiring permissive mammalian variants βG5A (+1.029) and βA126V (+0.760) first yields a strictly additive AAV = +1.789 nat evolutionary-tolerance baseline before conserved βA62T (−2.630 step cost) reaches ATV = −0.841. Non-additive P₅₀ sign epistasis (βA126V shifting P₅₀ −32.2% first vs −5.8% last) arises allosterically across the quaternary α₂β₂ tetramer.' },
+            { btn: 'βA62T First (Steepest Initial Drop)', hi: ['GAA', 'GTA', 'GTV', 'ATV'], msg: 'Introducing conserved distal-pocket βA62T first drops immediately to GTA = −2.630 nats (cross-mammal ΔE tolerance, not experimental ΔΔG). Although the βA62T step cost is −2.630 nats regardless of order under Sparse-J = 0.000, placing it before βG5A and βA126V departs farther from the ancestral optimum whilst α₂β₂ quaternary allostery blocks a monotonic P₅₀ rise.' }
           ],
           rows: [
             ['GAA', 'Anc1 (Common Ancestor)', 'Baseline low O₂ affinity', '+0.000', '+0.000'],
             ['AAA', 'βG5A', 'Step 1 of the sole monotonic P₅₀ path', '+1.029', '+1.489'],
-            ['GAV', 'βA126V', '−32.2% P₅₀ 1st vs −5.8% last', '+0.760', '+0.742'],
-            ['GTA', 'βA62T', 'Blocks βG5A if placed first', '−2.630', '−2.260'],
-            ['AAV', 'βG5A + βA126V', 'Peak within-chain buffer', '+1.789', '+2.231'],
-            ['ATA', 'βG5A + βA62T', 'Step 2 of accessible path', '−1.601', '−0.771'],
-            ['GTV', 'βA62T + βA126V', 'Fails late G5A rescue', '−1.870', '−1.518'],
+            ['GAV', 'βA126V', '−32.2% P₅₀ 1st vs −5.8% last (α₂β₂)', '+0.760', '+0.742'],
+            ['GTA', 'βA62T', 'Steepest initial ΔE drop; fixed −2.630 step', '−2.630', '−2.260'],
+            ['AAV', 'βG5A + βA126V', 'Peak additive monomer tolerance', '+1.789', '+2.231'],
+            ['ATA', 'βG5A + βA62T', 'Step 2 of monotonic P₅₀ path', '−1.601', '−0.771'],
+            ['GTV', 'βA62T + βA126V', 'Fails late G5A rescue on P₅₀', '−1.870', '−1.518'],
             ['ATV', 'O. princeps Triple', 'Adapted (P₅₀ KCl+DPG 11.24 torr)', '−0.841', '−0.029']
           ]
         },

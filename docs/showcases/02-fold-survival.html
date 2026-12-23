@@ -30,7 +30,7 @@
       <span class="hero-kicker">Showcase 02 · Reversible Structural Evolution</span>
       <h1 class="hero-title">Why Classical Codon Models Unfold—and How 3D Coupling Preserves Structure</h1>
       <p class="hero-subtitle">
-        Simulating a gene forward along a phylogeny is a revealing test of whether an evolutionary model captures protein physics. Independent codon models gradually unravel sequences into random coils, whereas coupling a 3D fold potential to tree dynamics preserves native geometry deeper into sequence divergence than diffusion alone.
+        Simulating a gene forward along a phylogeny is a revealing test of whether an evolutionary model captures protein physics. Profile-free codon models eventually unravel sequences into random coils at equilibrium, whereas site-specific structural priors preserve native backbone geometry and pairwise 3D couplings enable coordinated core repacking deeper into sequence divergence than diffusion alone.
       </p>
       <div class="byline">
         <span><strong>Benchmarks:</strong> Human <code>TPK1</code> (243 aa), <code>FOXP3</code> Forkhead (85 aa), 30-Gene Equilibrium Panel &amp; <code>EvoDiff-MSA</code></span>
@@ -40,7 +40,7 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          If a Markov model genuinely reflects how proteins evolve, sequences drawn from its long-run stationary distribution (<code>t = ∞</code>) ought still to fold into the native 3D architecture. Under classical <code>MG94</code> and site-wise <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins fold (<code>TM ~ 0.17</code>). With <strong>HyphAeon-Gen Rung 4</strong>, unseeded equilibrium draws retain wild-type folds on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in independent <code>OmegaFold</code>—preserving native geometry ~18 percentage points deeper in sequence divergence than <code>EvoDiff-MSA</code>.
+          If a Markov model genuinely reflects how proteins evolve, sequences drawn from its long-run stationary distribution (<code>t = ∞</code>) ought still to retain native 3D architecture under structure prediction. Under profile-free <code>MG94</code> and rate-heterogeneous <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins keep folded backbones (<code>TM ~ 0.17–0.19</code>). By contrast, uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) already preserve native geometry at equilibrium, whilst introducing pairwise <code>Sparse-J</code> couplings (<strong>HyphAeon-Gen Rung 4</strong>) enables coordinated core repacking across markedly wider sequence divergence (<code>28.1% → 41.3%</code> on <code>TPK1</code> at <code>TM = 0.988</code>). Across 30 benchmark genes, <code>Rung 4</code> equilibrium draws pass <code>TM ≥ 0.70</code> on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in single-sequence <code>OmegaFold</code> (which applies stricter confidence shrinkage without an input MSA at deep divergence), whilst tracking closely along continuous trajectories (<code>r = 0.993</code>) and holding native geometry ~18 percentage points deeper in divergence than <code>EvoDiff-MSA</code>.
         </p>
       </div>
 
@@ -68,12 +68,15 @@
   <main>
     <article class="container">
       <section id="spaghetti">
-        <h2>1. Why Independent-Site Evolution Unravels the Fold</h2>
+        <h2>1. Profile-Free Collapse vs. Site Profiles and Pairwise Repacking</h2>
         <p>
           Think of a globular enzyme much like a tightly keyed stone arch. Each buried hydrophobic residue contacts five or six neighbours across the core: if position 54 shifts from a compact side chain to a bulkier one, its touching partners in 3D space must adjust in concert if the arch is to remain standing.
         </p>
         <p>
-          Classical codon models (<code>MG94</code> and <code>FEL</code>) describe nucleotide substitution bias very capably, yet they treat every column in the alignment as an isolated island. Near the tips of a shallow phylogeny (<code>t = 0.1</code>), simulated chains remain close enough to the starting wild-type sequence to retain native geometry (<code>TM = 0.996</code> on <code>TPK1</code>). Extend evolutionary time deeper—beyond 50% sequence divergence at <code>t = 1–2</code>—and independent replacements begin colliding within the core. By equilibrium (<code>t = ∞</code>), <code>MG94</code> and <code>FEL</code> have drifted to 94–95% sequence divergence and <strong>unfolded completely</strong> (<code>TM = 0.172</code> and <code>0.193</code>, indistinguishable from random chains).
+          Classical codon models (<code>MG94</code> and <code>FEL</code>) describe nucleotide substitution bias very capably, yet they omit stationary amino-acid preferences altogether. Near the tips of a shallow phylogeny (<code>t = 0.1</code>), simulated chains remain close enough to the starting wild-type sequence to retain predicted native geometry (<code>TM = 0.996</code> on <code>TPK1</code>). Homogeneous <code>MG94</code> unfolds near <code>t = 1–2</code> (<code>TM = 0.607 → 0.220</code>). Rate-heterogeneous <code>FEL</code> delays unfolding across moderate branch lengths by slowing low-<code>ω</code> core sites (<code>TM = 0.968</code> at <code>t = 1</code>, <code>0.880</code> at <code>t = 4</code>), yet because it lacks any stationary amino-acid profile, it merely slows the drift before reaching unfolded chains at deep equilibrium (<code>t = ∞</code>, <code>93.6%</code> diverged, <code>TM = 0.193</code>; <code>0 / 68</code> equilibrium draws across 17 proteins).
+        </p>
+        <p>
+          Uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) <em>already</em> preserve native backbone geometry at equilibrium (<code>TPK1 TM = 0.986</code>; <code>FOXP3 Forkhead TM = 0.780</code>). Introducing pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) then enables coordinated core repacking across markedly wider sequence divergence—expanding <code>TPK1</code> equilibrium divergence from <code>28.1%</code> to <code>41.3%</code> at <code>TM = 0.988</code>, and raising <code>FOXP3 Forkhead</code> equilibrium <code>TM</code> from <code>0.780</code> to <code>0.883</code>.
         </p>
 
         <figure class="diagram" aria-label="Schematic comparison of classic codon melt versus coupled 3D preservation">
@@ -81,7 +84,7 @@
             <title id="melt-fig1-title">How classical codon models unfold over evolutionary time while HyphAeon-Gen preserves native geometry</title>
             <rect x="8" y="8" width="336" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" />
             <rect x="8" y="8" width="336" height="34" rx="10" fill="#fdf1f2" />
-            <text x="24" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#8f1c29">Classic Codon Model (No 3D Memory)</text>
+            <text x="24" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#8f1c29">Profile-Free Models (MG94 / FEL)</text>
             <!-- Folded -> loosening -> spaghetti -->
             <circle cx="62" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
             <text x="62" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.996</text>
@@ -92,13 +95,13 @@
             <text x="164" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (50%)</text>
             <line x1="196" y1="100" x2="228" y2="100" stroke="#d93a4b" stroke-width="2" />
             <path d="M242 96 Q256 72 272 104 T302 92 T324 114" fill="none" stroke="#d93a4b" stroke-width="3" />
-            <text x="282" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">0.172 (Unfolded)</text>
-            <text x="24" y="185" font-size="13.5" fill="#333333">Sites drift independently; core clashes disrupt the arch</text>
-            <text x="24" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#8f1c29">0 / 68 folded draws across 17 test proteins</text>
+            <text x="282" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f1c29">0.172 (t = ∞)</text>
+            <text x="24" y="185" font-size="12.5" fill="#333333">Omit AA profiles; FEL only delays collapse to t = ∞</text>
+            <text x="24" y="205" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f1c29">0 / 68 folded draws across 17 genes</text>
 
             <rect x="376" y="8" width="336" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" />
             <rect x="376" y="8" width="336" height="34" rx="10" fill="#f3f9f5" />
-            <text x="392" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#0c6241">HyphAeon-Gen (3D Contacts Inside Tree)</text>
+            <text x="392" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#0c6241">HyphAeon Rung 4 (Site + Sparse-J)</text>
             <circle cx="430" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
             <text x="430" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.999</text>
             <text x="430" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 0.1</text>
@@ -109,12 +112,12 @@
             <line x1="560" y1="100" x2="592" y2="100" stroke="#118659" stroke-width="2" />
             <circle cx="634" cy="100" r="26" fill="#dbece2" stroke="#0c6241" stroke-width="2.6" />
             <text x="634" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">0.988</text>
-            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">t = ∞ (Folded)</text>
-            <text x="392" y="185" font-size="13.5" fill="#333333">Sparse-J couplings coordinate repacking over deep time</text>
-            <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">41% AA diverged on TPK1, yet TM = 0.988 / 0.975</text>
+            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">t = ∞ (41.3%)</text>
+            <text x="392" y="185" font-size="12.5" fill="#333333">Site profiles hold fold; Sparse-J widens repacking</text>
+            <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0c6241">28.1% → 41.3% div (TM = 0.988 / 0.975)</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Structural fate across continuous-time substitution length <code>t</code> on human <code>TPK1</code> (243 residues). Independent codon models collapse past <code>t = 1</code>, whereas coupled <code>HyphAeon-Gen</code> preserves native core packing indefinitely.
+            <strong>Figure 1.</strong> Predicted backbone fate across continuous-time substitution length <code>t</code> on human <code>TPK1</code> (243 residues). Profile-free <code>MG94</code> unfolds near <code>t = 1–2</code> and rate-heterogeneous <code>FEL</code> merely delays collapse until deep equilibrium (<code>TM = 0.193</code>), whereas site-profile rungs already retain native geometry and pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) enable coordinated core repacking across wider sequence divergence (<code>28.1% → 41.3%</code>).
           </figcaption>
         </figure>
       </section>
@@ -159,31 +162,31 @@
           A natural question arises: why not simply draw sequences from a neural diffusion model such as <code>EvoDiff-MSA</code>? When we sweep <code>EvoDiff-MSA</code>'s sampling temperature on <code>TPK1</code> to match evolutionary divergence, unconstrained diffusion holds native structure near wild type (<code>7.8%</code> diverged → <code>TM = 0.999</code>) but crosses below the foldability threshold at <code>49.5%</code> divergence (<code>τ = 0.60</code>, <code>TM = 0.684</code>) and unfolds completely by <code>77.1%</code> divergence (<code>TM = 0.184</code>). Under matched sequence-divergence relaxation, <code>HyphAeon-Gen</code> preserves native folds ~18 percentage points deeper into divergence (out to ~66–70%).
         </p>
         <p>
-          Crucially, this fold retention is not an artefact of evaluating <code>ESM-2</code>-derived sequences with <code>ESMFold</code>: re-folding 65 generated trajectories in completely independent <strong><code>OmegaFold</code></strong> agrees closely (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>).
+          Crucially, this fold retention is not an artefact of evaluating <code>ESM-2</code>-derived sequences with <code>ESMFold</code>—bearing in mind throughout that <code>TM-score</code> measures <em>predicted backbone similarity</em> to the reference fold rather than experimental calorimetry. Re-folding 65 generated trajectories along continuous evolutionary paths on well-packed domains (<code>TPK1</code> and <code>FOXP3 Forkhead</code>) in completely independent <strong><code>OmegaFold</code></strong> tracks <code>ESMFold</code> closely (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>). Across the wider 30-gene equilibrium panel, the <code>TM ≥ 0.70</code> pass rate drops from <code>82%</code> in <code>ESMFold</code> to <code>40%</code> in <code>OmegaFold</code> because single-sequence <code>OmegaFold</code>—when folding isolated orphan equilibrium sequences without an input MSA at deep divergence—applies stricter confidence shrinkage on several families.
         </p>
 
         <figure class="diagram" aria-label="Divergence vs foldability comparison against EvoDiff-MSA">
           <svg viewBox="0 0 720 220" role="img" aria-labelledby="melt-fig2-title">
             <title id="melt-fig2-title">Foldability cliff by amino-acid divergence on TPK1</title>
             <text x="16" y="24" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#19241e">How Deep Into Protein Space Does Each Generator Keep the Fold? (TPK1, TM ≥ 0.70)</text>
-            <!-- Horizontal divergence tracks 0% to 100% mapped x=180..680 (5px per %) -->
-            <line x1="180" y1="180" x2="680" y2="180" stroke="#b6ccc0" stroke-width="1.5" />
-            <text x="180" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">0%</text>
-            <text x="430" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">50% diverged</text>
-            <text x="530" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241" font-weight="700">70% cliff</text>
-            <text x="680" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">100%</text>
+            <!-- Horizontal divergence tracks 0% to 100% mapped x=170..570 (4px per %) -->
+            <line x1="170" y1="180" x2="570" y2="180" stroke="#b6ccc0" stroke-width="1.5" />
+            <text x="170" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">0%</text>
+            <text x="370" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">50% diverged</text>
+            <text x="450" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241" font-weight="700">70% cliff</text>
+            <text x="570" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">100%</text>
 
             <text x="16" y="66" font-size="13.5" font-weight="700" fill="#8f1c29">MG94 Codon Model</text>
-            <rect x="180" y="50" width="260" height="22" rx="4" fill="#fbd9dd" stroke="#d93a4b" />
-            <text x="448" y="66" font-family="JetBrains Mono, monospace" font-size="12" fill="#8f1c29">~52% cliff → collapses to TM 0.172</text>
+            <rect x="170" y="50" width="208" height="22" rx="4" fill="#fbd9dd" stroke="#d93a4b" />
+            <text x="386" y="66" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">~52% cliff → collapses to TM 0.172</text>
 
             <text x="16" y="108" font-size="13.5" font-weight="700" fill="#1d5bbf">EvoDiff-MSA (Diffusion)</text>
-            <rect x="180" y="92" width="255" height="22" rx="4" fill="#dceaff" stroke="#1d5bbf" />
-            <text x="443" y="108" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">~51% cliff (49.5% → 0.684 · 77.1% → 0.184)</text>
+            <rect x="170" y="92" width="204" height="22" rx="4" fill="#dceaff" stroke="#1d5bbf" />
+            <text x="382" y="108" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#1d5bbf">~51% cliff (49.5% → 0.684 · 77.1% → 0.184)</text>
 
             <text x="16" y="150" font-size="13.5" font-weight="700" fill="#0c6241">HyphAeon-Gen (Rung 4)</text>
-            <rect x="180" y="134" width="350" height="22" rx="4" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
-            <text x="538" y="150" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">~70% cliff (+18 pts deeper)</text>
+            <rect x="170" y="134" width="280" height="22" rx="4" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
+            <text x="458" y="150" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">~70% cliff (+18 pts deeper)</text>
           </svg>
           <figcaption>
             <strong>Figure 2.</strong> Maximum sequence divergence from wild-type human <code>TPK1</code> before generated folds drop below <code>TM = 0.70</code>. Combining reversible codon evolution with 3D contacts holds native folds ~18 percentage points deeper than diffusion alone.
@@ -234,7 +237,7 @@
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>TM-Score (0 to 1)</dt>
-            <dd>Quantifies whether two 3D protein backbones share the same fold. Scores above <code>0.70</code> preserve native architecture; values below <code>0.30</code> correspond to random coils.</dd>
+            <dd>Quantifies predicted 3D protein backbone similarity to the wild-type structure rather than experimental calorimetry. Scores above <code>0.70</code> retain native geometry; values below <code>0.30</code> correspond to random coils.</dd>
           </div>
           <div class="glossary-item">
             <dt>t = ∞ (Equilibrium)</dt>
@@ -242,7 +245,7 @@
           </div>
           <div class="glossary-item">
             <dt>Independent OmegaFold Check</dt>
-            <dd>Re-folding generated sequences with an entirely separate structure predictor (rather than ESMFold) guards against overfitting to ESM-2's own energy surface.</dd>
+            <dd>Re-folding generated sequences with an entirely separate single-sequence predictor (rather than ESMFold) guards against overfitting to ESM-2's surface. Without an input MSA at deep divergence, OmegaFold applies stricter confidence shrinkage across the 30-gene panel (40% vs 82% pass rate) whilst tracking continuous trajectories closely (<code>r = 0.993</code>).</dd>
           </div>
           <div class="glossary-item">
             <dt>Divergence Cliff</dt>

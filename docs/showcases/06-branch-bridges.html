@@ -30,7 +30,7 @@
       <span class="hero-kicker">Showcase 06 · Order-Aware Phylogenetic Bridges</span>
       <h1 class="hero-title">Which Mutation Came First? Stepping Around Incompatible Intermediates on Branches</h1>
       <p class="hero-subtitle">
-        Evolution modifies DNA one codon at a time. To exchange a 3D salt bridge without lingering in an unstable intermediate, a second compensating substitution must follow the first—and continuous-time path bridges allow a codon model to score which ordering occurred along a branch.
+        Coding sequences evolve predominantly one nucleotide substitution at a time (and two- or three-nucleotide codon swaps at a single site can themselves traverse intermediate amino acids). To exchange a 3D salt bridge without lingering in an unstable intermediate, a second compensating substitution must follow the first—and continuous-time Hobolth–Stone bridges integrate over all unobserved jump histories along a branch, weighting less penalised orderings more heavily in the marginal likelihood.
       </p>
       <div class="byline">
         <span><strong>Verification:</strong> Exact <code>3,721×3,721</code> matrix exponential check &amp; <code>1.12M</code> sister-cherry substitutions across <code>1,129</code> test genes</span>
@@ -73,7 +73,7 @@
           Consider position 54 in human <code>TPK1</code>, which carries a negatively charged Aspartate (<code>D54</code>) in contact with a positively charged Arginine (<code>R76</code>)—an internal electrostatic clasp (<code>‖J‖_F = 20.66</code>, <code>ESM-2</code> contact probability <code>1.000</code>). Exchanging both charges jointly to <code>R54–E76</code> preserves the electrostatic attraction, yielding <code>+2.016</code> nats of pairwise rescue relative to independent additive changes.
         </p>
         <p>
-          Along an actual phylogenetic branch, however, two distinct point mutations will seldom arise at the exact same instant. To traverse from <code>D54–R76</code> to <code>R54–E76</code>, a lineage must step horizontally or vertically first, passing through either <code>R54–R76</code> (<code>+/+</code> repulsion, <code>ΔE = −8.319</code>) or <code>D54–E76</code> (<code>−/−</code> repulsion, <code>ΔE = −8.927</code>). An independent-site model treats the second site as oblivious to the temporary clash. By contrast, a <strong>coupled continuous-time generator</strong> favours trajectories that either traverse the milder intermediate first or resolve the incompatible state promptly.
+          Along an actual phylogenetic branch, coding sequences evolve predominantly one nucleotide substitution at a time (noting that two- or three-nucleotide codon swaps can themselves traverse intermediate amino acids at a single site). In finite populations, compensatory switches need not always fix strictly sequentially via two separate selective sweeps: weakly deleterious intermediates such as <code>R54–R76</code> (<code>+/+</code> repulsion, <code>ΔE = −8.319</code>) or <code>D54–E76</code> (<code>−/−</code> repulsion, <code>ΔE = −8.927</code>) can also be crossed by genetic drift or <strong>stochastic tunnelling</strong> before fixing. An independent-site model treats the second site as oblivious to the temporary clash. By contrast, a <strong>coupled continuous-time generator</strong> evaluates Hobolth–Stone uniformisation bridges that <em>integrate over all unobserved jump histories</em> along a branch, weighting less penalised orderings more heavily in the marginal likelihood rather than asserting a single historical sequence of events from endpoints alone.
         </p>
 
         <figure class="diagram" aria-label="Independent site coin-flip vs coupled bridge trajectory along a branch">
@@ -110,7 +110,7 @@
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Along a phylogenetic branch connecting compatible endpoints (<code>K169–E230</code> to <code>E169–K230</code> in <code>TPK1</code>), substituting site 230 first (<code>K–K</code>) incurs a barrier <code>+1.25</code> nats gentler than substituting site 169 first (<code>E–E</code>). Coupled bridges naturally weight the less costly historical path.
+            <strong>Figure 1.</strong> Along a phylogenetic branch connecting compatible endpoints (<code>K169–E230</code> to <code>E169–K230</code> in <code>TPK1</code>), substituting site 230 first (<code>K–K</code>) incurs a barrier <code>+1.25</code> nats gentler than substituting site 169 first (<code>E–E</code>). Rather than asserting a single historical sequence of events from endpoints alone, coupled Hobolth–Stone bridges integrate over all unobserved jump histories along the branch and weight less penalised orderings more heavily in the marginal likelihood.
           </figcaption>
         </figure>
       </section>

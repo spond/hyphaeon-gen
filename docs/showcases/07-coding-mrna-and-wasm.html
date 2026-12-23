@@ -76,7 +76,7 @@
           Whenever a codon ending in <code>C</code> sits immediately upstream of a codon beginning with <code>G</code> (<code>...NNC | GNN...</code>, termed a <strong><code>C3pG1</code> codon junction</strong>), mammalian DNA methyltransferases methylate that cytosine, accelerating spontaneous deamination (<code>5mCpG → TpG/CpA</code>). Over evolutionary time—alongside GC-biased gene conversion (<code>GC3</code>) and synonymous codon bias (<code>RSCU</code>)—natural mammalian coding sequences become markedly depleted in boundary CpG dinucleotides. Observed-over-expected <code>C3pG1</code> stands at <strong><code>0.406</code></strong> in <code>TPK1</code> and <strong><code>0.266</code></strong> in <code>FOXP3</code>, reflecting both mutational decay and cellular avoidance of unmethylated CpG motifs.
         </p>
         <p>
-          Protein-coupled models alone (<code>Rung 4</code> without nucleotide chemistry) omit those cross-codon dynamics, allowing simulated boundary CpGs to drift upwards to <code>0.634</code> in <code>TPK1</code> and <code>0.600</code> in <code>FOXP3</code>. Adding <strong><code>Rung 6</code></strong> introduces an empirical-Bayes nucleotide chemistry layer that reproduces vertebrate junction kinetics (<code>μ<sub>CpG</sub> = 2.25×</code> on <code>TPK1</code>, <code>3.41×</code> on <code>FOXP3</code>) whilst leaving the amino-acid folding energy unaltered. Notice that this separation is mathematically deliberate: synonymous substitution rates can be calibrated to nucleotide biology without perturbing the inferred selective constraints acting on protein structure.
+          Protein-coupled models alone (<code>Rung 4</code> without nucleotide chemistry) omit those cross-codon dynamics, allowing simulated boundary CpGs to drift upwards to <code>0.634</code> in <code>TPK1</code> and <code>0.600</code> in <code>FOXP3</code>. Adding <strong><code>Rung 6</code></strong> introduces an empirical-Bayes nucleotide chemistry layer that reproduces <strong>first-order synonymous codon usage (<code>RSCU</code>), <code>GC3</code> drift, and cross-codon <code>C3pG1</code> methylation depletion</strong> (<code>μ<sub>CpG</sub> = 2.25×</code> on <code>TPK1</code>, <code>3.41×</code> on <code>FOXP3</code>) whilst leaving the amino-acid folding energy unaltered. Notice that this separation is mathematically deliberate: synonymous substitution rates can be calibrated to local nucleotide biology without perturbing the inferred selective constraints acting on protein structure.
         </p>
 
         <figure class="diagram" aria-label="Codon-boundary C3pG1 deamination schematic">
@@ -106,12 +106,12 @@
               <text x="326" y="96" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">TPK1 C3pG1 = 0.634 · FOXP3 = 0.600 (excess CpG)</text>
 
               <rect x="310" y="124" width="382" height="66" rx="8" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
-              <text x="326" y="147" font-size="14" font-weight="700" fill="#0c6241">HyphAeon-Gen + --rung6 (Natural mRNA Chemistry):</text>
+              <text x="326" y="147" font-size="14" font-weight="700" fill="#0c6241">HyphAeon-Gen + --rung6 (RSCU, GC3 &amp; C3pG1):</text>
               <text x="326" y="171" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">TPK1 = 0.387 (Nat 0.406) · FOXP3 = 0.212 (Nat 0.266)</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Enabling <code>--rung6</code> incorporates vertebrate boundary CpG hypermutability (<code>μ<sub>CpG</sub></code>), synonymous codon usage (<code>RSCU</code>), and <code>GC3</code> drift directly atop the 3D protein fold energy, reproducing authentic mammalian mRNA composition without disturbing amino-acid sequences.
+            <strong>Figure 1.</strong> Enabling <code>--rung6</code> incorporates vertebrate boundary CpG hypermutability (<code>μ<sub>CpG</sub></code>), synonymous codon usage (<code>RSCU</code>), and <code>GC3</code> drift directly atop the 3D protein fold energy—reproducing <strong>first-order synonymous codon usage (<code>RSCU</code>), <code>GC3</code> drift, and cross-codon <code>C3pG1</code> methylation depletion</strong> without disturbing amino-acid sequences.
           </figcaption>
         </figure>
       </section>
@@ -224,6 +224,13 @@
               <pre class="cmd" id="r6Agent">Simulate 10 coding homologs along &lt;my_gene.nwk&gt; with `--rung6`, then compare C3pG1 O/E, GC3 fraction, and 61-codon RSCU JSD against the natural alignment alongside ESMFold TM-scores.</pre>
             </div>
           </div>
+        </div>
+
+        <div class="block-note">
+          <span class="block-note-label">A Practical Caveat</span>
+          <p style="margin:0;">
+            Two boundary conditions govern what <code>Rung 6</code> models and what it deliberately omits. First, real mRNA biology also includes 5' translation-initiation secondary structure, exonic splicing enhancers, microRNA target motifs, and co-translational pausing, all of which lie outside a local codon-junction generator. Second, in natural genomes strong <code>CpG</code> hypermutability slightly biases non-synonymous flux (for example, deamination at <code>CGN</code> Arginine codons), whereas <code>Rung 6</code> enforces exact amino-acid marginal invariance by construction so protein-level inference remains undisturbed.
+          </p>
         </div>
 
         <details class="trace">

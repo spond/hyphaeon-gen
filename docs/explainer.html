@@ -1084,7 +1084,7 @@
       <span class="hero-kicker">Illustrated Method Guide</span>
       <h1 class="hero-title">How Small Phylogenetic Models Outperform Brute-Force Protein AI at Evolution</h1>
       <p class="hero-subtitle">
-        Large protein language models fit hundreds of millions of parameters to isolated sequences, setting aside the branching history that produced them. HyphAeon-Gen takes a different view: supply a compact evolutionary model with a lightweight 3D structural prior and a phylogenetic tree, and evaluate an entire gene in roughly a second.
+        Large protein language models fit hundreds of millions of parameters to isolated sequences, setting aside the branching history that produced them. HyphAeon-Gen takes a different view: supply a compact evolutionary model with a lightweight sequence &amp; structural prior and a phylogenetic tree, and evaluate an entire gene in roughly a second.
       </p>
       <div class="byline">
         <span><strong>Authors:</strong> Sergei L. Kosakovsky Pond, Steven Weaver &amp; Simon D. W. Frost</span>
@@ -1094,7 +1094,7 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          DNA mutates one nucleotide at a time along a branching family tree, while natural selection evaluates the resulting protein by whether its 3D fold remains intact. By keeping classical phylogenetic substitution kinetics at the centre and adding a compact structural prior (<strong>1.37 million active parameters</strong> in total), HyphAeon-Gen matches or outperforms 650-million-parameter language models on multi-mutation fitness, generates folded proteins out to roughly 70% divergence where neural diffusion models lose structure, and runs directly in the browser.
+          Coding DNA evolves predominantly through point substitutions along a branching phylogeny, whilst natural selection evaluates the resulting protein across several dimensions—fold stability, catalytic activity, ligand and partner binding, and regulatory function. By keeping classical phylogenetic substitution kinetics at the centre and adding a compact sequence &amp; structural prior (<strong>1.37 million active parameters</strong> in total), HyphAeon-Gen matches or outperforms 650-million-parameter language models on multi-mutation fitness, generates folded proteins out to roughly 70% divergence where neural diffusion models lose structure, and runs directly in the browser.
         </p>
       </div>
 
@@ -1125,12 +1125,12 @@
         <div class="teaser-card">
           <span class="teaser-step">1 · The Problem</span>
           <h3>Two traditions talking past one another</h3>
-          <p>Large fold models capture protein geometry yet ignore shared ancestry. Classical codon tree models respect the phylogeny yet treat each site in isolation, causing simulated proteins to lose their fold.</p>
+          <p>Large protein language models capture sequence and structural compatibility yet ignore shared ancestry. Classical codon tree models respect the phylogeny yet treat each site in isolation, causing simulated proteins to lose their fold.</p>
         </div>
         <div class="teaser-card">
           <span class="teaser-step">2 · The Approach</span>
           <h3>Four incremental, interpretable rungs</h3>
-          <p>Begin with nucleotide substitution chemistry (<code>R1</code>), introduce a compact 3D structural prior (<code>R2a</code>), adapt it along the gene’s own phylogeny (<code>R3</code>), and add sparse 3D partner couplings (<code>R4</code>).</p>
+          <p>Begin with nucleotide substitution chemistry (<code>R1</code>), introduce a compact sequence &amp; structural prior (<code>R2a</code>), adapt it along the gene’s own phylogeny (<code>R3</code>), and add sparse 3D partner couplings (<code>R4</code>).</p>
         </div>
         <div class="teaser-card">
           <span class="teaser-step">3 · The Result</span>
@@ -1149,7 +1149,7 @@
           Suppose we wish to ask whether a given mutation compromises a human enzyme, or whether a designed sequence will still adopt its native fold. Two well-established traditions offer answers, yet each captures only half of the biology.
         </p>
         <p>
-          On one side sit <strong>large protein language models</strong> (such as ESM-2 650M) and neural diffusion generators (such as EvoDiff). Trained across tens of millions of individual sequences, they develop a detailed representation of 3D protein geometry. Yet to a single-sequence model, every member of a protein family appears independent: it cannot easily distinguish a residue conserved by purifying selection from one that merely reflects recent common ancestry.
+          On one side sit <strong>large protein language models</strong> (such as ESM-2 650M) and neural diffusion generators (such as EvoDiff). Trained across tens of millions of natural sequences, sequence-trained models such as ESM-2 learn an empirical sequence-plausibility and structural-compatibility prior—capturing both 3D packing geometry and conserved active-site or functional motifs, rather than thermodynamic folding ΔΔG alone. Yet to a single-sequence model, every member of a protein family appears independent: it cannot easily distinguish a residue conserved by purifying selection from one that merely reflects recent common ancestry.
         </p>
         <p>
           On the other side sit <strong>classical phylogenetic codon models</strong> (such as MG94 and FEL in HyPhy). They model nucleotide mutation along the branching tree with precision, separating synonymous from non-synonymous substitutions and counting independent events across lineages. Their limitation is that every position is treated as an island. When a classical codon model evolves a sequence forward, buried core residues drift without reference to their neighbours, and the 3D fold unravels.
@@ -1229,7 +1229,7 @@
             </button>
             <button type="button" class="rung-btn" data-rung="r2a">
               <span class="rung-btn-code">Rung 2a</span>
-              <span class="rung-btn-name">+ 3D Fold Prior</span>
+              <span class="rung-btn-name">+ Sequence &amp; Structural Prior</span>
             </button>
             <button type="button" class="rung-btn active" data-rung="r3">
               <span class="rung-btn-code">Rung 3</span>
@@ -1260,7 +1260,7 @@
         </div>
 
         <p>
-          Notice the division of labour. <strong>Rung 2a</strong> supplies general structural intuition, raising unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL into the <code>82–88%</code> range (median <code>TM = 0.855–0.869</code>). <strong>Rung 3</strong> then conditions that prior on the alignment’s own phylogeny, sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (lifting unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and extending the <em>TPK1</em> divergence fold-survival limit to <strong>66–70%</strong>—roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> introduces sparse Rank-6 3D partner couplings to model multi-mutant epistasis without disturbing single-site tree calibration.
+          Notice the division of labour. <strong>Rung 2a</strong> supplies an empirical sequence-plausibility and structural-compatibility prior derived from ESM-2—capturing both 3D packing geometry and conserved active-site or functional motifs rather than thermodynamic folding ΔΔG alone—and raises unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL into the <code>82–88%</code> range (median <code>TM = 0.855–0.869</code>). <strong>Rung 3</strong> then conditions that prior on the alignment’s own phylogeny, sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (lifting unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and extending the <em>TPK1</em> divergence fold-survival limit to <strong>66–70%</strong>—roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> introduces sparse Rank-6 3D partner couplings to model multi-mutant epistasis without disturbing single-site tree calibration.
         </p>
       </section>
 
@@ -1330,10 +1330,10 @@
       <section id="multi-mutant-proof">
         <h2>4. Multi-Mutant Landscapes: Where Large Language Models Lose Ground</h2>
         <p>
-          One might reasonably ask why a 650M-parameter protein language model is not sufficient on its own. On <strong>single substitutions</strong> (Depth 1), large language models perform very well because 99.7% of the wild-type sequence context remains intact. Their accuracy erodes once <strong>2, 3, 4, or 5+ mutations</strong> are combined simultaneously.
+          One might reasonably ask why a 650M-parameter protein language model is not sufficient on its own. On <strong>single substitutions</strong> (Depth 1), large language models perform very well because 99.7% of the wild-type sequence context remains intact. Once <strong>2, 3, 4, or 5+ mutations</strong> are combined simultaneously, however, wild-type-only priors erode: <code>Rung 2a</code> scores multi-mutants additively from wild-type marginals and falls from <code>0.460</code> at Depth 1 to <code>0.128</code> at Depth 4 (whilst full <code>ESM-2 650M</code> pseudo-likelihood likewise declines to <code>0.268 / 0.212</code> across Depths 2–5+, as shown in the table below).
         </p>
         <p>
-          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), the standalone structural prior (<code>Rung 2a</code>) declines steadily from <code>0.460</code> at Depth 1 to <code>0.128</code> at Depth 4. By contrast, <strong>HyphAeon-Gen Rung 4</strong> (combining the phylogenetic tree with sparse 3D partner couplings) remains far steadier across combinatorial depth—reaching <code>0.353</code> at Depth 5+—while using <strong>1.37 million trained parameters</strong> rather than hundreds of millions.
+          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), <strong>HyphAeon-Gen Rung 4</strong> remains far steadier across combinatorial depth—reaching <code>0.353</code> at Depth 5+ (note that the Depth 4 → 5+ uptick in both series partly reflects different assay sets populating Depth 5+). Across the full benchmark, HyphAeon-Gen’s <code>0.544</code> Spearman ρ (<code>0.528</code> on Holdout-47) pairs the learned <code>1.37M</code>-parameter <code>Rung 4 Sparse-J</code> energy (<code>0.478</code> standalone) with an empirical-Bayes alignment-polymorphism readout, rather than relying on hundreds of millions of parameters.
         </p>
 
         <figure class="diagram" aria-label="ProteinGym Spearman correlation chart from depth 1 to 5+">
@@ -1357,7 +1357,7 @@
 
             <!-- Legend -->
             <rect x="290" y="12" width="14" height="14" rx="3" fill="#9fb9aa" />
-            <text x="310" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#333333">Rung 2a (ESM-2 Fold Prior)</text>
+            <text x="310" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#333333">Rung 2a (ESM-2 Prior)</text>
             <rect x="502" y="12" width="14" height="14" rx="3" fill="#118659" />
             <text x="522" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#19241e">Rung 4 (Tree + Sparse-J)</text>
 
@@ -1397,7 +1397,7 @@
             <text x="612" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 5+</text>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). Notice how the standalone fold prior weakens at Depth 3–4, whereas the tree-conditioned Sparse-J model remains consistent across deeper combinations.
+            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). The additive wild-type marginal baseline (<code>Rung 2a</code>, <code>0.460 → 0.128</code> at Depth 4) weakens sharply across Depth 3–4, whereas the tree-conditioned <code>Rung 4 Sparse-J</code> model remains consistent across deeper combinations (the Depth 4 → 5+ uptick partly reflects different assay sets populating Depth 5+).
           </figcaption>
         </figure>
 
@@ -1628,18 +1628,18 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
       const RUNG_DATA = {
         foxp3: {
           r1: {
-            summary: 'Rung 1 captures DNA mutation chemistry only (codons and synonymous vs non-synonymous rates). Without 3D structural priors or tree-conditioned cues, variants appear broadly similar apart from codon bias.',
+            summary: 'Rung 1 captures DNA mutation chemistry only. Whilst FEL distinguishes conserved from variable sites via ω_i, scaling a site’s transition rate does not create site-specific stationary amino-acid preferences: all sites share the same nucleotide-driven equilibrium distribution, leaving stationary log-odds ΔE(a → b) at 0.500 (chance) for missense clinical directionality.',
             cards: [
-              { label: 'Unseen ClinVar AUROC (5,868 variants)', tag: 'Baseline', tone: 'bad', num: '0.500', note: 'Equivalent to chance when separating unseen mammalian pathogenic and benign clinical variants.' },
-              { label: 'Equilibrium Fold Survival (ESMFold)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 folded', note: 'Pure codon tree models (MG94/FEL) lose 3D core packing; median TM = 0.138.' }
+              { label: 'Unseen ClinVar AUROC (5,868 variants)', tag: 'Baseline', tone: 'bad', num: '0.500', note: 'Scaling site rates (ω_i) does not create site-specific amino-acid preferences; shared nucleotide equilibrium leaves stationary ΔE(a → b) at 0.500 (chance).' },
+              { label: 'Equilibrium Fold Survival (ESMFold)', tag: 'Unfolded', tone: 'bad', num: '0 / 68 folded', note: 'Pure codon tree models (MG94/FEL) lack site-specific amino-acid and 3D packing preferences; median TM = 0.138.' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 50.0, g1Val: '0.500',
             g2Label: 'Fold Survival (TM ≥ 0.5)', g2Pct: 0.0, g2Val: '0%'
           },
           r2a: {
-            summary: 'Rung 2a introduces a compact 3D structural prior derived from ESM-2. Equilibrium sequences now fold reliably, though without conditioning on the gene’s own phylogeny, clinical separation remains incomplete.',
+            summary: 'Rung 2a introduces a compact sequence-plausibility and structural-compatibility prior derived from ESM-2, capturing both 3D packing geometry and conserved active-site/functional motifs rather than folding ΔΔG alone. Equilibrium sequences now fold reliably, though without conditioning on the gene’s own phylogeny, clinical separation remains incomplete.',
             cards: [
-              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Understated', tone: 'bad', num: 'ΔE = −1.22', note: 'Appears only mildly deleterious under the structural prior alone; misses strict mammalian conservation.' },
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Understated', tone: 'bad', num: 'ΔE = −1.22', note: 'Appears only mildly deleterious under the sequence & structural prior alone; misses strict mammalian conservation.' },
               { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−0.82 / +0.60', note: 'N-terminal domain (sites 1–336) gains +0.68 nats over the DNA baseline; ClinVar AUROC = 0.905.' }
             ],
             g1Label: 'Unseen ClinVar AUROC', g1Pct: 90.5, g1Val: '0.905',
@@ -1675,7 +1675,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
             g2Label: 'Equilibrium Folded %', g2Pct: 0.0, g2Val: '0%'
           },
           r2a: {
-            summary: 'Rung 2a introduces 3D structural awareness into TPK1. Equilibrium sequences now fold reliably (median TM 0.855–0.869), although deep 4–5+ mutation combinations still weaken without phylogenetic calibration.',
+            summary: 'Rung 2a introduces ESM-2’s empirical sequence-plausibility and structural-compatibility prior into TPK1—capturing both 3D packing geometry and conserved active-site/functional motifs rather than folding ΔΔG alone. Equilibrium sequences now fold reliably (median TM 0.855–0.869), although deep 4–5+ mutation combinations still weaken without phylogenetic calibration.',
             cards: [
               { label: 'Unseeded Equilibrium Folding', tag: 'Folded', tone: 'good', num: '82–88% folded', note: 'Median ESMFold TM rises from 0.138 to 0.855–0.869 across 17 tested families.' },
               { label: 'ProteinGym Depth 4 Correlation', tag: 'Weakens at Depth', tone: 'bad', num: 'ρ_s = 0.128', note: 'Without family-tree calibration, multi-mutant accuracy declines with depth.' }

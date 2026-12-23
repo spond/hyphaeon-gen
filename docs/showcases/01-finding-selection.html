@@ -40,7 +40,7 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          Standard site tests (<code>FEL</code>) measure amino-acid turnover against a baseline in which all nineteen possible replacements are treated as equally plausible. Inside a tightly packed pocket where eighteen of those nineteen replacements disrupt the fold, even brisk adaptive switching between the two residues that actually fit will average out to <code>ω &lt; 1</code>. Conditioning the codon baseline on a 3D structural prior (<code>ExcessFEL</code>) separates fold maintenance from genuine turnover, recovering <strong>31 diversifying sites</strong> in vertebrate rhodopsin where classical <code>FEL</code> finds <strong>1</strong>.
+          Standard site tests (<code>FEL</code>) assign no amino-acid preference profile: from any given codon, single-nucleotide point mutations reach six to nine amino acids directly (weighted unequally by transition/transversion bias <code>κ</code> and nucleotide frequencies <code>π</code>), yet classical <code>FEL</code> applies a single uniform rate scalar <code>ω</code> across every one of those single-step nonsynonymous targets. Inside a tightly packed pocket where steric packing or active-site geometry rules out nearly all single-step neighbours save two, even brisk adaptive switching between the two permitted residues still averages out to <code>ω &lt; 1</code> across all single-nucleotide paths. Conditioning the codon baseline on a 3D structural prior (<code>ExcessFEL</code>) separates structural constraint from genuine turnover, recovering <strong>31 diversifying sites</strong> in vertebrate rhodopsin where classical <code>FEL</code> finds <strong>1</strong>.
         </p>
       </div>
 
@@ -68,15 +68,15 @@
   <main>
     <article class="container">
       <section id="paradox">
-        <h2>1. The Nineteen-Replacement Fallacy</h2>
+        <h2>1. The Uniform-Target Fallacy in Classical <em>dN/dS</em></h2>
         <p>
-          Most biologists first meet molecular evolution through a deceptively simple ratio, <code>dN/dS</code> (customarily written <code>ω</code>). Synonymous substitutions—nucleotide changes that leave the encoded amino acid intact—serve as a background clock, giving a neutral rate <code>dS</code>. When amino-acid replacements accumulate more slowly than that clock (<code>ω &lt; 1</code>), purifying selection is taken to be conserving the site; when they outpace it (<code>ω &gt; 1</code>), diversifying selection is inferred.
+          Most biologists first meet molecular evolution through a deceptively simple ratio, <code>dN/dS</code> (customarily written <code>ω</code>). Synonymous substitutions—nucleotide changes that leave the encoded amino acid intact—serve as an <em>approximately</em> neutral background clock, giving a baseline rate <code>dS</code> (remembering that synonymous rates remain subtly influenced by CpG hypermutability and codon usage bias). When amino-acid replacements accumulate more slowly than that clock (<code>ω &lt; 1</code>), purifying selection is taken to be conserving the site; when they outpace it (<code>ω &gt; 1</code>), diversifying selection is inferred.
         </p>
         <p>
-          At first glance, one might expect that logic to hold across an entire protein. On an exposed, disordered loop, it usually does. Inside a folded enzyme pocket or receptor cavity, however, classical codon models such as <code>MG94</code> and site-wise <code>FEL</code> rest on a quiet assumption: under neutrality, <strong>every one of the nineteen possible amino-acid replacements is treated as equally viable</strong>.
+          At first glance, one might expect that logic to hold across an entire protein. On a solvent-exposed loop lacking conserved linear binding motifs, it usually does—whereas flexible tails frequently harbour strict partner-docking motifs (a case we examine in <code>FOXP3</code> below). Inside a folded enzyme pocket or receptor cavity, however, classical codon models such as <code>MG94</code> and site-wise <code>FEL</code> assign <strong>no amino-acid preference profile</strong>: from any given codon, single-nucleotide point mutations reach only <strong>6 to 9 amino acids</strong> directly in one step (weighted unequally by transition/transversion bias <code>κ</code> and nucleotide composition <code>π</code>), yet <code>MG94</code> and <code>FEL</code> apply a single uniform rate scalar <code>ω</code> across every single-step nonsynonymous target at that site.
         </p>
         <p>
-          Consider what happens when you roll a twenty-sided die on which eighteen faces disrupt the fold, leaving only two chemically viable residues—say, Alanine (<code>A</code>) and Serine (<code>S</code>)—beside one another in the retinal binding pocket. Suppose that whenever a vertebrate lineage moves into dimmer, deeper water, natural selection favours <code>A → S</code>, and whenever a lineage returns toward sunlit reefs, selection reverses <code>S → A</code>. Even if evolution toggles between those two permitted states three times faster than the synonymous clock, averaging over all nineteen possible amino-acid targets leaves the raw ratio <code>ω</code> comfortably below <code>1.0</code>.
+          Consider what happens when steric packing or active-site geometry rules out nearly all single-step neighbours save two—say, Alanine (<code>A</code>) and Serine (<code>S</code>)—beside one another in the retinal binding pocket (accessible in one G↔T transversion). Suppose that whenever a vertebrate lineage moves into dimmer, deeper water, natural selection favours <code>A → S</code>, and whenever a lineage returns toward sunlit reefs, selection reverses <code>S → A</code>. Even if evolution toggles rapidly between those two permitted residues faster than the synonymous clock, applying a single uniform <code>ω</code> across all single-nucleotide paths—most of which enter structurally forbidden neighbours—still averages out to <code>ω &lt; 1.0</code>.
         </p>
         <p>
           Nearly twenty years ago, Shozo Yokoyama pointed out this exact difficulty in vertebrate rhodopsin (<code>RH1</code>): standard <code>dN/dS</code> tests examined classic spectral-tuning residues whose causal effects had already been demonstrated in the laboratory and classified them as purifying or neutral.
@@ -88,35 +88,35 @@
             <!-- Left box -->
             <rect x="8" y="8" width="336" height="248" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
             <rect x="8" y="8" width="336" height="36" rx="10" fill="#fdf1f2" />
-            <text x="24" y="31" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#8f1c29">Classical FEL Baseline: 20-Sided Die</text>
-            <text x="24" y="64" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats all 19 swaps from Ala as equally neutral:</text>
-            <!-- 20 small tiles (19 grey/red, 1 active) -->
+            <text x="24" y="31" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#8f1c29">Classical FEL: Profile-Free Baseline</text>
+            <text x="24" y="64" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#505954">Applies one uniform ω across all single-step swaps:</text>
+            <!-- 20 small tiles: A,S permitted; D,E,G,P,T,V single-step clashes from Ala; others multi-step -->
             <g transform="translate(24,78)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">
               <rect x="0" y="0" width="26" height="24" rx="4" fill="#dbece2" stroke="#118659" /><text x="13" y="16" text-anchor="middle" fill="#0c6241">A</text>
               <rect x="31" y="0" width="26" height="24" rx="4" fill="#dbece2" stroke="#118659" /><text x="44" y="16" text-anchor="middle" fill="#0c6241">S</text>
               <rect x="62" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="75" y="16" text-anchor="middle" fill="#6e7772">C</text>
-              <rect x="93" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="106" y="16" text-anchor="middle" fill="#6e7772">D</text>
-              <rect x="124" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="137" y="16" text-anchor="middle" fill="#6e7772">E</text>
+              <rect x="93" y="0" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="106" y="16" text-anchor="middle" fill="#8f1c29">D</text>
+              <rect x="124" y="0" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="137" y="16" text-anchor="middle" fill="#8f1c29">E</text>
               <rect x="155" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="168" y="16" text-anchor="middle" fill="#6e7772">F</text>
-              <rect x="186" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="199" y="16" text-anchor="middle" fill="#6e7772">G</text>
+              <rect x="186" y="0" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="199" y="16" text-anchor="middle" fill="#8f1c29">G</text>
               <rect x="217" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="230" y="16" text-anchor="middle" fill="#6e7772">H</text>
               <rect x="248" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="261" y="16" text-anchor="middle" fill="#6e7772">I</text>
               <rect x="279" y="0" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="292" y="16" text-anchor="middle" fill="#6e7772">K</text>
               <rect x="0" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="13" y="46" text-anchor="middle" fill="#6e7772">L</text>
               <rect x="31" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="44" y="46" text-anchor="middle" fill="#6e7772">M</text>
               <rect x="62" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="75" y="46" text-anchor="middle" fill="#6e7772">N</text>
-              <rect x="93" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="106" y="46" text-anchor="middle" fill="#6e7772">P</text>
+              <rect x="93" y="30" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="106" y="46" text-anchor="middle" fill="#8f1c29">P</text>
               <rect x="124" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="137" y="46" text-anchor="middle" fill="#6e7772">Q</text>
               <rect x="155" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="168" y="46" text-anchor="middle" fill="#6e7772">R</text>
-              <rect x="186" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="199" y="46" text-anchor="middle" fill="#6e7772">T</text>
-              <rect x="217" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="230" y="46" text-anchor="middle" fill="#6e7772">V</text>
+              <rect x="186" y="30" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="199" y="46" text-anchor="middle" fill="#8f1c29">T</text>
+              <rect x="217" y="30" width="26" height="24" rx="4" fill="#fbd9dd" stroke="#d93a4b" /><text x="230" y="46" text-anchor="middle" fill="#8f1c29">V</text>
               <rect x="248" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="261" y="46" text-anchor="middle" fill="#6e7772">W</text>
               <rect x="279" y="30" width="26" height="24" rx="4" fill="#f1f4f2" stroke="#cbd5cf" /><text x="292" y="46" text-anchor="middle" fill="#6e7772">Y</text>
             </g>
             <rect x="24" y="152" width="304" height="86" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
-            <text x="38" y="176" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">Result at RH1 Site 292 &amp; Site 122:</text>
-            <text x="38" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q switches diluted across 18 disallowed states.</text>
-            <text x="38" y="220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#8f1c29">FEL calls ω = 0.637 &amp; 0.127 (Missed by FEL)</text>
+            <text x="36" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#8f1c29">Result at RH1 Site 292 &amp; Site 122:</text>
+            <text x="36" y="198" font-family="Source Sans 3, sans-serif" font-size="11.5" fill="#333333">A↔S &amp; E↔Q averaged over forbidden 1-step swaps.</text>
+            <text x="36" y="220" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f1c29">FEL calls ω = 0.637 &amp; 0.127 (Missed)</text>
 
             <!-- Right box -->
             <rect x="376" y="8" width="336" height="248" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
@@ -137,12 +137,12 @@
               </marker>
             </defs>
             <rect x="392" y="152" width="304" height="86" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
-            <text x="406" y="176" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#0c6241">Excess Turnover Stands Out Clearly:</text>
-            <text x="406" y="198" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">A↔S &amp; E↔Q turn over 5–10× above structural baseline.</text>
-            <text x="406" y="220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#0c6241">ExcessFEL = 10.35 (p=0.008) &amp; 5.40 (p=0.041)</text>
+            <text x="404" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#0c6241">Excess Turnover Stands Out Clearly:</text>
+            <text x="404" y="198" font-family="Source Sans 3, sans-serif" font-size="11.5" fill="#333333">A↔S &amp; E↔Q exceed structural baseline 5–10×.</text>
+            <text x="404" y="220" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0c6241">ExcessFEL = 10.35 (p=.008) &amp; 5.40 (p=.041)</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Why classical <em>dN/dS</em> misses adaptive pocket sites. Measuring nonsynonymous rate against a flat 20-amino-acid prior penalises positions where only two residues fit the 3D fold. Conditioning the baseline on the 3D fold removes that structural floor so rapid toggling stands out clearly.
+            <strong>Figure 1.</strong> Why classical <em>dN/dS</em> misses adaptive pocket sites. Measuring nonsynonymous turnover with one uniform <code>ω</code> across all single-step codon swaps (weighted by <code>κ</code> and <code>π</code>, with no amino-acid preference profile; red tiles denote forbidden single-step neighbours of Ala) penalises positions where pocket geometry permits only two residues. Conditioning the baseline on the 3D fold removes that structural floor so rapid toggling stands out clearly.
           </figcaption>
         </figure>
       </section>
@@ -150,7 +150,7 @@
       <section id="rhodopsin-proof">
         <h2>2. Accounting for the Pocket First</h2>
         <p>
-          Rather than asking a single ratio to represent both fold maintenance and adaptive change, <strong>HyphAeon-Gen</strong> splits the problem into two sequential questions. First, <code>Rung 2a</code> asks a structural language model (<code>ESM-2</code>) which amino acids are geometrically compatible with a site's 3D fold neighbourhood. Second, <code>Rung 2b (ExcessFEL)</code> and <code>Rung 3</code> ask: <em>"Given what the 3D fold permits at this site, are amino acids turning over faster or slower along the phylogeny than expected?"</em>
+          Rather than asking a single ratio to represent both fold maintenance and adaptive change, <strong>HyphAeon-Gen</strong> splits the problem into two sequential questions. First, <code>Rung 2a</code> queries a protein language model (<code>ESM-2</code>) trained across homologous sequences, capturing both 3D structural compatibility and deeply conserved functional or catalytic residues (for instance locking Lysine at <code>RH1 Lys296</code> because covalent retinal attachment is universally conserved, even though opsin apoproteins can fold without it). Second, <code>Rung 2b (ExcessFEL)</code> and <code>Rung 3</code> ask: <em>"Given what that structural and conserved-sequence prior permits at this site, are amino acids turning over faster or slower along the phylogeny than expected?"</em>
         </p>
         <p>
           Applied directly to Yokoyama's 38-species vertebrate rhodopsin alignment (<code>RH1</code>, 330 codons) with no parameter tuning on fish or reptile proteins, the contrast is instructive. Classical <code>FEL</code> identifies a single diversifying codon at nominal <code>p &lt; 0.10</code> (<code>Phe261</code>, <code>ω = 20.0</code>) while placing <strong>243 codons</strong> in the purifying category. Well-established blue/red spectral-tuning switches sit quietly inside that purifying set: <code>Ala292</code> yields <code>ω = 0.637</code>, <code>Glu122</code> yields <code>ω = 0.127</code>, and <code>Tyr96</code> yields <code>ω = 0.104</code>.
@@ -201,7 +201,7 @@
               <!-- Row 5: Met317 noise -->
               <text x="16" y="226" font-size="13.5" font-weight="700" fill="#19241e">Met317 (tiny dS = 0.016 noise)</text>
               <rect x="260" y="213" width="131" height="12" rx="3" fill="#9aa59e" />
-              <text x="398" y="223" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#505954">FEL = 4.00 → Excess p=0.91, R3 ωₑ = 1.00 (shrunk)</text>
+              <text x="396" y="223" font-family="JetBrains Mono, monospace" font-size="10.8" fill="#505954">FEL=4.00 → Excess p=0.91, R3 ωₑ=1.00 (shrunk)</text>
             </g>
           </svg>
           <figcaption>
@@ -304,7 +304,7 @@ Summarize candidate biological roles in plain English.</pre>
         <dl class="glossary-grid">
           <div class="glossary-item">
             <dt>Classic FEL (ω)</dt>
-            <dd>Rate ratio measured against a flat 20-amino-acid neutral prior. It remains below 1 whenever 3D structure forbids most replacements—even at rapidly toggling pocket sites.</dd>
+            <dd>Uniform rate scalar applied across all single-step nonsynonymous codon targets (weighted by <code>κ</code> and <code>π</code>, with no amino-acid preference profile). It remains below 1 whenever 3D geometry rules out most single-step neighbours—even at rapidly toggling pocket sites.</dd>
           </div>
           <div class="glossary-item">
             <dt>ExcessFEL (ω<sub>excess</sub>)</dt>
@@ -331,13 +331,13 @@ Summarize candidate biological roles in plain English.</pre>
           <summary>Technical Note: How ExcessFEL Enters the Reversible Generator</summary>
           <div class="trace-body">
             <p>
-              In <code>Rung 2b (ExcessFEL)</code>, we first evaluate the fixed 3D structural field from frozen <code>ESM-2</code> (<code>w<sub>esm,i</sub></code> scaled by gene temperature <code>β<sub>0</sub></code>), then introduce one per-site multiplier <code>ω<sub>excess,i</sub></code> whenever a codon substitution alters the encoded amino acid:
+              In <code>Rung 2b (ExcessFEL)</code>, we first evaluate the fixed prior field from frozen <code>ESM-2</code> (<code>w<sub>esm,i</sub></code> scaled by gene temperature <code>β<sub>0</sub></code>, capturing both 3D packing and conserved catalytic/sequence locks across homologues), then introduce one per-site multiplier <code>ω<sub>excess,i</sub></code> whenever a codon substitution alters the encoded amino acid:
             </p>
             <div class="math-card">
               Q<sub>i</sub>(u → v) = μ(u → v) · ω<sub>excess,i</sub> · [ β<sub>0</sub> Δw<sub>esm,i</sub> / (1 − exp(−β<sub>0</sub> Δw<sub>esm,i</sub>)) ]
             </div>
             <p>
-              Testing <code>ω<sub>excess,i</sub> = 1</code> via a one-degree-of-freedom likelihood-ratio test provides a direct statistical test for evolutionary turnover above or below what 3D fold physics predicts.
+              Testing <code>ω<sub>excess,i</sub> = 1</code> via a one-degree-of-freedom likelihood-ratio test provides a direct statistical test for evolutionary turnover above or below what the <code>ESM-2</code> structural and conserved-sequence prior predicts.
             </p>
           </div>
         </details>
@@ -410,13 +410,13 @@ Summarize candidate biological roles in plain English.</pre>
           ]
         },
         lock: {
-          summary: 'At invariant catalytic or covalent anchors (N_eff = 1.00), evolutionary variation alone gives zero contrast—so structural priors and Sparse-J 3D pairs verify the essential lock.',
+          summary: 'At invariant catalytic or covalent anchors (N_eff = 1.00), evolutionary variation alone gives zero contrast—so ESM-2 (capturing both 3D compatibility and conserved functional/catalytic residues across homologues) and Sparse-J 3D pairs verify the essential lock.',
           cards: [
-            { cls: 'good', lbl: 'RH1 Retinal Schiff Base', tag: 'Invariant', val: 'Lys296 (N_eff = 1.00)', note: 'Covalently binds 11-cis-retinal across all 38 vertebrate rods.' },
+            { cls: 'good', lbl: 'RH1 Retinal Schiff Base', tag: 'Catalytic lock', val: 'Lys296 (N_eff = 1.00)', note: 'Covalently binds 11-cis-retinal across all 38 vertebrate rods; ESM-2 enforces a catalytic/sequence lock (opsin apoproteins can fold without Lys296).' },
             { cls: 'blue', lbl: 'Extracellular Disulfide', tag: '98.8% Contact', val: 'Cys110–Cys187', note: 'Second strongest Sparse-J pair in RH1 (‖J‖_F = 10.46).' }
           ],
           rows: [
-            ['RH1 Lys296 (chromophore link)', '1.00', '0.001', '0.001 (p = 0.990)', 'ωₑ = 1.00 (fold locked)'],
+            ['RH1 Lys296 (chromophore link)', '1.00', '0.001', '0.001 (p = 0.990)', 'ωₑ = 1.00 (catalytic/sequence lock)'],
             ['RH1 Cys110–Cys187 bridge', '1.00', 'Invariant', 'Fold locked', '‖J‖_F = 10.46 (contact 0.988)']
           ]
         }
