@@ -1320,7 +1320,7 @@ table.site-table tbody td.num {
 
 .landing-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1329,6 +1329,11 @@ table.site-table tbody td.num {
   flex-direction: column;
   justify-content: space-between;
   padding: 14px 16px;
+}
+
+.landing-card.preset-highlight {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
 }
 
 @media (max-width: 1080px) {

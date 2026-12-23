@@ -1955,8 +1955,32 @@ function wireEvents() {
   window.addEventListener('resize', () => renderCurrentModeGraphics());
 }
 
+const PRESET_PACK_MAP = {
+  tpk1: './packs/tpk1_64mammals.pack.json',
+  foxp3: './packs/foxp3_64mammals.pack.json',
+  yokoyama: './packs/yokoyama_rh1_38vertebrates.pack.json',
+  rh1: './packs/yokoyama_rh1_38vertebrates.pack.json',
+  hbb: './packs/hbb_64mammals.pack.json',
+  globin: './packs/hbb_64mammals.pack.json',
+  tpk1_raw16: './packs/tpk1_unaligned_16mammals.pack.json',
+};
+
+function applyInitialPresetSelection() {
+  const presetKey = (new URLSearchParams(window.location.search).get('preset') || '').toLowerCase();
+  const packUrl = PRESET_PACK_MAP[presetKey];
+  if (!packUrl) return;
+  const sel = document.getElementById('sampleSelect');
+  if (sel) sel.value = packUrl;
+  state.lastPackUrl = packUrl;
+  document.querySelectorAll('.landing-card').forEach((card) => {
+    const btn = card.querySelector('[data-run-pack]');
+    card.classList.toggle('preset-highlight', btn?.dataset.runPack === packUrl);
+  });
+}
+
 async function boot() {
   setMode(resolveInitialMode());
+  applyInitialPresetSelection();
   wireEvents();
   try {
     const info = await callWorker('init');

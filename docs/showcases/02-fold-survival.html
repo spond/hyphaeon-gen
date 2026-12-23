@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 02 · Watch Classical Codon Models Melt—and Outlast Protein Diffusion</title>
+  <meta name="description" content="A plain-English 5-minute walkthrough showing why independent codon models unfold into disordered spaghetti at deep evolutionary branches, while HyphAeon-Gen stays folded across ESMFold, independent OmegaFold, and deeper divergence than EvoDiff-MSA." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=tpk1" class="nav-pill primary">Open TPK1 in Workbench →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 02 · Reversible Structural Evolution</span>
+      <h1 class="hero-title">Watch Classical Codon Models Melt—and Outlast Protein Diffusion</h1>
+      <p class="hero-subtitle">
+        Simulating a gene forward along a phylogenetic tree is the toughest honesty test in molecular evolution. Classic models slowly unravel proteins into random coils, whereas coupling a lightweight 3D fold potential to tree physics preserves native structure deeper into sequence divergence than diffusion alone.
+      </p>
+      <div class="byline">
+        <span><strong>Benchmarks:</strong> Human <code>TPK1</code> (243 aa), <code>FOXP3</code> Forkhead (85 aa), 30-Gene Equilibrium Panel &amp; <code>EvoDiff-MSA</code></span>
+        <span><strong>Reads in:</strong> ~5 minutes</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — The Acid Test of an Evolutionary Model</span>
+        <p>
+          If a Markov model truly understands how proteins evolve, sequences sampled from its long-run equilibrium (<code>t = ∞</code>) should still fold into the protein's native 3D shape. Under classical <code>MG94</code> and site-wise <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins fold (<code>TM ~ 0.17</code>). With <strong>HyphAeon-Gen Rung 4</strong>, unseeded draws keep wild-type folds on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in independent <code>OmegaFold</code>—holding folds intact ~18 percentage points deeper in divergence than <code>EvoDiff-MSA</code>.
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">82% / 40%</div>
+          <div class="stat-lbl">Folded equilibrium proteins (ESMFold / OmegaFold)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.988 TM</div>
+          <div class="stat-lbl">TPK1 fold at t = ∞ (OmegaFold: 0.975)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">~70% vs ~51%</div>
+          <div class="stat-lbl">Fold-survival cliff vs EvoDiff-MSA</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">r = 0.993</div>
+          <div class="stat-lbl">ESMFold vs OmegaFold concordance (65 chains)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="spaghetti">
+        <h2>1. Why Beads-on-a-String Evolution Unravels Proteins</h2>
+        <p>
+          Think of a folded enzyme like a tightly packed stone arch. Every buried hydrophobic residue touches five or six neighbors across the core: if position 54 swaps from a small side chain to a bulky one, its touching partners in 3D space have to give a little room to keep the arch standing.
+        </p>
+        <p>
+          Classical codon models (<code>MG94</code> and <code>FEL</code>) know a lot about DNA nucleotide bias, but they treat every position in the sequence as an isolated island. Near the tips of a short family tree (<code>t = 0.1</code>), simulated proteins still resemble the starting wild-type sequence closely enough to look folded (<code>TM = 0.996</code> on <code>TPK1</code>). Push evolutionary time deeper—past 50% sequence divergence at <code>t = 1–2</code>—and independent mutations begin colliding inside the core. By equilibrium (<code>t = ∞</code>), <code>MG94</code> and <code>FEL</code> have wandered to 94–95% sequence divergence and <strong>melted completely</strong> (`TM = 0.172` and `0.193`, no better than scrambled amino acids).
+        </p>
+
+        <figure class="diagram" aria-label="Schematic comparison of classic codon melt versus coupled 3D preservation">
+          <svg viewBox="0 0 720 235" role="img" aria-labelledby="melt-fig1-title">
+            <title id="melt-fig1-title">How classical codon models unfold over evolutionary time while HyphAeon-Gen preserves native geometry</title>
+            <rect x="8" y="8" width="336" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" />
+            <rect x="8" y="8" width="336" height="34" rx="10" fill="#fdf1f2" />
+            <text x="24" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#8f1c29">Classic Codon Model (No 3D Memory)</text>
+            <!-- Folded -> loosening -> spaghetti -->
+            <circle cx="62" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+            <text x="62" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.996</text>
+            <text x="62" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 0.1</text>
+            <line x1="92" y1="100" x2="124" y2="100" stroke="#9aa59e" stroke-width="2" />
+            <ellipse cx="164" cy="100" rx="28" ry="20" fill="#fef7ec" stroke="#d97706" stroke-width="2" stroke-dasharray="4,2" />
+            <text x="164" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#9a5404">0.607</text>
+            <text x="164" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (50%)</text>
+            <line x1="196" y1="100" x2="228" y2="100" stroke="#d93a4b" stroke-width="2" />
+            <path d="M242 96 Q256 72 272 104 T302 92 T324 114" fill="none" stroke="#d93a4b" stroke-width="3" />
+            <text x="282" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">0.172 (Melted)</text>
+            <text x="24" y="185" font-size="13.5" fill="#333333">Sites drift independently; core clashes destroy the arch</text>
+            <text x="24" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#8f1c29">0 / 68 folded draws across 17 test proteins</text>
+
+            <rect x="376" y="8" width="336" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" />
+            <rect x="376" y="8" width="336" height="34" rx="10" fill="#f3f9f5" />
+            <text x="392" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#0c6241">HyphAeon-Gen (3D Contacts Inside Tree)</text>
+            <circle cx="430" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+            <text x="430" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.999</text>
+            <text x="430" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 0.1</text>
+            <line x1="460" y1="100" x2="492" y2="100" stroke="#118659" stroke-width="2" />
+            <circle cx="530" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+            <text x="530" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.991</text>
+            <text x="530" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (26%)</text>
+            <line x1="560" y1="100" x2="592" y2="100" stroke="#118659" stroke-width="2" />
+            <circle cx="634" cy="100" r="26" fill="#dbece2" stroke="#0c6241" stroke-width="2.6" />
+            <text x="634" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">0.988</text>
+            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">t = ∞ (Intact!)</text>
+            <text x="392" y="185" font-size="13.5" fill="#333333">Sparse-J couplings coordinate repacking across deep time</text>
+            <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">41% AA diverged on TPK1, yet TM = 0.988 / 0.975</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Structural fate across continuous-time substitution length <code>t</code> on human <code>TPK1</code> (243 residues). Independent codon models collapse past <code>t = 1</code>, whereas coupled <code>HyphAeon-Gen</code> preserves native core packing indefinitely.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="timemachine">
+        <h2>2. Interactive Structural Time Machine</h2>
+        <p>
+          Slide evolutionary branch length from near-native divergence (<code>t = 0.1</code>) all the way to infinite stationary equilibrium (<code>t = ∞</code>) across both globular <strong><code>TPK1</code></strong> and the compact DNA-binding <strong><code>FOXP3</code> Forkhead</strong> domain.
+        </p>
+
+        <div class="widget-box" id="meltWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Branch-Length Fold Survival Explorer</h3>
+              <p class="widget-sub">Drag the slider to compare classical codon models against HyphAeon-Gen and EvoDiff-MSA.</p>
+            </div>
+            <div class="seg-group" id="meltGeneBtns" role="group" aria-label="Choose protein">
+              <button type="button" class="seg-btn active" data-gene="TPK1">TPK1 (243 aa)</button>
+              <button type="button" class="seg-btn" data-gene="FOXP3_Forkhead">FOXP3 Forkhead (85 aa)</button>
+            </div>
+          </div>
+
+          <div class="slider-bar">
+            <label for="meltSlider">Branch Scale (<em>t</em>):</label>
+            <input type="range" id="meltSlider" min="0" max="8" step="1" value="8" />
+            <span class="slider-pill" id="meltSliderVal">t = ∞ (Equilibrium)</span>
+          </div>
+
+          <figure class="diagram" style="margin: 12px 0;">
+            <svg id="meltSvg" viewBox="0 0 720 260" role="img" aria-label="TM-score decay curves from t=0.1 to equilibrium"></svg>
+            <figcaption id="meltFigCap"><strong>Interactive Curve.</strong> Dotted green line marks native-fold threshold (<code>TM = 0.70</code>).</figcaption>
+          </figure>
+
+          <div class="readout-grid" id="meltReadouts"></div>
+          <div class="rung-summary" id="meltSummary" style="margin-bottom:0;"></div>
+        </div>
+      </section>
+
+      <section id="evodiff-proof">
+        <h2>3. Why Tree Physics Outlasts Brute-Force Protein Diffusion</h2>
+        <p>
+          You might wonder: why not just sample sequences from a neural diffusion model like <code>EvoDiff-MSA</code>? When we sweep <code>EvoDiff-MSA</code>'s temperature dial on <code>TPK1</code> to match evolutionary divergence, unconstrained diffusion holds structure near native sequence (<code>7.8%</code> diverged $\to$ <code>TM = 0.999</code>) but slips below the foldability cliff at <code>49.5%</code> divergence (<code>τ = 0.60</code>, <code>TM = 0.684</code>) and melts completely by <code>77.1%</code> divergence (<code>TM = 0.184</code>). Under matched sequence-divergence relaxation, <code>HyphAeon-Gen</code> preserves native folds ~18 percentage points deeper into divergence (out to ~66–70%).
+        </p>
+        <p>
+          Crucially, this fold retention is not an artifact of circularly using <code>ESM-2</code> scores with <code>ESMFold</code>: re-folding 65 generated trajectories in completely independent <strong><code>OmegaFold</code></strong> agrees tightly (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>).
+        </p>
+
+        <figure class="diagram" aria-label="Divergence vs foldability comparison against EvoDiff-MSA">
+          <svg viewBox="0 0 720 220" role="img" aria-labelledby="melt-fig2-title">
+            <title id="melt-fig2-title">Foldability cliff by amino-acid divergence on TPK1</title>
+            <text x="16" y="24" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#19241e">How Deep Into Protein Space Does Each Generator Keep the Fold? (TPK1, TM ≥ 0.70)</text>
+            <!-- Horizontal divergence tracks 0% to 100% mapped x=180..680 (5px per %) -->
+            <line x1="180" y1="180" x2="680" y2="180" stroke="#b6ccc0" stroke-width="1.5" />
+            <text x="180" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">0%</text>
+            <text x="430" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">50% diverged</text>
+            <text x="530" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241" font-weight="700">70% cliff</text>
+            <text x="680" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">100%</text>
+
+            <text x="16" y="66" font-size="13.5" font-weight="700" fill="#8f1c29">MG94 Codon Model</text>
+            <rect x="180" y="50" width="260" height="22" rx="4" fill="#fbd9dd" stroke="#d93a4b" />
+            <text x="448" y="66" font-family="JetBrains Mono, monospace" font-size="12" fill="#8f1c29">~52% cliff → collapses to TM 0.172</text>
+
+            <text x="16" y="108" font-size="13.5" font-weight="700" fill="#1d5bbf">EvoDiff-MSA (Diffusion)</text>
+            <rect x="180" y="92" width="255" height="22" rx="4" fill="#dceaff" stroke="#1d5bbf" />
+            <text x="443" y="108" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">~51% cliff (49.5% → 0.684 · 77.1% → 0.184)</text>
+
+            <text x="16" y="150" font-size="13.5" font-weight="700" fill="#0c6241">HyphAeon-Gen (Rung 4)</text>
+            <rect x="180" y="134" width="350" height="22" rx="4" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
+            <text x="538" y="150" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">~70% cliff (+18 pts deeper!)</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Maximum sequence divergence from wild-type human <code>TPK1</code> before generated folds drop below <code>TM = 0.70</code>. Combining reversible codon evolution with 3D contacts holds native folds ~18 percentage points deeper than diffusion alone.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="try-it">
+        <h2>4. Generate Folded Sequences Yourself</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Simulation workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Open <a href="../index.html?preset=tpk1"><strong>TPK1 in the Live Workbench</strong></a>, click <strong>Run Analysis</strong>, then open the final <strong>Evolve Homologs / Generate</strong> card (`key 4` in Expert mode) to synthesize new folded coding sequences directly along the mammalian tree in WebAssembly.
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · simulate along scaled tree branches</span>
+                <button type="button" class="copy-btn" data-copy-target="meltCli">Copy</button>
+              </div>
+              <pre class="cmd" id="meltCli">hyphaeon-gen simulate \
+  --fasta examples/tpk1/tpk1_64mammals.fasta \
+  --tree examples/tpk1/tpk1_64mammals.nwk \
+  --branch-scale 16.0 --n-draws 4 --out-fasta tpk1_deep.fas</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · foldability sweep</span>
+                <button type="button" class="copy-btn" data-copy-target="meltAgent">Copy</button>
+              </div>
+              <pre class="cmd" id="meltAgent">Using HyphAeon-Gen on &lt;my_gene.fasta&gt;, simulate 5 sequences at branch scales 1.0, 4.0, and equilibrium (--mode denovo --rung6), report mean AA divergence vs wild type, and verify predicted folds.</pre>
+            </div>
+          </div>
+        </div>
+
+        <h3>Quick Cheat-Sheet</h3>
+        <dl class="glossary-grid">
+          <div class="glossary-item">
+            <dt>TM-Score (0 to 1)</dt>
+            <dd>Measures whether two 3D protein backbones share the same fold. Above <code>0.70</code> preserves native architecture; below <code>0.30</code> is random coil.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>t = ∞ (Equilibrium)</dt>
+            <dd>Running evolution so long that memory of the starting wild type vanishes completely—revealing the true stationary distribution of the model.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Independent OmegaFold Check</dt>
+            <dd>Folding sequences with a completely separate structure network (not ESMFold) ensures we aren't simply overfitting ESM-2's own score function.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Divergence Cliff</dt>
+            <dd>The sequence distance (% amino-acid difference from wild type) where a relaxed generator drops below <code>TM = 0.70</code>.</dd>
+          </div>
+        </dl>
+
+        <div class="block-note">
+          <span class="block-note-label">Honest Field Note</span>
+          <p style="margin:0;">
+            Notice how shallowly diverged mammalian alignments like <code>FOXP3</code> naturally anchor tree-conditioned <code>Rung 4</code> around ~28% divergence at equilibrium (<code>0.883 TM</code>). If your engineering goal requires jumping to 60–70% sequence divergence on an ultra-conserved gene, relax temperature on the structural prior (`Rung 2a`) rather than relying strictly on tight clade conservation.
+          </p>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Detailed-Balance &amp; Exact Reversibility</summary>
+          <div class="trace-body">
+            <p>
+              Unlike autoregressive diffusion models that lack a closed-form equilibrium density, every HyphAeon-Gen rung defines a microscopically reversible Markov generator whose stationary probability over all <code>61^L</code> sense codons is the Potts-Boltzmann energy landscape weighted by codon nucleotide frequencies. Running finite-branch Gillespie dynamics (`t = 0.1..256`) smoothly bridges short-term phylogenetics and long-term protein design.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./01-finding-selection.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">01 · How to Find Natural Selection</span>
+        </a>
+        <a href="./03-disease-rescue.html" class="pager-card next">
+          <span class="pager-dir">Next Tutorial →</span>
+          <span class="pager-title">03 · Human Disease Mutations Rescued in Mammals</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var HORIZONS = ['0.1', '0.25', '0.5', '1', '2', '4', '16', '256', '∞'];
+      var DATA = {
+        TPK1: {
+          name: 'TPK1 (243 aa · Thiamin Pyrophosphokinase 1)',
+          R0_MG94:    { tm: [0.996, 0.984, 0.953, 0.607, 0.220, 0.173, 0.164, 0.164, 0.172], div: [7.1, 18.1, 32.1, 49.9, 70.0, 85.5, 94.5, 94.0, 95.1], omInf: 0.146 },
+          R1_FEL:     { tm: [0.997, 0.993, 0.992, 0.968, 0.944, 0.880, 0.639, 0.190, 0.193], div: [8.6, 17.8, 23.0, 32.9, 39.5, 48.8, 57.5, 71.3, 93.6], omInf: 0.173 },
+          R2a_ESM2:   { tm: [0.997, 0.996, 0.991, 0.991, 0.986, 0.985, 0.990, 0.989, 0.986], div: [8.1, 15.0, 19.3, 23.5, 26.7, 24.0, 22.9, 24.6, 28.1], omInf: 0.953 },
+          R4_SparseJ: { tm: [0.999, 0.998, 0.996, 0.991, 0.988, 0.986, 0.981, 0.981, 0.988], div: [7.0, 11.8, 19.3, 25.7, 34.7, 37.2, 40.2, 43.9, 41.3], omInf: 0.975 }
+        },
+        FOXP3_Forkhead: {
+          name: 'FOXP3 Forkhead Domain (85 aa · DNA-Binding Fold)',
+          R0_MG94:    { tm: [0.939, 0.854, 0.446, 0.299, 0.178, 0.152, 0.142, 0.205, 0.176], div: [9.7, 20.9, 36.2, 52.4, 72.1, 86.5, 92.9, 93.8, 94.7], omInf: 0.175 },
+          R1_FEL:     { tm: [0.999, 0.983, 0.971, 0.939, 0.916, 0.870, 0.808, 0.231, 0.132], div: [0.6, 1.8, 4.7, 7.9, 12.1, 15.9, 25.3, 58.8, 96.5],   omInf: 0.142 },
+          R2a_ESM2:   { tm: [0.939, 0.943, 0.899, 0.844, 0.836, 0.819, 0.834, 0.830, 0.780], div: [6.8, 14.7, 22.6, 38.8, 50.3, 59.1, 66.5, 67.6, 67.9], omInf: 0.797 },
+          R4_SparseJ: { tm: [0.997, 0.988, 0.974, 0.969, 0.927, 0.900, 0.865, 0.855, 0.883], div: [2.9, 6.8, 10.9, 13.8, 17.4, 20.6, 24.7, 27.9, 28.2], omInf: 0.902 }
+        }
+      };
+
+      var curGene = 'TPK1', curIdx = 8;
+
+      function render() {
+        var g = DATA[curGene];
+        var tStr = HORIZONS[curIdx];
+        document.getElementById('meltSliderVal').textContent = curIdx === 8 ? 't = ∞ (Equilibrium)' : 't = ' + tStr;
+
+        var W = 720, H = 260, pL = 52, pR = 22, pT = 26, pB = 38;
+        var pw = W - pL - pR, ph = H - pT - pB;
+        function xf(i) { return pL + (i / 8) * pw; }
+        function yf(v) { return pT + (1.0 - v) * ph; }
+
+        var specs = [
+          { k: 'R0_MG94',    n: 'MG94', c: '#d93a4b', d: '' },
+          { k: 'R1_FEL',     n: 'Site FEL', c: '#d97706', d: '6,3' },
+          { k: 'R2a_ESM2',   n: 'Rung 2a (ESM-2)', c: '#1d5bbf', d: '' },
+          { k: 'R4_SparseJ', n: 'HyphAeon Rung 4', c: '#118659', d: '' }
+        ];
+
+        var html = '<rect x="' + pL + '" y="' + pT + '" width="' + pw + '" height="' + (yf(0.70) - pT).toFixed(1) + '" fill="#f3f9f5" />' +
+          '<line x1="' + pL + '" y1="' + yf(0.70).toFixed(1) + '" x2="' + (W - pR) + '" y2="' + yf(0.70).toFixed(1) + '" stroke="#8fc8a9" stroke-dasharray="5,4" stroke-width="1.5" />';
+        [0.0, 0.5, 0.7, 1.0].forEach(function (v) {
+          html += '<line x1="' + pL + '" y1="' + yf(v).toFixed(1) + '" x2="' + (W - pR) + '" y2="' + yf(v).toFixed(1) + '" stroke="#e3ece6" />' +
+            '<text x="' + (pL - 8) + '" y="' + (yf(v) + 4).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#505954">' + v.toFixed(1) + '</text>';
+        });
+        HORIZONS.forEach(function (h, i) {
+          html += '<text x="' + xf(i).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="' + (i === curIdx ? '700' : '400') + '" fill="' + (i === curIdx ? '#0c6241' : '#505954') + '">' + h + '</text>';
+        });
+        html += '<line x1="' + xf(curIdx).toFixed(1) + '" y1="' + pT + '" x2="' + xf(curIdx).toFixed(1) + '" y2="' + (H - pB) + '" stroke="#118659" stroke-dasharray="4,3" stroke-width="1.5" />';
+
+        specs.forEach(function (s, idx) {
+          var arr = g[s.k].tm;
+          var pts = arr.map(function (v, i) { return xf(i).toFixed(1) + ',' + yf(v).toFixed(1); }).join(' ');
+          html += '<polyline fill="none" stroke="' + s.c + '" stroke-width="' + (s.k === 'R4_SparseJ' ? 3.2 : 2) + '" ' + (s.d ? 'stroke-dasharray="' + s.d + '"' : '') + ' points="' + pts + '" />';
+          html += '<circle cx="' + xf(curIdx).toFixed(1) + '" cy="' + yf(arr[curIdx]).toFixed(1) + '" r="' + (s.k === 'R4_SparseJ' ? 5.5 : 4) + '" fill="' + s.c + '" stroke="#fff" stroke-width="1.5" />';
+          var lx = pL + 10 + idx * 155;
+          html += '<line x1="' + lx + '" y1="12" x2="' + (lx + 16) + '" y2="12" stroke="' + s.c + '" stroke-width="3" ' + (s.d ? 'stroke-dasharray="' + s.d + '"' : '') + ' />' +
+            '<text x="' + (lx + 21) + '" y="16" font-size="11.5" font-weight="600" fill="#19241e">' + s.n + '</text>';
+        });
+        document.getElementById('meltSvg').innerHTML = html;
+
+        var r0 = g.R0_MG94, r4 = g.R4_SparseJ;
+        document.getElementById('meltReadouts').innerHTML =
+          '<div class="readout-card bad"><div class="readout-head"><span class="readout-label">Classic MG94 at t = ' + tStr + '</span><span class="readout-tag bad">' + r0.div[curIdx] + '% div</span></div><div class="readout-num">' + r0.tm[curIdx].toFixed(3) + ' TM</div><p class="readout-note">OmegaFold t=∞: ' + r0.omInf.toFixed(3) + ' TM (unfolded chain)</p></div>' +
+          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">HyphAeon Rung 4 at t = ' + tStr + '</span><span class="readout-tag good">' + r4.div[curIdx] + '% div</span></div><div class="readout-num">' + r4.tm[curIdx].toFixed(3) + ' TM</div><p class="readout-note">OmegaFold t=∞: ' + r4.omInf.toFixed(3) + ' TM (native fold retained)</p></div>';
+
+        document.getElementById('meltSummary').textContent = g.name + ': At branch length t = ' + tStr + ', HyphAeon-Gen Rung 4 holds native TM = ' + r4.tm[curIdx].toFixed(3) + ' across ' + r4.div[curIdx] + '% sequence divergence, while MG94 sits at TM = ' + r0.tm[curIdx].toFixed(3) + '.';
+      }
+
+      document.querySelectorAll('#meltGeneBtns [data-gene]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          curGene = b.getAttribute('data-gene');
+          document.querySelectorAll('#meltGeneBtns [data-gene]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          render();
+        });
+      });
+      document.getElementById('meltSlider').addEventListener('input', function (e) {
+        curIdx = parseInt(e.target.value, 10);
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

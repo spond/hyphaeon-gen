@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 03 · Why Doesn't a Human Disease Mutation Harm Other Mammals?</title>
+  <meta name="description" content="A plain-English 5-minute guide showing how HyphAeon-Gen separates pathogenic human mutations without clinical labels and detects compensating 3D neighbors even when all carrier mammals are deleted from the alignment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=tpk1" class="nav-pill primary">Open Workbench →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 03 · Zero-Label Clinical Interpretation</span>
+      <h1 class="hero-title">Why Doesn't a Human Disease Mutation Harm Other Mammals?</h1>
+      <p class="hero-subtitle">
+        Hundreds of genetic mutations that cause severe hereditary disease in humans are completely normal, healthy wild-type amino acids in mice, voles, or other mammals. Here is how 3D partner couplings catch the culprit neighbor—without peeking at the carrier species.
+      </p>
+      <div class="byline">
+        <span><strong>Dataset:</strong> <code>85,955</code> unambiguous <code>ClinVar</code> variants (<code>5,868</code> in unseen families) &amp; <code>476</code> strictly carrier-free CPD sites</span>
+        <span><strong>Reads in:</strong> ~5 minutes</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — Context Changes Everything</span>
+        <p>
+          Without seeing a single clinical label or human allele frequency, <strong>HyphAeon-Gen</strong> separates pathogenic from benign missense alleles across <code>5,868</code> unseen human test variants at <strong><code>AUROC = 0.936</code></strong>. Better still, when we delete every carrier mammal from an alignment and recompute every neural feature from scratch, <code>Sparse-J</code> 3D contacts recover compensatory upward rescue genome-wide (<code>p = 7.6 × 10⁻⁶</code>).
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">0.936</div>
+          <div class="stat-lbl">Unseen ClinVar AUROC (5,868 variants)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">7.6×10⁻⁶</div>
+          <div class="stat-lbl">Strict carrier-free CPD rescue p-value</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">+0.461</div>
+          <div class="stat-lbl">GALC:T633R carrier-free rescue (nats)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0 Labels</div>
+          <div class="stat-lbl">Clinical training or frequency leakage</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="cpd-puzzle">
+        <h2>1. Kondrashov's Paradox: Fatal in Humans, Harmless in Voles</h2>
+        <p>
+          Two decades ago, evolutionary geneticist Alexey Kondrashov highlighted a striking puzzle now known as <strong>Compensated Pathogenic Deviations (CPDs)</strong>: many single amino-acid substitutions that trigger devastating Mendelian disease in human patients—such as Krabbe leukodystrophy (<code>GALC:T633R</code>) or primary ovarian insufficiency (<code>BMP15:R138H</code>)—occur naturally as the fixed, healthy state in closely related mammals.
+        </p>
+        <p>
+          How can the exact same protein mutation be toxic in one mammal and completely benign in another? The secret lies in neighboring amino acids touching across the 3D pocket. Inserting a large positively charged Arginine at codon 633 of human <code>GALC</code> creates a steric clash against human residue <code>Ser649</code>. In the field vole (<em>Microtus agrestis</em>), however, nearby pockets have quietly shifted (<code>S649V</code> and <code>T635S</code>), clearing space so <code>Arg633</code> nests comfortably.
+        </p>
+        <p>
+          To test whether <code>HyphAeon-Gen</code> truly understands this 3D mechanism—rather than memorizing that voles have an Arginine at site 633—we ran a brutal <strong>strict carrier-free audit</strong>: for every CPD variant, we deleted <em>all</em> mammals carrying the disease amino acid from the alignment and recomputed every neural embedding, phylogenetic medoid, and 3D contact graph from scratch.
+        </p>
+
+        <figure class="diagram" aria-label="Three-panel schematic of human clash versus carrier-free 3D rescue">
+          <svg viewBox="0 0 720 220" role="img" aria-labelledby="cpd-fig1-title">
+            <title id="cpd-fig1-title">How 3D partner swaps explain compensated pathogenic deviations without carrier peeking</title>
+            <g font-family="Source Sans 3, sans-serif">
+              <rect x="8" y="10" width="220" height="198" rx="10" fill="#ffffff" stroke="#d5e2da" />
+              <rect x="8" y="10" width="220" height="34" rx="10" fill="#f3f9f5" />
+              <text x="22" y="32" font-size="14" font-weight="700" fill="#0c6241">1. Healthy Human Pocket</text>
+              <circle cx="80" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="80" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">T633</text>
+              <line x1="106" y1="98" x2="140" y2="98" stroke="#118659" stroke-width="2.5" />
+              <circle cx="166" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="166" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">S649</text>
+              <text x="22" y="160" font-size="13.5" fill="#333333">Wild-type Thr633 fits smoothly beside Ser649.</text>
+
+              <rect x="250" y="10" width="220" height="198" rx="10" fill="#ffffff" stroke="#ebb7bd" />
+              <rect x="250" y="10" width="220" height="34" rx="10" fill="#fdf1f2" />
+              <text x="264" y="32" font-size="14" font-weight="700" fill="#8f1c29">2. Human Disease Allele</text>
+              <circle cx="322" cy="98" r="26" fill="#fbd9dd" stroke="#d93a4b" stroke-width="2.5" />
+              <text x="322" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#8f1c29">R633</text>
+              <line x1="350" y1="98" x2="380" y2="98" stroke="#d93a4b" stroke-width="3" stroke-dasharray="4,3" />
+              <circle cx="408" cy="98" r="24" fill="#f1f4f2" stroke="#505954" stroke-width="2" />
+              <text x="408" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#19241e">S649</text>
+              <text x="264" y="156" font-size="13.5" fill="#8f1c29">Clashes in human pocket:</text>
+              <text x="264" y="178" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#8f1c29">ΔE = −1.791 nats</text>
+
+              <rect x="492" y="10" width="220" height="198" rx="10" fill="#ffffff" stroke="#93b6f0" />
+              <rect x="492" y="10" width="220" height="34" rx="10" fill="#eff5ff" />
+              <text x="506" y="32" font-size="14" font-weight="700" fill="#1d5bbf">3. Carrier Mammal Pocket</text>
+              <circle cx="564" cy="98" r="26" fill="#dceaff" stroke="#1d5bbf" stroke-width="2.5" />
+              <text x="564" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#1d5bbf">R633</text>
+              <line x1="592" y1="98" x2="622" y2="98" stroke="#118659" stroke-width="2.5" />
+              <circle cx="650" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="650" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">V649</text>
+              <text x="506" y="156" font-size="13.5" fill="#0c6241">Carriers removed from tree!</text>
+              <text x="506" y="178" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">+0.461 nats rescue detected</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Mechanism of carrier-free CPD detection in <code>GALC</code> (an unseen test gene). Even after stripping all <code>Arg633</code> carrier sequences from the alignment, partner swaps like <code>S649V</code> register a measurable upward <code>Sparse-J</code> shift.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="clinvar-bench">
+        <h2>2. Zero-Label Clinical Separation Across 5,868 Unseen Variants</h2>
+        <p>
+          Pure evolutionary log-fitness shifts (`ΔE`) also turn out to be remarkably accurate disease predictors—with zero clinical supervision. Evaluated across <strong>5,868 unambiguous ClinVar missense alleles</strong> (`1,791` pathogenic vs `4,077` benign across `840` unseen gene families at `&lt;30%` sequence identity to all training genes), adding family-tree conditioning climbs from <code>0.903 AUROC</code> (<code>K=4 ESM-2</code> alone) to <strong><code>0.935</code> at Rung 3</strong> and <strong><code>0.936</code> at Rung 4</strong> (`AUPRC = 0.864`).
+        </p>
+        <p>
+          Across the matched <code>891</code>-variant subset overlapping population-supervised <code>AlphaMissense</code> (`0.961 AUROC`), mammalian evolutionary likelihoods close <strong>62%</strong> of the accuracy gap over <code>ESM-2</code> (`0.882 → 0.931`) purely from cross-species evolution.
+        </p>
+
+        <figure class="diagram" aria-label="ClinVar AUROC progression across rungs">
+          <svg viewBox="0 0 720 205" role="img" aria-labelledby="cpd-fig2-title">
+            <title id="cpd-fig2-title">Unseen ClinVar AUROC across 5,868 variants by model rung</title>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Unseen ClinVar Test AUROC (5,868 Variants · Zero Clinical Labels Used)</text>
+            <g font-family="Source Sans 3, sans-serif" font-size="13.5">
+              <text x="16" y="60" font-weight="600" fill="#505954">Rung 1 (DNA FEL)</text>
+              <rect x="210" y="45" width="210" height="20" rx="4" fill="#fbd9dd" stroke="#d93a4b" />
+              <text x="428" y="60" font-family="JetBrains Mono, monospace" font-weight="600" fill="#8f1c29">0.500 (random guessing)</text>
+
+              <text x="16" y="94" font-weight="600" fill="#1d5bbf">K=4 ESM-2 / Rung 2a</text>
+              <rect x="210" y="79" width="380" height="20" rx="4" fill="#dceaff" stroke="#1d5bbf" />
+              <text x="598" y="94" font-family="JetBrains Mono, monospace" font-weight="600" fill="#1d5bbf">0.903 – 0.905</text>
+
+              <text x="16" y="128" font-weight="700" fill="#0c6241">HyphAeon Rung 3</text>
+              <rect x="210" y="113" width="393" height="20" rx="4" fill="#dbece2" stroke="#2e996a" />
+              <text x="611" y="128" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">0.935 (AUPRC 0.864)</text>
+
+              <text x="16" y="162" font-weight="700" fill="#0c6241">HyphAeon Rung 4</text>
+              <rect x="210" y="147" width="394" height="20" rx="4" fill="#118659" />
+              <text x="612" y="162" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">0.936 (+ carrier-free rescue!)</text>
+            </g>
+            <text x="16" y="192" font-size="12.5" fill="#505954">Also detects modest upward rescue across 476 strict carrier-free CPDs (p = 7.6×10⁻⁶ cluster-level).</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Zero-label variant prioritization across <code>5,868</code> unseen <code>ClinVar</code> alleles. Conditioning on mammalian evolutionary conservation accounts for most of the gain over single-sequence fold priors, while <code>Rung 4 Sparse-J</code> captures compensatory background shifts.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="explorer">
+        <h2>3. Interactive Carrier-Free Rescue Explorer</h2>
+        <p>
+          Select any of four verified human disease variants below. Every mammalian species carrying that variant allele was stripped prior to scoring, so every rescue number comes purely from 3D partner residues.
+        </p>
+
+        <div class="widget-box" id="cpdWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Strictly Carrier-Free CPD Inspector</h3>
+              <p class="widget-sub">Compare the mutation's score in humans vs. its carrier mammal background.</p>
+            </div>
+          </div>
+
+          <div class="seg-group" id="cpdBtns" role="group" aria-label="Choose ClinVar CPD variant"></div>
+          <div class="rung-summary" id="cpdSummary"></div>
+          <div class="readout-grid" id="cpdCards"></div>
+          <div class="gauge-panel" id="cpdGauges"></div>
+          <div class="table-wrap">
+            <table class="results" aria-label="Top 3D compensating partner substitutions">
+              <thead>
+                <tr>
+                  <th>3D Partner Site</th>
+                  <th>Human AA</th>
+                  <th>Carrier Mammal AA</th>
+                  <th>ESM-2 Contact Prob</th>
+                  <th>Pairwise Rescue (ΔΔE)</th>
+                </tr>
+              </thead>
+              <tbody id="cpdPartnersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="try-it">
+        <h2>4. Test Compensatory Rescue on Any Alignment</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Open <a href="../index.html?preset=tpk1&amp;mode=pro"><strong>TPK1 in the Workbench</strong></a>, switch to Tab <strong>3 · Multi-Mutant &amp; CPD</strong>, pick any carrier species in the <strong>CPD Contrast</strong> dropdown, and test single or double mutations to watch the pairwise rescue readout update live.
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · score human vs ortholog background</span>
+                <button type="button" class="copy-btn" data-copy-target="cpdCli">Copy</button>
+              </div>
+              <pre class="cmd" id="cpdCli">hyphaeon-gen score \
+  --fasta your_gene.fasta --tree your_tree.nwk \
+  --mutation T633R --contrast-species HLmicAgr2</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · carrier-free rescue audit</span>
+                <button type="button" class="copy-btn" data-copy-target="cpdAgent">Copy</button>
+              </div>
+              <pre class="cmd" id="cpdAgent">Remove any species carrying the disease allele at position &lt;pos&gt; from &lt;alignment.fas&gt;, re-run HyphAeon-Gen (`infer_sparsej_landscape`), and list the top 3D partner substitutions that explain why the carrier species tolerates it.</pre>
+            </div>
+          </div>
+        </div>
+
+        <h3>Quick Cheat-Sheet</h3>
+        <dl class="glossary-grid">
+          <div class="glossary-item">
+            <dt>ClinVar AUROC (0.936)</dt>
+            <dd>Probability that a random pathogenic allele receives a more deleterious fitness score (ΔE) than a random benign allele—here with zero training labels.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Carrier-Free Masking</dt>
+            <dd>Stripping every species bearing the focal mutant residue before computing all features so no homologous peeking is possible.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Compensatory Rescue (ΔΔE)</dt>
+            <dd>How much less harmful a mutation becomes once neighboring 3D partner residues take on their carrier-mammal identities.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Cross-Gene vs Within-Gene</dt>
+            <dd>Across all 5,868 unseen variants pooled AUROC reaches <code>0.936</code>; averaged strictly inside 89 two-class unseen genes it rises from <code>0.890 → 0.909</code>.</dd>
+          </div>
+        </dl>
+
+        <div class="block-note">
+          <span class="block-note-label">Honest Field Note</span>
+          <p style="margin:0;">
+            Notice the realistic magnitude of within-protein rescue: across 476 strict carrier-free CPDs, 65.0% of non-zero coupled pairs shift upward (mean <code>+0.043 nats</code>, median modest). If your goal is pure human clinical variant classification where supervised deep models apply, <em>AlphaMissense</em> scores <code>0.961</code> vs <code>0.931–0.936</code>; use <code>HyphAeon-Gen</code> when you want zero-shot non-human generalization and explicit 3D partner explanations.
+          </p>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Computing Background Contrast via Sparse-J</summary>
+          <div class="trace-body">
+            <p>
+              For a focal substitution <code>a → b</code> at site <code>i</code>, the difference in effect between carrier background <code>C</code> and human wild type <code>H</code> equals the sum of pairwise Potts couplings across all 3D neighbors <code>j</code> whose residues differ between species:
+            </p>
+            <div class="math-card">
+              Rescue<sub>C vs H</sub> = ∑<sub>j∈nbr(i)</sub> [ (J<sub>ij</sub>(b, C<sub>j</sub>) − J<sub>ij</sub>(a, C<sub>j</sub>)) − (J<sub>ij</sub>(b, H<sub>j</sub>) − J<sub>ij</sub>(a, H<sub>j</sub>)) ]
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./02-fold-survival.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">02 · Watch Classical Codon Models Melt</span>
+        </a>
+        <a href="./04-blindspots-and-cross-kingdom.html" class="pager-card next">
+          <span class="pager-dir">Next Tutorial →</span>
+          <span class="pager-title">04 · Blind Spots &amp; Cross-Kingdom Fitness</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var CPDS = [
+        {
+          id: 'GALC:T633R', label: 'GALC:T633R (Test · +0.461)',
+          pheno: 'Galactosylceramide beta-galactosidase deficiency (Likely pathogenic)',
+          carrier: 'Field vole (HLmicAgr2 · 1 carrier excluded)',
+          hum: -1.7906, car: -1.3299, res: 0.4607,
+          partners: [
+            [649, 'S', 'V', 0.156, '+0.2878'],
+            [635, 'T', 'S', 0.001, '+0.2431'],
+            [563, 'K', 'Q', 1.000, '+0.0371']
+          ]
+        },
+        {
+          id: 'BMP15:R138H', label: 'BMP15:R138H (Test · +0.297)',
+          pheno: 'Ovarian dysgenesis 2 (Pathogenic)',
+          carrier: 'Gundi (HLcteGun1 · 3 carriers excluded)',
+          hum: -1.7060, car: -1.4094, res: 0.2966,
+          partners: [
+            [139, 'H', 'P', 0.006, '+0.1194'],
+            [180, 'A', 'T', 0.592, '+0.0986'],
+            [223, 'G', 'S', 0.081, '+0.0786']
+          ]
+        },
+        {
+          id: 'RMND1:H27R', label: 'RMND1:H27R (Val · +0.396)',
+          pheno: 'Combined oxidative phosphorylation defect type 11 (Pathogenic)',
+          carrier: 'Prairie vole (micOch1 · 9 carriers excluded)',
+          hum: -1.2327, car: -0.8364, res: 0.3963,
+          partners: [
+            [33, 'L', 'R', 0.062, '+0.1258'],
+            [25, 'I', 'L', 0.007, '+0.1207'],
+            [26, 'G', 'P', 0.357, '+0.0868']
+          ]
+        },
+        {
+          id: 'HEXB:P417L', label: 'HEXB:P417L (Val · +0.263)',
+          pheno: 'Sandhoff disease, adult form (Pathogenic / Likely pathogenic)',
+          carrier: 'Woodrat (HLneoCar1 · 1 carrier excluded)',
+          hum: -6.3684, car: -6.1056, res: 0.2629,
+          partners: [
+            [418, 'G', 'D', 0.338, '+0.2524'],
+            [51,  'K', 'E', 0.006, '+0.1989']
+          ]
+        }
+      ];
+
+      function render(idx) {
+        var c = CPDS[idx];
+        document.getElementById('cpdBtns').innerHTML = CPDS.map(function (x, i) {
+          return '<button type="button" class="seg-btn ' + (i === idx ? 'active' : '') + '" data-cpd="' + i + '">' + x.label + '</button>';
+        }).join('');
+        document.getElementById('cpdSummary').textContent = c.id + ' — ' + c.pheno + '. Compensated naturally in ' + c.carrier + '.';
+        document.getElementById('cpdCards').innerHTML =
+          '<div class="readout-card bad"><div class="readout-head"><span class="readout-label">In Human Background (WT)</span><span class="readout-tag bad">Deleterious</span></div><div class="readout-num">' + c.hum.toFixed(3) + ' nats</div><p class="readout-note">Full Sparse-J score on human reference.</p></div>' +
+          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">Carrier-Free Rescue Shift</span><span class="readout-tag good">+' + c.res.toFixed(3) + ' nats</span></div><div class="readout-num">' + c.car.toFixed(3) + ' nats</div><p class="readout-note">Carrier mammal score with 0 carrier sequences in tree.</p></div>';
+
+        var maxM = Math.max(Math.abs(c.hum), Math.abs(c.car), 1.0);
+        document.getElementById('cpdGauges').innerHTML =
+          '<div class="gauge-row"><span>Human WT Penalty</span><div class="gauge-track"><div class="gauge-fill warn" style="width:' + (Math.abs(c.hum) / maxM * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + c.hum.toFixed(3) + '</span></div>' +
+          '<div class="gauge-row"><span>Carrier Ortholog (Rescued)</span><div class="gauge-track"><div class="gauge-fill blue" style="width:' + (Math.abs(c.car) / maxM * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + c.car.toFixed(3) + '</span></div>';
+
+        document.getElementById('cpdPartnersBody').innerHTML = c.partners.map(function (p) {
+          return '<tr><td class="num-cell">' + p[0] + '</td><td class="num-cell">' + p[1] + '</td><td class="num-cell">' + p[2] + '</td><td class="num-cell">' + p[3].toFixed(3) + '</td><td class="num-cell" style="color:#0c6241;font-weight:700;">' + p[4] + ' nats</td></tr>';
+        }).join('');
+      }
+
+      document.getElementById('cpdBtns').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cpd]');
+        if (!b) return;
+        render(parseInt(b.getAttribute('data-cpd'), 10));
+      });
+      render(0);
+    })();
+  </script>
+</body>
+</html>

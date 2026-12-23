@@ -365,6 +365,178 @@ def main() -> None:
             assert not e_page_errors, f"Explainer uncaught page errors: {e_page_errors}"
             print("[Check 12] Explainer typography, interactive widgets, tabs, drawers, and mobile responsiveness verified!")
             e_context.close()
+
+            # Check 13: Showcases Hub (docs/showcases.html) + Check 13b: All 8 standalone 5-minute tutorials
+            s_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            s_page = s_context.new_page()
+            s_console_errors: List[str] = []
+            s_page_errors: List[str] = []
+            s_page.on("console", lambda msg: s_console_errors.append(msg.text) if msg.type == "error" else None)
+            s_page.on("pageerror", lambda err: s_page_errors.append(str(err)))
+
+            scratch_dir = Path("/Users/sergei/.gemini/antigravity-cli/brain/88812940-0ba5-49a7-ab94-98cadc3c3cb5/scratch")
+            scratch_dir.mkdir(parents=True, exist_ok=True)
+
+            showcases_url = f"http://127.0.0.1:{port}/showcases.html"
+            s_page.goto(showcases_url, wait_until="domcontentloaded", timeout=30000)
+            s_page.wait_for_selector("h1.hero-title", timeout=15000)
+            s_page.wait_for_timeout(300)
+
+            assert s_page.locator(".gallery-card").count() == 8, "Expected 8 gallery cards on showcases.html"
+            assert s_page.locator(".gallery-thumb svg").count() == 8, "Expected 8 thumbnail SVGs on showcases.html"
+            for sec_id in ("#selection", "#melt", "#rescue", "#blindspot", "#rhodopsin", "#bridges", "#mrna", "#globin"):
+                assert s_page.locator(sec_id).is_visible(), f"Missing visible showcase card {sec_id}"
+
+            expected_links = [
+                "./showcases/01-finding-selection.html",
+                "./showcases/02-fold-survival.html",
+                "./showcases/03-disease-rescue.html",
+                "./showcases/04-blindspots-and-cross-kingdom.html",
+                "./showcases/05-yokoyama-rhodopsin.html",
+                "./showcases/06-branch-bridges.html",
+                "./showcases/07-coding-mrna-and-wasm.html",
+                "./showcases/08-mutation-order-cubes.html",
+            ]
+            for href in expected_links:
+                assert s_page.locator(f'a.btn-read[href="{href}"]').count() == 1, f"Missing tutorial link {href}"
+
+            overflow_sc_1440 = s_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_sc_1440 <= 1, f"Showcases hub 1440 horizontal overflow: {overflow_sc_1440}px"
+            s_page.screenshot(path=str(scratch_dir / "hub_desktop.png"), full_page=False)
+
+            s_page.set_viewport_size({"width": 390, "height": 844})
+            s_page.wait_for_timeout(150)
+            overflow_sc_390 = s_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow_sc_390 <= 1, f"Showcases hub 390 mobile horizontal overflow: {overflow_sc_390}px"
+            s_page.screenshot(path=str(scratch_dir / "hub_mobile.png"), full_page=False)
+            assert not s_console_errors, f"Showcases hub console errors: {s_console_errors}"
+            assert not s_page_errors, f"Showcases hub uncaught page errors: {s_page_errors}"
+            print("[Check 13] Showcases visual gallery hub (8 cards, SVGs, desktop & mobile) verified!")
+
+            # Check 13b: All 8 standalone 5-minute illustrated tutorial pages
+            tutorial_specs = [
+                ("01-finding-selection.html", "#selRegimeBtns [data-regime=\"clamp\"]", "#selectionDecoderWidget", "192 / 336"),
+                ("02-fold-survival.html", "#meltGeneBtns [data-gene=\"FOXP3_Forkhead\"]", "#meltWidget", "0.883"),
+                ("03-disease-rescue.html", "#cpdBtns [data-cpd=\"1\"]", "#cpdWidget", "BMP15"),
+                ("04-blindspots-and-cross-kingdom.html", "#bsModeBtns [data-bs-mode=\"cross\"]", "#bsWidget", "0.344"),
+                ("05-yokoyama-rhodopsin.html", "#rh1Btns [data-t=\"1\"]", "#rh1Widget", "dolphin"),
+                ("06-branch-bridges.html", "#brContactBtns [data-c=\"surface\"]", "#brWidget", "+0.394"),
+                ("07-coding-mrna-and-wasm.html", "#r6ToggleBtn", "#r6Widget", "0.634"),
+                ("08-mutation-order-cubes.html", "#glCaseBtns [data-case=\"pard3\"]", "#glWidget", "0.881"),
+            ]
+            for fname, click_sel, check_sel, expected_txt in tutorial_specs:
+                t_console: List[str] = []
+                t_page_err: List[str] = []
+                t_page = s_context.new_page()
+                t_page.on("console", lambda msg, out=t_console: out.append(msg.text) if msg.type == "error" else None)
+                t_page.on("pageerror", lambda err, out=t_page_err: out.append(str(err)))
+
+                t_page.set_viewport_size({"width": 1440, "height": 900})
+                t_page.goto(f"http://127.0.0.1:{port}/showcases/{fname}", wait_until="domcontentloaded", timeout=30000)
+                t_page.wait_for_selector("h1.hero-title", timeout=15000)
+                t_page.wait_for_timeout(150)
+
+                word_count = t_page.evaluate("""() => {
+                    const clone = document.body.cloneNode(true);
+                    clone.querySelectorAll('svg, script, style, header, footer').forEach(el => el.remove());
+                    return clone.innerText.trim().split(/\\s+/).filter(Boolean).length;
+                }""")
+                assert word_count >= 750, f"{fname} word count too low: {word_count}"
+
+                fig_count = t_page.locator("figure.diagram svg").count()
+                assert fig_count >= 2, f"{fname} expected >= 2 figure SVGs, got {fig_count}"
+                empty_caps = t_page.evaluate("() => [...document.querySelectorAll('figcaption')].filter(c => !c.innerText.trim()).length")
+                assert empty_caps == 0, f"{fname} has empty figcaption"
+
+                ov_1440 = t_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                assert ov_1440 <= 1, f"{fname} 1440 horizontal overflow: {ov_1440}px"
+
+                if fname == "01-finding-selection.html":
+                    t_page.screenshot(path=str(scratch_dir / "tut01_desktop.png"), full_page=False)
+                elif fname == "08-mutation-order-cubes.html":
+                    t_page.screenshot(path=str(scratch_dir / "tut08_desktop.png"), full_page=False)
+
+                if fname == "06-branch-bridges.html":
+                    t_page.click(click_sel)
+                    t_page.click('#brPathBtns [data-p="B"]')
+                else:
+                    t_page.click(click_sel)
+                t_page.wait_for_timeout(80)
+                widget_txt = t_page.inner_text(check_sel)
+                assert expected_txt.lower() in widget_txt.lower(), f"{fname} missing '{expected_txt}' after click in {check_sel}"
+
+                t_page.click('.tp-tab[data-tab="cli"]')
+                assert t_page.locator('.tp-panel[data-panel="cli"].active').count() == 1, f"{fname} CLI tab not active"
+                t_page.click('.tp-tab[data-tab="agent"]')
+                assert t_page.locator('.tp-panel[data-panel="agent"].active').count() == 1, f"{fname} Agent tab not active"
+                t_page.click('.tp-panel[data-panel="agent"] .copy-btn')
+                t_page.wait_for_timeout(80)
+                assert "Copied" in t_page.inner_text('.tp-panel[data-panel="agent"] .copy-btn'), f"{fname} Copy button missing 'Copied'"
+
+                t_page.locator("details.trace summary").first.click()
+                assert t_page.locator("details.trace[open]").count() >= 1, f"{fname} details.trace did not open"
+
+                t_page.set_viewport_size({"width": 390, "height": 844})
+                t_page.evaluate("() => window.scrollTo(0, 0)")
+                t_page.wait_for_timeout(120)
+                ov_390 = t_page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                assert ov_390 <= 1, f"{fname} 390 mobile horizontal overflow: {ov_390}px"
+                if fname == "01-finding-selection.html":
+                    t_page.screenshot(path=str(scratch_dir / "tut01_mobile.png"), full_page=False)
+
+                assert not t_console, f"{fname} console errors: {t_console}"
+                assert not t_page_err, f"{fname} page errors: {t_page_err}"
+                t_page.close()
+
+            print("[Check 13b] All 8 standalone 5-minute illustrated tutorials verified (SVGs, widgets, tabs, copy, trace, desktop & mobile)!")
+            s_context.close()
+
+            # Check 14: ?preset=yokoyama strictly opt-in idle on load + explicit RH1 (330 codons) execution
+            y_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            y_page = y_context.new_page()
+            y_console_errors: List[str] = []
+            y_page_errors: List[str] = []
+            y_page.on("console", lambda msg: y_console_errors.append(msg.text) if msg.type == "error" else None)
+            y_page.on("pageerror", lambda err: y_page_errors.append(str(err)))
+
+            y_page.goto(f"{base_url}?mode=pro&preset=yokoyama", wait_until="domcontentloaded", timeout=30000)
+            y_page.wait_for_selector("#emptyLandingView:not(.hidden)", timeout=30000)
+            y_page.wait_for_timeout(600)
+            assert y_page.input_value("#sampleSelect") == "./packs/yokoyama_rh1_38vertebrates.pack.json", "Expected #sampleSelect pre-selected for ?preset=yokoyama"
+            assert y_page.locator(".landing-card.preset-highlight").count() == 1, "Expected highlighted Yokoyama landing card"
+            assert y_page.locator("#siteTableBody tr").count() == 0, "?preset=yokoyama MUST stay opt-in idle before Run clicked"
+            y_page.click("#runSampleBtn")
+            y_page.wait_for_function("() => document.querySelectorAll('#siteTableBody tr').length === 330", timeout=90000)
+            y_sum = y_page.inner_text("#sumName")
+            y_dims = y_page.inner_text("#sumDims")
+            assert "RH1" in y_sum or "Yokoyama" in y_sum, f"Unexpected RH1 summary: {y_sum}"
+            print(f"[Check 14] ?preset=yokoyama opt-in idle + explicit 330-codon execution verified: {y_sum} | {y_dims}")
+            assert not y_console_errors, f"Yokoyama preset console errors: {y_console_errors}"
+            assert not y_page_errors, f"Yokoyama preset page errors: {y_page_errors}"
+            y_context.close()
+
+            # Check 15: ?preset=hbb strictly opt-in idle on load + explicit HBB (147 codons) execution
+            h_context = browser.new_context(viewport={"width": 1440, "height": 900})
+            h_page = h_context.new_page()
+            h_console_errors: List[str] = []
+            h_page_errors: List[str] = []
+            h_page.on("console", lambda msg: h_console_errors.append(msg.text) if msg.type == "error" else None)
+            h_page.on("pageerror", lambda err: h_page_errors.append(str(err)))
+
+            h_page.goto(f"{base_url}?mode=pro&preset=hbb", wait_until="domcontentloaded", timeout=30000)
+            h_page.wait_for_selector("#emptyLandingView:not(.hidden)", timeout=30000)
+            h_page.wait_for_timeout(500)
+            assert h_page.input_value("#sampleSelect") == "./packs/hbb_64mammals.pack.json", "Expected #sampleSelect pre-selected for ?preset=hbb"
+            assert h_page.locator("#siteTableBody tr").count() == 0, "?preset=hbb MUST stay opt-in idle before Run clicked"
+            h_page.click("#runSampleBtn")
+            h_page.wait_for_function("() => document.querySelectorAll('#siteTableBody tr').length === 147", timeout=90000)
+            h_sum = h_page.inner_text("#sumName")
+            h_dims = h_page.inner_text("#sumDims")
+            assert "HBB" in h_sum or "Globin" in h_sum, f"Unexpected HBB summary: {h_sum}"
+            print(f"[Check 15] ?preset=hbb opt-in idle + explicit 147-codon execution verified: {h_sum} | {h_dims}")
+            assert not h_console_errors, f"HBB preset console errors: {h_console_errors}"
+            assert not h_page_errors, f"HBB preset page errors: {h_page_errors}"
+            h_context.close()
             browser.close()
     finally:
         srv.shutdown()

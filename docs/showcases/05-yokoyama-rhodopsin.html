@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 05 · Vertebrate Visual Rhodopsin (RH1): Spectral Tuning From Deep Sea to Mammals</title>
+  <meta name="description" content="A leisurely 5-minute guide exploring Yokoyama's 38-vertebrate rhodopsin alignment: how 1 fitted tree scalar beats 661-parameter FEL by +1,132 nats, wires 922 active 3D partner pairs, and adapts twilight pockets from cow to deep-sea viperfish." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=yokoyama" class="nav-pill primary">Run RH1 in Workbench →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 05 · Live 38-Vertebrate Browser Showcase</span>
+      <h1 class="hero-title">Vertebrate Visual Rhodopsin (RH1): Tuning Light From Abyssal Dragonfish to Mammals</h1>
+      <p class="hero-subtitle">
+        How does one seven-helix membrane receptor shift twilight vision between 503 nm terrestrial daylight and 480 nm deep-sea blue bioluminescence? With zero non-mammalian training examples, HyphAeon-Gen dissects all 38 vertebrate rhodopsins in about a second.
+      </p>
+      <div class="byline">
+        <span><strong>Dataset:</strong> Yokoyama Vertebrate <code>RH1</code> (38 vertebrates × 330 codons, <code>12,445</code> sense codons)</span>
+        <span><strong>Reads in:</strong> ~5 minutes · Live browser preset ready</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — Generalization Across All Vertebrates</span>
+        <p>
+          Even though <code>HyphAeon-Gen</code> never saw a fish, amphibian, or bird protein during training, applying it zero-shot to Yokoyama's 38-vertebrate <code>RH1</code> tree jumps from <code>−13,527</code> nats (<code>MG94</code>) to <strong><code>−11,104</code> nats</strong> using just <strong>1 free parameter</strong>—beating 661-parameter <code>FEL</code> by <strong><code>+1,132</code> nats</strong> (<code>8,488 BIC</code>)—and activates <strong>922 3D partner couplings</strong> for an extra <strong><code>+150.9 ± 1.5</code> nats</strong> branch lift.
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">38 Taxa</div>
+          <div class="stat-lbl">Abyssal fishes to mammals (330 codons)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">+1,132 nats</div>
+          <div class="stat-lbl">1-param Rung 3 beat over 661-param FEL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">922 Pairs</div>
+          <div class="stat-lbl">Active Sparse-J 3D retinal &amp; helix contacts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">+150.9 nats</div>
+          <div class="stat-lbl">64-bridge Rung 4 coupled branch lift</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="retinal-pocket">
+        <h2>1. Seeing in Daylight vs. Seeing at 2,000 Meters Depth</h2>
+        <p>
+          Inside the rod photoreceptors of every vertebrate eye sits <strong>rhodopsin (RH1)</strong>, a classic seven-transmembrane receptor cradling a vitamin-A light sensor called <em>11-cis-retinal</em>. Across all 38 vertebrate rods in Yokoyama's famous benchmark alignment—spanning cows, dolphins, chickens, clawed frogs, coelacanths, conger eels, lanternfish, viperfish, black dragonfish, and stoplight loosejaws—one single residue is 100% untouchable: <strong><code>Lys296</code></strong> (<code>N_eff = 1.00</code>, <code>FEL ω = 0.001</code>), the covalent Schiff-base anchor that literally holds retinal in place.
+        </p>
+        <p>
+          Right around that locked anchor, however, evolution tunes visual pigment color over a 23-nanometer window! Land vertebrates absorb peak light near <code>~500–503 nm</code> (green-yellow twilight). Deep-diving marine mammals like dolphins (<code>~488 nm</code>) and twilight/bathypelagic fishes like coelacanths (<code>~485 nm</code>) and viperfish (<code>~480 nm</code>) swap small subsets of surrounding pocket residues—<code>Asp83Asn</code>, <code>Glu122Gln</code>, <code>Phe261Tyr</code>, <code>Ala292Ser</code>, and <code>Ala299Ser</code>—to shift sensitivity straight into deep ocean blue.
+        </p>
+
+        <figure class="diagram" aria-label="Retinal binding pocket schematic in vertebrate rhodopsin">
+          <svg viewBox="0 0 720 230" role="img" aria-labelledby="rh1-fig1-title">
+            <title id="rh1-fig1-title">Vertebrate rhodopsin retinal pocket, conserved anchors, and spectral-tuning switches</title>
+            <rect x="8" y="8" width="704" height="214" rx="10" fill="#ffffff" stroke="#d5e2da" />
+            <!-- Spectrum strip bottom -->
+            <defs>
+              <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1d5bbf" />
+                <stop offset="60%" stop-color="#118659" />
+                <stop offset="100%" stop-color="#9a5404" />
+              </linearGradient>
+            </defs>
+            <rect x="28" y="176" width="664" height="14" rx="7" fill="url(#specGrad)" />
+            <text x="28" y="208" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1d5bbf">~480 nm Blue (Viperfish / Coelacanth / Dolphin)</text>
+            <text x="692" y="208" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">~500–503 nm Green Twilight (Cow / Chicken)</text>
+
+            <!-- Pocket diagram -->
+            <rect x="230" y="64" width="240" height="62" rx="14" fill="#fef7ec" stroke="#d97706" stroke-width="2" />
+            <text x="350" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#9a5404">11-cis-Retinal Chromophore</text>
+            <text x="350" y="110" text-anchor="middle" font-size="13" fill="#19241e">Covalent anchor: Lys296 (N_eff = 1.00)</text>
+
+            <!-- Surrounding tuning pockets -->
+            <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">
+              <rect x="36" y="34" width="142" height="44" rx="8" fill="#eff5ff" stroke="#1d5bbf" />
+              <text x="107" y="53" text-anchor="middle" fill="#1d5bbf">Asp83 ↔ Asn</text>
+              <text x="107" y="70" text-anchor="middle" font-size="11" fill="#505954">Blue shift (4 partners)</text>
+
+              <rect x="36" y="96" width="142" height="44" rx="8" fill="#eff5ff" stroke="#1d5bbf" />
+              <text x="107" y="115" text-anchor="middle" fill="#1d5bbf">Glu122 ↔ Gln</text>
+              <text x="107" y="132" text-anchor="middle" font-size="11" fill="#505954">14 3D partners</text>
+
+              <rect x="520" y="34" width="164" height="44" rx="8" fill="#dbece2" stroke="#118659" />
+              <text x="602" y="53" text-anchor="middle" fill="#0c6241">Ala292 ↔ Ser / Ile</text>
+              <text x="602" y="70" text-anchor="middle" font-size="11" fill="#505954">12 partners · ω_ex=10.35</text>
+
+              <rect x="520" y="96" width="164" height="44" rx="8" fill="#dbece2" stroke="#118659" />
+              <text x="602" y="115" text-anchor="middle" fill="#0c6241">Ala299 ↔ Ser</text>
+              <text x="602" y="132" text-anchor="middle" font-size="11" fill="#505954">14 partners · +0.80 in dolphin</text>
+            </g>
+            <text x="350" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">Extracellular Disulfide Lock: Cys110–Cys187 (‖J‖_F = 10.46, contact 0.988)</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Structural layout of vertebrate rhodopsin's retinal pocket. While covalent anchor <code>Lys296</code> and disulfide bridge <code>Cys110–Cys187</code> remain strictly locked, surrounding pocket sites toggle cooperatively to tune underwater wavelength sensitivity.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="ladder">
+        <h2>2. Why 1 Scalar Outscores 661 Free Parameters</h2>
+        <p>
+          How well does a model trained exclusively on mammalian genes read a tree dominated by deep-sea bony fishes, eels, amphibians, and reptiles? Climbing HyphAeon-Gen's six-rung likelihood ladder gives an unambiguous test.
+        </p>
+        <p>
+          Starting at classical <code>MG94</code> (<code>−13,526.8</code> nats, 2 parameters), traditional site-wise <code>FEL</code> spends <strong>661 free parameters</strong> (two evolutionary rates per codon) to reach <code>−12,236.6</code> nats (`BIC = 30,705.9`). Introducing a frozen single-protein <code>ESM-2</code> structural hint (<code>Rung 2a</code>, 3 parameters) already beats 661-parameter <code>FEL</code> by <code>+565.7</code> nats! Adapting that structural hint through HyphAeon-Gen's tree network (<code>Rung 3</code>) climbs another 566 nats to <strong><code>−11,104.4</code> nats</strong> using literally <strong>1 fitted scalar</strong> (<code>BIC = 22,218.3</code>—an 8,488-point BIC victory). Finally, <code>Rung 4</code> wires <strong>922 active 3D partner couplings</strong> across rhodopsin's transmembrane helices, adding <strong><code>+150.88 ± 1.54</code> nats</strong> of 64-bridge coupled branch log-likelihood.
+        </p>
+
+        <figure class="diagram" aria-label="Yokoyama RH1 log-likelihood progression across rungs">
+          <svg viewBox="0 0 720 220" role="img" aria-labelledby="rh1-fig2-title">
+            <title id="rh1-fig2-title">Yokoyama RH1 tree log-likelihood ladder across Rungs 0 through 4</title>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Yokoyama RH1 (38 Vertebrates · 330 Codons): Fit Improves Zero-Shot</text>
+            <g font-family="Source Sans 3, sans-serif" font-size="13">
+              <!-- min=-13800, max=-10800 => bar width scale -->
+              <text x="16" y="58" font-weight="600" fill="#505954">Rung 0 · MG94 (2p)</text>
+              <rect x="200" y="43" width="55" height="18" rx="4" fill="#d93a4b" />
+              <text x="263" y="57" font-family="JetBrains Mono, monospace" font-size="12" fill="#8f1c29">−13,527 nats (BIC 27,073)</text>
+
+              <text x="16" y="92" font-weight="600" fill="#505954">Rung 1 · FEL (661p)</text>
+              <rect x="200" y="77" width="185" height="18" rx="4" fill="#d97706" />
+              <text x="393" y="91" font-family="JetBrains Mono, monospace" font-size="12" fill="#9a5404">−12,237 nats (BIC 30,706)</text>
+
+              <text x="16" y="126" font-weight="600" fill="#1d5bbf">Rung 2a · ESM-2 (3p)</text>
+              <rect x="200" y="111" width="242" height="18" rx="4" fill="#1d5bbf" />
+              <text x="450" y="125" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">−11,671 nats (BIC 23,370)</text>
+
+              <text x="16" y="160" font-weight="700" fill="#0c6241">Rung 3 · Site (1p!)</text>
+              <rect x="200" y="145" width="302" height="18" rx="4" fill="#2e996a" />
+              <text x="510" y="159" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">−11,104 nats (BIC 22,218!)</text>
+
+              <text x="16" y="194" font-weight="700" fill="#0c6241">Rung 4 · Sparse-J</text>
+              <rect x="200" y="179" width="322" height="18" rx="4" fill="#118659" />
+              <text x="530" y="193" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">+150.9 ± 1.5 nats across 922 pairs</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Zero-shot log-likelihood progression across all <code>38</code> vertebrate rhodopsins. Even on non-mammalian fish and amphibian lineages, 1-parameter <code>Rung 3</code> decisively beats 661-parameter <code>FEL</code>.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="species-explorer">
+        <h2>3. Interactive Explorer: Watch Pocket Context Shift Across Light Habitats</h2>
+        <p>
+          Pick a vertebrate species below to inspect its amino acids across key spectral-tuning pocket sites and see how <code>A299S</code> pairwise compatibility shifts as surrounding neighbors evolve between land mammals and deep-sea swimmers.
+        </p>
+
+        <div class="widget-box" id="rh1Widget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Vertebrate Light-Habitat Pocket Explorer</h3>
+              <p class="widget-sub">Sites differing from Cow (<code>BOVINE</code>) highlight in blue; Lys296 anchor in amber.</p>
+            </div>
+          </div>
+
+          <div class="seg-group" id="rh1Btns" role="group" aria-label="Choose vertebrate species"></div>
+          <div id="rh1Meta" style="font-weight:700;margin:12px 0 4px;"></div>
+          <div class="aa-chips" id="rh1Chips"></div>
+          <div class="readout-grid" id="rh1Cards"></div>
+          <div class="rung-summary" id="rh1Summary" style="margin-bottom:0;"></div>
+        </div>
+      </section>
+
+      <section id="try-it">
+        <h2>4. Explore Rhodopsin Live in Your Browser</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              We pre-packed all 38 aligned vertebrate rhodopsins and IQ-TREE phylogeny directly into the web app: click <a href="../index.html?preset=yokoyama"><strong>Open Yokoyama RH1 in Workbench →</strong></a>, press <strong>Run Analysis</strong>, and inspect the top <code>Sparse-J</code> contacts (<code>Arg177–Asp190</code>, disulfide <code>Cys110–Cys187</code>, and pocket pairs) right inside your browser.
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · run RH1 with 64-bridge Rung 4 evaluation</span>
+                <button type="button" class="copy-btn" data-copy-target="rh1Cli">Copy</button>
+              </div>
+              <pre class="cmd" id="rh1Cli">hyphaeon-gen analyze \
+  --fasta yokoyama.rh1.cds.mod.1-990.fasta \
+  --tree iqtree_yokoyama.treefile \
+  --ref BOVINE --bridges 64</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · pocket background contrast</span>
+                <button type="button" class="copy-btn" data-copy-target="rh1Agent">Copy</button>
+              </div>
+              <pre class="cmd" id="rh1Agent">Load the Yokoyama RH1 analysis (`BOVINE` reference), list the top 15 active Sparse-J 3D pairs (`epistatic_pairs.csv`), and compare ΔE of `A292S` and `A299S` on terrestrial vs. deep-sea backgrounds (`DOLPHIN`, `COELACANTH`, `VIPERFISH`, `LOOSEJAW`).</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-note">
+          <span class="block-note-label">Honest Field Note</span>
+          <p style="margin:0;">
+            Notice what single-gene codon models know and don't know: `HyphAeon-Gen` recognizes 3D pocket stability shifts (`+0.799` pair lift for `A299S` on dolphin vs `+0.218` on loosejaw) and evolutionary turnover at tuning sites—it does <em>not</em> predict absolute absorbance wavelengths (`λ_max` in nm) directly without mapping onto retinal chromophore quantum chemistry.
+          </p>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Hobolth–Stone 64-Bridge Coupled Gain (+150.88 Nats)</summary>
+          <div class="trace-body">
+            <p>
+              Evaluating exact `61^330` likelihood over a whole tree is intractable, so `Rung 4` tests its dynamic 3D couplings (`922` undirected edges pruned from `5,964` candidates, `65.6%` sparsity) via 64 importance-sampled continuous-time Hobolth–Stone path bridges across 16 distance-stratified vertebrate pairs (`5,198` pair codon observations; `mean ESS = 23.8 / 64`, `max detailed-balance error = 4.5 × 10⁻¹³`), yielding <code>+150.88 ± 1.54</code> nats over uncoupled <code>Rung 3</code>.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./04-blindspots-and-cross-kingdom.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">04 · Blind Spots &amp; Cross-Kingdom Fitness</span>
+        </a>
+        <a href="./06-branch-bridges.html" class="pager-card next">
+          <span class="pager-dir">Next Tutorial →</span>
+          <span class="pager-title">06 · Stepping Around Broken Chimeras</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var POS = [83, 122, 261, 289, 292, 296, 299];
+      var REF = { 83: 'D', 122: 'E', 261: 'F', 289: 'T', 292: 'A', 296: 'K', 299: 'A' };
+      var TAXA = [
+        {
+          id: 'BOVINE', title: 'Cow (BOVINE · ~500 nm)', eco: 'Terrestrial mammal twilight vision',
+          aas: { 83: 'D', 122: 'E', 261: 'F', 289: 'T', 292: 'A', 296: 'K', 299: 'A' },
+          a292s: ['+0.333', '−0.828'], a299s: ['−0.446', '+0.550'],
+          note: 'BOVINE carries D83, E122, F261, A292, A299 around covalent anchor Lys296. Swapping E122Q alone incurs −2.555 nats conservation penalty.'
+        },
+        {
+          id: 'DOLPHIN', title: 'Dolphin (DOLPHIN · ~488 nm)', eco: 'Marine mammal (blue-shifted underwater vision)',
+          aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
+          a292s: ['+0.392', '−0.769'], a299s: ['−0.197', '+0.799'],
+          note: 'Marine dolphins carry blue-shifting D83N + A292S + A299S. Because neighboring pocket residues already shifted, A299S gains +0.249 nats of extra 3D pair support (+0.799 vs +0.550 in cow).'
+        },
+        {
+          id: 'COELACANTH', title: 'Coelacanth (COELACANTH · ~485 nm)', eco: 'Deep-water lobe-finned fish',
+          aas: { 83: 'D', 122: 'Q', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
+          a292s: ['+0.356', '−0.805'], a299s: ['−0.391', '+0.604'],
+          note: 'Deep-water coelacanth combines E122Q with A292S + A299S to shift twilight peak absorption to ~485 nm blue light.'
+        },
+        {
+          id: 'VIPERFISH', title: 'Viperfish (VIPERFISH · ~480 nm)', eco: 'Bathypelagic deep sea',
+          aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'A', 292: 'S', 296: 'K', 299: 'A' },
+          a292s: ['+0.355', '−0.805'], a299s: ['−0.563', '+0.433'],
+          note: 'Bathypelagic viperfish pairs D83N + T289A + A292S while retaining A299; A299S pair compatibility drops to +0.433 nats without dolphin-like partner shifts.'
+        },
+        {
+          id: 'LOOSEJAW', title: 'Stoplight Loosejaw (LOOSEJAW)', eco: 'Far-red / blue bioluminescent deep-sea stomiiform',
+          aas: { 83: 'N', 122: 'E', 261: 'Y', 289: 'T', 292: 'I', 296: 'K', 299: 'A' },
+          a292s: ['+0.690', '−0.471'], a299s: ['−0.777', '+0.218'],
+          note: 'Stoplight loosejaw introduces aromatic F261Y alongside A292I—reshaping the local retinal cavity and cutting A299S pair favorability down to +0.218 nats.'
+        }
+      ];
+
+      function render(idx) {
+        var sp = TAXA[idx];
+        document.getElementById('rh1Btns').innerHTML = TAXA.map(function (t, i) {
+          return '<button type="button" class="seg-btn ' + (i === idx ? 'active' : '') + '" data-t="' + i + '">' + t.id + '</button>';
+        }).join('');
+        document.getElementById('rh1Meta').innerHTML = sp.title + ' — <span style="font-weight:400;color:#505954;">' + sp.eco + '</span>';
+        document.getElementById('rh1Chips').innerHTML = POS.map(function (p) {
+          var aa = sp.aas[p], isK = p === 296, diff = aa !== REF[p];
+          return '<div class="aa-chip ' + (isK ? 'k296' : (diff ? 'diff' : '')) + '"><div class="aa-pos">Site ' + p + '</div><div class="aa-res">' + aa + '</div><div class="aa-tag">' + (isK ? 'Retinal anchor' : (diff ? 'Cow=' + REF[p] : 'Same')) + '</div></div>';
+        }).join('');
+        document.getElementById('rh1Cards').innerHTML =
+          '<div class="readout-card blue"><div class="readout-head"><span class="readout-label">A292S Total / Pair Shift</span><span class="readout-tag blue">' + sp.id + '</span></div><div class="readout-num">' + sp.a292s[0] + ' / ' + sp.a292s[1] + '</div><p class="readout-note">Total ΔE / 3D pairwise component (nats).</p></div>' +
+          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">A299S 3D Pair Support</span><span class="readout-tag good">+0.22 to +0.80</span></div><div class="readout-num">' + sp.a299s[1] + ' nats</div><p class="readout-note">Total ΔE = ' + sp.a299s[0] + ' nats (pair support rises in marine mammals).</p></div>';
+        document.getElementById('rh1Summary').textContent = sp.note;
+      }
+
+      document.getElementById('rh1Btns').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-t]');
+        if (!b) return;
+        render(parseInt(b.getAttribute('data-t'), 10));
+      });
+      render(0);
+    })();
+  </script>
+</body>
+</html>

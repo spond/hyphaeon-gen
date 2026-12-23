@@ -2,6 +2,8 @@
 
 **Amortized reversible codon-level epistatic evolutionary landscapes (`Rungs 0–4 Sparse-J`).**
 
+> **Interactive Browser Suite (Zero Server Uploads):** [Live Workbench](https://spond.github.io/hyphaeon-gen/) · [8 Interactive Showcase Tutorials](https://spond.github.io/hyphaeon-gen/showcases.html) · [Plain-English Visual Explainer](https://spond.github.io/hyphaeon-gen/explainer.html) · [Paper PDF](paper/main.pdf)
+
 `HyphAeon-Gen` (`2.38M` stored float32 parameters [`2,379,425` slots, excluding `147` registered buffer elements] across the Rung-3 `PhyloAxialTransformer` backbone and Unified Rank-6 Rung-4 `Sparse-J` head; `1.37M` [`1,365,419`] active trained parameters: `1,158,611` in Stage-A Rung 3 + `206,808` in Stage-B Rung 4) maps any homologous in-frame coding nucleotide alignment and phylogeny—in a single zero-shot forward pass, without per-gene neural retraining—to an explicit, microscopically reversible continuous-time Markov generator over all $61^L$ sense-codon sequences:
 
 $$
@@ -78,6 +80,7 @@ hyphaeon-gen score-variants \
 
 ### 6. Zero-Server Browser Workbench (`docs/` + `wasm/`)
 **Live Workbench:** [https://spond.github.io/hyphaeon-gen/](https://spond.github.io/hyphaeon-gen/)  
+**Interactive Tutorial Showcases (8 Cases):** [https://spond.github.io/hyphaeon-gen/showcases.html](https://spond.github.io/hyphaeon-gen/showcases.html)  
 **Plain-English Interactive Explainer:** [https://spond.github.io/hyphaeon-gen/explainer.html](https://spond.github.io/hyphaeon-gen/explainer.html)
 
 Run full client-side codon alignment ([SQUINT](https://github.com/veg/squint)), Neighbor-Joining phylogeny induction ([BUSHWHACKER](https://github.com/veg/bushwhacker)), Felsenstein likelihood rungs (`R0 → R3`), Rank-6 `Sparse-J` co-evolution (`R4`), and `Rung 6` coding DNA generation inside any modern browser via Rust WebAssembly + `onnxruntime-web` (WebGPU / WASM):

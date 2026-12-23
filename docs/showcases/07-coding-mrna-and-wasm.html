@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 07 · Foldable Coding mRNAs &amp; Raw Unaligned FASTA in Your Browser</title>
+  <meta name="description" content="A leisurely 5-minute guide showing why reverse-translating protein AI produces unnatural DNA—how Rung 6 restores vertebrate CpG methylation and codon usage without breaking protein folds, and how to start from raw unaligned DNA inside your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=tpk1_raw16" class="nav-pill primary">Run Raw DNA in WASM →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 07 · Coding-DNA Chemistry &amp; Client-Side Pipeline</span>
+      <h1 class="hero-title">Foldable Coding mRNAs (Not Reverse-Translated Proteins) + Raw FASTA in Browser</h1>
+      <p class="hero-subtitle">
+        Biology does not synthesize disembodied amino-acid chains—it translates coding mRNAs shaped by cytosine methylation and synonymous codon preferences. Add <code>--rung6</code> to make generated DNA match real vertebrate genes, or drop raw unaligned DNA right into Chrome or Safari.
+      </p>
+      <div class="byline">
+        <span><strong>Benchmarks:</strong> <code>TPK1</code> &amp; <code>FOXP3</code> 64-mammal simulations + Live Client-Side WebAssembly Pipeline</span>
+        <span><strong>Reads in:</strong> ~5 minutes</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — Authentic Coding DNA, Zero Server Uploads</span>
+        <p>
+          Even when a codon model folds proteins perfectly, ignoring codon-boundary methylation (<code>C3pG1</code> junctions) inflates mammalian CpG dinucleotides (`0.634` vs real `0.406` in `TPK1`). Enabling <strong><code>--rung6</code></strong> restores vertebrate boundary CpG suppression (`0.387`) and cuts synonymous codon-usage error <strong>2.8–5.5×</strong>—and our browser workbench runs the full raw-DNA workflow locally in ~8 seconds.
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">0.387 vs 0.406</div>
+          <div class="stat-lbl">TPK1 Rung 6 vs natural C3pG1 O/E ratio</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">2.8–5.5×</div>
+          <div class="stat-lbl">Reduction in synonymous RSCU JSD error</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">~7.7 sec</div>
+          <div class="stat-lbl">Live SQUINT + BUSHWHACKER + ESM-2 in browser</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0 Bytes</div>
+          <div class="stat-lbl">Uploaded to external servers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="cpg-junction">
+        <h2>1. Why Reverse-Translating Protein AI Fails mRNA Biology</h2>
+        <p>
+          Imagine designing a synthetic mammalian gene with a pure protein generator, then back-translating each amino acid uniformly to DNA codons. At the protein level, everything folds cleanly. At the RNA level, however, any cellular biologist immediately spots the forgery.
+        </p>
+        <p>
+          Whenever a codon ending in <code>C</code> sits immediately upstream of a codon starting with <code>G</code> (<code>...NNC | GNN...</code>, called a <strong><code>C3pG1</code> codon junction</strong>), mammalian DNA methyltransferases tag that cytosine, accelerating spontaneous deamination (`5mCpG → TpG/CpA`). Over millions of years—alongside GC-biased gene conversion (`GC3`) and synonymous codon preferences (`RSCU`)—natural mammalian coding genes become strongly depleted in boundary CpG dinucleotides: observed-over-expected <code>C3pG1</code> sits at <strong><code>0.406</code></strong> in <code>TPK1</code> and <strong><code>0.266</code></strong> in <code>FOXP3</code> (mirroring innate-immune avoidance of excessive unmethylated CpGs!).
+        </p>
+        <p>
+          Standard protein-coupled models (<code>Rung 4</code> alone) omit those cross-codon DNA dynamics, causing simulated boundary CpGs to drift up to <code>0.634</code> on <code>TPK1</code> and <code>0.600</code> on <code>FOXP3</code>. Adding <strong><code>Rung 6</code></strong> attaches an empirical-Bayes nucleotide chemistry layer that matches vertebrate junction kinetics (`μ<sub>CpG</sub> = 2.25×` on `TPK1`, `3.41×` on `FOXP3`) while leaving the amino-acid folding energy untouched!
+        </p>
+
+        <figure class="diagram" aria-label="Codon-boundary C3pG1 deamination schematic">
+          <svg viewBox="0 0 720 215" role="img" aria-labelledby="r6-fig1-title">
+            <title id="r6-fig1-title">How Rung 6 restores natural vertebrate C3pG1 depletion across codon boundaries</title>
+            <rect x="8" y="8" width="704" height="198" rx="10" fill="#ffffff" stroke="#d5e2da" />
+            <text x="24" y="34" font-size="15" font-weight="700" fill="#19241e">What Happens at Every Neighboring Codon Boundary (...NNC | GNN...)</text>
+            <!-- Codon i & i+1 junction highlight -->
+            <g transform="translate(26,52)" font-family="JetBrains Mono, monospace">
+              <rect x="0" y="0" width="120" height="44" rx="6" fill="#f3f9f5" stroke="#2e996a" />
+              <text x="60" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="#19241e">G G <tspan fill="#d93a4b">C</tspan></text>
+              <text x="60" y="60" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12" fill="#505954">Codon i (Gly)</text>
+
+              <rect x="134" y="0" width="120" height="44" rx="6" fill="#f3f9f5" stroke="#2e996a" />
+              <text x="194" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="#19241e"><tspan fill="#d93a4b">G</tspan> C T</text>
+              <text x="194" y="60" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12" fill="#505954">Codon i+1 (Ala)</text>
+
+              <!-- Junction bracket -->
+              <rect x="96" y="-8" width="62" height="14" rx="4" fill="#fbd9dd" stroke="#d93a4b" />
+              <text x="127" y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8f1c29">C3pG1</text>
+            </g>
+
+            <!-- Right comparison boxes -->
+            <g font-family="Source Sans 3, sans-serif">
+              <rect x="310" y="50" width="382" height="62" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
+              <text x="326" y="72" font-size="14" font-weight="700" fill="#8f1c29">Rung 4 Without --rung6 (Protein Fold Only):</text>
+              <text x="326" y="96" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">TPK1 C3pG1 = 0.634 · FOXP3 = 0.600 (over-CpG!)</text>
+
+              <rect x="310" y="124" width="382" height="66" rx="8" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
+              <text x="326" y="147" font-size="14" font-weight="700" fill="#0c6241">HyphAeon-Gen + --rung6 (Natural mRNA Chemistry):</text>
+              <text x="326" y="171" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">TPK1 = 0.387 (Nat 0.406) · FOXP3 = 0.212 (Nat 0.266)</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Enabling <code>--rung6</code> adds vertebrate boundary CpG hypermutability (<code>μ<sub>CpG</sub></code>), synonymous codon usage (<code>RSCU</code>), and <code>GC3</code> drift cleanly on top of the 3D protein fold energy—matching real mammalian mRNA signatures without perturbing amino-acid sequences.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="sandbox">
+        <h2>2. Interactive Toggle: Turn <code>--rung6</code> Chemistry On and Off</h2>
+        <div class="widget-box" id="r6Widget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Vertebrate mRNA Naturalness Explorer</h3>
+              <p class="widget-sub">Switch between TPK1 and FOXP3 and toggle Rung 6 nucleotide physics.</p>
+            </div>
+            <div class="seg-group" id="r6GeneBtns">
+              <button type="button" class="seg-btn active" data-g="tpk1">TPK1 (64 Mammals)</button>
+              <button type="button" class="seg-btn" data-g="foxp3">FOXP3 (64 Mammals)</button>
+            </div>
+          </div>
+
+          <div class="seg-group" style="margin-bottom:14px;">
+            <button type="button" class="seg-btn toggle-on" id="r6ToggleBtn" aria-pressed="true">--rung6 Active (ON)</button>
+          </div>
+
+          <div class="readout-grid" id="r6Cards"></div>
+          <div class="gauge-panel" id="r6Gauges"></div>
+          <div class="rung-summary" id="r6Summary" style="margin-bottom:0;"></div>
+        </div>
+      </section>
+
+      <section id="wasm-pipeline">
+        <h2>3. Starting From Raw Unaligned DNA—100% Inside Your Browser</h2>
+        <p>
+          For everyday wet-lab analysis, you shouldn't have to install Python toolchains or ship unpublished sequences to a cloud server. Everything needed to go from raw unaligned homologous coding DNA to 3D partner couplings and Rung 6 sequences runs inside a single static browser tab via compiled Rust WebAssembly and <code>onnxruntime-web</code>.
+        </p>
+
+        <figure class="diagram" aria-label="4-stage client-side WASM pipeline diagram">
+          <svg viewBox="0 0 720 175" role="img" aria-labelledby="r6-fig2-title">
+            <title id="r6-fig2-title">End-to-end client-side browser WebAssembly pipeline (~7.7s)</title>
+            <g font-family="Source Sans 3, sans-serif">
+              <rect x="12" y="28" width="154" height="106" rx="8" fill="#f3f9f5" stroke="#2e996a" stroke-width="1.5" />
+              <text x="89" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">1 · SQUINT WASM</text>
+              <text x="89" y="76" text-anchor="middle" font-size="13" fill="#19241e">Codon-aware MSA</text>
+              <text x="89" y="96" text-anchor="middle" font-size="13" fill="#19241e">directly from raw</text>
+              <text x="89" y="116" text-anchor="middle" font-size="13" fill="#19241e">unaligned FASTA</text>
+
+              <line x1="170" y1="81" x2="192" y2="81" stroke="#118659" stroke-width="2.5" />
+              <rect x="196" y="28" width="154" height="106" rx="8" fill="#f3f9f5" stroke="#2e996a" stroke-width="1.5" />
+              <text x="273" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">2 · BUSHWHACKER</text>
+              <text x="273" y="76" text-anchor="middle" font-size="13" fill="#19241e">Fast client-side</text>
+              <text x="273" y="96" text-anchor="middle" font-size="13" fill="#19241e">Neighbor-Joining</text>
+              <text x="273" y="116" text-anchor="middle" font-size="13" fill="#19241e">tree reconstruction</text>
+
+              <line x1="354" y1="81" x2="376" y2="81" stroke="#118659" stroke-width="2.5" />
+              <rect x="380" y="28" width="154" height="106" rx="8" fill="#eff5ff" stroke="#1d5bbf" stroke-width="1.5" />
+              <text x="457" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d5bbf">3 · ESM-2 ONNX</text>
+              <text x="457" y="76" text-anchor="middle" font-size="13" fill="#19241e">35M / 150M / 650M</text>
+              <text x="457" y="96" text-anchor="middle" font-size="13" fill="#19241e">runs locally to get</text>
+              <text x="457" y="116" text-anchor="middle" font-size="13" fill="#19241e">K=4 fold priors</text>
+
+              <line x1="538" y1="81" x2="560" y2="81" stroke="#118659" stroke-width="2.5" />
+              <rect x="564" y="28" width="144" height="106" rx="8" fill="#dbece2" stroke="#0c6241" stroke-width="2" />
+              <text x="636" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">4 · HyphAeon-Gen</text>
+              <text x="636" y="76" text-anchor="middle" font-size="13" fill="#0c6241">Fits R0–R4 + R6,</text>
+              <text x="636" y="96" text-anchor="middle" font-size="13" fill="#0c6241">scores mutants &amp;</text>
+              <text x="636" y="116" text-anchor="middle" font-size="13" fill="#0c6241">evolves mRNAs</text>
+
+              <text x="360" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#505954">Verified end-to-end in headless Chromium on 16-mammal raw TPK1 CDS in 7.7 seconds (0 server uploads)</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Four-stage client-side WebAssembly architecture powering the browser workbench. Try it directly using the <strong>TPK1 Raw CDS (16 Mammals)</strong> button on the workbench landing page.
+          </figcaption>
+        </figure>
+
+        <p>
+          Putting that entire four-stage stack inside a static browser page solves a practical bottleneck for working biologists. Unaligned viral, vertebrate, or proprietary protein engineering sequences never leave your computer to touch an external GPU server, yet you still obtain a clean codon alignment, a phylogenetic tree, neural structure potentials, and realistic synonymous DNA simulations in seconds. Together, Rung 6 and the browser engine close the loop between fast local sequence triage and biophysically faithful sequence generation.
+        </p>
+      </section>
+
+      <section id="try-it">
+        <h2>4. Run Raw FASTA Alignment or Rung 6 Design</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Open <a href="../index.html?preset=tpk1_raw16"><strong>TPK1 Raw 16-Mammal CDS in the Workbench</strong></a> and click <strong>Align &amp; Run</strong> (or paste your own raw coding FASTA into <strong>+ Paste / Drop Coding FASTA</strong>) to watch live WASM alignment, tree building, neural inference, and Rung 6 simulation execute locally.
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · generate natural mRNA coding sequences</span>
+                <button type="button" class="copy-btn" data-copy-target="r6Cli">Copy</button>
+              </div>
+              <pre class="cmd" id="r6Cli">hyphaeon-gen simulate \
+  --fasta examples/tpk1/tpk1_64mammals.fasta \
+  --tree examples/tpk1/tpk1_64mammals.nwk \
+  --rung6 --gc3-mode phylo-ou --out-fasta tpk1_natural_mrna.fas</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · natural coding DNA check</span>
+                <button type="button" class="copy-btn" data-copy-target="r6Agent">Copy</button>
+              </div>
+              <pre class="cmd" id="r6Agent">Simulate 10 coding homologs along &lt;my_gene.nwk&gt; with `--rung6`, then compare C3pG1 O/E, GC3 fraction, and 61-codon RSCU JSD against the natural alignment alongside ESMFold TM-scores.</pre>
+            </div>
+          </div>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Exact Amino-Acid Marginal Invariance in Rung 6</summary>
+          <div class="trace-body">
+            <p>
+              <code>Rung 6</code> reweights synonymous codon ratios cleanly inside each amino-acid box (`site → F61 → DF61` hierarchy) plus cross-codon <code>C3pG1</code> Hoeffding coupling—meaning it restores vertebrate methylation and codon-usage signatures while leaving the amino-acid stationary distribution of <code>Rung 4</code> intact.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./06-branch-bridges.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">06 · Stepping Around Broken Chimeras</span>
+        </a>
+        <a href="./08-mutation-order-cubes.html" class="pager-card next">
+          <span class="pager-dir">Next Tutorial →</span>
+          <span class="pager-title">08 · Experimental Mutation Clusters &amp; Order</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var R6 = {
+        tpk1: {
+          lbl: 'TPK1 (64 Mammals · 243 codons)',
+          natC3: 0.4061, natGc3: '53.4%', natDiv: '11.5%',
+          off: { c3: 0.6336, gc3: '57.0%', jsd: 0.01018, div: '18.8%' },
+          on:  { c3: 0.3872, gc3: '59.1%', jsd: 0.00370, div: '17.8%', mu: 2.25 }
+        },
+        foxp3: {
+          lbl: 'FOXP3 (64 Mammals · 431 codons)',
+          natC3: 0.2658, natGc3: '72.3%', natDiv: '11.2%',
+          off: { c3: 0.5996, gc3: '77.8%', jsd: 0.00972, div: '19.9%' },
+          on:  { c3: 0.2117, gc3: '74.6%', jsd: 0.00177, div: '17.1%', mu: 3.41 }
+        }
+      };
+      var g = 'tpk1', on = true;
+
+      function render() {
+        var d = R6[g], cur = on ? d.on : d.off;
+        var btn = document.getElementById('r6ToggleBtn');
+        btn.classList.toggle('toggle-on', on);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = on ? '--rung6 Active (ON)' : '--rung6 OFF (Rung 4 Protein Only)';
+
+        document.getElementById('r6Cards').innerHTML =
+          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Simulated Boundary CpG (C3pG1)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">Nat ' + d.natC3.toFixed(3) + '</span></div><div class="readout-num">' + cur.c3.toFixed(3) + ' O/E</div><p class="readout-note">' + (on ? 'Restored via μ_CpG = ' + cur.mu + '× deamination rate.' : 'Excess boundary CpGs accumulate when Rung 6 is off.') + '</p></div>' +
+          '<div class="readout-card ' + (on ? 'good' : 'bad') + '"><div class="readout-head"><span class="readout-label">Synonymous Error (RSCU JSD)</span><span class="readout-tag ' + (on ? 'good' : 'bad') + '">' + (on ? 'Near-natural!' : 'Drifting') + '</span></div><div class="readout-num">' + cur.jsd.toFixed(5) + '</div><p class="readout-note">GC3 = ' + cur.gc3 + ' (Nat ' + d.natGc3 + ') · AA div = ' + cur.div + '.</p></div>';
+
+        document.getElementById('r6Gauges').innerHTML =
+          '<div class="gauge-row"><span>C3pG1 O/E (Target ' + d.natC3.toFixed(2) + ')</span><div class="gauge-track"><div class="gauge-fill ' + (on ? '' : 'warn') + '" style="width:' + (cur.c3 / 0.70 * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + cur.c3.toFixed(3) + '</span></div>' +
+          '<div class="gauge-row"><span>RSCU Error (lower better)</span><div class="gauge-track"><div class="gauge-fill ' + (on ? '' : 'warn') + '" style="width:' + (cur.jsd / 0.012 * 100).toFixed(1) + '%"></div></div><span class="gauge-val">' + cur.jsd.toFixed(5) + '</span></div>';
+
+        document.getElementById('r6Summary').textContent = on
+          ? 'With --rung6 ON on ' + d.lbl + ', generated coding sequences match real mammalian C3pG1 suppression (' + cur.c3.toFixed(4) + ' vs ' + d.natC3.toFixed(4) + ') and cut synonymous codon-usage JSD to ' + cur.jsd.toFixed(5) + '.'
+          : 'With --rung6 OFF on ' + d.lbl + ', the protein fold stays intact (' + cur.div + ' AA divergence) while boundary CpGs drift to ' + cur.c3.toFixed(4) + ' and RSCU JSD climbs to ' + cur.jsd.toFixed(5) + '.';
+      }
+
+      document.querySelectorAll('#r6GeneBtns [data-g]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          g = b.getAttribute('data-g');
+          document.querySelectorAll('#r6GeneBtns [data-g]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          render();
+        });
+      });
+      document.getElementById('r6ToggleBtn').addEventListener('click', function () {
+        on = !on;
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

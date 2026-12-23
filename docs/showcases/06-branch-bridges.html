@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 06 · Which Mutation Came First? Stepping Around Broken Chimeras</title>
+  <meta name="description" content="A leisurely 5-minute guide explaining coupled continuous-time Hobolth–Stone bridges on phylogenetic branches, verified to machine precision against exact 3,721-state matrix exponentiation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=tpk1" class="nav-pill primary">Inspect TPK1 Contacts →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 06 · Order-Aware Phylogenetic Bridges</span>
+      <h1 class="hero-title">Which Mutation Came First? Stepping Around Broken Chimeras on Branches</h1>
+      <p class="hero-subtitle">
+        Evolution modifies DNA one codon at a time. To swap a 3D salt bridge without getting trapped in a clashing intermediate, a second compensating mutation has to rescue the first—and continuous-time path bridges let our codon model score which order happened along a branch.
+      </p>
+      <div class="byline">
+        <span><strong>Verification:</strong> Exact <code>3,721×3,721</code> matrix exponential check &amp; <code>1.12M</code> sister-cherry substitutions across <code>1,129</code> test genes</span>
+        <span><strong>Reads in:</strong> ~5 minutes</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — Why Paths Along Branches Matter</span>
+        <p>
+          Two touching positions can swap partners cleanly (`D54–R76` to `R54–E76`), yet every intermediate (`R54–R76` or `D54–E76`) repels like matching poles of two magnets. <code>HyphAeon-Gen</code> simulates continuous-time Hobolth–Stone bridges across the coupled <code>61 × 61 = 3,721</code> state space—matching exact matrix exponentiation (`1.25 × 10⁻¹⁶` detailed balance error) and detecting positive chimera-avoidance work on <strong>57.1%</strong> of double substitutions across <code>1,129</code> unseen genes.
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">+2.016</div>
+          <div class="stat-lbl">TPK1 Asp54–Arg76 swap rescue (nats)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">1.25×10⁻¹⁶</div>
+          <div class="stat-lbl">Detailed balance error vs exact 3,721-expm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">96.2–99.8%</div>
+          <div class="stat-lbl">Importance bridge ESS (4,096 bridges)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">57.1%</div>
+          <div class="stat-lbl">Positive cherry chimera work (1.12M events)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="chimera-problem">
+        <h2>1. Why Evolution Cannot Jump Diagonally Across a Valley</h2>
+        <p>
+          Suppose position 54 in human <code>TPK1</code> holds negatively charged Aspartate (<code>D54</code>) touching positively charged Arginine (<code>R76</code>)—an internal electrostatic clasp (<code>‖J‖_F = 20.66</code>, <code>ESM-2</code> contact probability <code>1.000</code>). Swapping both charges together to <code>R54–E76</code> keeps the two residues attracted cleanly (`+2.016` nats pairwise rescue over independent additions!).
+        </p>
+        <p>
+          Along a phylogenetic branch, however, two separate point mutations rarely happen in the exact same instant. To walk from <code>D54–R76</code> to <code>R54–E76</code>, a lineage must step horizontally or vertically first—entering either <code>R54–R76</code> (`+/+` repulsion, `ΔE = −8.319`) or <code>D54–E76</code> (`−/−` repulsion, `ΔE = −8.927`). An independent-site model pretends the second site never notices the temporary clash. By contrast, a <strong>coupled continuous-time generator</strong> rewards trajectories that either escape the clashing chimera rapidly or take the gentler path first!
+        </p>
+
+        <figure class="diagram" aria-label="Independent site coin-flip vs coupled bridge trajectory along a branch">
+          <svg viewBox="0 0 720 220" role="img" aria-labelledby="br-fig1-title">
+            <title id="br-fig1-title">Independent sites versus coupled Hobolth–Stone evolutionary bridges along a branch</title>
+            <g font-family="Source Sans 3, sans-serif">
+              <rect x="8" y="8" width="338" height="202" rx="10" fill="#ffffff" stroke="#d5e2da" />
+              <rect x="8" y="8" width="338" height="34" rx="10" fill="#fdf1f2" />
+              <text x="22" y="30" font-size="14" font-weight="700" fill="#8f1c29">Uncoupled Model: Blind Coin Flips</text>
+              <line x1="36" y1="108" x2="316" y2="108" stroke="#cbd5cf" stroke-width="4" />
+              <circle cx="48" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="48" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">K–E</text>
+              <rect x="122" y="88" width="108" height="38" rx="6" fill="#fdf1f2" stroke="#d93a4b" />
+              <text x="176" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8f1c29">Harshest Chimera</text>
+              <text x="176" y="121" text-anchor="middle" font-size="11" fill="#8f1c29">Site j ignores crash</text>
+              <circle cx="304" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="304" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">E–K</text>
+              <text x="22" y="164" font-size="13.5" fill="#333333">Scores double swap −6.094 (misses +0.394 rescue).</text>
+              <text x="22" y="186" font-size="13.5" fill="#505954">Site 169 &amp; Site 230 evolve as total strangers.</text>
+
+              <rect x="374" y="8" width="338" height="202" rx="10" fill="#ffffff" stroke="#d5e2da" />
+              <rect x="374" y="8" width="338" height="34" rx="10" fill="#f3f9f5" />
+              <text x="388" y="30" font-size="14" font-weight="700" fill="#0c6241">HyphAeon Bridge: Coupled Trajectory</text>
+              <line x1="402" y1="108" x2="682" y2="108" stroke="#118659" stroke-width="4" />
+              <circle cx="414" cy="108" r="14" fill="#dbece2" stroke="#118659" stroke-width="2" />
+              <text x="414" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">K–E</text>
+              <rect x="468" y="88" width="128" height="38" rx="6" fill="#fef7ec" stroke="#d97706" />
+              <text x="532" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9a5404">K–K (−2.42) First!</text>
+              <text x="532" y="121" text-anchor="middle" font-size="11" fill="#9a5404">Gentler step + rapid fix</text>
+              <circle cx="670" cy="108" r="14" fill="#dbece2" stroke="#0c6241" stroke-width="2.5" />
+              <text x="670" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">E–K</text>
+              <text x="388" y="164" font-size="13.5" fill="#0c6241">Favors permissive-first order (+1.25 nats gentler)</text>
+              <text x="388" y="186" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="#0c6241">Matches exact 3,721-state expm to 3.6×10⁻⁵!</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Along a phylogenetic branch connecting compatible endpoints (<code>K169–E230</code> to <code>E169–K230</code> in <code>TPK1</code>), mutating site 230 first (<code>K–K</code>) stays <code>+1.25</code> nats gentler than mutating site 169 first (<code>E–E</code>). Coupled bridges naturally weight the easier historical path.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="sandbox">
+        <h2>2. Interactive 4-Corner Bridge Trajectory Sandbox</h2>
+        <p>
+          Explore both verified <code>TPK1</code> 3D contacts below—and toggle between <strong>Path A</strong> (site <em>i</em> mutates first) and <strong>Path B</strong> (site <em>j</em> mutates first) to inspect exact single-mutant intermediates and final double-mutant rescue.
+        </p>
+
+        <div class="widget-box" id="brWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">TPK1 4-Corner Contact Path Explorer</h3>
+              <p class="widget-sub">Exact Sparse-J energies verified against full 3,721-state matrix exponentiation.</p>
+            </div>
+            <div class="seg-group" id="brContactBtns">
+              <button type="button" class="seg-btn active" data-c="salt">Asp54 ↔ Arg76 (Core Salt Bridge)</button>
+              <button type="button" class="seg-btn" data-c="surface">Lys169 ↔ Glu230 (4.5 Å Clasp)</button>
+            </div>
+          </div>
+
+          <div class="seg-group" id="brPathBtns" style="margin-bottom:14px;">
+            <button type="button" class="seg-btn active" data-p="A">Path A · Mutate Site i First</button>
+            <button type="button" class="seg-btn" data-p="B">Path B · Mutate Site j First</button>
+          </div>
+
+          <div class="sb-stage">
+            <div class="sb-svg-wrap">
+              <svg id="brSvg" viewBox="0 0 420 250" role="img" aria-label="4-corner genotype square diagram"></svg>
+            </div>
+            <div id="brMetrics" style="display:flex;flex-direction:column;gap:10px;justify-content:center;"></div>
+          </div>
+
+          <div class="rung-summary" id="brNarrative" style="margin-bottom:0;"></div>
+        </div>
+      </section>
+
+      <section id="expm-check">
+        <h2>3. Verified Against Exact Matrix Exponentiation &amp; 1.12M Events</h2>
+        <p>
+          Importance-sampled Monte Carlo bridges are only trustworthy if they match exact continuous-time physics without sneaky biases. On <code>TPK1</code>'s strongest long-range salt bridge (`Asp54–Arg76`, `T = 0.5`), exact <code>3,721 × 3,721</code> matrix exponentiation proves a <code>+1.77</code>-nat coupled transition lift over uncoupled <code>Rung 3</code> (`−19.655` vs `−21.427`), and 4,096 Hobolth–Stone bridges reproduce it at <strong>96.2% Effective Sample Size (ESS)</strong> (`3,939 / 4,096`). On surface pair `Lys169–Glu230`, 4,096 bridges achieve <strong>99.8% ESS</strong> and match exact matrix exponentiation within <code>0.070</code> nats (or <code>3.6 × 10⁻⁵</code> nats at symmetric equilibrium convergence).
+        </p>
+        <p>
+          Scaled up across all <strong>1,129 unseen mammalian gene families</strong> (`1,120,686` double-substitution cherry events), empirical sister-branch chimera avoidance work (<code>W<sub>cherry</sub> &gt; 0</code>) is positive on <strong>57.1%</strong> of evolutionary double jumps (`p ≈ 0` Wilcoxon)—confirming that coupled 3D transition paths reflect real biology across the genome.
+        </p>
+
+        <figure class="diagram" aria-label="Asymmetry between Path A and Path B intermediates on Asp54-Arg76 and Lys169-Glu230">
+          <svg viewBox="0 0 720 190" role="img" aria-labelledby="br-fig2-title">
+            <title id="br-fig2-title">Intermediate clashes versus swapped rescue across TPK1 3D pairs</title>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Order Matters: Comparing Single-Step Clash Penalties Before Compensation</text>
+            <g font-family="Source Sans 3, sans-serif" font-size="13">
+              <!-- Bar scale: x=260..680 = 0 down to -20 -> 20px per nat -->
+              <text x="16" y="58" font-weight="700" fill="#19241e">Lys169–Glu230 · Path B (K–K first)</text>
+              <rect x="260" y="44" width="48" height="16" rx="3" fill="#1d5bbf" />
+              <text x="316" y="57" font-family="JetBrains Mono, monospace" fill="#1d5bbf">−2.424 nats (+1.25 gentler!)</text>
+
+              <text x="16" y="90" font-weight="700" fill="#19241e">Lys169–Glu230 · Path A (E–E first)</text>
+              <rect x="260" y="76" width="73" height="16" rx="3" fill="#d97706" />
+              <text x="341" y="89" font-family="JetBrains Mono, monospace" fill="#9a5404">−3.670 nats (steeper valley)</text>
+
+              <text x="16" y="128" font-weight="700" fill="#19241e">Asp54–Arg76 · Uncoupled R4 Sum</text>
+              <rect x="260" y="114" width="345" height="16" rx="3" fill="#d93a4b" />
+              <text x="613" y="127" font-family="JetBrains Mono, monospace" fill="#8f1c29">−17.246</text>
+
+              <text x="16" y="160" font-weight="700" fill="#0c6241">Asp54–Arg76 · Swapped Sparse-J</text>
+              <rect x="260" y="146" width="305" height="16" rx="3" fill="#118659" />
+              <text x="573" y="159" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0c6241">−15.230 (+2.016 rescue!)</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Quantified intermediate barriers (`Lys169–Glu230`) and completed double-swap rescue (`Asp54–Arg76`) in <code>TPK1</code>.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="try-it">
+        <h2>4. Run Bridge Inspection Yourself</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Launch <a href="../index.html?preset=tpk1&amp;mode=pro"><strong>TPK1 in Expert Workbench</strong></a> and press key <code>2</code> (<strong>3D Contacts</strong>) to sort all <code>670</code> active Sparse-J pairs by coupling norm, inspect compatible amino-acid pairs vs clashes, and click straight through to score double swaps.
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · run exact 3,721-state &amp; bridge verification</span>
+                <button type="button" class="copy-btn" data-copy-target="brCli">Copy</button>
+              </div>
+              <pre class="cmd" id="brCli">hyphaeon-gen bridges \
+  --fasta examples/tpk1/tpk1_64mammals.fasta \
+  --tree examples/tpk1/tpk1_64mammals.nwk \
+  --pair 54,76 --exact-expm</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · 4-corner bridge audit</span>
+                <button type="button" class="copy-btn" data-copy-target="brAgent">Copy</button>
+              </div>
+              <pre class="cmd" id="brAgent">Identify the top 5 charge-inversion or hydrophobic-repacking Sparse-J pairs in &lt;my_gene.fasta&gt;, compute all 4 corner energies for each pair, and report which evolutionary step order avoids the harshest chimera penalty.</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-note">
+          <span class="block-note-label">Honest Field Note</span>
+          <p style="margin:0;">
+            Notice what our strict held-out decomposition shows across 1,129 genes: much of the raw tree likelihood improvement over <code>Rung 3</code> comes from 1-body equilibrium shift (`onebody_medoid`), whereas dynamic path coupling (`W_cherry`) provides genuine positive signal specifically on co-substituting sister-branch double events (`57.1%` positive).
+          </p>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Hobolth–Stone Uniformization Bridges</summary>
+          <div class="trace-body">
+            <p>
+              To evaluate branch likelihood between two sister states without storing a <code>61^L × 61^L</code> matrix, <code>HyphAeon-Gen</code> simulates exact single-site continuous-time Markov bridges independently from <code>Rung 3</code> (proposal), then reweights each continuous-time jump history by the exact Radon–Nikodym likelihood ratio under the coupled Rank-6 Potts energy landscape along the branch.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./05-yokoyama-rhodopsin.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">05 · Yokoyama Vertebrate Rhodopsin (RH1)</span>
+        </a>
+        <a href="./07-coding-mrna-and-wasm.html" class="pager-card next">
+          <span class="pager-dir">Next Tutorial →</span>
+          <span class="pager-title">07 · Foldable Coding mRNAs &amp; Raw FASTA</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var PAIRS = {
+        salt: {
+          wt: ['D54–R76', '0.000'],
+          iM: ['R54–R76', '−8.319'],
+          jM: ['D54–E76', '−8.927'],
+          db: ['R54–E76', '−15.230', '−17.246', '+2.016 nats'],
+          noteA: 'Path A steps through R54–R76 (+/+ repulsion, −8.319 nats, 0.61 nats gentler than Path B) before Arg76→Glu restores opposite charges (+2.016 nats rescue).',
+          noteB: 'Path B takes the harsher first step D54–E76 (−/− repulsion, −8.927 nats) before Asp54→Arg finishes the swapped salt bridge.'
+        },
+        surface: {
+          wt: ['K169–E230', '0.000'],
+          iM: ['E169–E230', '−3.670'],
+          jM: ['K169–K230', '−2.424'],
+          db: ['E169–K230', '−5.700', '−6.094', '+0.394 nats'],
+          noteA: 'Path A mutates Lys169→Glu first (−3.670 clash penalty)—a steeper uphill barrier than Path B before reaching E169–K230 (+0.394 nats rescue).',
+          noteB: 'Path B takes the permissive route first: Glu230→Lys (−2.424, +1.25 nats easier than mutating site 169 first), then flips Lys169→Glu cleanly.'
+        }
+      };
+      var curC = 'salt', curP = 'A';
+
+      function render() {
+        var b = PAIRS[curC], pA = curP === 'A';
+        document.getElementById('brSvg').innerHTML =
+          '<defs><marker id="baG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#118659" /></marker>' +
+          '<marker id="baB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d5bbf" /></marker></defs>' +
+          '<line x1="145" y1="58" x2="265" y2="58" stroke="' + (pA ? '#118659' : '#d5e2da') + '" stroke-width="' + (pA ? 3.5 : 2) + '" marker-end="' + (pA ? 'url(#baG)' : '') + '" />' +
+          '<line x1="330" y1="86" x2="330" y2="168" stroke="' + (pA ? '#118659' : '#d5e2da') + '" stroke-width="' + (pA ? 3.5 : 2) + '" marker-end="' + (pA ? 'url(#baG)' : '') + '" />' +
+          '<line x1="88" y1="86" x2="88" y2="168" stroke="' + (!pA ? '#1d5bbf' : '#d5e2da') + '" stroke-width="' + (!pA ? 3.5 : 2) + '" marker-end="' + (!pA ? 'url(#baB)' : '') + '" />' +
+          '<line x1="145" y1="196" x2="265" y2="196" stroke="' + (!pA ? '#1d5bbf' : '#d5e2da') + '" stroke-width="' + (!pA ? 3.5 : 2) + '" marker-end="' + (!pA ? 'url(#baB)' : '') + '" />' +
+          '<rect x="20" y="30" width="136" height="54" rx="8" fill="#f3f9f5" stroke="#118659" stroke-width="2" />' +
+          '<text x="88" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">' + b.wt[0] + '</text>' +
+          '<text x="88" y="72" text-anchor="middle" font-size="12" fill="#0c6241">WT · ' + b.wt[1] + '</text>' +
+          '<rect x="264" y="30" width="136" height="54" rx="8" fill="#fdf1f2" stroke="' + (pA ? '#d93a4b' : '#e5c6ca') + '" stroke-width="' + (pA ? 2.4 : 1.5) + '" />' +
+          '<text x="332" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#8f1c29">' + b.iM[0] + '</text>' +
+          '<text x="332" y="72" text-anchor="middle" font-size="12" fill="#8f1c29">Step i · ' + b.iM[1] + '</text>' +
+          '<rect x="20" y="170" width="136" height="54" rx="8" fill="#fef7ec" stroke="' + (!pA ? '#1d5bbf' : '#e5c99f') + '" stroke-width="' + (!pA ? 2.4 : 1.5) + '" />' +
+          '<text x="88" y="193" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#9a5404">' + b.jM[0] + '</text>' +
+          '<text x="88" y="212" text-anchor="middle" font-size="12" fill="#9a5404">Step j · ' + b.jM[1] + '</text>' +
+          '<rect x="264" y="170" width="136" height="54" rx="8" fill="#dbece2" stroke="#118659" stroke-width="2.4" />' +
+          '<text x="332" y="193" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#0c6241">' + b.db[0] + '</text>' +
+          '<text x="332" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#0c6241">' + b.db[1] + ' (' + b.db[3] + ')</text>';
+
+        document.getElementById('brMetrics').innerHTML =
+          '<div class="readout-card ' + (pA ? 'bad' : 'blue') + '"><div class="readout-head"><span class="readout-label">Intermediate Step (' + (pA ? b.iM[0] : b.jM[0]) + ')</span><span class="readout-tag ' + (pA ? 'bad' : 'blue') + '">Path ' + curP + '</span></div><div class="readout-num">' + (pA ? b.iM[1] : b.jM[1]) + ' nats</div><p class="readout-note">Uncompensated single-mutant barrier.</p></div>' +
+          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">Completed Swap (' + b.db[0] + ')</span><span class="readout-tag good">' + b.db[3] + ' rescue</span></div><div class="readout-num">' + b.db[1] + ' vs ' + b.db[2] + '</div><p class="readout-note">Coupled Sparse-J energy vs additive prediction.</p></div>';
+
+        document.getElementById('brNarrative').textContent = pA ? b.noteA : b.noteB;
+      }
+
+      document.querySelectorAll('#brContactBtns [data-c]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curC = btn.getAttribute('data-c');
+          document.querySelectorAll('#brContactBtns [data-c]').forEach(function (x) { x.classList.toggle('active', x === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll('#brPathBtns [data-p]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curP = btn.getAttribute('data-p');
+          document.querySelectorAll('#brPathBtns [data-p]').forEach(function (x) { x.classList.toggle('active', x === btn); });
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

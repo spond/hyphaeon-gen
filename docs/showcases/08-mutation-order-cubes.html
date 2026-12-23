@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase 08 · Experimental Mutation Clusters &amp; The Order of Evolution</title>
+  <meta name="description" content="A leisurely 5-minute guide testing HyphAeon-Gen on landmark wet-lab mutation-order cubes: Jay Storz's high-altitude pika β-globin cube, Michael Laub's 9,192-variant ParD3 3D contact triangle, and Tsuboyama's kcal/mol CBX4 folding rescues." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../showcases.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Navigation">
+        <a href="../showcases.html" class="nav-pill">All 8 Showcases</a>
+        <a href="../explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="../index.html?preset=hbb" class="nav-pill primary">Open Mammalian HBB →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container">
+      <span class="hero-kicker">Showcase 08 · Wet-Lab Trajectory Cubes &amp; 3D Epistasis</span>
+      <h1 class="hero-title">Experimental Mutation Clusters &amp; The Order of Evolution: Globin vs. 3D Contact Cubes</h1>
+      <p class="hero-subtitle">
+        When organisms evolve multiple adaptive substitutions, why is only one step-by-step trajectory open? Compare Jay Storz's classic high-altitude pika hemoglobin experiments against tightly packed 3D contact clusters in bacteria and human folding domains.
+      </p>
+      <div class="byline">
+        <span><strong>Experiments:</strong> Tufts &amp; Storz 2015 (<em>MBE</em>, Pika <code>HBB</code>) · Aakre &amp; Laub 2015 (<em>Cell</em>, <code>ParD3</code>) · Tsuboyama 2023 (<em>Nature</em>, <code>CBX4</code>)</span>
+        <span><strong>Reads in:</strong> ~5 minutes · Live HBB browser preset</span>
+      </div>
+
+      <div class="block-takeaway">
+        <span class="block-takeaway-label">TL;DR — Two Physical Flavors of Epistatic Constraint</span>
+        <p>
+          Synthesizing all <code>2³ = 8</code> corners between an ancestor and an evolved triple mutant exposes two very different barriers. On strictly pika-free mammalian <strong>β-globin (<code>HBB</code>)</strong>, HyphAeon-Gen ranks Storz's opening step <code>βG5A</code> #1 (<code>+1.029 nats</code>) while flagging a deep <code>−2.630</code> valley for <code>βA62T</code>-first (across non-touching helices &gt;18 Å apart). On directly contacting 3D clusters (<strong><code>ParD3</code></strong> 59–60–61 &amp; <strong><code>CBX4</code></strong>), <code>Sparse-J</code> stops lethal intermediates and lifts 8-vertex cube correlation from <code>0.286</code> to <strong><code>0.881</code></strong>!
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">1 of 6</div>
+          <div class="stat-lbl">Monotonic P₅₀ paths in Pika HBB (βG5A 1st)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">+1.03 vs −2.63</div>
+          <div class="stat-lbl">βG5A #1 vs βA62T valley (pika-free HBB)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.286 → 0.881</div>
+          <div class="stat-lbl">ParD3 2³ cube Spearman (R3 vs Sparse-J)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.778 AUROC</div>
+          <div class="stat-lbl">CBX4 kcal/mol rescues (1,339 doubles)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <article class="container">
+      <section id="two-cubes">
+        <h2>1. Two Ways a Mutational Cube Can Trap Evolution</h2>
+        <p>
+          In one of evolutionary biochemistry's classic experimental designs, researchers resurrect an ancestral sequence, measure the descendant triple mutant, and synthesize every single intermediate in between—forming all <code>2³ = 8</code> corners of a cube connected by <code>3! = 6</code> possible three-step evolutionary pathways.
+        </p>
+        <p>
+          Why do some pathways sail upward smoothly while others crash into dead valleys? Physically, there are two distinct mechanisms at play:
+        </p>
+        <ul>
+          <li><strong>Mechanism A · Permissive Stability Buffering (Often Long-Range):</strong> One mutation slightly destabilizes a helix or domain while shifting function; a benign stabilizer at a separate helix (which may sit far away in 3D space) must arrive <em>first</em> to pad the stability budget, often coupled through multi-subunit allostery.</li>
+          <li><strong>Mechanism B · Direct 3D Contact Epistasis:</strong> Mutations cluster within ~4–8 Å on the same binding interface. Swapping one bulky residue before its touching partner breaks packing outright (dead clash), so site-independent models miss the trap completely.</li>
+        </ul>
+
+        <figure class="diagram" aria-label="2^3=8 evolutionary cubes comparing Pika HBB buffering vs ParD3 3D contact triangle">
+          <svg viewBox="0 0 720 245" role="img" aria-labelledby="gl-fig1-title">
+            <title id="gl-fig1-title">Comparing permissive within-chain buffering in pika HBB vs direct 3D contact clashes in ParD3</title>
+            <g font-family="Source Sans 3, sans-serif">
+              <!-- Left panel: Pika HBB -->
+              <rect x="8" y="8" width="340" height="228" rx="10" fill="#ffffff" stroke="#d5e2da" />
+              <rect x="8" y="8" width="340" height="34" rx="10" fill="#f3f9f5" />
+              <text x="22" y="30" font-size="14" font-weight="700" fill="#0c6241">Case A · Pika β-Globin (Helices &gt;18 Å Apart)</text>
+              <!-- 4-step paths -->
+              <rect x="24" y="56" width="54" height="34" rx="6" fill="#dbece2" stroke="#118659" /><text x="51" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">GAA</text>
+              <line x1="78" y1="73" x2="102" y2="73" stroke="#118659" stroke-width="2.5" />
+              <rect x="102" y="56" width="54" height="34" rx="6" fill="#dbece2" stroke="#118659" /><text x="129" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">AAA</text>
+              <line x1="156" y1="73" x2="180" y2="73" stroke="#118659" stroke-width="2.5" />
+              <rect x="180" y="56" width="54" height="34" rx="6" fill="#eff5ff" stroke="#1d5bbf" /><text x="207" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">ATA</text>
+              <line x1="234" y1="73" x2="258" y2="73" stroke="#118659" stroke-width="2.5" />
+              <rect x="258" y="56" width="58" height="34" rx="6" fill="#dbece2" stroke="#0c6241" stroke-width="2" /><text x="287" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">ATV</text>
+              <text x="24" y="110" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">βG5A 1st (+1.03) → βA62T (−1.60) → βA126V (−0.84)</text>
+
+              <rect x="24" y="128" width="308" height="92" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
+              <text x="38" y="150" font-size="13.5" font-weight="700" fill="#8f1c29">Blocked βA62T-first (GTA):</text>
+              <text x="38" y="170" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#8f1c29">ΔE = −2.630 nats E-helix valley!</text>
+              <text x="38" y="192" font-size="13" fill="#333333">Local Sparse-J = 0.000 (&gt;18 Å apart →</text>
+              <text x="38" y="209" font-size="13" fill="#333333">remaining P₅₀ sign shifts act across α₂β₂ tetramer).</text>
+
+              <!-- Right panel: ParD3 3D triangle -->
+              <rect x="372" y="8" width="340" height="228" rx="10" fill="#ffffff" stroke="#d5e2da" />
+              <rect x="372" y="8" width="340" height="34" rx="10" fill="#eff5ff" />
+              <text x="386" y="30" font-size="14" font-weight="700" fill="#1d5bbf">Case B · ParD3 Triangle (59–60–61 Touch)</text>
+              <line x1="462" y1="68" x2="622" y2="68" stroke="#1d5bbf" stroke-width="2.5" />
+              <line x1="462" y1="68" x2="542" y2="112" stroke="#1d5bbf" stroke-width="2.5" />
+              <line x1="622" y1="68" x2="542" y2="112" stroke="#1d5bbf" stroke-width="2.5" />
+              <rect x="424" y="52" width="54" height="26" rx="5" fill="#dbece2" stroke="#118659" /><text x="451" y="69" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">L59</text>
+              <rect x="606" y="52" width="54" height="26" rx="5" fill="#dbece2" stroke="#118659" /><text x="633" y="69" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">W60</text>
+              <rect x="515" y="102" width="54" height="26" rx="5" fill="#dbece2" stroke="#118659" /><text x="542" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">D61</text>
+
+              <rect x="388" y="140" width="308" height="80" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
+              <text x="402" y="162" font-size="13.5" font-weight="700" fill="#0c6241">Sparse-J Catches Lethal Clash LTQ:</text>
+              <text x="402" y="183" font-family="JetBrains Mono, monospace" font-size="12" fill="#8f1c29">Site-only R3: +1.074 (fooled!) | Exp = −0.005 DEAD</text>
+              <text x="402" y="203" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">Rung 4 Sparse-J: −6.713 (−7.85 pair clash) → ρ=0.881</text>
+            </g>
+          </svg>
+          <figcaption>
+            <strong>Figure 1.</strong> Two physically distinct regimes revealed by combinatorial cubes: distant within-chain helix buffering in pika <code>HBB</code> (left) versus direct 3D steric collisions inside <code>ParD3</code>'s specificity pocket (right).
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="pika-globin">
+        <h2>2. Case A: Storz's High-Altitude Pika β-Globin Experiment</h2>
+        <p>
+          In a landmark 2015 study (<em>Tufts, Natarajan et al., Mol. Biol. Evol.</em>), Jay Storz's team investigated how alpine American pikas (<em>Ochotona princeps</em>, living at ~4,300 m) evolved higher hemoglobin-oxygen affinity (`P₅₀ = 5.20 ± 0.29` torr stripped; `11.24 ± 0.69` torr with KCl+DPG) than lowland collared pikas (`6.23 ± 0.16` stripped; `13.24 ± 0.33` torr KCl+DPG). Three β-chain substitutions along the <em>princeps</em> branch drive this change: <strong><code>βG5A</code></strong> (A-helix), <strong><code>βA62T</code></strong> (E-helix), and <strong><code>βA126V</code></strong> (H-helix).
+        </p>
+        <p>
+          Synthesizing all <code>2³ = 8</code> combinations from common ancestor <code>Anc1 (GAA)</code> to derived <code>ATV</code> revealed severe sign epistasis: <code>βA126V</code> drops <code>P₅₀</code> by <code>32.2%</code> when added first versus only <code>5.8%</code> last, and out of all 6 possible paths, <strong>only <code>βG5A → βA62T → βA126V</code> improves O₂ affinity monotonically</strong>!
+        </p>
+        <p>
+          What happens when we delete <em>all</em> mammals carrying <code>β62T</code> (reducing our mammalian <code>HBB</code> alignment from 64 species to <strong>62 strictly pika-free mammals</strong>) and score the 8 genotypes zero-shot? <code>HyphAeon-Gen</code> ranks <strong><code>βG5A (+1.029 nats)</code> as the #1 most favorable opening step</strong> (`βA126V` second at `+0.760`, combining into permissive `AAV = +1.789`), while mutating <strong><code>βA62T</code> first crashes into a <code>−2.630</code>-nat E-helix valley</strong>! Equally revealing: because codons <code>5</code>, <code>62</code>, and <code>126</code> sit <code>&gt;18 Å</code> apart across separate helices without touching, local monomer <code>Sparse-J</code> coupling between them is <code>0.000</code>—confirming Storz's structural conclusion that the remaining <code>P₅₀</code> sign epistasis is mediated across the quaternary <code>α₂β₂</code> tetramer!
+        </p>
+      </section>
+
+      <section id="pard3-cbx4">
+        <h2>3. Cases B &amp; C: Where Touching 3D Contacts Unlock the Viable Path</h2>
+        <p>
+          Now switch from distant allosteric helices to residues that physically touch inside one folded chain. In bacterial antitoxin <strong><code>ParD3</code></strong> (*Aakre &amp; Laub 2015, Cell*, <code>9,192</code> measured variants across contacting positions `59–60–61–64`), site-independent <code>Rung 3</code> scores nearly zero overall (`ρ = 0.023`), tricked by dead co-evolved combinations (`L59A:W60I:D61A:K64L` gets `+3.978` nats while scoring `−0.012` DEAD experimentally). Turning on <code>Rung 4 Sparse-J</code> triggers a `−10.67` nat 3D clash and jumps accuracy <strong>15× to `ρ = 0.344`</strong>! Along the experimental <code>LWD → STQ</code> cube, site-only <code>Rung 3</code> (`ρ = 0.286`) scores lethal intermediate <code>LTQ</code> (`−0.005` DEAD) at <code>+1.074 nats</code> positive—while <code>Sparse-J</code> catches the <code>−7.85</code> nat clash (`ρ = 0.881`) and cleanly highlights the viable promiscuous bridge (`LWD → LWQ → SWQ → STQ`)!
+        </p>
+
+        <figure class="diagram" aria-label="Bar chart contrasting Rung 3 vs Rung 4 on ParD3 and CBX4 rescues">
+          <svg viewBox="0 0 720 200" role="img" aria-labelledby="gl-fig2-title">
+            <title id="gl-fig2-title">Rung 3 vs Rung 4 Spearman correlation on ParD3 and CBX4 folding rescues</title>
+            <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Direct 3D Contacts: Sparse-J Unlocks Experimental Epistasis Where Site Models Fail</text>
+            <g font-family="Source Sans 3, sans-serif" font-size="13.5">
+              <text x="16" y="60" font-weight="700" fill="#19241e">ParD3 All 9,192 Variants</text>
+              <rect x="250" y="45" width="12" height="12" rx="2" fill="#d93a4b" />
+              <rect x="250" y="59" width="150" height="12" rx="2" fill="#118659" />
+              <text x="410" y="64" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">Rung 3 = 0.023 → Rung 4 = 0.344 / 0.390 (15×)</text>
+
+              <text x="16" y="106" font-weight="700" fill="#19241e">ParD3 2³ = 8 Order Cube (LWD→STQ)</text>
+              <rect x="250" y="91" width="108" height="12" rx="2" fill="#d97706" />
+              <rect x="250" y="105" width="335" height="12" rx="2" fill="#118659" />
+              <text x="593" y="110" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">R3 = 0.286 → R4 = 0.881!</text>
+
+              <text x="16" y="152" font-weight="700" fill="#19241e">CBX4 Folding Rescue (1,339 Doubles)</text>
+              <rect x="250" y="138" width="295" height="16" rx="3" fill="#1d5bbf" />
+              <text x="553" y="151" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d5bbf">AUROC = 0.778 (ρ = 0.555)</text>
+            </g>
+            <text x="16" y="185" font-size="12.5" fill="#505954">On CBX4 (Tsuboyama 2023): K8I+F46A (+0.64 kcal/mol), R9E+E16R (+1.50 kcal/mol), W21I+T30L (+1.90 kcal/mol).</text>
+          </svg>
+          <figcaption>
+            <strong>Figure 2.</strong> Zero-shot experimental cube correlation and double-mutant folding-rescue validation on <code>ParD3</code> and human <code>CBX4</code>.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="cube-sandbox">
+        <h2>4. Interactive Three-Dataset Cube Explorer</h2>
+        <div class="widget-box" id="glWidget">
+          <div class="widget-header">
+            <div>
+              <h3 class="widget-title">Compare All 3 Wet-Lab Mutation-Order Benchmarks</h3>
+              <p class="widget-sub">Switch dataset and mutational path order to inspect intermediate steps.</p>
+            </div>
+          </div>
+
+          <div class="seg-group" id="glCaseBtns" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn active" data-case="pika">A · Pika β-Globin Cube</button>
+            <button type="button" class="seg-btn" data-case="pard3">B · ParD3 3D Triangle Cube</button>
+            <button type="button" class="seg-btn" data-case="cbx4">C · CBX4 kcal/mol Rescues</button>
+          </div>
+          <div class="seg-group" id="glPathBtns" style="margin-bottom:12px;"></div>
+
+          <div class="rung-summary" id="glSummary"></div>
+          <div class="table-wrap">
+            <table class="results" aria-label="Combinatorial genotypes and experimental outcomes">
+              <thead>
+                <tr>
+                  <th>Genotype</th>
+                  <th>Substitution</th>
+                  <th>Wet-Lab Result</th>
+                  <th>HyphAeon R4</th>
+                  <th>Site-Only R3</th>
+                </tr>
+              </thead>
+              <tbody id="glTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="try-it">
+        <h2>5. Score Your Own Mutation Cluster</h2>
+        <div class="widget-box">
+          <div class="tp-tabs" role="tablist" aria-label="Workflow options">
+            <button type="button" class="tp-tab active" role="tab" aria-selected="true" data-tab="browser">Option 1: In Your Browser</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="cli">Option 2: Command Line</button>
+            <button type="button" class="tp-tab" role="tab" aria-selected="false" data-tab="agent">Option 3: Ask Your AI Agent</button>
+          </div>
+          <div class="tp-panel active" data-panel="browser" role="tabpanel">
+            <p>
+              Launch our new <a href="../index.html?preset=hbb&amp;mode=pro"><strong>Mammalian HBB (64-Species β-Globin) Preset</strong></a>, press <strong>Run Analysis</strong>, and switch to Tab <strong>3 · Multi-Mutant &amp; CPD</strong> to score single, double, and triple substitutions interactively inside your browser!
+            </p>
+          </div>
+          <div class="tp-panel" data-panel="cli" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">bash · enumerate and score a 2^3 cube</span>
+                <button type="button" class="copy-btn" data-copy-target="glCli">Copy</button>
+              </div>
+              <pre class="cmd" id="glCli">hyphaeon-gen score \
+  --fasta hbb_64mammals.fasta \
+  --mutation P6G:A63T:V127A,P6A:A63T:V127A,P6A:A63T</pre>
+            </div>
+          </div>
+          <div class="tp-panel" data-panel="agent" role="tabpanel">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-box-title">prompt · mutation-order cube test</span>
+                <button type="button" class="copy-btn" data-copy-target="glAgent">Copy</button>
+              </div>
+              <pre class="cmd" id="glAgent">Score all 2^3 = 8 combinations separating my ancestral and evolved triple mutant in &lt;alignment.fas&gt;, verify which paths cross predicted instability valleys, and check if the 3 sites share direct Sparse-J 3D couplings or act via separate helices.</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-note">
+          <span class="block-note-label">Honest Field Note</span>
+          <p style="margin:0;">
+            Single-chain monomer models like HyphAeon-Gen capture within-subunit helix buffering (`βG5A` + `βA126V` vs `βA62T`) and direct 3D intramolecular contacts (`ParD3`, `CBX4`) cleanly—but cannot by themselves predict quaternary ligand-binding allostery occurring across an <code>α₂β₂</code> tetramer interface without feeding concatenated multi-chain sequences.
+          </p>
+        </div>
+
+        <details class="trace">
+          <summary>Under the Hood: Strictly Pika-Free Control on HBB</summary>
+          <div class="trace-body">
+            <p>
+              Because American pika (<code>ochPri3</code>) was part of the 64-mammal TOGA <code>HBB</code> shard, we deleted both species carrying <code>β62T</code> (`N = 62` left, <code>0</code> carriers), recomputed all <code>ESM-2</code> node and <code>Sparse-J</code> edge tensors (`627` active edges), and verified that the <code>βG5A</code>-first stabilization ordering (`+1.029` vs `−2.630`) holds with zero carrier peeking.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <nav class="pager-grid" aria-label="Tutorial navigation">
+        <a href="./07-coding-mrna-and-wasm.html" class="pager-card">
+          <span class="pager-dir">← Previous Tutorial</span>
+          <span class="pager-title">07 · Foldable Coding mRNAs &amp; Raw FASTA</span>
+        </a>
+        <a href="../showcases.html" class="pager-card next">
+          <span class="pager-dir">Finished Gallery →</span>
+          <span class="pager-title">Back to All 8 Illustrated Showcases</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Temple University iGEM / HyPhy Lab · 2026</span>
+      <span>
+        <a href="../showcases.html">All 8 Showcases</a> ·
+        <a href="../explainer.html">Method Explainer</a> ·
+        <a href="../index.html">Live Workbench</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./tutorial.js"></script>
+  <script>
+    (function () {
+      var GL = {
+        pika: {
+          paths: [
+            { btn: 'Accessible (βG5A → βA62T → βA126V)', hi: ['GAA', 'AAA', 'ATA', 'ATV'], msg: 'ONLY monotonic P₅₀ O₂-affinity trajectory in wet-lab assays (Tufts & Storz 2015). Strictly pika-free HyphAeon ranks βG5A (+1.029 nats) as #1 opener.' },
+            { btn: 'Double-Buffered (βG5A → βA126V → βA62T)', hi: ['GAA', 'AAA', 'AAV', 'ATV'], msg: 'βG5A + βA126V reach +1.789 nats stability buffer before βA62T—though βA126V loses effect magnitude when added last (5.8% vs 32.2% first).' },
+            { btn: 'Blocked (βA62T First!)', hi: ['GAA', 'GTA', 'GTV', 'ATV'], msg: 'Putting βA62T first crashes into a −2.630 nat E-helix valley (sign-epistatic trap).' }
+          ],
+          rows: [
+            ['GAA', 'Anc1 (Common Ancestor)', 'Baseline low O₂ affinity', '+0.000', '+0.000'],
+            ['AAA', 'βG5A', 'Step 1 of ONLY monotonic P₅₀ path', '+1.029', '+1.489'],
+            ['GAV', 'βA126V', '−32.2% P₅₀ 1st vs −5.8% last', '+0.760', '+0.742'],
+            ['GTA', 'βA62T', 'Blocks βG5A if placed first', '−2.630', '−2.260'],
+            ['AAV', 'βG5A + βA126V', 'Peak within-chain buffer', '+1.789', '+2.231'],
+            ['ATA', 'βG5A + βA62T', 'Step 2 of accessible path', '−1.601', '−0.771'],
+            ['GTV', 'βA62T + βA126V', 'Fails late G5A rescue', '−1.870', '−1.518'],
+            ['ATV', 'O. princeps Triple', 'Adapted (P₅₀ KCl+DPG 11.24 torr)', '−0.841', '−0.029']
+          ]
+        },
+        pard3: {
+          paths: [
+            { btn: 'Viable Bridge (D61Q → L59S → W60T)', hi: ['LWD', 'LWQ', 'SWQ', 'STQ'], msg: 'Viable at every step via promiscuous SWQ (+0.409). Across 9,192 ParD3 mutants, Sparse-J leaps 15× over R3 (0.023 → 0.344; cube ρ = 0.881).' },
+            { btn: 'Lethal Clash (D61Q → W60T DEAD)', hi: ['LWD', 'LWQ', 'LTQ', 'STQ'], msg: 'DEAD 3D clash at LTQ (DMS −0.005)! Site-only Rung 3 falsely scores +1.074 positive, whereas Sparse-J triggers a −7.85 nat clash (−6.713).' },
+            { btn: 'Core Break (L59S → W60T DEAD)', hi: ['LWD', 'SWD', 'STD', 'STQ'], msg: 'L59S + W60T clashes fatally at STD (DMS −0.019; ΔE = −10.970 nats).' }
+          ],
+          rows: [
+            ['LWD', 'Wild Type (L59·W60·D61)', '+1.204 (Viable WT)', '+0.000', '+0.000'],
+            ['LWQ', 'D61Q', '+0.894 (Viable opener)', '−1.357', '+1.606'],
+            ['SWD', 'L59S', '+1.052 (Viable opener)', '−5.268', '−3.271'],
+            ['LTD', 'W60T', '+0.004 (Marginal)', '−6.005', '−0.533'],
+            ['SWQ', 'L59S + D61Q', '+0.409 (Viable promiscuous bridge!)', '−6.299', '−1.664'],
+            ['LTQ', 'W60T + D61Q', '−0.005 (DEAD 3D clash)', '−6.713', '+1.074 (Wrong!)'],
+            ['STD', 'L59S + W60T', '−0.019 (DEAD 3D clash)', '−10.970', '−3.803'],
+            ['STQ', 'L59S + W60T + D61Q', '+0.003 (Triple switch; ρ = 0.881)', '−11.352', '−2.197']
+          ]
+        },
+        cbx4: {
+          paths: [
+            { btn: 'K8I + F46A (+0.64 kcal/mol)', hi: ['K8I + F46A'], msg: 'Hydrophobic repacking (‖J‖_F = 1.80): experimental double stability improves +0.64 kcal/mol over additive sum; Sparse-J predicts +0.465 nats.' },
+            { btn: 'R9E + E16R (+1.50 kcal/mol)', hi: ['R9E + E16R'], msg: 'Swapped salt bridge (‖J‖_F = 0.61): rescues +1.50 kcal/mol experimentally; Sparse-J recovers +0.394 nats.' },
+            { btn: 'W21I + T30L (+1.90 kcal/mol)', hi: ['W21I + T30L'], msg: 'Core repacking (‖J‖_F = 1.38): rescues +1.90 kcal/mol experimentally; Sparse-J recovers +0.393 nats (overall 1,339-pair AUROC = 0.778).' }
+          ],
+          rows: [
+            ['K8I + F46A', 'Hydrophobic repacking (‖J‖ = 1.80)', '−0.17, −1.56 → −1.09 kcal/mol (+0.64 rescue)', '+0.465', '−8.818 sum'],
+            ['R9E + E16R', 'Salt-bridge inversion (‖J‖ = 0.61)', '−1.96, −2.14 → −2.60 kcal/mol (+1.50 rescue)', '+0.394', '−4.724 sum'],
+            ['W21I + T30L', 'Core repacking (‖J‖ = 1.38)', '−1.92, −2.20 → −2.22 kcal/mol (+1.90 rescue)', '+0.393', '−1.288 sum']
+          ]
+        }
+      };
+      var curC = 'pika', curP = 0;
+
+      function render() {
+        var d = GL[curC];
+        if (curP >= d.paths.length) curP = 0;
+        document.getElementById('glPathBtns').innerHTML = d.paths.map(function (p, i) {
+          return '<button type="button" class="seg-btn ' + (i === curP ? 'active' : '') + '" data-p="' + i + '">' + p.btn + '</button>';
+        }).join('');
+        var pObj = d.paths[curP];
+        document.getElementById('glSummary').textContent = pObj.msg;
+        document.getElementById('glTableBody').innerHTML = d.rows.map(function (r) {
+          var hl = pObj.hi.indexOf(r[0]) >= 0;
+          return '<tr class="' + (hl ? 'highlight' : '') + '"><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="num-cell">' + r[3] + '</td><td class="num-cell">' + r[4] + '</td></tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('#glCaseBtns [data-case]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          curC = b.getAttribute('data-case');
+          curP = 0;
+          document.querySelectorAll('#glCaseBtns [data-case]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          render();
+        });
+      });
+      document.getElementById('glPathBtns').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-p]');
+        if (!b) return;
+        curP = parseInt(b.getAttribute('data-p'), 10);
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

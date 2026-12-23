@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyphAeon-Gen Showcases · 8 Five-Minute Illustrated Tutorials</title>
+  <meta name="description" content="Eight unhurried, five-minute illustrated tutorials showing what a structural codon model unlocks across natural selection, protein fold survival, disease genetics, cross-kingdom variants, epistasis, and mRNA design." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./showcases/tutorial.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="topbar-brand">
+        <span class="topbar-badge">HG</span>
+        <span>HyphAeon-Gen Showcases</span>
+      </a>
+      <nav class="topbar-links" aria-label="Top navigation">
+        <a href="./explainer.html" class="nav-pill">Method Explainer</a>
+        <a href="./index.html" class="nav-pill primary">Live Workbench →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container" style="max-width: 900px;">
+      <span class="hero-kicker">HyphAeon-Gen Showcase Gallery · 8 Standalone Walkthroughs</span>
+      <h1 class="hero-title">What You Can Do With a <em>Foldable Codon Model</em></h1>
+      <p class="hero-subtitle">
+        Classical evolutionary codon models look at one alignment column at a time—completely blind to 3D protein structure. Each card below opens a self-contained, five-minute illustrated tutorial built directly from verified runs, complete with plain-English diagrams, interactive sandboxes, and copy-paste Browser / CLI / AI-Agent commands.
+      </p>
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val">8 Tutorials</div>
+          <div class="stat-lbl">~5 min each, zero jargon</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">1 → 31</div>
+          <div class="stat-lbl">RH1 sites rescued by ExcessFEL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0.936</div>
+          <div class="stat-lbl">Unseen ClinVar disease AUROC</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">100% Real</div>
+          <div class="stat-lbl">No synthetic curves or mockups</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main style="max-width: 920px;">
+    <div class="gallery-grid">
+      <!-- Showcase 01 -->
+      <article class="gallery-card" id="selection">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">RH1 Positive Selection Sites Detected (q ≤ 0.10)</text>
+            <text x="16" y="54" font-family="JetBrains Mono, monospace" font-size="11" fill="#505954">Classical FEL</text>
+            <rect x="152" y="42" width="12" height="16" rx="3" fill="#d93a4b" />
+            <text x="172" y="54" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#b42435">1 site</text>
+            <text x="16" y="84" font-family="JetBrains Mono, monospace" font-size="11" fill="#19241e" font-weight="600">ExcessFEL (Rung 3)</text>
+            <rect x="152" y="72" width="126" height="16" rx="3" fill="#118659" />
+            <text x="285" y="84" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">31 sites</text>
+            <rect x="16" y="102" width="328" height="22" rx="5" fill="#dbece2" />
+            <text x="180" y="117" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0c6241">Ala292: ω_FEL = 0.64 (missed) → ω_e = 10.35 (found)</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 01 · ~5 min read · Back to Basics</span>
+          <h2>How to Find Natural Selection When 3D Structure Masks dN/dS</h2>
+          <p>
+            Why did classical tests miss textbook spectral-tuning sites like <code>Ala292</code> in vertebrate vision? Separating structural constraint from rapid toggling reveals <strong>31 adaptive sites</strong> where standard <code>FEL</code> saw only one.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/01-finding-selection.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=yokoyama" class="btn-wb">Workbench Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 02 -->
+      <article class="gallery-card" id="melt">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Protein Fold Survival (TM-score vs Evolutionary Time)</text>
+            <line x1="28" y1="74" x2="340" y2="74" stroke="#9a5404" stroke-dasharray="4 3" stroke-width="1.2" />
+            <text x="275" y="70" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9a5404">0.50 fold cliff</text>
+            <path d="M 28 36 C 95 58, 175 90, 336 96" fill="none" stroke="#d93a4b" stroke-width="2.5" />
+            <path d="M 28 36 C 110 41, 215 44, 336 45" fill="none" stroke="#118659" stroke-width="3" />
+            <text x="336" y="40" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0c6241">HyphAeon-Gen 0.858</text>
+            <text x="336" y="114" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#b42435">Classical MG94 0.422 (melted)</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 02 · ~5 min read · Generative Folding</span>
+          <h2>Watch Classical Codon Models Melt—and Outlast Protein Diffusion</h2>
+          <p>
+            Site-independent codon models destroy 3D folds in under one replacement per site. Unseeded HyphAeon-Gen equilibrium draws stay folded across <strong>82%</strong> of proteins and beat protein diffusion past the twilight zone.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/02-fold-survival.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=tpk1" class="btn-wb">Workbench Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 03 -->
+      <article class="gallery-card" id="rescue">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Human Disease Variant Detection &amp; Compensatory Shifts</text>
+            <rect x="16" y="34" width="154" height="58" rx="7" fill="#eff5ff" stroke="#93b6f0" />
+            <text x="93" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700" fill="#1d5bbf">0.936</text>
+            <text x="93" y="74" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="11" fill="#333333">5,868 ClinVar AUROC</text>
+            <text x="93" y="86" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="10" fill="#505954">zero clinical labels</text>
+            <rect x="184" y="34" width="160" height="58" rx="7" fill="#dbece2" stroke="#2e996a" />
+            <text x="264" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#0c6241">p = 7.6×10⁻⁶</text>
+            <text x="264" y="74" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="11" fill="#19241e">Compensatory rescue</text>
+            <text x="264" y="86" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="10" fill="#505954">carrier-free orthologs</text>
+            <text x="180" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#19241e">GALC · BMP15 · RMND1 · HEXB</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 03 · ~5 min read · Clinical &amp; Ortholog Rescue</span>
+          <h2>Why Doesn't a Human Disease Mutation Harm Other Mammals?</h2>
+          <p>
+            Flagging human pathogenic alleles without clinical training (<strong>AUROC = 0.936</strong>) is half the story. The other half explains compensated mammalian deviations where neighboring residues pre-stabilized the allele.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/03-disease-rescue.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=tpk1" class="btn-wb">Workbench Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 04 -->
+      <article class="gallery-card" id="blindspot">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Single-Sequence Fix + Zero-Shot Cross-Kingdom DMS</text>
+            <text x="16" y="48" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#505954">FOXP3 Single</text>
+            <rect x="140" y="37" width="34" height="13" rx="3" fill="#d93a4b" />
+            <text x="182" y="48" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#b42435">+0.68 nats</text>
+            <text x="16" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0c6241">FOXP3 Tree-Averaged</text>
+            <rect x="140" y="59" width="160" height="13" rx="3" fill="#118659" />
+            <text x="306" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0c6241">+4.52</text>
+            <rect x="16" y="88" width="328" height="32" rx="6" fill="#fef7ec" stroke="#e4b56a" />
+            <text x="180" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9a5404">Bacterial F7YBW8_MESOW: ρ = 0.023 → 0.344 (15× jump)</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 04 · ~5 min read · Polymorphism &amp; Transfer</span>
+          <h2>Fixing Single-Sequence Blind Spots—and Transferring Zero-Shot</h2>
+          <p>
+            Single reference embeddings carry evolutionary blind spots in fast-evolving tails. Averaging across an alignment lifts <code>FOXP3</code> signal <strong>6.6×</strong> and reaches <strong>0.544 Spearman</strong> zero-shot across 69 DMS assays.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/04-blindspots-and-cross-kingdom.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=foxp3" class="btn-wb">Workbench Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 05 -->
+      <article class="gallery-card" id="rhodopsin">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Yokoyama RH1 · 38 Vertebrates × 330 Codons</text>
+            <g transform="translate(22, 34)">
+              <rect x="0" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.25" stroke="#2e996a" />
+              <rect x="20" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.35" stroke="#2e996a" />
+              <rect x="40" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.25" stroke="#2e996a" />
+              <rect x="60" y="0" width="14" height="44" rx="5" fill="#118659" opacity="0.4" stroke="#118659" />
+              <rect x="80" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.25" stroke="#2e996a" />
+              <rect x="100" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.35" stroke="#2e996a" />
+              <rect x="120" y="0" width="14" height="44" rx="5" fill="#2e996a" opacity="0.45" stroke="#118659" />
+              <circle cx="127" cy="22" r="5" fill="#9a5404" />
+            </g>
+            <rect x="174" y="34" width="170" height="46" rx="6" fill="#ffffff" stroke="#b6ccc0" />
+            <text x="259" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">+1,133 log-L</text>
+            <text x="259" y="70" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="10.5" fill="#505954">922 pairs · +150.9 nats bridge</text>
+            <text x="180" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#505954">Bovine · Dolphin · Coelacanth · Viperfish · Loosejaw</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 05 · ~5 min read · Classical Vision Benchmark</span>
+          <h2>Vertebrate Visual Rhodopsin (RH1): 38 Species on One Preset</h2>
+          <p>
+            From cattle to deep-sea loosejaw fish, spectral tuning rides on tight 7-helix pocket contacts. Explore how Rung 3 adds <strong>+1,133 log-likelihood units</strong> across <strong>922 pairs</strong> and illuminates every chromophore shift.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/05-yokoyama-rhodopsin.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=yokoyama" class="btn-wb">Open RH1 Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 06 -->
+      <article class="gallery-card" id="bridges">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Order Matters on Branches · TPK1 Lys169–Glu230</text>
+            <circle cx="42" cy="70" r="14" fill="#ffffff" stroke="#118659" stroke-width="2" />
+            <text x="42" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">KE</text>
+            <path d="M 58 63 Q 170 25, 194 46" fill="none" stroke="#d93a4b" stroke-width="2" stroke-dasharray="4 3" />
+            <rect x="148" y="34" width="90" height="24" rx="5" fill="#fdf1f2" stroke="#d93a4b" />
+            <text x="193" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#b42435">Path A −3.670</text>
+            <path d="M 58 79 Q 170 112, 194 94" fill="none" stroke="#118659" stroke-width="2.5" />
+            <rect x="148" y="80" width="90" height="24" rx="5" fill="#dbece2" stroke="#118659" />
+            <text x="193" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">Path B +0.394</text>
+            <circle cx="310" cy="70" r="16" fill="#dbece2" stroke="#118659" stroke-width="2" />
+            <text x="310" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">EK</text>
+            <path d="M 240 48 L 292 64 M 240 92 L 292 76" stroke="#505954" stroke-width="1.4" />
+            <text x="180" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#505954">Exact 3,721-state expm · 96–99.8% bridge ESS</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 06 · ~5 min read · Path-Integral Bridges</span>
+          <h2>Which Mutation Came First? Stepping Around Broken Chimeras</h2>
+          <p>
+            Swapping a salt bridge can cross a toxic intermediate depending on which residue moved first. Our exact <strong>3,721-state paired Markov solver</strong> prices mutation order along real phylogenetic branches.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/06-branch-bridges.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=tpk1" class="btn-wb">Workbench Preset</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 07 -->
+      <article class="gallery-card" id="mrna">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Rung 6 Coding mRNA Realism + Browser WASM Pipeline</text>
+            <text x="16" y="48" font-family="JetBrains Mono, monospace" font-size="10" fill="#505954">Rung 4 C3pG1</text>
+            <rect x="115" y="37" width="146" height="13" rx="3" fill="#d93a4b" />
+            <text x="268" y="48" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#b42435">0.634 (off)</text>
+            <text x="16" y="69" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0c6241">Rung 6 C3pG1</text>
+            <rect x="115" y="58" width="90" height="13" rx="3" fill="#118659" />
+            <text x="212" y="69" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0c6241">0.387 (vs nat 0.406)</text>
+            <rect x="16" y="88" width="328" height="30" rx="6" fill="#eff5ff" stroke="#93b6f0" />
+            <text x="180" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#1d5bbf">SQUINT → BUSHWHACKER → ESM-2 → HyphAeon (100% Local)</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 07 · ~5 min read · Synonymous Chemistry &amp; WASM</span>
+          <h2>Foldable Coding mRNAs + Raw FASTA Directly in Your Browser</h2>
+          <p>
+            Synonymous codon choice isn't random—cross-codon <code>C3pG1</code> depletion and wobble rules shape native mRNA. Then launch unaligned FASTA through our complete <strong>zero-upload Browser WASM pipeline</strong>.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/07-coding-mrna-and-wasm.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=tpk1_raw16" class="btn-wb">Raw FASTA Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Showcase 08 -->
+      <article class="gallery-card" id="globin">
+        <div class="gallery-thumb">
+          <svg viewBox="0 0 360 135" aria-hidden="true">
+            <rect x="0" y="0" width="360" height="135" fill="#f7faf8" rx="6" />
+            <text x="16" y="22" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#19241e">Experimental Mutation Cubes · Held-Out Pika HBB</text>
+            <circle cx="46" cy="70" r="14" fill="#eff5ff" stroke="#1d5bbf" stroke-width="2" />
+            <text x="46" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#1d5bbf">GAA</text>
+            <path d="M 60 62 L 138 40" stroke="#118659" stroke-width="2.5" />
+            <rect x="138" y="28" width="96" height="24" rx="5" fill="#dbece2" stroke="#118659" />
+            <text x="186" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">βG5A +1.029</text>
+            <path d="M 60 78 L 138 98" stroke="#d93a4b" stroke-width="2" stroke-dasharray="4 3" />
+            <rect x="138" y="84" width="96" height="24" rx="5" fill="#fdf1f2" stroke="#d93a4b" />
+            <text x="186" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#b42435">βA62T −2.630</text>
+            <circle cx="310" cy="70" r="15" fill="#dbece2" stroke="#118659" stroke-width="2" />
+            <text x="310" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">ATV</text>
+            <path d="M 234 40 L 296 63 M 234 96 L 296 77" stroke="#505954" stroke-width="1.4" />
+            <text x="180" y="125" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#505954">+ ParD3 0.881 · + Tsuboyama CBX4 0.778</text>
+          </svg>
+        </div>
+        <div class="gallery-body">
+          <span class="gallery-kicker">Showcase 08 · ~5 min read · Combinatorial Epistasis</span>
+          <h2>Experimental Mutation Clusters &amp; The Order of Evolution</h2>
+          <p>
+            Tested blind on pika hemoglobin (<code>HBB</code>), bacterial <code>ParD3</code> triplets, and human <code>CBX4</code> folds: see when distributed fold energetics open evolutionary paths—and when tight 3D interfaces veto them.
+          </p>
+          <div class="gallery-actions">
+            <a href="./showcases/08-mutation-order-cubes.html" class="btn-read">Read 5-Min Tutorial →</a>
+            <a href="./index.html?preset=hbb" class="btn-wb">Open HBB Preset</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>HyphAeon-Gen</strong> · Structural &amp; Codon Evolutionary Modeling</span>
+      <span>
+        <a href="./explainer.html">Method Explainer</a> ·
+        <a href="./index.html">Live Browser Workbench</a> ·
+        <a href="https://github.com/spond/hyphaeon-gen">GitHub Repository</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
