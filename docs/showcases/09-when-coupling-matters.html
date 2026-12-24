@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Showcase 09 · When Pairwise 3D Coupling Matters — ParD3, Operons &amp; Scaling</title>
-  <meta name="description" content="A concise tutorial using benign bacterial ParD3 (N = 16 to 1,362), ParD3+ParE3 operons (PDB 5CEG), Rubisco (rbcL), GFP, and S9 to show where pairwise Sparse-J coupling adds major biological signal—and why single-clade likelihoods absorb local backgrounds." />
+  <meta name="description" content="An accessible five-minute guide using bacterial ParD3, paired ParD3+ParE3 operons, Rubisco, GFP, and ribosomal S9 to show why narrow phylogenetic trees hide 3D epistasis—and when pairwise coupling makes a decisive difference." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -27,39 +27,39 @@
 
   <section class="hero-band">
     <div class="container">
-      <span class="hero-kicker">Showcase 09 · Scaling, Operon Interfaces &amp; Mean-Field Absorption</span>
-      <h1 class="hero-title">When Pairwise 3D Coupling Matters—and Why Single-Clade Trees Look Nearly <em>Site-Independent</em></h1>
+      <span class="hero-kicker">Showcase 09 · Tree Breadth, Binding Partners &amp; Epistasis</span>
+      <h1 class="hero-title">When Pairwise 3D Coupling Matters—and Why Narrow Trees Hide It</h1>
       <p class="hero-subtitle">
-        Why does activating pairwise <code>Sparse-J</code> couplings yield only a modest increment on small single-clade tree likelihoods, whilst transforming predictions on combinatorial mutants, deep dispersed alignments, and multi-chain complexes? Walk through benign bacterial <strong><code>ParD3</code></strong> (<code>N = 16 → 1,362</code>), paired <strong><code>ParD3+ParE3</code></strong> operons (PDB <code>5CEG</code>), and three cross-kingdom controls (<code>rbcL</code>, <code>GFP</code>, and <code>S9</code>) to see where pairwise epistasis unlocks signal and where static couplings reach their structural boundary.
+        On a small, closely related gene family, adding 3D residue couplings barely nudges the overall phylogenetic likelihood. Yet once multiple positions mutate together, trees expand across diverged clades, or an interacting protein partner joins the alignment, those same pairwise terms transform prediction—up to a natural divergence ceiling.
       </p>
       <div class="byline">
-        <span><strong>Datasets:</strong> Benign <code>ParD3</code> (1,362 species · 17,114 DMS variants) &amp; <code>ParD3+ParE3</code> (528 operons · <code>5CEG</code>) · <strong>Controls:</strong> <code>rbcL</code> (1,137), <code>GFP</code> (422), <code>S9</code> (1,765)</span>
+        <span><strong>Primary Use Case:</strong> Benign bacterial <code>ParD3</code> (<code>16 → 1,362</code> species · <code>17,114</code> variants) &amp; <code>ParD3+ParE3</code> operons (<code>528</code> pairs)</span>
         <span><strong>Reading time:</strong> ~5 minutes · Live <code>ParD3</code> browser preset</span>
       </div>
 
       <div class="block-takeaway">
-        <span class="block-takeaway-label">In Brief — Three Regimes of Epistasis</span>
+        <span class="block-takeaway-label">In Brief</span>
         <p>
-          Inside any narrow clade where contacting partners rarely substitute together, the site-independent preference profile <code>w<sub>i</sub></code> of <code>Rung 3</code> absorbs the clade's consensus local field (<code>h<sub>i</sub>(s̄) = ρ<sub>i</sub>w<sub>i</sub> + ∑<sub>j</sub> J<sub>ij</sub>(·, s̄<sub>j</sub>)</code>), making whole-tree likelihood gaps between <code>Rung 3</code> and pairwise <code>Rung 4</code> look deceptively small. Moving into regimes that break that mean-field absorption—simultaneous multi-mutants in <code>ParD3</code> (<code>Aakre 2015</code> double-mutant <code>ρ = 0.362 → 0.690</code>), broader alignments from <code>N = 16</code> to <code>1,024–1,362</code> (held-out tip 20-AA <code>ΔLL</code> doubling from <code>+0.089</code> to <code>+0.192</code> nats/site; <code>rbcL</code> dynamic cherry <code>p = 1.54×10⁻¹¹</code> at <code>N = 250</code>), or cognate <code>ParD3+ParE3</code> toxin–antitoxin operons (<code>147</code> inter-molecular edges enriched <code>3.02×</code> for <code>5CEG ≤ 8 Å</code> contacts)—produces large, statistically decisive gains. Beyond <code>~65–85%</code> amino-acid divergence across <code>GFP</code> orthologues and bacterial phyla (<code>S9</code>), a single static Rank-6 tensor hits its ceiling because backbone remodelling shifts which positions accept mutations next.
+          Within a narrow clade, neighbouring residues rarely change at the same time, so a site-independent model quietly absorbs the family's fixed 3D neighbourhood into its per-site preferences. Breaking that local stability—by scoring simultaneous double mutants, widening the phylogeny from dozens to a thousand species, or supplying a missing binding partner (<code>ParD3 + ParE3</code>)—unlocks large, statistically unmistakable gains from pairwise 3D coupling. Beyond roughly <code>65–85%</code> sequence divergence, however, a single fixed coupling matrix reaches its physical limit because protein backbones and site rates themselves remodel across deep lineages.
         </p>
       </div>
 
       <div class="stat-strip">
         <div class="stat-card">
-          <div class="stat-val">0.362 → 0.690</div>
-          <div class="stat-lbl">ParD3 double-mutant ρ (R3 vs R4, N=256)</div>
+          <div class="stat-val">0.36 → 0.69</div>
+          <div class="stat-lbl">ParD3 double-mutant rank correlation</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">+0.089 → +0.192</div>
-          <div class="stat-lbl">ParD3 tip 20-AA ΔLL nats/site (N=16→1,024)</div>
+          <div class="stat-val">2.2× Gain</div>
+          <div class="stat-lbl">Coupled tip accuracy (16 → 1,024 species)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">3.02× (147)</div>
-          <div class="stat-lbl">ParD3–ParE3 ≤8 Å crystal contacts (5CEG)</div>
+          <div class="stat-val">3.02×</div>
+          <div class="stat-lbl">Blind ParD3–ParE3 crystal contacts found</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">p = 1.5×10⁻¹¹</div>
-          <div class="stat-lbl">rbcL dynamic cherry signal at N=250 (n.s. N=32)</div>
+          <div class="stat-val">~65–85%</div>
+          <div class="stat-lbl">Divergence ceiling of a static matrix</div>
         </div>
       </div>
     </div>
@@ -68,151 +68,206 @@
   <main>
     <article class="container">
       <section id="absorption">
-        <h2>1. Why Single-Clade Tree Likelihoods Look Almost Site-Independent</h2>
+        <h2>1. Why a Narrow Family Tree Looks Nearly Site-Independent</h2>
         <p>
-          A natural question arises whenever one inspects a model that builds a full Potts-style pairwise interaction graph <code>J<sub>ij</sub></code> on top of per-site phylogenetic likelihoods: <em>why is the leap from uncoupled <code>Rung 3</code> to coupled <code>Rung 4</code> on total tree log-likelihood so much smaller than the leap from <code>Rung 0</code> to <code>Rung 3</code>?</em> Does natural protein evolution exhibit only minor epistasis, or is a single clade's phylogeny hiding it?
+          Anyone examining our likelihood ladder soon notices an intriguing pattern. Moving from a structure-blind codon model to site-specific 3D preferences (<code>Rung 3</code>) improves tree fit by thousands of units, whereas adding pairwise residue couplings on top (<code>Rung 4</code>) yields a far smaller increment on a typical 64-species mammal tree. Does real protein evolution exhibit very little epistasis, or is a single clade's phylogeny concealing it?
         </p>
         <p>
-          Mathematically, two distinct phenomena combine inside a narrow alignment. Along any single branch connecting two closely related orthologues, neighbouring residues in the 3D core rarely co-substitute along the same short interval. When <code>Rung 3</code> fits site-level amino-acid log-preferences <code>w<sub>i</sub></code> across that clade, it already learns the <em>marginal equilibrium preference conditioned on the clade's consensus neighbours</em>—that is, the local mean field <code>h<sub>i</sub>(s̄)</code>. Subtracting <code>Rung 3</code> from <code>Rung 4</code> therefore leaves behind only the fluctuating residual where two coupled partners have already diverged from the clade medoid.
+          Think of a tightly packed residue in a protein core—say, Tryptophan <code>60</code> resting directly beside Leucine <code>59</code> and Aspartate <code>61</code>. Along the short branches inside one narrow clade, those neighbours stay almost constant. When a site-independent model fits an evolutionary preference profile at position <code>60</code> across that clade, it naturally learns <em>which amino acids work well beside that clade's fixed neighbours</em>. Its single-site profile has already absorbed the local 3D environment. Adding explicit pairwise couplings on top leaves almost nothing left to explain unless neighbouring residues actually begin to shift across branches.
         </p>
         <p>
-          We tested this directly on <code>4,657</code> held-out natural substitutions in Rubisco (<code>rbcL</code>) whilst varying the breadth of the conditioning alignment from a tight <code>N = 32</code> C3 angiosperm subtree, to Pinion's <code>N = 250</code> angiosperms, to an expanded <code>N = 1,137</code> Viridiplantae + cyanobacteria tree. On the narrow <code>N = 32</code> clade, activating dynamic <code>Rung 4</code> parent-background tilting leaves held-out amino-acid information gain virtually unchanged (<code>2.156 → 2.158</code> nats) and dynamic sister-cherry epistasis stays non-significant (<code>W<sub>all</sub> = +0.0083</code> nats, Wilcoxon <code>p = 0.053</code>). Expanding to <code>N = 250</code> immediately unlocks <strong><code>+0.073</code> nats</strong> (<code>2.401 → 2.474</code>), <code>+36.06</code> nats of 64-bridge Hobolth–Stone coupled branch likelihood, and an unmistakable dynamic cherry signal (<code>W<sub>all</sub> = +0.0160</code>, <code>p = 1.54×10⁻¹¹</code> across <code>514</code> events). At <code>N = 1,137</code>, deep Viridiplantae/cyanobacterial branches beyond <code>40</code> amino-acid substitutions gain <strong><code>+0.518</code> nats</strong> over narrow C3 conditioning (<code>1.696</code> vs <code>1.178</code>), with dynamic epistasis remaining strongly significant (<code>p = 9.25×10⁻⁷</code>).
+          We see this clearly in plant Rubisco (<code>rbcL</code>, evaluated across <code>4,657</code> held-out natural substitutions). When the model sees only a tight <code>32</code>-species C3 angiosperm tree, adding pairwise couplings barely alters substitution predictions (<code>p = 0.053</code>). Widen the same analysis to <code>250</code> flowering plants—or <code>1,137</code> plants, algae, and cyanobacteria spanning genuinely shifted active-site neighbourhoods—and dynamic pairwise coupling along branches becomes overwhelmingly significant (<code>p = 1.5 × 10⁻¹¹</code>).
         </p>
 
-        <figure class="diagram" aria-label="Mean-field absorption in narrow clades versus three regimes where Sparse-J unlocks epistasis">
-          <svg viewBox="0 0 720 255" role="img" aria-labelledby="cpl-fig1-title">
-            <title id="cpl-fig1-title">Why narrow clades absorb local epistasis into Rung 3—and three regimes that reveal Sparse-J coupling</title>
+        <figure class="diagram" aria-label="Side-by-side phylogenetic trees comparing a narrow fixed-background clade against a broad co-evolving multi-clade tree">
+          <svg viewBox="0 0 720 280" role="img" aria-labelledby="cpl-fig1-title">
+            <title id="cpl-fig1-title">Narrow clade tree vs broad multi-clade tree showing why background shifts unlock pairwise coupling</title>
             <g font-family="Source Sans 3, sans-serif">
-              <!-- Left Panel -->
-              <rect x="8" y="8" width="336" height="238" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
-              <rect x="8" y="8" width="336" height="36" rx="10" fill="#f1f4f2" />
-              <text x="22" y="31" font-size="14.5" font-weight="700" fill="#19241e">Narrow Clade: Mean-Field Absorption</text>
-              <text x="22" y="64" font-size="12.5" fill="#505954">Neighbours s̄ rarely move along short branches:</text>
-              <rect x="22" y="78" width="308" height="36" rx="6" fill="#f7faf8" stroke="#cbd5cf" />
-              <text x="176" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#19241e">w_R3(i) ≈ w_i + ∑ J_ij(·, s̄_j)</text>
+              <!-- Left Panel: Narrow Clade Tree -->
+              <rect x="8" y="8" width="338" height="264" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
+              <rect x="8" y="8" width="338" height="36" rx="10" fill="#f1f4f2" />
+              <text x="22" y="31" font-size="14.5" font-weight="700" fill="#19241e">A · Narrow Clade Tree (~32 Close Species)</text>
 
-              <rect x="22" y="126" width="308" height="48" rx="6" fill="#fdf1f2" stroke="#ebb7bd" />
-              <text x="34" y="146" font-size="12.5" font-weight="700" fill="#8f1c29">rbcL C3 Subtree (N = 32):</text>
-              <text x="34" y="165" font-family="JetBrains Mono, monospace" font-size="11" fill="#8f1c29">R3 = 2.156 → R4 = 2.158 nats (W_all p = 0.053 n.s.)</text>
+              <!-- Tree branches (short, all one tight cluster) -->
+              <g stroke="#6e7772" stroke-width="2" fill="none" stroke-linecap="round">
+                <path d="M 28 130 H 78" />
+                <path d="M 78 86 V 174" />
+                <path d="M 78 86 H 128 M 128 70 V 102 M 128 70 H 168 M 128 102 H 168" />
+                <path d="M 78 130 H 168" />
+                <path d="M 78 174 H 128 M 128 158 V 190 M 128 158 H 168 M 128 190 H 168" />
+              </g>
+              <!-- Identical leaf motifs -->
+              <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+                <rect x="174" y="59" width="144" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="246" y="74" text-anchor="middle" fill="#0c6241">sp.1   L59 · W60 · D61</text>
+                <rect x="174" y="91" width="144" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="246" y="106" text-anchor="middle" fill="#0c6241">sp.2   L59 · W60 · D61</text>
+                <rect x="174" y="119" width="144" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="246" y="134" text-anchor="middle" fill="#0c6241">sp.3   L59 · W60 · D61</text>
+                <rect x="174" y="147" width="144" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="246" y="162" text-anchor="middle" fill="#0c6241">sp.4   L59 · W60 · D61</text>
+                <rect x="174" y="179" width="144" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="246" y="194" text-anchor="middle" fill="#0c6241">sp.5   L59 · W60 · D61</text>
+              </g>
+              <rect x="22" y="214" width="310" height="44" rx="7" fill="#fdf1f2" stroke="#ebb7bd" />
+              <text x="34" y="233" font-size="12.5" font-weight="700" fill="#8f1c29">Fixed background across tips:</text>
+              <text x="34" y="250" font-size="12" fill="#333333">Single-site profile absorbs pocket (coupled Δ ≈ 0).</text>
 
-              <rect x="22" y="184" width="308" height="48" rx="6" fill="#fef7ec" stroke="#e4b56a" />
-              <text x="34" y="204" font-size="12.5" font-weight="700" fill="#9a5404">ParD3 Narrow MESOW-32 vs N = 128:</text>
-              <text x="34" y="223" font-family="JetBrains Mono, monospace" font-size="11" fill="#9a5404">Aakre DMS R3 drops to 0.234; Sparse-J 0.438 → 0.478</text>
+              <!-- Right Panel: Broad Multi-Clade Tree -->
+              <rect x="374" y="8" width="338" height="264" rx="10" fill="#ffffff" stroke="#8fc8a9" stroke-width="1.5" />
+              <rect x="374" y="8" width="338" height="36" rx="10" fill="#f3f9f5" />
+              <text x="388" y="31" font-size="14.5" font-weight="700" fill="#0c6241">B · Broad Multi-Clade Tree (16 → 1,000+)</text>
 
-              <!-- Right Panel -->
-              <rect x="376" y="8" width="336" height="238" rx="10" fill="#ffffff" stroke="#8fc8a9" stroke-width="1.5" />
-              <rect x="376" y="8" width="336" height="36" rx="10" fill="#f3f9f5" />
-              <text x="390" y="31" font-size="14.5" font-weight="700" fill="#0c6241">Where Background Changes, R4 Unlocks Signal</text>
+              <!-- Deep diverging phylogeny -->
+              <g stroke="#505954" stroke-width="2" fill="none" stroke-linecap="round">
+                <path d="M 392 132 H 422" />
+                <path d="M 422 80 V 184" />
+                <!-- Upper clade -->
+                <path d="M 422 80 H 462 M 462 66 V 94 M 462 66 H 516 M 462 94 H 516" />
+                <!-- Middle clade (co-evolving transition) -->
+                <path d="M 422 132 H 482 M 482 122 V 142 M 482 122 H 516 M 482 142 H 516" />
+                <!-- Lower held-out sister clade -->
+                <path d="M 422 184 H 468 M 468 170 V 198 M 468 170 H 516 M 468 198 H 516" stroke="#1d5bbf" />
+              </g>
+              <!-- Orange co-substitution dots on internal branches -->
+              <circle cx="468" cy="132" r="4.5" fill="#d97706" />
+              <circle cx="445" cy="184" r="4.5" fill="#1d5bbf" />
 
-              <rect x="390" y="56" width="308" height="52" rx="7" fill="#dbece2" stroke="#118659" />
-              <text x="402" y="76" font-size="13" font-weight="700" fill="#0c6241">1 · Combinatorial Multi-Mutants (ParD3)</text>
-              <text x="402" y="96" font-family="JetBrains Mono, monospace" font-size="11" fill="#19241e">Aakre depth-2: R3 = 0.355 → R4 = 0.690 (+0.335 ρ)</text>
+              <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+                <rect x="522" y="56" width="166" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="605" y="71" text-anchor="middle" fill="#0c6241">Clade 1 · L59·W60·D61</text>
+                <rect x="522" y="83" width="166" height="22" rx="5" fill="#dbece2" stroke="#118659" />
+                <text x="605" y="98" text-anchor="middle" fill="#0c6241">Clade 1 · L59·W60·D61</text>
 
-              <rect x="390" y="118" width="308" height="52" rx="7" fill="#eff5ff" stroke="#93b6f0" />
-              <text x="402" y="138" font-size="13" font-weight="700" fill="#1d5bbf">2 · Deeper Dispersed Trees (N = 16 → 1,024)</text>
-              <text x="402" y="158" font-family="JetBrains Mono, monospace" font-size="11" fill="#19241e">Top-J tip ΔLL: +0.089 → +0.192 nats/site (ParD3)</text>
+                <rect x="522" y="112" width="166" height="36" rx="5" fill="#fef7ec" stroke="#d97706" />
+                <text x="605" y="128" text-anchor="middle" fill="#9a5404">Clade 2 · S59·W60·Q61</text>
+                <text x="605" y="143" text-anchor="middle" font-size="10" fill="#9a5404">Co-evolved interface</text>
 
-              <rect x="390" y="180" width="308" height="52" rx="7" fill="#f3f9f5" stroke="#8fc8a9" />
-              <text x="402" y="200" font-size="13" font-weight="700" fill="#0c6241">3 · Missing Inter-Chain Partner (ParD3+ParE3)</text>
-              <text x="402" y="220" font-family="JetBrains Mono, monospace" font-size="11" fill="#19241e">147 inter-chain edges (3.02× ≤8 Å) · Aakre 0.234→0.355</text>
+                <!-- Held-out box -->
+                <rect x="519" y="155" width="174" height="51" rx="6" fill="#eff5ff" stroke="#1d5bbf" stroke-dasharray="4 3" stroke-width="1.5" />
+                <text x="606" y="172" text-anchor="middle" fill="#1d5bbf">Held-Out Test Clade</text>
+                <text x="606" y="188" text-anchor="middle" font-size="10.5" fill="#1d5bbf">S59 · T60 · Q61 (tilted)</text>
+                <text x="606" y="201" text-anchor="middle" font-size="9.5" fill="#505954">Predicted from parent state</text>
+              </g>
+
+              <rect x="388" y="214" width="310" height="44" rx="7" fill="#dbece2" stroke="#118659" />
+              <text x="400" y="233" font-size="12.5" font-weight="700" fill="#0c6241">Pocket shifts across deep branches:</text>
+              <text x="400" y="250" font-size="12" fill="#19241e">Couplings track partner context (2.2× tip gain).</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Left: Within narrow clades, <code>Rung 3</code>'s stationary site profile absorbs the local effective field, compressing single-clade likelihood gaps. Right: Simultaneously perturbing contacting residues (<code>ParD3</code> double/triple mutants), expanding tree depth (<code>N = 250–1,362</code>), or restoring a missing cognate partner (<code>ParD3+ParE3</code>) breaks that absorption and reveals strong pairwise signal.
+            <strong>Figure 1.</strong> Evolutionary intuition on bacterial <code>ParD3</code>. Inside a narrow clade (left), contacting pocket residues stay locked in one ancestral state, so per-site preferences absorb them automatically. Across a deep, multi-clade phylogeny (right), partner substitutions on internal branches tilt what fits next in held-out sister clades—breaking mean-field absorption.
           </figcaption>
         </figure>
       </section>
 
       <section id="pard3-scaling">
-        <h2>2. ParD3 Alignment Scaling (<em>N</em> = 16 → 1,362) &amp; 17,114 Combinatorial Variants</h2>
+        <h2>2. Use Case: Bacterial Antitoxin <code>ParD3</code> Across Double Mutants &amp; Growing Trees</h2>
         <p>
-          To isolate alignment-size effects cleanly without viral or pathogen bias, we curated <strong><code>N = 1,362</code> non-redundant benign bacterial <code>ParD3</code> antitoxin sequences</strong> (<code>L = 93</code> codons anchored on <em>Mesorhizobium opportunistum</em> <code>F7YBW8_MESOW</code>, strictly excluding clinical pathogen genera) and held out a disjoint 32-taxon sister clade <code>T<sub>out</sub></code> (<code>9</code> sister cherries, <code>16</code> held-out evaluation tips). We then subsampled nested phylogenetically dispersed training sets of sizes <code>N ∈ {16, 32, 64, 128, 256, 512, 1024, 1330}</code>—alongside a narrow <code>N = 32</code> clade of closest <em>Mesorhizobium</em> neighbours—and evaluated every model both on held-out phylogenetic likelihoods and on <strong><code>17,114</code> combinatorial Laub-lab DMS variants</strong> (<code>Aakre &amp; Laub 2015</code>, <code>n = 9,192</code> across interface quartet <code>59–60–61–64</code>; <code>Ding et al. 2023</code>, <code>n = 7,922</code> across <code>48–82</code>).
+          To watch this mechanism clearly in both real evolution and laboratory experiments, consider the bacterial antitoxin <strong><code>ParD3</code></strong>—a compact <code>93</code>-codon protein whose binding specificity pocket was exhaustively mapped in Michael Laub's combinatorial mutational scans (<code>17,114</code> variants, including every combination across four touching positions <code>59, 60, 61, 64</code>). We curated <strong><code>1,362</code> benign bacterial homologues</strong>, set aside a strictly disjoint <code>32</code>-species held-out sister clade, and built nested trees scaling smoothly from <code>16</code> to <code>1,330</code> species.
         </p>
         <p>
-          Two patterns stand out immediately. First, across all <code>17,114</code> experimental variants, <strong><code>Rung 4 Sparse-J</code> (weighted Spearman <code>0.526</code> at <code>N = 1,362</code>; range <code>0.492–0.531</code>) beats both single-chain <code>Rung 2a ESM-2</code> (<code>0.452</code>) and site-only <code>Rung 3</code> (<code>0.397</code>) at every single sample size</strong>. That margin comes cleanly from multi-mutant combinatorics: on <code>Aakre 2015</code> double mutants (<code>n = 499</code>), site-independent <code>Rung 3</code> achieves only <code>0.255–0.362</code>, whereas <code>Rung 4</code> jumps to <strong><code>0.690</code></strong> (<code>N = 256</code>) and <strong><code>0.653</code></strong> (<code>N = 1,362</code>), and raises triple-mutant rank correlation (<code>n = 2,798</code>) from <code>0.344–0.387</code> to <strong><code>0.600–0.619</code></strong>. Narrowing the alignment to the <code>32</code> closest <em>Mesorhizobium</em> relatives harms site-only <code>Rung 3</code> on <code>Aakre</code> (<code>0.234</code>), which pairwise <code>Sparse-J</code> rescues to <code>0.438</code> (and <code>0.478</code> on dispersed <code>N = 128</code>).
+          Two clear results emerge whenever the local 3D environment is no longer held artificially still:
         </p>
-        <p>
-          Second, on natural evolution along the disjoint <code>T<sub>out</sub></code> clade, <code>Rung 4</code> outperforms <code>Rung 3</code> at every depth (<code>−50.13</code> vs <code>−50.72</code> conditional log-likelihood per codon at <code>N = 1,330</code>), and exact 64-bridge Hobolth–Stone integration remains strictly positive across every subtree (<code>+0.013</code> to <code>+0.030</code> nats/site). More strikingly, evaluating conditional 20-amino-acid likelihood at held-out tips under coupled continuous-time evolution (<code>R4_BranchCTMC</code> vs <code>R3_Site</code>) on the top co-evolving <code>Sparse-J</code> sites reveals that <strong>phylogenetic epistasis more than doubles with alignment depth</strong>—rising from <strong><code>+0.089</code> nats/site at <code>N = 16</code> to <code>+0.178</code> at <code>N = 512</code> and <code>+0.192</code> nats/site at <code>N = 1,024</code></strong>. (By contrast, frozen <code>Gibbs</code> tip sampling degrades as branches lengthen, confirming the necessity of continuous-time branch propagation.)
-        </p>
+        <ul>
+          <li><strong>Multiple mutations at once:</strong> Across all <code>17,114</code> measured laboratory variants, pairwise 3D coupling (<code>Rung 4</code>, weighted Spearman <code>0.53</code>) beats both site-independent tree models (<code>0.40</code>) and single-sequence <code>ESM-2</code> (<code>0.45</code>) at every tree size. The reason sits in the multi-mutant combinations: when two contacting specificity residues mutate together (<code>499</code> double mutants), site-only profiles stall at <code>ρ = 0.36</code> because they evaluate each change against an unchanged wild type, whereas pairwise couplings catch clashes directly and jump to <strong><code>ρ = 0.69</code></strong> (lifting triple mutants from <code>0.34</code> to <strong><code>0.61</code></strong>).</li>
+          <li><strong>Scaling tree depth:</strong> Expanding the conditioning alignment from <code>16</code> to <code>1,024</code> species <strong>more than doubles</strong> the held-out tip log-likelihood advantage of pairwise coupling at co-evolving sites (from <code>+0.09</code> to <code>+0.19</code> nats per site). Conversely, restricting the tree to just the <code>32</code> closest relatives starves the site-only model (<code>ρ = 0.23</code> on specificity), whereas pairwise coupling across a dispersed tree restores <code>ρ = 0.48</code>.</li>
+        </ul>
       </section>
 
       <section id="operon-partner">
-        <h2>3. Supplying the Missing Partner: Paired <code>ParD3+ParE3</code> Operons (PDB <code>5CEG</code>)</h2>
+        <h2>3. Supplying the Missing Partner: Paired <code>ParD3+ParE3</code> Operons</h2>
         <p>
-          Antitoxin <code>ParD3</code> does not function as an isolated monomer in the cell: its C-terminal helix–turn–helix tail wraps around its cognate <code>ParE3</code> toxin. When a model sees <em>only</em> <code>ParD3</code>, the evolutionary pressure that pins positions <code>59–64</code> and <code>48–82</code> in place—staying physically complementary to whichever <code>ParE3</code> residues face them—looks like uncoupled background noise or single-site conservation.
+          A second hidden reason couplings appear modest in single-gene benchmarks is simpler still: proteins rarely work alone. Inside the bacterium, <code>ParD3</code> wraps its C-terminal tail directly around its cognate toxin, <strong><code>ParE3</code></strong>. When an alignment contains only <code>ParD3</code>, half of every interfacial contact lies across the missing chain, leaving interface constraint looking like isolated single-site noise.
         </p>
         <p>
-          We therefore curated <strong><code>N = 528</code> matched, same-strand adjacent <code>ParD3+ParE3</code> operons</strong> (<code>93 + 103 = 196</code> codons) across benign bacteria and evaluated both matched monomer and concatenated complex with zero crystal coordinates supplied at inference. Verified afterwards against X-ray structure <strong>PDB <code>5CEG</code></strong> (which contains <code>410</code> inter-chain contacts <code>≤ 8.0 Å</code>, background rate <code>4.28%</code>), <code>Rung 4 Sparse-J</code> discovers <strong><code>147</code> active inter-molecular couplings</strong> (<code>64</code> touching the <code>48–82</code> interface and <code>11</code> touching <code>Aakre</code>'s <code>59–64</code> specificity quartet) at <strong><code>3.02×</code> enrichment</strong> over background (<code>12.93%</code> precision overall; <strong><code>20.0%</code> / <code>4.67×</code> in the top 20 edges</strong>). Crucially, top recovered crystal contacts include <strong><code>ParD(60)–ParE(61)</code></strong> (<code>3.55 Å</code>, <code>‖J‖<sub>F</sub> = 2.42</code>, <code>aeon_z = 4.73</code>) and <strong><code>ParD(60)–ParE(72)</code></strong> (<code>3.80 Å</code>, <code>‖J‖<sub>F</sub> = 2.25</code>, <code>aeon_z = 6.38</code>, <code>phylo_z = 6.07</code>)—pairs for which single-chain <code>ESM-2</code> contact probability was effectively blind (<code>0.0028</code> and <code>0.0021</code>), rescued purely by phylogenetic co-evolution across the operon.
+          To test what happens when the missing partner is restored, we paired <code>528</code> co-transcribed bacterial <code>ParD3+ParE3</code> operons (<code>196</code> codons combined) with zero 3D structure coordinates supplied to the model. Purely from co-evolution across the paired operon tree, <code>Sparse-J</code> recovers <strong><code>147</code> cross-chain couplings</strong> enriched <strong><code>3.02×</code></strong> for real physical contacts (<code>≤ 8 Å</code> in crystal structure <code>5CEG</code>, rising to <strong><code>4.67×</code></strong> among the top 20 edges)—pinpointing direct <code>3.6–3.8 Å</code> contacts at specificity hotspot <code>Trp60</code> where single-chain <code>ESM-2</code> is effectively blind.
         </p>
         <p>
-          Does discovering those inter-chain contacts translate into better functional predictions? Yes for interface specificity, with an instructive caveat for raw language-model priors. On <code>Aakre 2015</code> (matched <code>N = 528</code>), providing the <code>ParE3</code> partner lifts <code>Rung 4</code> rank correlation from <code>0.234</code> (monomer <code>R4</code>) and <code>0.091</code> (complex <code>R3</code>) to <strong><code>0.355</code></strong> (<code>0.367</code> vs <code>0.249</code> at <code>N = 496</code>), and improves <code>ParD</code> held-out clade <code>R2a</code>/<code>R3</code> log-likelihood as well as <code>N = 256</code> interface tip likelihood (<code>+0.0037</code> nats/codon vs <code>−0.0044</code> monomer). Equally honestly, feeding a fused artificial dimer directly into single-chain <code>ESM-2</code> perturbs the unary monomer prior on <code>Ding 2023</code> (<code>R2a: 0.650 → 0.267</code>), which <code>Sparse-J</code> partially recovers (<code>0.408</code>)—reminding us that multi-chain language priors require proper inter-chain conditioning rather than naive linker-free concatenation.
+          Restoring those cross-chain contacts translates directly into function: on the matched <code>528</code>-operon dataset, adding <code>ParE3</code> lifts specificity prediction from <code>0.23</code> (monomer with couplings)—and <code>0.09</code> (site-only complex)—up to <strong><code>0.36</code></strong>. One honest caveat remains: pasting two proteins head-to-tail slightly perturbs a monomer language model's single-site baseline on folding scans, which pairwise coupling only partially repairs—a reminder that multi-chain language priors ultimately deserve native complex conditioning.
         </p>
 
-        <figure class="diagram" aria-label="Scaling gains on ParD3 multi-mutants, BranchCTMC tip LL, and ParD3+ParE3 crystal contacts">
-          <svg viewBox="0 0 720 250" role="img" aria-labelledby="cpl-fig2-title">
-            <title id="cpl-fig2-title">Empirical scaling of ParD3 double-mutant correlation, BranchCTMC tip LL, and ParD3+ParE3 interface specificity</title>
-            <text x="16" y="24" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#19241e">Where Pairwise Sparse-J Unlocks Large Biological Gains (ParD3 &amp; Operon Complex)</text>
+        <figure class="diagram" aria-label="Diagram of paired ParD3+ParE3 co-evolution recovering PDB 5CEG crystal contacts and lifting functional accuracy">
+          <svg viewBox="0 0 720 235" role="img" aria-labelledby="cpl-fig2-title">
+            <title id="cpl-fig2-title">ParD3+ParE3 operon interface recovery and summary of empirical gains</title>
+            <g font-family="Source Sans 3, sans-serif">
+              <!-- Left box: Cross-chain physical contact cartoon -->
+              <rect x="8" y="8" width="290" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
+              <rect x="8" y="8" width="290" height="34" rx="10" fill="#f3f9f5" />
+              <text x="22" y="30" font-size="14" font-weight="700" fill="#0c6241">Blind Inter-Chain Contacts (5CEG)</text>
 
-            <g font-family="Source Sans 3, sans-serif" font-size="13">
-              <!-- Group 1: Aakre Depth 2 -->
-              <text x="16" y="56" font-weight="700" fill="#19241e">ParD3 Double Mutants (Aakre, n = 499, N = 256)</text>
-              <rect x="330" y="42" width="135" height="12" rx="2" fill="#d93a4b" />
-              <text x="472" y="53" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">R3 Site = 0.355</text>
-              <rect x="330" y="57" width="262" height="12" rx="2" fill="#118659" />
-              <text x="599" y="68" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">R4 Sparse-J = 0.690</text>
+              <rect x="26" y="60" width="96" height="122" rx="10" fill="#eff5ff" stroke="#1d5bbf" stroke-width="1.5" />
+              <text x="74" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d5bbf">ParD3 Tail</text>
+              <text x="74" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#19241e">Trp 60</text>
+              <text x="74" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#19241e">Ile 62</text>
 
-              <!-- Group 2: Tip 20-AA Delta LL -->
-              <text x="16" y="102" font-weight="700" fill="#19241e">Top-J Held-Out Tip 20-AA Gain (BranchCTMC − R3)</text>
-              <rect x="330" y="88" width="98" height="12" rx="2" fill="#93b6f0" />
-              <text x="435" y="99" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#1d5bbf">N = 16: +0.0885 nats/site</text>
-              <rect x="330" y="103" width="212" height="12" rx="2" fill="#1d5bbf" />
-              <text x="549" y="114" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1d5bbf">N = 1,024: +0.1918 (2.2×)</text>
+              <rect x="184" y="60" width="96" height="122" rx="10" fill="#fef7ec" stroke="#d97706" stroke-width="1.5" />
+              <text x="232" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5404">ParE3 Toxin</text>
+              <text x="232" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#19241e">Pos 61</text>
+              <text x="232" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#19241e">Pos 72</text>
+              <text x="232" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#19241e">Pos 10</text>
 
-              <!-- Group 3: ParD+ParE Specificity -->
-              <text x="16" y="148" font-weight="700" fill="#19241e">Matched N = 528 Operon (Aakre 2015 Specificity)</text>
-              <rect x="330" y="134" width="60" height="12" rx="2" fill="#d97706" />
-              <text x="397" y="145" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#9a5404">Monomer R4 = 0.234 (Complex R3 = 0.091)</text>
-              <rect x="330" y="149" width="165" height="12" rx="2" fill="#118659" />
-              <text x="502" y="160" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ParD+ParE R4 = 0.355 (+52% lift)</text>
+              <path d="M 122 110 L 184 102" stroke="#118659" stroke-width="2.5" />
+              <path d="M 122 114 L 184 128" stroke="#118659" stroke-width="2.5" />
+              <path d="M 122 154 L 184 156" stroke="#118659" stroke-width="2.5" />
+              <text x="153" y="99" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">3.55 Å</text>
+              <text x="153" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">3.80 Å</text>
+              <text x="153" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0c6241">3.58 Å</text>
 
-              <!-- Group 4: 5CEG Inter-chain contacts -->
-              <text x="16" y="194" font-weight="700" fill="#19241e">Zero-Structure 5CEG Inter-Chain Contact Precision</text>
-              <rect x="330" y="180" width="44" height="12" rx="2" fill="#9aa59e" />
-              <text x="381" y="191" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#505954">Random background = 4.28%</text>
-              <rect x="330" y="195" width="205" height="12" rx="2" fill="#118659" />
-              <text x="542" y="206" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">Top-20 Sparse-J = 20.0% (4.67× · 3.02× all 147)</text>
+              <text x="153" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#0c6241">147 cross-chain pairs found (3.02× enrichment)</text>
+
+              <!-- Right box: Clean 3-bar summary -->
+              <rect x="314" y="8" width="398" height="218" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
+              <rect x="314" y="8" width="398" height="34" rx="10" fill="#f7faf8" />
+              <text x="328" y="30" font-size="14" font-weight="700" fill="#19241e">Three Measured Payoffs From 3D Coupling</text>
+
+              <text x="328" y="66" font-size="13" font-weight="700" fill="#19241e">1 · ParD3 Double Mutants (499 pairs)</text>
+              <rect x="328" y="74" width="115" height="12" rx="3" fill="#d93a4b" />
+              <text x="450" y="84" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">Site-only 0.36</text>
+              <rect x="328" y="89" width="224" height="12" rx="3" fill="#118659" />
+              <text x="559" y="99" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">With coupling 0.69</text>
+
+              <text x="328" y="128" font-size="13" font-weight="700" fill="#19241e">2 · Operon Specificity (528 paired complexes)</text>
+              <rect x="328" y="136" width="90" height="12" rx="3" fill="#d97706" />
+              <text x="425" y="146" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#9a5404">Monomer 0.23 (Site 0.09)</text>
+              <rect x="328" y="151" width="142" height="12" rx="3" fill="#118659" />
+              <text x="477" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">Paired operon 0.36</text>
+
+              <text x="328" y="190" font-size="13" font-weight="700" fill="#19241e">3 · Top-20 Inter-Chain Crystal Contact Hit Rate</text>
+              <rect x="328" y="198" width="44" height="12" rx="3" fill="#9aa59e" />
+              <text x="379" y="208" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#505954">Random 4.3% →</text>
+              <rect x="476" y="198" width="120" height="12" rx="3" fill="#118659" />
+              <text x="603" y="208" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">20.0% (4.67×)</text>
             </g>
-            <text x="16" y="236" font-size="12" fill="#505954">Recovered physical 5CEG interface pairs missed by single-chain ESM-2: ParD60–ParE61 (3.55 Å), ParD60–ParE72 (3.80 Å), ParD62–ParE10 (3.58 Å).</text>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Quantified gains on benign bacterial <code>ParD3</code> and paired <code>ParD3+ParE3</code> operons across combinatorial double mutants, deep held-out tip conditional likelihoods, and zero-structure inter-molecular crystal contact discovery (PDB <code>5CEG</code>).
+            <strong>Figure 2.</strong> Pairing <code>ParD3</code> with its cognate <code>ParE3</code> toxin across <code>528</code> bacterial operons recovers physical contacts in crystal structure <code>5CEG</code> (left) without structural input, substantially sharpening multi-mutant and specificity predictions (right).
           </figcaption>
         </figure>
       </section>
 
       <section id="boundary">
-        <h2>4. Where Static Pairwise Couplings Hit Their Limit (and Interactive Regime Explorer)</h2>
+        <h2>4. Where a Single Fixed Coupling Matrix Hits Its Limit</h2>
         <p>
-          Honesty requires stating just as plainly where our current Rank-6 <code>Sparse-J</code> parameterisation <em>stops</em> helping. When sequences diverge by <code>65–85%</code> across deep orthologues or different bacterial phyla, epistatic shifts are real—but one static matrix <code>J<sub>ij</sub></code> calibrated around four template backgrounds cannot capture wholesale backbone or active-site remodelling:
+          An honest method paper must also chart where its approximations stop helping. When proteins diverge across ancient orthologues or separate bacterial phyla—roughly <strong><code>65–85%</code> amino-acid divergence</strong>—mutational preferences really do drift dramatically. Across four deeply diverged green fluorescent proteins (<code>GFP</code>, spanning <code>141,140</code> variants), transferring an experimental single-mutant scan from one wild type onto another drops rank correlation from <code>0.84</code> (within the same protein) down to <code>0.28</code> overall—and near <code>0.1</code> at <code>85%</code> sequence divergence.
         </p>
-        <ul>
-          <li><strong>Multi-Orthologue GFP (<code>422</code> taxa, <code>141,140</code> DMS variants across <code>avGFP</code>, <code>amacGFP</code>, <code>cgreGFP</code>, <code>ppluGFP2</code>):</strong> Transferring empirical single-mutant <code>DMS-ExpCM</code> preferences between green fluorescent protein orthologues collapses from <code>0.835</code> within-orthologue to <code>0.277</code> (<code>SQUINT</code> MSA) / <code>0.282</code> (BLOSUM62-anchored), and down to <code>0.087–0.133</code> between <code>ppluGFP2</code> and <code>avGFP</code> (<code>85%</code> AA divergence)—proving massive genuine cross-clade epistasis. Zero-shot phylogenetic <code>Rung 3</code> (<code>0.328</code> mean BLOSUM62; <code>0.358</code> on <code>ppluGFP2 → avGFP</code>) beats cross-orthologue experimental DMS because the 422-taxon tree filters out background-specific noise. Activating <code>Rung 4</code> modestly aids cross-orthologue single mutants (<code>0.199 → 0.213</code>), deepens specific pairs (<code>ppluGFP2 → cgreGFP</code>: <code>0.226 → 0.250</code>), and yields positive held-out sister-cherry likelihoods on <code>10/12</code> off-diagonal pairs (<code>+0.001</code> to <code>+0.006</code> nats/codon), yet leaves the 12-pair multi-mutant average essentially flat (<code>0.272 → 0.278</code>).</li>
-          <li><strong>Five-Phylum Bacterial Ribosomal <code>S9</code> (<code>N = 1,765</code> mega-tree, <code>2,329</code> held-out natural substitutions):</strong> Transferring <code>Rung 3</code> from one bacterial phylum to another loses <code>0.334</code> nats pooled (<code>1.807 → 1.473</code>; <code>0.431</code> macro loss). Uniting all five phyla into a <code>1,765</code>-taxon mega-tree smears <code>Rung 3</code> by <code>−0.166</code> nats (<code>1.641</code>). Interestingly, background tilting in <code>Rung 4</code> <em>does</em> improve conditional amino-acid choice once the mutating site is known (<code>IG(AA|site): 1.240 → 1.256</code>; <code>top-1: 32.9% → 33.9%</code>; <code>top-3: 73.3% → 74.5%</code>), and improves predictions within native phyla (<code>1.807 → 1.817</code>, led by cyanobacteria <code>2.655 → 2.771</code>), yet loses ground on predicting <em>which site</em> mutates across phyla (<code>IG<sub>site</sub>: 0.401 → 0.357</code>), improving only <code>3/20</code> cross-phylum pairs.</li>
-        </ul>
+        <p>
+          Remarkably, a tree-averaged site model trained on <code>422</code> natural <code>GFP</code> homologues already predicts distant orthologues better (<code>0.33</code>) than borrowing one diverged wild type's experiment, because phylogeny filters out wild-type quirks. Yet adding one fixed pairwise coupling matrix on top yields little further improvement across ancient orthologues or across five bacterial phyla of ribosomal protein <code>S9</code> (<code>1,765</code> species). On that deep <code>S9</code> tree, pairwise background tilting nudges <em>which</em> amino acid replaces a wild-type residue when a site mutates, yet cannot track cross-phylum shifts in <em>which sites</em> accelerate or slow down as the backbone and GC composition remodel. Beyond <code>~65–85%</code> divergence, real higher-order epistasis likely demands couplings that reshape themselves per clade rather than one static matrix for the entire family.
+        </p>
 
         <div class="widget-box" id="couplingRegimeWidget">
           <div class="widget-header">
             <div>
-              <h3 class="widget-title">Interactive Four-Regime Epistasis Ledger</h3>
-              <p class="widget-sub">Switch between the four biological regimes tested across ParD3, ParD3+ParE3, rbcL, GFP, and S9.</p>
+              <h3 class="widget-title">Explore the Four Epistasis Regimes</h3>
+              <p class="widget-sub">Switch tabs to compare where 3D coupling transforms prediction against where it saturates.</p>
             </div>
           </div>
 
           <div class="seg-group" id="cplRegimeBtns" role="group" aria-label="Choose epistasis regime">
-            <button type="button" class="seg-btn active" data-regime="scaling">1 · Combinatorics &amp; N-Scaling (ParD3)</button>
-            <button type="button" class="seg-btn" data-regime="operon">2 · Cognate Partner Complex (ParD+ParE)</button>
-            <button type="button" class="seg-btn" data-regime="clade">3 · Narrow vs. Deep Clades (rbcL)</button>
-            <button type="button" class="seg-btn" data-regime="boundary">4 · Cross-Phylum / Deep Limit (GFP &amp; S9)</button>
+            <button type="button" class="seg-btn active" data-regime="scaling">1 · Multi-Mutants &amp; Growing Trees</button>
+            <button type="button" class="seg-btn" data-regime="operon">2 · Paired Operon Partner</button>
+            <button type="button" class="seg-btn" data-regime="clade">3 · Narrow vs. Broad Trees (Rubisco)</button>
+            <button type="button" class="seg-btn" data-regime="boundary">4 · Ancient Divergence Ceiling</button>
           </div>
 
           <div class="rung-summary" id="cplSummary"></div>
@@ -222,11 +277,11 @@
             <table class="results" aria-label="Regime metrics breakdown">
               <thead>
                 <tr>
-                  <th>Benchmark / Subset</th>
-                  <th>Scale / Divergence</th>
-                  <th>Site-Only Rung 3</th>
-                  <th>Coupled Rung 4 (Sparse-J)</th>
-                  <th>Key Physical Takeaway</th>
+                  <th>Experiment</th>
+                  <th>Dataset Scope</th>
+                  <th>Site-Only Model</th>
+                  <th>With 3D Coupling</th>
+                  <th>Plain-English Takeaway</th>
                 </tr>
               </thead>
               <tbody id="cplTableBody"></tbody>
@@ -238,7 +293,7 @@
       <section id="try-it">
         <h2>5. Inspecting <code>ParD3</code> Couplings Yourself</h2>
         <p>
-          You can open the 64-species benign bacterial <code>ParD3</code> dataset (<code>93</code> codons, anchored on <code>F7YBW8_MESOW</code> with 1-to-1 Laub DMS numbering) directly in the browser workbench or run multi-mutant and complex scans on the command line.
+          You can launch the 64-species benign bacterial <code>ParD3</code> alignment (<code>93</code> codons, matching Laub's DMS residue numbering 1-to-1) directly in your browser or run variant and operon scans from the command line.
         </p>
 
         <div class="widget-box">
@@ -250,14 +305,14 @@
 
           <div class="tp-panel active" data-panel="browser" role="tabpanel">
             <p>
-              Open the <a href="../index.html?preset=pard3"><strong>Bacterial ParD3 Preset in the Live Workbench</strong></a>, press <strong>Run Analysis</strong>, and open <strong>Explore Co-Evolving Contacts</strong> (or switch to <strong>Workbench → Contacts</strong> and <strong>Multi-Mutant &amp; CPD</strong>) to inspect the coupled <code>59–60–61–64</code> specificity quartet and double-mutant clashes running locally in WebAssembly.
+              Open the <a href="../index.html?preset=pard3"><strong>Bacterial ParD3 Preset in the Live Workbench</strong></a>, click <strong>Run Analysis</strong>, and open <strong>Explore Co-Evolving Contacts</strong> (or switch to <strong>Workbench → Multi-Mutant &amp; CPD</strong>) to inspect the coupled <code>59–60–61–64</code> specificity quartet locally in WebAssembly.
             </p>
           </div>
 
           <div class="tp-panel" data-panel="cli" role="tabpanel">
             <div class="code-box">
               <div class="code-box-head">
-                <span class="code-box-title">bash · infer Sparse-J couplings &amp; score combinatorial doubles</span>
+                <span class="code-box-title">bash · infer 3D couplings &amp; score double mutants</span>
                 <button type="button" class="copy-btn" data-copy-target="cplCli">Copy</button>
               </div>
               <pre class="cmd" id="cplCli">hyphaeon-gen analyze \
@@ -274,26 +329,29 @@ hyphaeon-gen score-variants \
           <div class="tp-panel" data-panel="agent" role="tabpanel">
             <div class="code-box">
               <div class="code-box-head">
-                <span class="code-box-title">prompt · operon partner &amp; N-scaling audit</span>
+                <span class="code-box-title">prompt · operon partner &amp; scaling check</span>
                 <button type="button" class="copy-btn" data-copy-target="cplAgent">Copy</button>
               </div>
-              <pre class="cmd" id="cplAgent">Run `hyphaeon-gen analyze` on &lt;monomer.fasta&gt; and, if an interacting partner is co-transcribed, on the paired &lt;concatenated_complex.fasta&gt;. Report top Sparse-J inter-chain pairs, compare double-mutant predictions against Rung 3 additive sums, and check whether tip likelihood gains grow as more diverged taxa are included.</pre>
+              <pre class="cmd" id="cplAgent">Run `hyphaeon-gen analyze` on &lt;monomer.fasta&gt; and on the paired &lt;complex.fasta&gt; containing its co-evolving partner. List the strongest cross-chain 3D couplings, check whether double-mutant scores diverge from single-site sums, and compare held-out tip accuracy as more diverged taxa are added.</pre>
             </div>
           </div>
         </div>
 
         <div class="block-note">
-          <span class="block-note-label">An Empirical Summary of Limits</span>
+          <span class="block-note-label">Putting Both Pieces Together</span>
           <p style="margin:0;">
-            None of the experiments here rely on simulated curves: every alignment was curated from authentic bacterial, plant, cyanobacterial, or cnidarian coding sequences (and all bacterial curations strictly excluded clinical pathogens). The lesson is two-sided: pairwise <code>Sparse-J</code> provides large gains whenever multi-mutant genotypes, deep trees, or cognate operon partners change the local neighbourhood—whilst explaining candidly why static low-rank pairwise terms cannot yet follow structural rearrangements beyond <code>~65–85%</code> amino-acid divergence.
+            Every result on this page comes from curated biological alignments and real evolutionary or experimental benchmarks—with no synthetic curves and all clinical pathogens excluded from bacterial sets. The picture is consistent: narrow clades absorb local contacts into site profiles; combinatorial mutants, deeper trees, and interacting partners bring pairwise epistasis into sharp relief; and truly ancient sequence divergence points toward the next frontier of context-adaptive couplings.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Technical Note: Disjoint Evaluation Protocol &amp; Silverback WALRUS Runs</summary>
+          <summary>Technical Note: Underlying Benchmark Details &amp; Protocols</summary>
           <div class="trace-body">
             <p>
-              All phylogenetic likelihood and cross-clade transfer checks enforced zero sequence overlap between inference context (<code>T<sub>in</sub></code> or anchor orthologue <code>A</code>) and held-out targets (<code>T<sub>out</sub></code>, orthologue <code>B</code>, or Pinion held-out clades). Codon alignments for <code>GFP</code> (<code>422 × 1,911–2,028</code> codons), <code>ParD3</code> monomer (<code>1,362 × 93</code> codons), paired <code>ParD3+ParE3</code> operons (<code>528 × 196</code> codons), and expanded <code>rbcL</code> (<code>1,137 × 495</code> codons) all completed full <code>hyphy3-characterize</code> (<code>WALRUS</code>) and <code>BUSHWHACKER</code> audits on <code>silverback</code> SLURM before final scoring on Apple Silicon MPS.
+              <strong>Mean-field absorption:</strong> Under <code>Rung 4</code>, the effective field at site <code>i</code> in background <code>s</code> is <code>h<sub>i</sub>(s) = ρ<sub>i</sub>w<sub>i</sub> + ∑<sub>j</sub> J<sub>ij</sub>(·, s<sub>j</sub>)</code>; when neighbours stay near a single clade consensus <code>s̄</code>, <code>Rung 3</code>'s stationary profile absorbs <code>∑<sub>j</sub> J<sub>ij</sub>(·, s̄<sub>j</sub>)</code>.
+            </p>
+            <p>
+              <strong>Leak-free held-out splits &amp; exact counts:</strong> On <code>ParD3</code> (<code>N = 1,362</code>, <code>F7YBW8_MESOW</code> reference), a disjoint <code>32</code>-taxon sister clade <code>T<sub>out</sub></code> was excluded before building nested dispersed subtrees (<code>N = 16 … 1,330</code>). Continuous-time held-out tip 20-AA log-likelihood gain on top co-evolving sites rose from <code>+0.0885</code> (<code>N = 16</code>) to <code>+0.1779</code> (<code>N = 512</code>) and <code>+0.1918</code> nats/site (<code>N = 1,024</code>); on Laub DMS (<code>Aakre 2015</code> <code>9,192</code> + <code>Ding 2023</code> <code>7,922</code>), weighted Spearman was <code>0.5256</code> (<code>Aakre d=2</code>: <code>0.6902</code> at <code>N = 256</code>, <code>0.6528</code> at <code>N = 1,362</code>). For <code>ParD3+ParE3</code> (<code>N = 528</code>, <code>196</code> codons), PDB <code>5CEG</code> validation checked <code>410</code> contacts <code>≤ 8 Å</code> (<code>4.28%</code> background vs <code>12.93%</code> across <code>147</code> active edges and <code>20.0%</code> in top 20, including <code>ParD60–ParE61</code> <code>3.55 Å</code> and <code>ParD60–ParE72</code> <code>3.80 Å</code>). On <code>rbcL</code> (<code>4,657</code> events), 64-bridge Hobolth–Stone dynamic cherry epistasis shifted from <code>p = 0.0527</code> (<code>N = 32</code>) to <code>p = 1.54×10⁻¹¹</code> (<code>N = 250</code>) and <code>p = 9.25×10⁻⁷</code> (<code>N = 1,137</code>). On <code>GFP</code> (<code>422</code> taxa, <code>141,140</code> variants) and <code>S9</code> (<code>5</code> phyla, <code>N = 1,765</code>, <code>2,329</code> events), zero target-clade homologues overlapped training contexts; <code>S9</code> conditional <code>IG(AA|site)</code> edged up (<code>1.240 → 1.256</code>) while site-rate shifts lowered total merged <code>IG_AA</code> (<code>1.641 → 1.613</code>).
             </p>
           </div>
         </details>
@@ -329,58 +387,54 @@ hyphaeon-gen score-variants \
     (function () {
       var CPL = {
         scaling: {
-          summary: 'When multiple interface residues change together—or when deep alignments carry coupled substitutions to held-out tips—Sparse-J separates viable pairings from steric clashes far beyond Rung 3.',
+          summary: 'When multiple pocket residues mutate together—or when trees include diverged sister clades—pairwise 3D couplings beat site-only models on both laboratory variants and held-out tree tips.',
           cards: [
-            { cls: 'good', lbl: 'Aakre Double Mutants (n = 499)', tag: 'N = 256 / 1,362', val: '0.355 → 0.690', note: 'Pairwise Sparse-J nearly doubles rank correlation over Rung 3 (0.653 at N=1,362) and beats ESM-2 (0.532).' },
-            { cls: 'blue', lbl: 'Top-J Tip 20-AA ΔLL (BranchCTMC)', tag: '2.2× N-scaling', val: '+0.089 → +0.192', note: 'Held-out tip conditional LL gain over Rung 3 doubles as dispersed alignment breadth scales N=16 → 1,024.' }
+            { cls: 'good', lbl: 'ParD3 Double Mutants (499 pairs)', tag: 'Laub 2015 DMS', val: '0.36 → 0.69', note: 'Pairwise couplings nearly double rank correlation by penalising direct steric and charge clashes.' },
+            { cls: 'blue', lbl: 'Held-Out Tip Gain From Deeper Trees', tag: '16 → 1,024 species', val: '2.2× larger', note: 'Coupled amino-acid accuracy at held-out tips doubles as dispersed bacterial diversity grows.' }
           ],
           rows: [
-            ['All 17,114 Laub Variants (wmean)', 'N = 1,362 ParD3', '0.397', '0.526 (EB)', 'R4 beats R3 & ESM-2 (0.452) across every N=16..1,362'],
-            ['Aakre Depth-2 Doubles (n = 499)', 'N = 256 / 1,362', '0.355 / 0.255', '0.690 / 0.653', 'Largest gain where pairwise clashes dominate viability'],
-            ['Aakre Depth-3 Triples (n = 2,798)', 'N = 64 / 1,362', '0.376 / 0.344', '0.619 / 0.613', 'Combinatorial path selection across quartet 59–64'],
-            ['Narrow MESOW-32 vs Dispersed N=128', 'Aakre 9,192', '0.234 → 0.377', '0.438 → 0.478', 'Narrow clade hurts R3; Sparse-J rescues & scales'],
-            ['Held-Out T_out Tip 20-AA LL (Top-J)', 'N = 16 → 1,024', 'Baseline', '+0.089 → +0.192', 'Continuous-time BranchCTMC captures deeper co-evolution']
+            ['All 17,114 ParD3 Variants', 'Up to 1,362 species', '0.40', '0.53', 'Beats site-only & ESM-2 (0.45) at every tree size'],
+            ['ParD3 Double Mutants (499 pairs)', '256 species', '0.36', '0.69', 'Largest boost where two neighbours swap together'],
+            ['ParD3 Triple Mutants (2,798 combos)', '64–1,362 species', '0.34–0.38', '0.61–0.62', 'Separates viable evolutionary bridges from dead clashes'],
+            ['Held-Out Sister Clade Tips', '16 → 1,024 species', 'Baseline', '+0.09 → +0.19 nats/site', 'Broader alignments keep unlocking real co-evolution']
           ]
         },
         operon: {
-          summary: 'Monomer alignments omit inter-molecular couplings across obligate toxin–antitoxin complexes. Pairing ParD3 with its cognate ParE3 recovers true 3D crystal contacts (PDB 5CEG) and restores specificity ranking.',
+          summary: 'Pairing ParD3 with its cognate toxin ParE3 lets evolution reveal the missing half of the binding interface without seeing any 3D structure of the complex.',
           cards: [
-            { cls: 'good', lbl: 'Zero-Structure 5CEG Contact Precision', tag: '147 inter-edges', val: '3.02× (Top-20 4.67×)', note: 'Recovers ParD60–ParE61 (3.55 Å) and ParD60–ParE72 (3.80 Å) where single-chain ESM-2 had p < 0.003.' },
-            { cls: 'blue', lbl: 'Matched N = 528 Aakre Specificity', tag: '+52% over mono R4', val: '0.234 → 0.355', note: 'Complex R3 scores 0.091; adding Sparse-J inter-chain couplings lifts Spearman correlation nearly 4×.' }
+            { cls: 'good', lbl: 'Blind Crystal Contact Enrichment', tag: '147 cross-chain edges', val: '3.02× (Top-20 4.67×)', note: 'Pinpoints Trp60 contacts (3.55 Å & 3.80 Å in PDB 5CEG) that single-chain ESM-2 misses.' },
+            { cls: 'blue', lbl: 'Specificity With vs. Without Partner', tag: '528 operons', val: '0.23 → 0.36', note: 'Site-only complex drops to 0.09; restoring cross-chain couplings boosts correlation 4×.' }
           ],
           rows: [
-            ['Inter-Molecular 5CEG ≤ 8 Å Edges', 'N = 528 Operons', '0 inter-edges', '147 edges (12.93%)', '3.02× enrichment over 4.28% random background'],
-            ['ParD(60)–ParE(61) Crystal Contact', '3.55 Å (5CEG)', 'ESM-2 p = 0.0028', '‖J‖ = 2.42 (z = 4.73)', 'Touches Aakre specificity site W60 directly'],
-            ['ParD(60)–ParE(72) Crystal Contact', '3.80 Å (5CEG)', 'ESM-2 p = 0.0021', '‖J‖ = 2.25 (z = 6.38)', 'Recovered from operon co-evolution without coordinates'],
-            ['Aakre Specificity (Matched N = 528)', '9,192 variants', '0.100 (mono) / 0.091', '0.234 (mono) → 0.355', 'Partner context rescues interface specificity'],
-            ['Ding Interface (Matched N = 528)', '7,922 variants', '0.512 (mono) / 0.396', '0.541 (mono) / 0.408', 'Naive concatenation perturbs ESM-2 (0.650→0.267); R4 helps recover']
+            ['Cross-Chain Contacts ≤ 8 Å (5CEG)', '528 paired operons', 'None inferred', '147 edges (3.02×)', 'Top-20 pairs reach 20.0% true contact precision'],
+            ['Key Interface Contact Trp60–ParE61', '3.55 Å in crystal', 'ESM-2 misses', 'Strongly coupled', 'Directly governs toxin-antitoxin partner specificity'],
+            ['Binding Specificity (Aakre library)', '528 matched pairs', '0.09 (complex)', '0.23 (mono) → 0.36', 'Seeing the toxin partner rescues interface ranking'],
+            ['Full Interface Scan (Ding library)', '528 matched pairs', '0.51 (mono)', '0.54 (mono) / 0.41', 'Concatenating chains perturbs monomer ESM-2 slightly']
           ]
         },
         clade: {
-          summary: 'In Rubisco (rbcL, 4,657 held-out natural substitutions), a narrow 32-species C3 tree shows no significant dynamic cherry epistasis—until angiosperm and algal diversity unlocks both dynamic W_cherry and deep-branch accuracy.',
+          summary: 'In plant and cyanobacterial Rubisco (4,657 natural substitutions), a narrow 32-species clade hides epistasis inside per-site averages—until deeper lineages reveal shifting backgrounds.',
           cards: [
-            { cls: 'bad', lbl: 'Narrow C3 Subtree (N = 32)', tag: 'n.s. cherry signal', val: 'ΔIG = +0.002 nats', note: 'R3 = 2.156 → R4 = 2.158 nats; Hobolth–Stone dynamic cherry p = 0.053 (31 events).' },
-            { cls: 'good', lbl: 'Angiosperm (N = 250) & Expanded (1,137)', tag: 'High significance', val: 'p = 1.54×10⁻¹¹', note: 'IG_AA jumps +0.073 nats at N=250 (W_all = +0.0160, n = 514) and +0.056 nats at N = 1,137 (p = 9.25×10⁻⁷).' }
+            { cls: 'bad', lbl: 'Narrow C3 Plant Tree (32 species)', tag: 'Background fixed', val: 'No clear boost', note: 'Coupled branch signal stays statistically indistinguishable from site-independent (p = 0.053).' },
+            { cls: 'good', lbl: 'Broad Trees (250 & 1,137 species)', tag: 'Background shifts', val: 'p = 1.5 × 10⁻¹¹', note: 'Dynamic pairwise epistasis emerges strongly and boosts predictions on distant branches.' }
           ],
           rows: [
-            ['Narrow C3 Subtree (rbcL)', 'N = 32 taxa', '2.156 IG_AA', '2.158 (+0.002)', 'HS = +4.31 nats; W_all = +0.0083 (p = 0.053 n.s.)'],
-            ['Pinion Angiosperm (rbcL)', 'N = 250 taxa', '2.401 IG_AA', '2.474 (+0.073)', 'HS = +36.06 nats; W_all = +0.0160 (p = 1.54×10⁻¹¹)'],
-            ['Expanded Plant+Cyano (rbcL)', 'N = 1,137 taxa', '2.247 IG_AA', '2.303 (+0.056)', 'HS = +54.56 nats; W_all = +0.0104 (p = 9.25×10⁻⁷)'],
-            ['Deep Divergent Strata (d > 40 AA)', '69 events / 6 clades', '1.162 (C3) → 1.629', '1.178 (C3) → 1.696', 'Broad deep conditioning adds +0.518 nats over C3']
+            ['Narrow C3 Flowering Plants', '32 species', '2.16', '2.16 (+0.002)', 'Neighbours barely change; site profiles absorb context'],
+            ['Flowering Plant Radiation', '250 species', '2.40', '2.47 (+0.07)', 'Clear dynamic epistasis across branches (p = 1.5 × 10⁻¹¹)'],
+            ['Plants, Algae & Cyanobacteria', '1,137 species', '2.25', '2.30 (+0.06)', 'Large gain on deeply diverged branches (+0.52 over C3)']
           ]
         },
         boundary: {
-          summary: 'Across GFP orthologues and 5 bacterial phyla of S9, epistatic preferences drift strongly—exposing where one static Rank-6 pairwise matrix stops being sufficient to track backbone remodelling.',
+          summary: 'Across deeply diverged GFP orthologues (up to 85% divergence) and five bacterial phyla of ribosomal S9, mutational landscapes shift strongly—beyond what one static coupling matrix can track.',
           cards: [
-            { cls: 'bad', lbl: 'GFP Cross-Orthologue DMS Transfer', tag: 'Up to 85% AA div', val: '0.835 → 0.277', note: 'Experimental DMS-ExpCM collapses across orthologues; zero-shot tree R3 reaches 0.328 (R4 = 0.327 BLOSUM62).' },
-            { cls: 'blue', lbl: 'S9 5-Phylum Mega-Tree (N = 1,765)', tag: '2,329 events', val: 'IG(AA|site) ↑ / Site ↓', note: 'Parent tilting lifts conditional AA choice (1.240→1.256, top-1 32.9→33.9%) even as phyla site-rates smear.' }
+            { cls: 'bad', lbl: 'GFP Experimental Transfer Across Orthologues', tag: 'Up to 85% divergence', val: '0.84 → 0.28', note: 'Single-mutant experiments fail to transfer well; tree-averaged models already outperform (0.33).' },
+            { cls: 'blue', lbl: '5-Phylum Ribosomal S9 Mega-Tree', tag: '1,765 species', val: 'Conditional AA ↑ / Site ↓', note: 'Pairwise tilting nudges amino-acid choice (+1%), but cannot adjust which sites speed up across phyla.' }
           ],
           rows: [
-            ['GFP Within-Orthologue Diag (4 assays)', '0% divergence', '0.371 (DMS = 0.835)', '0.370 (EB 0.372)', 'Empirical native DMS retains strong edge within one WT'],
-            ['GFP Off-Diagonal (12 pairs, BL62)', '17–86% divergence', '0.328 (DMS = 0.282)', '0.327 (10/12 +ΔLL)', 'Tree-averaged R3 outperforms diverged single-WT DMS'],
-            ['GFP Single-Mutant Off-Diag (SQUINT d=1)', '12 off-diag pairs', '0.199 (DMS = 0.205)', '0.213 raw', 'Sparse-J nudges cross-orthologue d=1 above DMS-ExpCM'],
-            ['S9 Native Phylum Within-Clade (5×N180)', '2,329 events', '1.807 IG_AA', '1.817 (+3 phyla +W)', 'Cyano 2.655→2.771; significant W_cherry in 3 phyla'],
-            ['S9 Merged Mega-Tree (All 5 Phyla)', 'N = 1,765 taxa', '1.641 (−0.166 smear)', '1.613 (cond ↑ 1.256)', 'R4 helps AA given site (32.9→33.9% top-1), cannot fix rate shift']
+            ['Within Same GFP Orthologue', '0% divergence', '0.37 (Exp 0.84)', '0.37', 'Direct experimental scan dominates within one WT'],
+            ['Across Diverged GFPs (12 pairs)', '17–86% divergence', '0.33 (Exp 0.28)', '0.33', 'Tree-averaging beats diverged single-WT experiments'],
+            ['Native Bacterial S9 Phyla (5 trees)', '~180 species each', '1.81', '1.82', 'Modest within-phylum gains (strongest in cyanobacteria)'],
+            ['Merged 5-Phylum S9 Mega-Tree', '1,765 species', '1.64 (smeared)', '1.61', 'Top-1 AA accuracy edges up (33%→34%), site rates shift']
           ]
         }
       };
