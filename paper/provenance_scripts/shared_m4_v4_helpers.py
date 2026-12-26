@@ -17,6 +17,8 @@ from scipy.special import logsumexp as scipy_logsumexp
 from scipy.stats import chi2
 
 import model as aeon_model
+from rank6_distill_primitives import SparseJRung4Rank6Head
+from sparsej_primitives import SparseJRung4Head, tighten_candidate_graph
 from v4_primitives import (
     CODON_TO_AA_NP,
     CODON_TO_AA_ONEHOT,
@@ -41,8 +43,8 @@ def load_v4_models_offline(
     r3_ckpt_path: str,
     r4_ckpt_path: str,
     device: torch.device,
-) -> Tuple[HyphAeonGenV4Rung3, UnifiedRung4Head, dict, float]:
-    """Load locked mammalian-TOGA-trained Rung 3 & Unified Rung 4 weights offline (strict=True)."""
+) -> Tuple[HyphAeonGenV4Rung3, object, dict, float]:
+    """Load locked mammalian-TOGA-trained Rung 3 & Rung 4 (Rank-6 Sparse-J, Rank-4 Sparse-J, or Unified) offline."""
     install_numpy_pickle_shim()
     r3_ck = torch.load(r3_ckpt_path, map_location="cpu", weights_only=False)
     r4_ck = torch.load(r4_ckpt_path, map_location="cpu", weights_only=False)
@@ -76,12 +78,37 @@ def load_v4_models_offline(
     r3_model.load_state_dict({k: v.to(device) for k, v in r3_sd.items()}, strict=True)
     r3_model.eval()
 
-    r4_head = UnifiedRung4Head(
-        in_dim=r4_cfg["in_dim"],
-        node_dim=r4_cfg.get("node_dim", 64),
-        edge_feat_dim=r4_cfg["edge_feat_dim"],
-        rank=r4_cfg.get("rank", 4),
-    ).to(device)
+    variant = str(r4_cfg.get("variant", ""))
+    rank = int(r4_cfg.get("rank", 4))
+    if "rank6" in variant or rank >= 6:
+        r4_head = SparseJRung4Rank6Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+            init_gate_bias=float(r4_cfg.get("init_gate_bias", 0.25)),
+            rho_hidden=int(r4_cfg.get("rho_hidden", 32)),
+            rho_min=float(r4_cfg.get("rho_min", 0.55)),
+            rho_max=float(r4_cfg.get("rho_max", 1.05)),
+        ).to(device)
+    elif "sparsej" in variant:
+        r4_head = SparseJRung4Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+            init_gate_bias=float(r4_cfg.get("init_gate_bias", 0.25)),
+            rho_hidden=int(r4_cfg.get("rho_hidden", 32)),
+            rho_min=float(r4_cfg.get("rho_min", 0.55)),
+            rho_max=float(r4_cfg.get("rho_max", 1.05)),
+        ).to(device)
+    else:
+        r4_head = UnifiedRung4Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+        ).to(device)
     r4_head.load_state_dict({k: v.to(device) for k, v in r4_ck["r4_state_dict"].items()}, strict=True)
     r4_head.eval()
     return r3_model, r4_head, cal, m_max
@@ -188,7 +215,7 @@ def compile_newick_to_level_tree(newick_str: str, taxa_order: List[str]) -> dict
 def verify_gene_61L_detailed_balance(land: dict, m_max: float, seed: int = 2027, n_moves: int = 100) -> float:
     rng = np.random.default_rng(seed)
     L = land["L_core"]
-    w = land["w_r3"]
+    w = land.get("w_r4_unary", land["w_r3"])
     a_v = land["alpha_r3"]
     o_v = land["omega_r3"]
     nbrs = land["nbrs"]
@@ -280,25 +307,48 @@ def infer_v4_landscape(
     pi_site_t = compute_equilibrium_aa_marginal_torch(
         enc["w_site"], torch.from_numpy(pi_cf.astype(np.float32)).to(device), r3_model.codon_to_aa
     )
-    src_t = torch.from_numpy(edge_src.astype(np.int64)).to(device)
-    dst_t = torch.from_numpy(edge_dst.astype(np.int64)).to(device)
-    ef_t = torch.from_numpy(edge_feat.astype(np.float32)).to(device)
+    if hasattr(r4_head, "rho_head"):
+        e_src_p, e_dst_p, e_rev_p, ef_p, _, _ = tighten_candidate_graph(
+            L, edge_src, edge_dst, edge_rev, edge_feat,
+            k_esm_lr=6, k_coevo_lr=4, coevo_z_min=2.0,
+        )
+        src_t = torch.from_numpy(e_src_p.astype(np.int64)).to(device)
+        dst_t = torch.from_numpy(e_dst_p.astype(np.int64)).to(device)
+        ef_t = torch.from_numpy(ef_p.astype(np.float32)).to(device)
+        if isinstance(r4_head, SparseJRung4Rank6Head):
+            hout = r4_head(enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t, w_site=enc["w_site"])
+        else:
+            hout = r4_head(enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t)
+        alpha_e = hout["alpha_e"].cpu().numpy().astype(np.float64)
+        u_fac = hout["u_fac"].cpu().numpy().astype(np.float64)
+        rho_np = hout["rho_i"].cpu().numpy().astype(np.float64)
+        w_r4_unary = rho_np[:, None] * w_r3
+        kappa_glob = 0.0
+        sigma_glob = 1.0
+        delta_margin = 0.0
+        e_src = e_src_p.astype(np.int64)
+        e_dst = e_dst_p.astype(np.int64)
+        e_rev = e_rev_p.astype(np.int64)
+    else:
+        src_t = torch.from_numpy(edge_src.astype(np.int64)).to(device)
+        dst_t = torch.from_numpy(edge_dst.astype(np.int64)).to(device)
+        ef_t = torch.from_numpy(edge_feat.astype(np.float32)).to(device)
 
-    alpha_e_t, u_fac_t, _ = r4_head.epi_head.compute_alpha_u(
-        enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t
-    )
-    kg_t, sg_t, dm_t = r4_head.glob_head(enc["site_feat"])
+        alpha_e_t, u_fac_t, _ = r4_head.epi_head.compute_alpha_u(
+            enc["site_feat"], src_t, dst_t, ef_t, pi_site=pi_site_t
+        )
+        kg_t, sg_t, dm_t = r4_head.glob_head(enc["site_feat"])
 
-    alpha_e = alpha_e_t.cpu().numpy().astype(np.float64)
-    u_fac = u_fac_t.cpu().numpy().astype(np.float64)
-    kappa_glob = float(kg_t.item())
-    sigma_glob = float(sg_t.item())
-    delta_margin = float(dm_t.item())
+        alpha_e = alpha_e_t.cpu().numpy().astype(np.float64)
+        u_fac = u_fac_t.cpu().numpy().astype(np.float64)
+        w_r4_unary = w_r3.copy()
+        kappa_glob = float(kg_t.item())
+        sigma_glob = float(sg_t.item())
+        delta_margin = float(dm_t.item())
+        e_src = edge_src.astype(np.int64)
+        e_dst = edge_dst.astype(np.int64)
+        e_rev = edge_rev.astype(np.int64)
     pi_site_np = pi_site_t.cpu().numpy().astype(np.float64)
-
-    e_src = edge_src.astype(np.int64)
-    e_dst = edge_dst.astype(np.int64)
-    e_rev = edge_rev.astype(np.int64)
     nbrs: List[List[Tuple[int, np.ndarray]]] = [[] for _ in range(L)]
     pair_map: Dict[Tuple[int, int], np.ndarray] = {}
     max_sym_err = 0.0
@@ -334,7 +384,8 @@ def infer_v4_landscape(
 
     def calc_full_U(aa_seq: np.ndarray) -> float:
         valid = aa_seq < 20
-        u1 = float(np.sum(w_r3[np.nonzero(valid)[0], aa_seq[valid]]))
+        w_u = w_r4_unary
+        u1 = float(np.sum(w_u[np.nonzero(valid)[0], aa_seq[valid]]))
         u2 = 0.0
         for ii in range(L):
             ai = int(aa_seq[ii])
@@ -362,6 +413,7 @@ def infer_v4_landscape(
         "w_esm": w_esm,
         "w_r2a": w_r2a_cal,
         "w_r3": w_r3,
+        "w_r4_unary": w_r4_unary,
         "alpha_r3": alpha_r3,
         "omega_r3": omega_r3,
         "beta_i": beta_i,
@@ -810,7 +862,7 @@ def eval_hobolth_stone_cherries(
                 if nb in g2v:
                     nbr_v[vi].append((g2v[nb], Jm))
 
-        w_v, a_v, o_v, med_v = w0[valid], a0[valid], o0[valid], med_aa[valid]
+        w_v, w4_v, a_v, o_v, med_v = w0[valid], land.get("w_r4_unary", w0)[valid], a0[valid], o0[valid], med_aa[valid]
         ao_v = a_v * o_v
         lv_ar = np.arange(Lv)
         cx_v, cy_v = cx_all[valid].astype(np.int64), cy_all[valid].astype(np.int64)
@@ -826,21 +878,21 @@ def eval_hobolth_stone_cherries(
         # Precompute static Rung 3 phi_cap(dw0)[Lv, 20_from_aa, 20_to_aa] for O(1) lookup!
         phi_dw0_all = phi_cap_np(w_v[:, None, :] - w_v[:, :, None], m_max=m_max)  # [Lv, 20_from, 20_to]
 
-        u_med_v = float(np.sum(w_v[lv_ar, med_v])) + sum(
+        u_med_v = float(np.sum(w4_v[lv_ar, med_v])) + sum(
             0.5 * float(Jm[int(med_v[ii]), int(med_v[jj])]) for ii in range(Lv) for jj, Jm in nbr_v[ii]
         )
         u_th_v = u_med_v - float(Lv) * dm
 
         # Build initial state at cx_v once per cherry!
         aa_init = CODON_TO_AA_NP[cx_v]
-        w_loc_init = w_v.copy()
+        w_loc_init = w4_v.copy()
         u2_init = 0.0
         for ii in range(Lv):
             for jj, Jm in nbr_v[ii]:
                 col = Jm[:, int(aa_init[jj])]
                 w_loc_init[ii] += col
                 u2_init += 0.5 * float(col[int(aa_init[ii])])
-        u_init = float(np.sum(w_v[lv_ar, aa_init])) + u2_init
+        u_init = float(np.sum(w4_v[lv_ar, aa_init])) + u2_init
 
         def compute_site_dlam_vec(c_vec: np.ndarray, aa_vec: np.ndarray, w_loc_mat: np.ndarray, u_scalar: float) -> np.ndarray:
             du = w_loc_mat - w_loc_mat[lv_ar, aa_vec][:, None]  # [Lv, 20]

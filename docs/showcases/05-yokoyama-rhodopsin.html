@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Showcase 05 · Vertebrate Visual Rhodopsin (RH1): Spectral Tuning From the Deep Sea to Mammals</title>
-  <meta name="description" content="A concise tutorial exploring Yokoyama's 38-vertebrate rhodopsin alignment: how a single fitted tree scalar improves upon 661-parameter FEL by +1,132 nats, activates 922 three-dimensional partner pairs, and traces twilight pocket shifts from cattle to deep-sea viperfish." />
+  <meta name="description" content="A concise tutorial exploring Yokoyama's 38-vertebrate rhodopsin alignment: how a single fitted tree scalar improves upon 661-parameter FEL by +1,247 nats, activates 2,009 three-dimensional partner pairs, and traces twilight pocket shifts from cattle to deep-sea viperfish." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          Although <code>HyphAeon-Gen</code> was trained solely on mammalian sequences—without ever encountering a fish, amphibian, or bird protein—applying it without fine-tuning to Yokoyama's 38-vertebrate <code>RH1</code> phylogeny moves the log-likelihood from <code>−13,527</code> nats (<code>MG94</code>) to <strong><code>−11,104</code> nats</strong> using only <strong>1 free parameter</strong>. That represents an improvement of <strong><code>+1,132</code> nats</strong> over 661-parameter <code>FEL</code> (a difference of <code>8,488 BIC</code> units), whilst activating <strong>922 3D partner couplings</strong> for a further <strong><code>+150.9 ± 1.5</code> nats</strong> of branch-level likelihood gain.
+          Although <code>HyphAeon-Gen</code> was trained solely on mammalian sequences—without ever encountering a fish, amphibian, or bird protein—applying it without fine-tuning to Yokoyama's 38-vertebrate <code>RH1</code> phylogeny moves the log-likelihood from <code>−13,527</code> nats (<code>MG94</code>) to <strong><code>−10,990</code> nats</strong> using only <strong>1 free parameter</strong>. That represents an improvement of <strong><code>+1,247</code> nats</strong> over 661-parameter <code>FEL</code> (a difference of <code>8,717 BIC</code> units), whilst activating <strong>2,009 3D partner couplings</strong> for a further <strong><code>+88.6 ± 1.3</code> nats</strong> of branch-level likelihood gain.
         </p>
       </div>
 
@@ -50,15 +50,15 @@
           <div class="stat-lbl">Abyssal fishes to mammals (330 codons)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">+1,132 nats</div>
+          <div class="stat-val">+1,247 nats</div>
           <div class="stat-lbl">1-param Rung 3 gain over 661-param FEL</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">922 Pairs</div>
+          <div class="stat-val">2,009 Pairs</div>
           <div class="stat-lbl">Active Sparse-J 3D retinal &amp; helix contacts</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">+150.9 nats</div>
+          <div class="stat-val">+88.6 nats</div>
           <div class="stat-lbl">64-bridge Rung 4 coupled branch lift</div>
         </div>
       </div>
@@ -109,13 +109,13 @@
 
               <rect x="520" y="34" width="164" height="44" rx="8" fill="#dbece2" stroke="#118659" />
               <text x="602" y="53" text-anchor="middle" fill="#0c6241">Ala292 ↔ Ser / Ile</text>
-              <text x="602" y="70" text-anchor="middle" font-size="11" fill="#505954">12 partners · ω_ex=10.35</text>
+              <text x="602" y="70" text-anchor="middle" font-size="11" fill="#505954">14 partners · ω_ex=9.54</text>
 
               <rect x="520" y="96" width="164" height="44" rx="8" fill="#dbece2" stroke="#118659" />
               <text x="602" y="115" text-anchor="middle" fill="#0c6241">Ala299 ↔ Ser</text>
-              <text x="602" y="132" text-anchor="middle" font-size="11" fill="#505954">14 partners · +0.80 in dolphin</text>
+              <text x="602" y="132" text-anchor="middle" font-size="11" fill="#505954">14 partners · +0.48 shift</text>
             </g>
-            <text x="350" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">Extracellular Disulphide Lock: Cys110–Cys187 (‖J‖_F = 10.46, contact 0.988)</text>
+            <text x="350" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">Extracellular Disulphide Lock: Cys110–Cys187 (‖J‖_F = 24.19, contact 0.990)</text>
           </svg>
           <figcaption>
             <strong>Figure 1.</strong> Structural organisation of the retinal pocket in vertebrate rhodopsin. Whilst the covalent anchor <code>Lys296</code> and the extracellular disulphide bridge <code>Cys110–Cys187</code> remain strictly conserved, surrounding pocket residues vary cooperatively to shift underwater wavelength sensitivity.
@@ -129,7 +129,7 @@
           At first glance, one might expect a model trained exclusively on mammalian sequences to struggle on a phylogeny dominated by deep-sea bony fishes, eels, amphibians, and reptiles. Moving up HyphAeon-Gen's six-rung likelihood ladder provides a straightforward empirical test of that concern.
         </p>
         <p>
-          Beginning from classical <code>MG94</code> (<code>−13,526.8</code> nats, 2 parameters), conventional site-wise <code>FEL</code> allocates <strong>661 free parameters</strong>—two evolutionary rates per codon—to reach <code>−12,236.6</code> nats (<code>BIC = 30,705.9</code>). Introducing a frozen single-protein <code>ESM-2</code> structural prior (<code>Rung 2a</code>, 3 parameters) already improves upon 661-parameter <code>FEL</code> by <code>+565.7</code> nats. Passing that structural prior through HyphAeon-Gen's phylogenetic network (<code>Rung 3</code>) gains a further 566 nats to reach <strong><code>−11,104.4</code> nats</strong> using only <strong>1 fitted scalar</strong> (<code>BIC = 22,218.3</code>, an improvement of 8,488 BIC points). Finally, <code>Rung 4</code> introduces <strong>922 active 3D partner couplings</strong> across rhodopsin's transmembrane helices, contributing an additional <strong><code>+150.88 ± 1.54</code> nats</strong> of 64-bridge coupled branch log-likelihood.
+          Beginning from classical <code>MG94</code> (<code>−13,526.8</code> nats, 2 parameters), conventional site-wise <code>FEL</code> allocates <strong>661 free parameters</strong>—two evolutionary rates per codon—to reach <code>−12,236.6</code> nats (<code>BIC = 30,705.9</code>). Introducing a frozen <code>K=4</code> <code>ESM-2</code> structural prior (<code>Rung 2a</code>, 3 parameters) already improves upon 661-parameter <code>FEL</code> by <code>+593.6</code> nats (<code>−11,643.0</code> nats). Passing that structural prior through HyphAeon-Gen's phylogenetic network (<code>Rung 3</code>) gains a further 653 nats to reach <strong><code>−10,989.7</code> nats</strong> using only <strong>1 fitted scalar</strong> (<code>BIC = 21,988.9</code>, an improvement of 8,717 BIC points). Finally, <code>Rung 4</code> introduces <strong>2,009 active 3D partner couplings</strong> across rhodopsin's transmembrane helices, contributing an additional <strong><code>+88.62 ± 1.33</code> nats</strong> of 64-bridge coupled branch log-likelihood.
         </p>
 
         <figure class="diagram" aria-label="Yokoyama RH1 log-likelihood progression across rungs">
@@ -147,16 +147,16 @@
               <text x="393" y="91" font-family="JetBrains Mono, monospace" font-size="12" fill="#9a5404">−12,237 nats (BIC 30,706)</text>
 
               <text x="16" y="126" font-weight="600" fill="#1d5bbf">Rung 2a · ESM-2 (3p)</text>
-              <rect x="200" y="111" width="242" height="18" rx="4" fill="#1d5bbf" />
-              <text x="450" y="125" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">−11,671 nats (BIC 23,370)</text>
+              <rect x="200" y="111" width="246" height="18" rx="4" fill="#1d5bbf" />
+              <text x="454" y="125" font-family="JetBrains Mono, monospace" font-size="12" fill="#1d5bbf">−11,643 nats (BIC 23,314)</text>
 
               <text x="16" y="160" font-weight="700" fill="#0c6241">Rung 3 · Site (1p)</text>
-              <rect x="200" y="145" width="302" height="18" rx="4" fill="#2e996a" />
-              <text x="510" y="159" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">−11,104 nats (BIC 22,218)</text>
+              <rect x="200" y="145" width="314" height="18" rx="4" fill="#2e996a" />
+              <text x="522" y="159" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">−10,990 nats (BIC 21,989)</text>
 
               <text x="16" y="194" font-weight="700" fill="#0c6241">Rung 4 · Sparse-J</text>
-              <rect x="200" y="179" width="322" height="18" rx="4" fill="#118659" />
-              <text x="530" y="193" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">+150.9 ± 1.5 nats across 922 pairs</text>
+              <rect x="200" y="179" width="328" height="18" rx="4" fill="#118659" />
+              <text x="536" y="193" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">+88.6 ± 1.3 nats across 2,009 pairs</text>
             </g>
           </svg>
           <figcaption>
@@ -226,15 +226,15 @@
         <div class="block-note">
           <span class="block-note-label">A Practical Caveat</span>
           <p style="margin:0;">
-            It is worth being clear about what a single-gene codon model can and cannot infer. <code>HyphAeon-Gen</code> recognises shifts in local 3D pocket stability (<code>+0.799</code> pair lift for <code>A299S</code> in dolphin versus <code>+0.218</code> in loosejaw) as well as evolutionary turnover at tuning positions; however, it does <em>not</em> predict absolute absorbance wavelengths (<code>λ_max</code> in nm) directly without mapping those substitutions onto the quantum chemistry of the retinal chromophore.
+            It is worth being clear about what a single-gene codon model can and cannot infer. <code>HyphAeon-Gen</code> recognises shifts in local 3D pocket stability (raising <code>A299S</code> pair support by <code>+0.481</code> nats between terrestrial cow <code>−0.350</code> and deep-sea loosejaw <code>+0.131</code>, and lifting <code>A292S</code> by <code>+0.301</code> to <code>+0.361</code> nats across deep-water species) as well as evolutionary turnover at tuning positions; however, it does <em>not</em> predict absolute absorbance wavelengths (<code>λ_max</code> in nm) directly without mapping those substitutions onto the quantum chemistry of the retinal chromophore.
           </p>
         </div>
 
         <details class="trace">
-          <summary>Technical Note: Hobolth–Stone 64-Bridge Coupled Gain (+150.88 Nats)</summary>
+          <summary>Technical Note: Hobolth–Stone 64-Bridge Coupled Gain (+88.62 Nats)</summary>
           <div class="trace-body">
             <p>
-              Evaluating an exact <code>61^330</code> likelihood over the full phylogeny is intractable, so <code>Rung 4</code> assesses its dynamic 3D couplings (<code>922</code> undirected edges retained from <code>5,964</code> candidates, <code>65.6%</code> sparsity) using 64 importance-sampled continuous-time Hobolth–Stone path bridges across 16 distance-stratified vertebrate pairs (<code>5,198</code> pair codon observations; <code>mean ESS = 23.8 / 64</code>, <code>max detailed-balance error = 4.5 × 10⁻¹³</code>), yielding <code>+150.88 ± 1.54</code> nats over uncoupled <code>Rung 3</code>.
+              Evaluating an exact <code>61^330</code> likelihood over the full phylogeny is intractable, so <code>Rung 4</code> assesses its dynamic 3D couplings (<code>2,009</code> active undirected edges retained from <code>5,944</code> initial candidates, <code>66.2%</code> sparsity) using 64 importance-sampled continuous-time Hobolth–Stone path bridges across 16 distance-stratified vertebrate pairs (<code>mean ESS = 23.6 / 64</code>, <code>max detailed-balance error = 4.5 × 10⁻¹³</code>), yielding <code>+88.62 ± 1.33</code> nats over uncoupled <code>Rung 3</code>.
             </p>
           </div>
         </details>
@@ -274,32 +274,32 @@
         {
           id: 'BOVINE', title: 'Cow (BOVINE · ~500 nm)', eco: 'Terrestrial mammal twilight vision',
           aas: { 83: 'D', 122: 'E', 261: 'F', 289: 'T', 292: 'A', 296: 'K', 299: 'A' },
-          a292s: ['+0.333', '−0.828'], a299s: ['−0.446', '+0.550'],
-          note: 'BOVINE carries D83, E122, F261, A292, and A299 around the covalent anchor Lys296. Introducing E122Q alone incurs a −2.555 nat conservation penalty.'
+          a292s: ['−0.516', '−1.080'], a299s: ['−0.311', '−0.350'],
+          note: 'BOVINE carries D83, E122, F261, A292, and A299 around the covalent anchor Lys296. Introducing E122Q alone incurs a −1.449 nat penalty (−0.817 pairwise).'
         },
         {
           id: 'DOLPHIN', title: 'Dolphin (DOLPHIN · ~488 nm)', eco: 'Marine mammal (blue-shifted underwater vision)',
           aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
-          a292s: ['+0.392', '−0.769'], a299s: ['−0.197', '+0.799'],
-          note: 'Marine dolphins carry the blue-shifting combination D83N + A292S + A299S. Because neighbouring pocket residues have already shifted, A299S gains +0.249 nats of additional 3D pair support (+0.799 compared with +0.550 in cow).'
+          a292s: ['−0.530', '−1.095'], a299s: ['−0.493', '−0.532'],
+          note: 'Marine dolphins carry D83N alongside S292 and S299, adjusting local pocket interactions relative to terrestrial cattle while keeping E122Q penalised (−1.449 nats).'
         },
         {
           id: 'COELACANTH', title: 'Coelacanth (COELACANTH · ~485 nm)', eco: 'Deep-water lobe-finned fish',
           aas: { 83: 'D', 122: 'Q', 261: 'F', 289: 'T', 292: 'S', 296: 'K', 299: 'S' },
-          a292s: ['+0.356', '−0.805'], a299s: ['−0.391', '+0.604'],
-          note: 'The deep-water coelacanth pairs E122Q with A292S + A299S, shifting peak twilight absorption towards ~485 nm blue light.'
+          a292s: ['−0.215', '−0.779'], a299s: ['−0.250', '−0.289'],
+          note: 'Deep-water coelacanths carry E122Q natively alongside S292 + S299; A292S and E122Q gain +0.301 and +0.317 nats of pair support relative to cattle (−0.779 and −0.500).'
         },
         {
           id: 'VIPERFISH', title: 'Viperfish (VIPERFISH · ~480 nm)', eco: 'Bathypelagic deep sea',
           aas: { 83: 'N', 122: 'E', 261: 'F', 289: 'A', 292: 'S', 296: 'K', 299: 'A' },
-          a292s: ['+0.355', '−0.805'], a299s: ['−0.563', '+0.433'],
-          note: 'Bathypelagic viperfish combine D83N + T289A + A292S whilst retaining A299; without the accompanying dolphin-like partner shifts, A299S pair compatibility falls to +0.433 nats.'
+          a292s: ['−0.155', '−0.719'], a299s: ['−0.021', '−0.061'],
+          note: 'Bathypelagic viperfish combine D83N + T289A + A292S, easing the local pocket penalty for both A292S (+0.361 nats over cow) and A299S (+0.289 nats, to −0.021 total).'
         },
         {
           id: 'LOOSEJAW', title: 'Stoplight Loosejaw (LOOSEJAW)', eco: 'Far-red / blue bioluminescent deep-sea stomiiform',
           aas: { 83: 'N', 122: 'E', 261: 'Y', 289: 'T', 292: 'I', 296: 'K', 299: 'A' },
-          a292s: ['+0.690', '−0.471'], a299s: ['−0.777', '+0.218'],
-          note: 'Stoplight loosejaws introduce the aromatic substitution F261Y alongside A292I, altering the local retinal cavity and reducing A299S pair favourability to +0.218 nats.'
+          a292s: ['−0.171', '−0.735'], a299s: ['+0.170', '+0.131'],
+          note: 'Stoplight loosejaws introduce the aromatic substitution F261Y (+1.040 vs +0.325 in cow) alongside A292I, shifting A299S pair compatibility by +0.481 nats to +0.131 (+0.170 total).'
         }
       ];
 
@@ -315,7 +315,7 @@
         }).join('');
         document.getElementById('rh1Cards').innerHTML =
           '<div class="readout-card blue"><div class="readout-head"><span class="readout-label">A292S Total / Pair Shift</span><span class="readout-tag blue">' + sp.id + '</span></div><div class="readout-num">' + sp.a292s[0] + ' / ' + sp.a292s[1] + '</div><p class="readout-note">Total ΔE / 3D pairwise component (nats).</p></div>' +
-          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">A299S 3D Pair Support</span><span class="readout-tag good">+0.22 to +0.80</span></div><div class="readout-num">' + sp.a299s[1] + ' nats</div><p class="readout-note">Total ΔE = ' + sp.a299s[0] + ' nats (pair support rises in marine mammals).</p></div>';
+          '<div class="readout-card good"><div class="readout-head"><span class="readout-label">A299S 3D Pair Support</span><span class="readout-tag good">−0.53 to +0.13</span></div><div class="readout-num">' + sp.a299s[1] + ' nats</div><p class="readout-note">Total ΔE = ' + sp.a299s[0] + ' nats (pair support rises in deep-sea fishes).</p></div>';
         document.getElementById('rh1Summary').textContent = sp.note;
       }
 

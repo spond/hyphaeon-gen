@@ -1787,10 +1787,10 @@ mod tests {
             let view_json = ws.infer_landscape_from_k4_cache(&k4_str, "").unwrap();
             let view: serde_json::Value = serde_json::from_str(&view_json).unwrap();
             let r3_ll = view["ladder"]["r3_ll"].as_f64().unwrap();
-            // Compare against published TPK1 Rung 3 Tree LogL in paper/main.tex Table 2 (-12,374.3)
+            // Compare against published TPK1 Rung 3 Tree LogL (-12,299.24)
             assert!(
-                (r3_ll - (-12374.3)).abs() < 8.0,
-                "TPK1 Rung 3 Tree LogL mismatch: got {r3_ll}, expected ~-12374.3"
+                (r3_ll - (-12299.24)).abs() < 8.0,
+                "TPK1 Rung 3 Tree LogL mismatch: got {r3_ll}, expected ~-12299.24"
             );
             let hom_json = ws.generate_homologs(2, 0.25, false, true, 42).unwrap();
             let hom: serde_json::Value = serde_json::from_str(&hom_json).unwrap();

@@ -80,6 +80,7 @@ def compute_or_load_k4_esm2(
     pi_aa_cf: np.ndarray,
     esm_bundle,
     device: torch.device,
+    overwrite_cache: bool = False,
 ) -> dict:
     """Compute symmetric gap-stripped K=4 MaxMin medoid ESM-2 priors (float32) and cache to disk."""
     cache_path = DATA_ROOT / prefix / f"{prefix}_v4_k4_esm2.npz"
@@ -91,9 +92,9 @@ def compute_or_load_k4_esm2(
     # ACL tree weights restricted to the K=4 medoids on their valid columns
     sub_dist = dist_mat[np.ix_(medoids, medoids)]
     sub_valid = enc_aas[:, medoids] < 20  # [L, K]
-    acl_k4 = compute_site_acl_tree_weights(sub_dist, sub_valid)  # [L, K]
+    acl_k4 = compute_site_acl_tree_weights(sub_dist, sub_valid, enc_codons=enc_codons[:, medoids])  # [L, K]
 
-    if cache_path.exists():
+    if (not overwrite_cache) and cache_path.exists():
         z = np.load(cache_path)
         if np.array_equal(z["medoid_indices"], np.array(medoids, dtype=np.int64)):
             return {
@@ -175,7 +176,7 @@ def build_v4_site_ctmc(
     return Q, pi_site
 
 
-def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
+def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device, overwrite_cache: bool = False) -> dict:
     t0 = time.time()
     gdir = DATA_ROOT / prefix
     npz = np.load(gdir / f"{prefix}_bundle.npz")
@@ -196,7 +197,7 @@ def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
     root, postorder = parse_newick(meta["enc_newick"])
     _, leaf_lik, children_map, branch_lengths = prepare_tree_arrays(postorder, meta["enc_taxa"], enc_codons)
 
-    k4 = compute_or_load_k4_esm2(prefix, enc_codons, enc_aas, dist_mat, meta["enc_taxa"], pi_aa_cf, esm_bundle, device)
+    k4 = compute_or_load_k4_esm2(prefix, enc_codons, enc_aas, dist_mat, meta["enc_taxa"], pi_aa_cf, esm_bundle, device, overwrite_cache=overwrite_cache)
     w_esm = k4["w_esm"]
     p_esm = np.exp(k4["bar_f_esm"] - np.max(k4["bar_f_esm"], axis=1, keepdims=True))
     p_esm /= p_esm.sum(axis=1, keepdims=True)
@@ -428,6 +429,10 @@ def run_gene_v4_rungs0_2(prefix: str, esm_bundle, device: torch.device) -> dict:
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--overwrite-cache", action="store_true")
+    args = ap.parse_args()
     t0 = time.time()
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Loading frozen ESM-2 (650M) in float32 on {device}...", flush=True)
@@ -438,8 +443,8 @@ def main():
     mask_idx = alphabet.mask_idx
     esm_bundle = (model, batch_converter, aa_tok_ids, mask_idx)
 
-    run_gene_v4_rungs0_2("tpk1", esm_bundle, device)
-    run_gene_v4_rungs0_2("foxp3", esm_bundle, device)
+    run_gene_v4_rungs0_2("tpk1", esm_bundle, device, overwrite_cache=args.overwrite_cache)
+    run_gene_v4_rungs0_2("foxp3", esm_bundle, device, overwrite_cache=args.overwrite_cache)
     print(f"\nALL DONE in {time.time() - t0:.1f}s", flush=True)
 
 

@@ -526,6 +526,201 @@ pub fn compute_site_teff_from_tree(valid_lxn: &[bool], l_sites: usize, n_taxa: u
     out
 }
 
+pub fn build_midpoint_nj_covariance(
+    dist_mat: &[f64],
+    n_taxa: usize,
+    enc_codons_lxn: Option<&[i64]>,
+    l_sites: usize,
+) -> Vec<f64> {
+    if n_taxa == 0 {
+        return Vec::new();
+    }
+    if n_taxa == 1 {
+        return vec![1.0];
+    }
+    if n_taxa == 2 {
+        let h = (0.5 * dist_mat[1]).max(1e-4);
+        return vec![h, 0.0, 0.0, h];
+    }
+
+    let mut keys: Vec<(i64, u64, usize)> = Vec::with_capacity(n_taxa);
+    let mut col_buf = vec![0i64; l_sites];
+    for t in 0..n_taxa {
+        let tot: f64 = (0..n_taxa).map(|j| dist_mat[t * n_taxa + j]).sum();
+        let h = if let Some(ec) = enc_codons_lxn {
+            for i in 0..l_sites {
+                col_buf[i] = ec[i * n_taxa + t];
+            }
+            det_seq_key(&col_buf)
+        } else {
+            let mut row: Vec<i64> = (0..n_taxa).map(|j| round8(dist_mat[t * n_taxa + j])).collect();
+            row.sort_unstable();
+            det_seq_key(&row)
+        };
+        keys.push((round8(tot), h, t));
+    }
+    keys.sort_unstable();
+    let order: Vec<usize> = keys.into_iter().map(|x| x.2).collect();
+    let mut canon_rank = vec![0usize; n_taxa];
+    for (rk, &lf) in order.iter().enumerate() {
+        canon_rank[lf] = rk;
+    }
+
+    let (root_id, ch_map, n_nodes) = neighbor_joining_from_dist(dist_mat, n_taxa, enc_codons_lxn, l_sites);
+    let mut u_adj: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n_nodes + 1];
+    let mut stack: Vec<usize> = Vec::new();
+    if ch_map[root_id].len() == 2 {
+        let (c0, b0) = ch_map[root_id][0];
+        let (c1, b1) = ch_map[root_id][1];
+        let b01 = (b0 + b1).max(0.0);
+        u_adj[c0].push((c1, b01));
+        u_adj[c1].push((c0, b01));
+        stack.push(c0);
+        stack.push(c1);
+    } else {
+        stack.push(root_id);
+    }
+    while let Some(u) = stack.pop() {
+        for &(c, bl) in &ch_map[u] {
+            let w_bl = bl.max(0.0);
+            u_adj[u].push((c, w_bl));
+            u_adj[c].push((u, w_bl));
+            stack.push(c);
+        }
+    }
+
+    let farthest_leaf = |start_u: usize, u_adj_ref: &[Vec<(usize, f64)>]| -> (usize, f64, Vec<Option<(usize, f64)>>) {
+        let mut parent: Vec<Option<(usize, f64)>> = vec![None; n_nodes + 1];
+        let mut dist_u: Vec<Option<f64>> = vec![None; n_nodes + 1];
+        dist_u[start_u] = Some(0.0);
+        let mut stk = vec![start_u];
+        while let Some(cur) = stk.pop() {
+            let cur_d = dist_u[cur].unwrap_or(0.0);
+            for &(nb, bl) in &u_adj_ref[cur] {
+                if dist_u[nb].is_none() {
+                    dist_u[nb] = Some(cur_d + bl);
+                    parent[nb] = Some((cur, bl));
+                    stk.push(nb);
+                }
+            }
+        }
+        let mut best_leaf = 0usize;
+        let mut best_key = (i64::MIN, i64::MIN);
+        let mut best_dist = 0.0f64;
+        for lf in 0..n_taxa {
+            let d_val = dist_u[lf].unwrap_or(-1.0);
+            let kcur = ((d_val * 1e10).round() as i64, -(canon_rank[lf] as i64));
+            if kcur > best_key {
+                best_key = kcur;
+                best_leaf = lf;
+                best_dist = d_val;
+            }
+        }
+        (best_leaf, best_dist, parent)
+    };
+
+    let (leaf_a, _, _) = farthest_leaf(order[0], &u_adj);
+    let (leaf_b, diam, par_from_a) = farthest_leaf(leaf_a, &u_adj);
+    if diam <= 1e-12 {
+        let mut eye = vec![0.0f64; n_taxa * n_taxa];
+        for i in 0..n_taxa {
+            eye[i * n_taxa + i] = 1e-4;
+        }
+        return eye;
+    }
+
+    let mut path_edges: Vec<(usize, usize, f64)> = Vec::new();
+    let mut cur = leaf_b;
+    while cur != leaf_a {
+        let (p_node, bl) = par_from_a[cur].expect("Tree path to leaf_a must exist");
+        path_edges.push((p_node, cur, bl));
+        cur = p_node;
+    }
+    path_edges.reverse();
+
+    let half_d = 0.5 * diam;
+    let mut acc_d = 0.0f64;
+    let mid_root = n_nodes;
+    let (mut split_u, mut split_v, mut split_bu, mut split_bv) =
+        (path_edges[0].0, path_edges[0].1, 0.0f64, path_edges[0].2);
+    for &(u_e, v_e, bl_e) in &path_edges {
+        if acc_d + bl_e >= half_d - 1e-15 {
+            let rem = (half_d - acc_d).max(0.0);
+            split_u = u_e;
+            split_v = v_e;
+            split_bu = rem.min(bl_e);
+            split_bv = (bl_e - split_bu).max(0.0);
+            break;
+        }
+        acc_d += bl_e;
+    }
+
+    u_adj[split_u].retain(|&(nb, _)| nb != split_v);
+    u_adj[split_v].retain(|&(nb, _)| nb != split_u);
+    u_adj[mid_root].push((split_u, split_bu));
+    u_adj[mid_root].push((split_v, split_bv));
+    u_adj[split_u].push((mid_root, split_bu));
+    u_adj[split_v].push((mid_root, split_bv));
+
+    let mut dir_ch: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n_nodes + 1];
+    let mut vis = vec![false; n_nodes + 1];
+    vis[mid_root] = true;
+    let mut post: Vec<usize> = Vec::with_capacity(n_nodes + 1);
+    let mut stk2 = vec![mid_root];
+    while let Some(u) = stk2.pop() {
+        post.push(u);
+        for &(nb, bl) in &u_adj[u] {
+            if !vis[nb] {
+                vis[nb] = true;
+                dir_ch[u].push((nb, bl));
+                stk2.push(nb);
+            }
+        }
+    }
+
+    let mut sub_lvs: Vec<Vec<usize>> = vec![Vec::new(); n_nodes + 1];
+    let mut sigma = vec![0.0f64; n_taxa * n_taxa];
+    let mut any_edge = false;
+    for &u in post.iter().rev() {
+        if dir_ch[u].is_empty() {
+            if u < n_taxa {
+                sub_lvs[u].push(u);
+            }
+        } else {
+            let mut lvs = Vec::new();
+            for &(c, bl) in &dir_ch[u] {
+                let cl = &sub_lvs[c];
+                if !cl.is_empty() && bl > 0.0 {
+                    any_edge = true;
+                    for &la in cl {
+                        for &lb in cl {
+                            sigma[la * n_taxa + lb] += bl;
+                        }
+                    }
+                }
+                lvs.extend_from_slice(cl);
+            }
+            sub_lvs[u] = lvs;
+        }
+    }
+
+    if !any_edge {
+        let mut eye = vec![0.0f64; n_taxa * n_taxa];
+        for i in 0..n_taxa {
+            eye[i * n_taxa + i] = 1e-4;
+        }
+        return eye;
+    }
+    for i in 0..n_taxa {
+        for j in (i + 1)..n_taxa {
+            let sym = 0.5 * (sigma[i * n_taxa + j] + sigma[j * n_taxa + i]);
+            sigma[i * n_taxa + j] = sym;
+            sigma[j * n_taxa + i] = sym;
+        }
+    }
+    sigma
+}
+
 pub fn compute_site_acl_tree_weights(
     dist_mat: &[f64],
     valid_lxn: &[bool],
@@ -540,39 +735,9 @@ pub fn compute_site_acl_tree_weights(
     if n_taxa == 1 {
         return valid_lxn.iter().map(|&v| if v { 1.0 } else { 0.0 }).collect();
     }
-    let mut col_buf = vec![0i64; l_sites];
-    let mut r_star = 0usize;
-    let mut best_key = (i64::MAX, u64::MAX);
-    for t in 0..n_taxa {
-        let tot: f64 = (0..n_taxa).map(|j| dist_mat[t * n_taxa + j]).sum();
-        let h = if let Some(ec) = enc_codons_lxn {
-            for i in 0..l_sites {
-                col_buf[i] = ec[i * n_taxa + t];
-            }
-            det_seq_key(&col_buf)
-        } else {
-            let mut row: Vec<i64> = (0..n_taxa).map(|j| round8(dist_mat[t * n_taxa + j])).collect();
-            row.sort_unstable();
-            det_seq_key(&row)
-        };
-        let kcur = (round8(tot), h);
-        if kcur < best_key {
-            best_key = kcur;
-            r_star = t;
-        }
-    }
 
-    let mut v_reg = vec![0.0f64; n_taxa * n_taxa];
-    let mut diag_sum = 0.0f64;
-    for a in 0..n_taxa {
-        for b in 0..=a {
-            let val = 0.5 * (dist_mat[r_star * n_taxa + a] + dist_mat[r_star * n_taxa + b] - dist_mat[a * n_taxa + b]);
-            let sym = val.max(0.0);
-            v_reg[a * n_taxa + b] = sym;
-            v_reg[b * n_taxa + a] = sym;
-        }
-        diag_sum += v_reg[a * n_taxa + a];
-    }
+    let mut v_reg = build_midpoint_nj_covariance(dist_mat, n_taxa, enc_codons_lxn, l_sites);
+    let diag_sum: f64 = (0..n_taxa).map(|a| v_reg[a * n_taxa + a]).sum();
     let diag_mean = (diag_sum / (n_taxa as f64)).max(1e-4);
     let reg = eps_rel * diag_mean;
     for a in 0..n_taxa {
@@ -937,4 +1102,68 @@ pub fn phylo_coevo_matrix(enc_aas_lxn: &[i64], l_sites: usize, n_taxa: usize, w_
     }
     let apc = apc_correct(&s, l_sites);
     zscore_long_range(&apc, l_sites)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn midpoint_nj_acl_is_psd_equivariant_and_well_conditioned() {
+        // Asymmetric 4-taxon tree + duplicate-taxon edge case
+        let d4 = [
+            0.0, 0.1, 0.4, 0.5,
+            0.1, 0.0, 0.42, 0.52,
+            0.4, 0.42, 0.0, 0.2,
+            0.5, 0.52, 0.2, 0.0,
+        ];
+        let cod = [0i64, 1, 2, 3, 4, 5, 6, 7];
+        let valid = [true, true, true, true, true, false, true, true];
+        let sigma = build_midpoint_nj_covariance(&d4, 4, Some(&cod), 2);
+        for i in 0..4 {
+            assert!(sigma[i * 4 + i] > 0.0, "diagonal entry {} must be positive", i);
+            for j in 0..4 {
+                assert!((sigma[i * 4 + j] - sigma[j * 4 + i]).abs() < 1e-13);
+            }
+        }
+        let w = compute_site_acl_tree_weights(&d4, &valid, 2, 4, 0.02, Some(&cod));
+        let neff0: f64 = 1.0 / (0..4).map(|k| w[k] * w[k]).sum::<f64>();
+        assert!(neff0 > 2.5, "K=4 N_eff should be > 2.5, got {}", neff0);
+
+        // Permutation equivariance with perm = [2, 0, 3, 1]
+        let perm = [2usize, 0, 3, 1];
+        let mut d_p = [0.0f64; 16];
+        let mut cod_p = [0i64; 8];
+        let mut val_p = [false; 8];
+        for i in 0..4 {
+            for j in 0..4 {
+                d_p[i * 4 + j] = d4[perm[i] * 4 + perm[j]];
+            }
+        }
+        for s in 0..2 {
+            for t in 0..4 {
+                cod_p[s * 4 + t] = cod[s * 4 + perm[t]];
+                val_p[s * 4 + t] = valid[s * 4 + perm[t]];
+            }
+        }
+        let wp = compute_site_acl_tree_weights(&d_p, &val_p, 2, 4, 0.02, Some(&cod_p));
+        for s in 0..2 {
+            for t in 0..4 {
+                assert!((wp[s * 4 + t] - w[s * 4 + perm[t]]).abs() < 1e-12);
+            }
+        }
+
+        // Exact cross-language parity with Python primitives.py on TPK1 K=4 medoids
+        let tpk1_d = [
+            0.0, 0.360148, 0.294942, 0.293426,
+            0.360148, 0.0, 0.573204, 0.571688,
+            0.294942, 0.573204, 0.0, 0.391234,
+            0.293426, 0.571688, 0.391234, 0.0,
+        ];
+        let tpk1_expected = [0.62896201764766, 0.18923068041032, 0.09055960123211, 0.0912477007099];
+        let tpk1_w = compute_site_acl_tree_weights(&tpk1_d, &[true; 4], 1, 4, 0.02, None);
+        for k in 0..4 {
+            assert!((tpk1_w[k] - tpk1_expected[k]).abs() < 1e-12, "TPK1 K=4 parity mismatch at {}: {} vs {}", k, tpk1_w[k], tpk1_expected[k]);
+        }
+    }
 }

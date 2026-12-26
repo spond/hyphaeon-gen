@@ -8,7 +8,7 @@
 
 ## Overview of Changes Relative to `HYPHY3_IMPLEMENTATION_REQUEST.md`
 
-The base specification (`HYPHY3_IMPLEMENTATION_REQUEST.md`) already reflects the `v2` non-likelihood reporting contract for Rung 4 (`tree_total_ll: null`) and the converged `Rung 2a` golden likelihoods (`-13013.24` on `TPK1`, `-20054.47` on `FOXP3`). However, **six concrete updates and extensions**—arising from recent Python reference-engine optimizations, BARS review diagnostics, and Ancestral Sequence Reconstruction (ASR)—should be incorporated into the `<HYPHY3_REPO>` implementation:
+The base specification (`HYPHY3_IMPLEMENTATION_REQUEST.md`) already reflects the `v2` non-likelihood reporting contract for Rung 4 (`tree_total_ll: null`) and the converged `Rung 2a` golden likelihoods (`-12953.35` on `TPK1`, `-20028.95` on `FOXP3`). However, **six concrete updates and extensions**—arising from recent Python reference-engine optimizations, BARS review diagnostics, and Ancestral Sequence Reconstruction (ASR)—should be incorporated into the `<HYPHY3_REPO>` implementation:
 
 1. **Schema & Provenance Sync (`hyphy3_landscape_v1` + `hyphaeon_gen_summary_v2`):** Support 4 added top-level keys in `hyphy3_landscape_v1` and emit SHA-256 input/landscape provenance + stage timings in `hyphy3 hyphaeon-gen` output JSON.
 2. **Four C++20 Algorithmic Speed & Convergence Upgrades:** Mirror the Python PR optimizations (`src/hyphaeon_gen/inference.py`)—cached `[L, 61, 61]` eigensystems across 1D `c_tree` line searches, `LBFGSpp` (`L-BFGS-B`) for 3-parameter `Rung 2a`, deduplicated homogeneous eigensystems + batched grid pruning for `Rung 1 FEL`, and static uncoupled-site skipping + `std::lower_bound` categorical sampling in Hobolth–Stone uniformization.
@@ -28,7 +28,7 @@ The reference fixtures `examples/tpk1/tpk1_landscape.hyphy3.json` and `examples/
 {
   "reference_taxon": "hg38",
   "reference_imputed_positions_1based": [],
-  "c_tree_bridge_eval": 2.0297579786688784,
+  "c_tree_bridge_eval": 2.31734,
   "c_tree_r4_role": "medoid_context_site_independent_proxy"
 }
 ```
@@ -57,7 +57,7 @@ $$P_i(c_{\mathrm{tree}}\, t_b) = \operatorname{diag}(\pi_i^{-1/2})\, U_i \operat
 As noted in Gate 5 of `HYPHY3_IMPLEMENTATION_REQUEST.md`, naive 3D Nelder–Mead initialized near $\ln c_{\mathrm{tree}} \approx 0.0026$ stalls on `TPK1` and `FOXP3`.
 - Include `"LBFGSB.h"` (`LBFGSpp`) and optimize $\boldsymbol{\theta} = (\ln c_{\mathrm{tree}}, \ln \beta_0, \ln \omega_{2a}) \in [\ln 10^{-3}, \ln 100.0] \times [\ln 10^{-4}, \ln 20.0] \times [\ln 10^{-4}, \ln 50.0]$ via `LBFGSpp::LBFGSBSolver<Scalar>` (matching Python `inference.py` bounds where $\beta_0$ reaches $> 5$).
 - Within each gradient evaluation (`eps_fd = 1e-6`) at $(\beta_0, \omega_{2a})$, factorize the $L$ site eigensystems **once**, reuse that cached eigensystem for central finite differences in $\ln c_{\mathrm{tree}}$ ($\pm 10^{-6}$), and use forward differences ($+10^{-6}$, or backward at the upper bound) in $\ln \beta_0$ and $\ln \omega_{2a}$ (3 eigensystem sweeps total per L-BFGS-B evaluation).
-- Retain a `NelderMeadND<3>` polish / multi-start fallback (`step = {0.35, 0.25, 0.35}`) if L-BFGS-B line search throws or fails to improve over seed probes. Verify convergence to Gate 5 (`-13013.24` on `TPK1`, `-20054.47` on `FOXP3`).
+- Retain a `NelderMeadND<3>` polish / multi-start fallback (`step = {0.35, 0.25, 0.35}`) if L-BFGS-B line search throws or fails to improve over seed probes. Verify convergence to Gate 5 (`-12953.35` on `TPK1`, `-20028.95` on `FOXP3`).
 
 ### 2.3 Homogeneous Eigensystem Deduplication & Batched Grid Pruning in `Rung 1 FEL` / `Rung 2b ExcessFEL`
 - **Homogeneous `Rung 1 FEL` ($w_i = \mathbf{0}$):** Because $w_i \equiv \mathbf{0}$ across all $L$ sites, $Q_i(\alpha=1, \omega)$ depends only on the scalar $\omega$—not on site $i$. Perform **1** eigendecomposition per trial $\omega$ (instead of $L$, deduplicating identical codon columns), and evaluate the initial 15-point $\alpha$ grid in batched `[K, 15]` Felsenstein matrix-matrix passes per `(omega, site)` before per-site 2D refinement.
@@ -100,7 +100,7 @@ Add optional CLI flag `--include-eb-baseline` to `hyphy3 hyphaeon-gen`, insertin
 
 1. Using the full $N\times N$ patristic distance matrix $D$, `bundle.tree`, and valid-codon mask `valid[L, N]`, compute all-leaf `ACL` weights $w^{\mathrm{ACL}}_{i, t}$ (Section 2.6 of base spec applied to all $N$ taxa) and exact $O(NL)$ sitewise effective tree depth $T_{\mathrm{eff}, i}$ directly on `bundle.tree` (sum of branch lengths over edges whose subtree contains $\ge 1$ valid and $\ge 1$ invalid/other valid leaves, i.e., $1 \le \mathrm{sub\_cnt}_i(u) < n_{\mathrm{valid},i}$; `0.0` if $<2$ valid leaves).
 2. Form the tree-weighted empirical amino-acid distribution $p_{\mathrm{ACL}, i}(a) = \sum_{t:\,\mathrm{aa}(s_{t,i})=a} w^{\mathrm{ACL}}_{i,t}$ (normalized over $a \in \{0,\dots,19\}$) and the `ESM-2`-tilted prior $p_{0, i}(a) \propto \pi_{\mathrm{AA}}(a)\exp(\beta_0\, w_{\mathrm{ESM}, i}(a))$.
-3. With frozen LCO-calibrated conjugate Empirical-Bayes constants $\beta_0 = 0.8409375$ (`calib.beta_0`), $\gamma_{\mathrm{EB}} = 1.0$, $\tau_{\mathrm{EB}} = 0.01832$, and $\alpha_{\mathrm{EB}} = 14.51$:
+3. With frozen LCO-calibrated conjugate Empirical-Bayes constants $\beta_0 = 0.9810382$ (`calib.beta_0`), $\gamma_{\mathrm{EB}} = 1.0$, $\tau_{\mathrm{EB}} = 0.40930$, and $\alpha_{\mathrm{EB}} = 2.58971$:
    $$p_{\mathrm{post}, i}(a) = \frac{T_{\mathrm{eff}, i}\, p_{\mathrm{ACL}, i}(a) + \alpha_{\mathrm{EB}}\, p_{0, i}(a)}{T_{\mathrm{eff}, i} + \alpha_{\mathrm{EB}}}, \qquad \ell_i(a) = \ln p_{\mathrm{post}, i}(a) - \ln \pi_{\mathrm{AA}}(a) - \frac{1}{20}\sum_{b=0}^{19}\ln\frac{p_{\mathrm{post}, i}(b)}{\pi_{\mathrm{AA}}(b)},$$
    $$\tilde{w}_i^{\mathrm{EB}}(a) = \beta_0\, w_{\mathrm{ESM}, i}(a) + \frac{T_{\mathrm{eff}, i}}{T_{\mathrm{eff}, i} + \tau_{\mathrm{EB}}}\Big[\gamma_{\mathrm{EB}}\, \ell_i(a) - \beta_0\, w_{\mathrm{ESM}, i}(a)\Big], \qquad w_i^{\mathrm{EB}}(a) = \tilde{w}_i^{\mathrm{EB}}(a) - \frac{1}{20}\sum_{b=0}^{19}\tilde{w}_i^{\mathrm{EB}}(b).$$
 4. Set $\alpha_i = 1.0$, $\omega_i = 1.0$ (matching the LCO-calibrated `eb_2p_conjugate` specification in `eval_bars_controls_100gene.py`), fit the single scalar `c_tree` via cached-eigensystem 1D Brent search over $[\ln 0.05, \ln 20.0]$, and report `tree_total_ll`, `tree_ll_per_codon`, `n_fitted_params = 1`, `aic`, and `bic`.
@@ -109,7 +109,7 @@ Add optional CLI flag `--include-eb-baseline` to `hyphy3 hyphaeon-gen`, insertin
 
 ## 5. Evidence-Gated Pairwise Shrinkage for Ultra-Shallow Outbreaks (`--depth-gate-pairs`)
 
-On ultra-shallow intra-species outbreak alignments (e.g., SARS-CoV-2 Spike, where $T_{\mathrm{eff}, i} \ll \tau_0 \approx 0.838$ so $\eta_i = T_{\mathrm{eff},i}/(T_{\mathrm{eff},i}+\tau_0) < 0.15$), zero-shot structural priors can over-couple contact pairs that have experienced zero compensatory co-substitutions, inflating single-step variant fitness penalties.
+On ultra-shallow intra-species outbreak alignments (e.g., SARS-CoV-2 Spike, where $T_{\mathrm{eff}, i} \ll \tau_0 \approx 0.853$ so $\eta_i = T_{\mathrm{eff},i}/(T_{\mathrm{eff},i}+\tau_0) < 0.15$), zero-shot structural priors can over-couple contact pairs that have experienced zero compensatory co-substitutions, inflating single-step variant fitness penalties.
 
 Add `--depth-gate-pairs <off|auto|on>` (default: `off`; `auto` activates when $\operatorname{median}_i(\texttt{eta\_evidence\_gate}[i]) < 0.25$):
 - When active, apply the transformation idempotently inside `LandscapePriors::apply_depth_pair_gate(mode)`:
@@ -170,7 +170,7 @@ Append **Gate 9** to Gates 1–8 without altering any threshold in Gates 1–8:
    - Perturb every active edge's $J_{ij}(a,b) \leftarrow J_{ij}(a,b) + u(a) + v(b)$ for arbitrary random vectors $u, v \in \mathbb{R}^{20}$ and assert both global and non-null per-edge $W_{\mathrm{cherry}}$ are invariant to `< 1e-13`.
 2. **`EB-Dirichlet` Limiting Behavior & Depth-Gate Shrinkage:**
    - When $T_{\mathrm{eff}, i} = 0$, assert $w_i^{\mathrm{EB}} == \mathrm{center}(\beta_0 w_{\mathrm{ESM}, i})$ (`< 1e-12`).
-   - With `k = 1` scalar `c_tree` ($\alpha_i = 1, \omega_i = 1, \tau_{\mathrm{EB}} = 0.01832, \alpha_{\mathrm{EB}} = 14.51$), assert on `FOXP3` that `Rung2c_EB_Dirichlet` `tree_total_ll` (`~ -19786.06`) lies strictly between `Rung 2a` (`-20054.47`) and `Rung 3` (`-18506.56`), and on `TPK1` that `Rung2c_EB_Dirichlet` (`~ -13103.94`) lies strictly above `Rung 1 FEL` (`-13110.85`) and below `Rung 3` (`-12374.29`).
+   - With `k = 1` scalar `c_tree` ($\alpha_i = 1, \omega_i = 1, \tau_{\mathrm{EB}} = 0.40930, \alpha_{\mathrm{EB}} = 2.58971$), assert on `FOXP3` that `Rung2c_EB_Dirichlet` `tree_total_ll` lies strictly between `Rung 2a` (`-20028.95`) and `Rung 3` (`-18114.95`), and on `TPK1` that `Rung2c_EB_Dirichlet` lies strictly above `Rung 1 FEL` (`-13110.86`) and below `Rung 3` (`-12299.24`).
    - Verify `apply_depth_pair_gate("auto")` leaves deep alignments unchanged (`median(eta) >= 0.25`) while synthetic shallow `eta_i` triggers shrinkage and `eta = 0` collapses $J_{ij} \to 0, \rho_i \to 1$.
 3. **Epistatic ASR & Branch Mutation Ordering:**
    - On `TPK1`, assert $\max_{u, i} |\sum_{c=0}^{60} P_{\mathrm{R3}}(s_{u,i}=c \mid \mathbf{Y}_i) - 1.0| < 10^{-12}$ across all $N-1 = 63$ internal nodes and $L = 243$ sites.

@@ -671,30 +671,155 @@ def select_k_dispersed_medoids(dist_mat: np.ndarray, enc_codons: np.ndarray, k: 
     return chosen
 
 
+def build_midpoint_nj_covariance(
+    dist_mat: np.ndarray,
+    enc_codons: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Build exact PSD midpoint-rooted Saitou-Nei Neighbor-Joining covariance Sigma = M^T diag(b) M."""
+    D = dist_mat.astype(np.float64)
+    N = int(D.shape[0])
+    if N == 0:
+        return np.zeros((0, 0), dtype=np.float64)
+    if N == 1:
+        return np.ones((1, 1), dtype=np.float64)
+    if N == 2:
+        h = max(0.5 * float(D[0, 1]), 1e-4)
+        return np.array([[h, 0.0], [0.0, h]], dtype=np.float64)
+
+    tot_d = D.sum(axis=1)
+    if enc_codons is not None:
+        keys = [(round(float(tot_d[i]), 8), _det_seq_hash(enc_codons[:, i]), i) for i in range(N)]
+    else:
+        row_sorted = [tuple(np.round(np.sort(D[i]), 7).tolist()) for i in range(N)]
+        keys = [(round(float(tot_d[i]), 8), row_sorted[i], i) for i in range(N)]
+    order = [k[-1] for k in sorted(keys)]
+    canon_rank = [0] * N
+    for rk, lf in enumerate(order):
+        canon_rank[lf] = rk
+
+    root_id, ch_map, n_nodes = neighbor_joining_from_dist(D, enc_codons=enc_codons)
+    u_adj: Dict[int, List[Tuple[int, float]]] = {u: [] for u in range(n_nodes + 1)}
+    root_chs = ch_map.get(root_id, [])
+    if len(root_chs) == 2:
+        (c0, b0), (c1, b1) = root_chs[0], root_chs[1]
+        b01 = max(float(b0) + float(b1), 0.0)
+        u_adj[c0].append((c1, b01))
+        u_adj[c1].append((c0, b01))
+        stack = [c0, c1]
+    else:
+        stack = [root_id]
+
+    while stack:
+        u = stack.pop()
+        for c, bl in ch_map.get(u, []):
+            w_bl = max(float(bl), 0.0)
+            u_adj[u].append((c, w_bl))
+            u_adj[c].append((u, w_bl))
+            stack.append(c)
+
+    def _farthest_leaf(start_u: int) -> Tuple[int, float, Dict[int, Tuple[int, float]]]:
+        parent: Dict[int, Tuple[int, float]] = {start_u: (-1, 0.0)}
+        dist_u: Dict[int, float] = {start_u: 0.0}
+        stk = [start_u]
+        while stk:
+            cur = stk.pop()
+            for nb, bl in u_adj[cur]:
+                if nb not in dist_u:
+                    dist_u[nb] = dist_u[cur] + bl
+                    parent[nb] = (cur, bl)
+                    stk.append(nb)
+        best_leaf = max(range(N), key=lambda lf: (round(dist_u.get(lf, -1.0), 10), -canon_rank[lf]))
+        return best_leaf, dist_u.get(best_leaf, 0.0), parent
+
+    leaf_a, _, _ = _farthest_leaf(order[0])
+    leaf_b, diam, par_from_a = _farthest_leaf(leaf_a)
+    if diam <= 1e-12:
+        return np.eye(N, dtype=np.float64) * 1e-4
+
+    path_edges: List[Tuple[int, int, float]] = []
+    cur = leaf_b
+    while cur != leaf_a:
+        p_node, bl = par_from_a[cur]
+        path_edges.append((p_node, cur, bl))
+        cur = p_node
+    path_edges.reverse()
+
+    half_d = 0.5 * diam
+    acc_d = 0.0
+    mid_root = n_nodes
+    split_u, split_v, split_bu, split_bv = path_edges[0][0], path_edges[0][1], 0.0, path_edges[0][2]
+    for u_e, v_e, bl_e in path_edges:
+        if acc_d + bl_e >= half_d - 1e-15:
+            rem = max(half_d - acc_d, 0.0)
+            split_u, split_v = u_e, v_e
+            split_bu = min(rem, bl_e)
+            split_bv = max(bl_e - split_bu, 0.0)
+            break
+        acc_d += bl_e
+
+    u_adj[split_u] = [(nb, bl) for nb, bl in u_adj[split_u] if nb != split_v]
+    u_adj[split_v] = [(nb, bl) for nb, bl in u_adj[split_v] if nb != split_u]
+    u_adj[mid_root] = [(split_u, split_bu), (split_v, split_bv)]
+    u_adj[split_u].append((mid_root, split_bu))
+    u_adj[split_v].append((mid_root, split_bv))
+
+    dir_ch: Dict[int, List[Tuple[int, float]]] = {}
+    vis = {mid_root}
+    post: List[int] = []
+    stk2 = [mid_root]
+    while stk2:
+        u = stk2.pop()
+        post.append(u)
+        dir_ch[u] = []
+        for nb, bl in u_adj[u]:
+            if nb not in vis:
+                vis.add(nb)
+                dir_ch[u].append((nb, bl))
+                stk2.append(nb)
+
+    sub_lvs: Dict[int, List[int]] = {}
+    edge_masks: List[np.ndarray] = []
+    edge_bls: List[float] = []
+    for u in reversed(post):
+        chs = dir_ch.get(u, [])
+        if not chs:
+            sub_lvs[u] = [u] if u < N else []
+        else:
+            lvs: List[int] = []
+            for c, bl in chs:
+                cl = sub_lvs[c]
+                lvs.extend(cl)
+                if cl and bl > 0.0:
+                    m_vec = np.zeros(N, dtype=np.float64)
+                    m_vec[cl] = 1.0
+                    edge_masks.append(m_vec)
+                    edge_bls.append(float(bl))
+            sub_lvs[u] = lvs
+
+    if not edge_masks:
+        return np.eye(N, dtype=np.float64) * 1e-4
+    M = np.stack(edge_masks, axis=0)
+    b = np.asarray(edge_bls, dtype=np.float64)
+    Sigma = (M.T * b[None, :]) @ M
+    return 0.5 * (Sigma + Sigma.T)
+
+
 def compute_site_acl_tree_weights(
     dist_mat: np.ndarray,
     valid_mask_LxN: np.ndarray,
     eps_rel: float = 0.02,
     enc_codons: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """Compute permutation-equivariant Altschul-Carroll-Lipman tree weights [L, N] over non-gapped taxa."""
+    """Compute midpoint-NJ Altschul-Carroll-Lipman tree weights [L, N] over non-gapped taxa."""
     L, N = valid_mask_LxN.shape
     if N == 0:
         return np.zeros((L, 0), dtype=np.float64)
     if N == 1:
         return valid_mask_LxN.astype(np.float64)
 
-    D = dist_mat.astype(np.float64)
-    tot_d = D.sum(axis=1)
-    if enc_codons is not None:
-        r_star = min(range(N), key=lambda t: (round(float(tot_d[t]), 8), _det_seq_hash(enc_codons[:, t])))
-    else:
-        r_star = min(range(N), key=lambda t: (round(float(tot_d[t]), 8), tuple(np.round(np.sort(D[t]), 7).tolist())))
-
-    V = 0.5 * (D[r_star, :, None] + D[r_star, None, :] - D)
-    V = np.maximum(0.5 * (V + V.T), 0.0)
-    diag_mean = max(float(np.mean(np.diag(V))), 1e-4)
-    V_reg = V + (eps_rel * diag_mean) * np.eye(N, dtype=np.float64)
+    Sigma = build_midpoint_nj_covariance(dist_mat, enc_codons=enc_codons)
+    diag_mean = max(float(np.mean(np.diag(Sigma))), 1e-4)
+    S_reg = Sigma + (eps_rel * diag_mean) * np.eye(N, dtype=np.float64)
 
     weights = np.zeros((L, N), dtype=np.float64)
     cache: Dict[bytes, np.ndarray] = {}
@@ -709,8 +834,8 @@ def compute_site_acl_tree_weights(
                 w_full = np.zeros(N, dtype=np.float64)
                 w_full[idx[0]] = 1.0
             else:
-                V_sub = V_reg[np.ix_(idx, idx)]
-                raw = np.linalg.solve(V_sub, np.ones(idx.size, dtype=np.float64))
+                S_sub = S_reg[np.ix_(idx, idx)]
+                raw = np.linalg.solve(S_sub, np.ones(idx.size, dtype=np.float64))
                 raw = np.maximum(raw, 0.0)
                 s = float(np.sum(raw))
                 if s <= 1e-15:

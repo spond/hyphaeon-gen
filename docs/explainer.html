@@ -1108,7 +1108,7 @@
           <div class="stat-lbl">Median cached scoring time per gene</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">0.544</div>
+          <div class="stat-val">0.554</div>
           <div class="stat-lbl">ProteinGym Spearman ρ across 69 assays</div>
         </div>
         <div class="stat-card">
@@ -1135,7 +1135,7 @@
         <div class="teaser-card">
           <span class="teaser-step">3 · The Result</span>
           <h3>Foldable, clinical, and epistatic</h3>
-          <p>Unseeded equilibrium draws remain folded <strong>82–88%</strong> of the time (compared with <strong>0/68</strong> for classical codon models), clinical variants separate cleanly, and 3–5+ mutation landscapes outperform much larger baselines.</p>
+          <p>Unseeded equilibrium draws remain folded <strong>82–87%</strong> of the time (compared with <strong>0/68</strong> for classical codon models), clinical variants separate cleanly (<code>0.939</code> AUROC), and 3–5+ mutation landscapes outperform much larger baselines.</p>
         </div>
       </div>
     </div>
@@ -1176,8 +1176,8 @@
             <text x="176" y="138" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#505954">Treats each homologue as an unrelated sequence</text>
             <rect x="24" y="156" width="308" height="78" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
             <text x="38" y="180" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#8f1c29">Consequence:</text>
-            <text x="38" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">FOXP3 F331V (lethal IPEX) appears mild (ΔE = −1.22).</text>
-            <text x="38" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Multi-mutant scoring degrades by Depth 4 (ρ = 0.128).</text>
+            <text x="38" y="201" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">FOXP3 F331V (lethal IPEX) appears mild (ΔE = −1.41).</text>
+            <text x="38" y="221" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#333333">Multi-mutant scoring degrades by Depth 4 (ρ = 0.150).</text>
 
             <!-- Right Panel -->
             <rect x="372" y="8" width="340" height="244" rx="10" fill="#ffffff" stroke="#d5e2da" stroke-width="1.5" />
@@ -1248,19 +1248,19 @@
           <div class="gauge-panel" aria-label="Visual comparison gauges">
             <div class="gauge-row">
               <span id="rcGaugeLabel1">ClinVar AUROC</span>
-              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar1" style="width: 93.5%"></div></div>
-              <span class="gauge-val" id="rcGaugeVal1">0.935</span>
+              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar1" style="width: 93.9%"></div></div>
+              <span class="gauge-val" id="rcGaugeVal1">0.939</span>
             </div>
             <div class="gauge-row">
               <span id="rcGaugeLabel2">Equilibrium Folded %</span>
-              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar2" style="width: 85%"></div></div>
-              <span class="gauge-val" id="rcGaugeVal2">85%</span>
+              <div class="gauge-track"><div class="gauge-fill" id="rcGaugeBar2" style="width: 87%"></div></div>
+              <span class="gauge-val" id="rcGaugeVal2">87%</span>
             </div>
           </div>
         </div>
 
         <p>
-          Notice the division of labour. <strong>Rung 2a</strong> supplies an empirical sequence-plausibility and structural-compatibility prior derived from ESM-2—capturing both 3D packing geometry and conserved active-site or functional motifs rather than thermodynamic folding ΔΔG alone—and raises unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL into the <code>82–88%</code> range (median <code>TM = 0.855–0.869</code>). <strong>Rung 3</strong> then conditions that prior on the alignment’s own phylogeny, sharpening pathogenic variant separation by 3–4× on <em>FOXP3</em> (lifting unseen mammalian ClinVar AUROC from <code>0.905</code> to <code>0.935</code>) and extending the <em>TPK1</em> divergence fold-survival limit to <strong>66–70%</strong>—roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> introduces sparse Rank-6 3D partner couplings to model multi-mutant epistasis without disturbing single-site tree calibration.
+          Notice the division of labour. <strong>Rung 2a</strong> supplies an empirical sequence-plausibility and structural-compatibility prior derived from ESM-2—capturing both 3D packing geometry and conserved active-site or functional motifs rather than thermodynamic folding ΔΔG alone—and raises unseeded equilibrium fold survival from <code>0%</code> under MG94/FEL into the <code>82–87%</code> range (median <code>TM = 0.858–0.876</code> in ESMFold; <code>44%</code> at <code>TM ≥ 0.70</code> / <code>72% ≥ 0.50</code> in independent single-sequence OmegaFold). <strong>Rung 3</strong> then conditions that prior on the alignment’s own phylogeny, sharpening pathogenic variant separation by 4× on <em>FOXP3</em> (lifting unseen mammalian ClinVar AUROC from <code>0.909</code> to <code>0.939</code>) and extending the <em>TPK1</em> divergence fold-survival limit to <strong>65–70%</strong>—roughly <strong>18% deeper into sequence space</strong> than EvoDiff (<code>~51%</code>). Finally, <strong>Rung 4</strong> introduces sparse Rank-6 3D partner couplings to model multi-mutant epistasis without disturbing single-site tree calibration.
         </p>
       </section>
 
@@ -1330,15 +1330,15 @@
       <section id="multi-mutant-proof">
         <h2>4. Multi-Mutant Landscapes: Where Large Language Models Lose Ground</h2>
         <p>
-          One might reasonably ask why a 650M-parameter protein language model is not sufficient on its own. On <strong>single substitutions</strong> (Depth 1), large language models perform very well because 99.7% of the wild-type sequence context remains intact. Once <strong>2, 3, 4, or 5+ mutations</strong> are combined simultaneously, however, wild-type-only priors erode: <code>Rung 2a</code> scores multi-mutants additively from wild-type marginals and falls from <code>0.460</code> at Depth 1 to <code>0.128</code> at Depth 4 (whilst full <code>ESM-2 650M</code> pseudo-likelihood likewise declines to <code>0.268 / 0.212</code> across Depths 2–5+, as shown in the table below).
+          One might reasonably ask why a 650M-parameter protein language model is not sufficient on its own. On <strong>single substitutions</strong> (Depth 1), large language models perform very well because 99.7% of the wild-type sequence context remains intact. Once <strong>2, 3, 4, or 5+ mutations</strong> are combined simultaneously, however, wild-type-only priors erode: <code>Rung 2a</code> scores multi-mutants additively from wild-type marginals and falls from <code>0.468</code> at Depth 1 to <code>0.150</code> at Depth 4 (<code>0.208</code> at Depth 5+, whilst full <code>ESM-2 650M</code> pseudo-likelihood likewise declines to <code>0.268 / 0.212</code> across Depths 2–5+).
         </p>
         <p>
-          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), <strong>HyphAeon-Gen Rung 4</strong> remains far steadier across combinatorial depth—reaching <code>0.353</code> at Depth 5+ (note that the Depth 4 → 5+ uptick in both series partly reflects different assay sets populating Depth 5+). Across the full benchmark, HyphAeon-Gen’s <code>0.544</code> Spearman ρ (<code>0.528</code> on Holdout-47) pairs the learned <code>1.37M</code>-parameter <code>Rung 4 Sparse-J</code> energy (<code>0.478</code> standalone) with an empirical-Bayes alignment-polymorphism readout, rather than relying on hundreds of millions of parameters.
+          Across the 69 multi-mutant assays in <strong>ProteinGym v1.3</strong> (1.84 million variants), standalone <strong>HyphAeon-Gen Rung 4 Sparse-J</strong> remains far steadier across combinatorial depth—reaching <strong><code>0.368</code></strong> at Depth 5+ (<code>0.320</code> with Blind ACL Empirical-Bayes; noting that the Depth 4 → 5+ uptick partly reflects different assay sets populating Depth 5+). Across the full benchmark, HyphAeon-Gen reaches <strong><code>0.554</code></strong> Spearman ρ overall (<strong><code>0.540</code> on strict Holdout-47</strong>) when pairing the learned <code>1.37M</code>-parameter <code>Rung 4 Sparse-J</code> energy (<code>0.515</code> raw overall / <code>0.506</code> Holdout-47) with an empirical-Bayes alignment-polymorphism readout, rather than relying on hundreds of millions of parameters.
         </p>
 
         <figure class="diagram" aria-label="ProteinGym Spearman correlation chart from depth 1 to 5+">
           <svg viewBox="0 0 720 265" role="img" aria-labelledby="pg-svg-title">
-            <title id="pg-svg-title">Grouped bar chart comparing Rung 2a fold prior vs Rung 4 Sparse-J across ProteinGym mutation depths 1 through 5+</title>
+            <title id="pg-svg-title">Grouped bar chart comparing Rung 2a fold prior vs standalone Rung 4 Sparse-J across ProteinGym mutation depths 1 through 5+</title>
             <!-- Grid lines -->
             <line x1="64" y1="212" x2="690" y2="212" stroke="#b6ccc0" stroke-width="1.5" />
             <line x1="64" y1="176" x2="690" y2="176" stroke="#e4ede8" stroke-dasharray="4,4" />
@@ -1356,48 +1356,48 @@
             <text x="54" y="36" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#505954">0.5</text>
 
             <!-- Legend -->
-            <rect x="290" y="12" width="14" height="14" rx="3" fill="#9fb9aa" />
-            <text x="310" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#333333">Rung 2a (ESM-2 Prior)</text>
-            <rect x="502" y="12" width="14" height="14" rx="3" fill="#118659" />
-            <text x="522" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#19241e">Rung 4 (Tree + Sparse-J)</text>
+            <rect x="260" y="12" width="14" height="14" rx="3" fill="#9fb9aa" />
+            <text x="280" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#333333">Rung 2a (ESM-2 Prior)</text>
+            <rect x="462" y="12" width="14" height="14" rx="3" fill="#118659" />
+            <text x="482" y="24" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#19241e">Rung 4 Sparse-J (Raw)</text>
 
-            <!-- Depth 1: 0.460 (h=165.6, y=46.4) vs 0.479 (h=172.4, y=39.6) -->
-            <rect x="92" y="46.4" width="38" height="165.6" rx="4" fill="#9fb9aa" />
-            <text x="111" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.460</text>
-            <rect x="134" y="39.6" width="38" height="172.4" rx="4" fill="#118659" />
-            <text x="153" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.479</text>
+            <!-- Depth 1: 0.468 (h=168.5, y=43.5) vs 0.417 raw (0.484 EB) -->
+            <rect x="92" y="43.5" width="38" height="168.5" rx="4" fill="#9fb9aa" />
+            <text x="111" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.468</text>
+            <rect x="134" y="61.9" width="38" height="150.1" rx="4" fill="#118659" />
+            <text x="153" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.417</text>
             <text x="132" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 1</text>
 
-            <!-- Depth 2: 0.302 (h=108.7, y=103.3) vs 0.319 (h=114.8, y=97.2) -->
-            <rect x="212" y="103.3" width="38" height="108.7" rx="4" fill="#9fb9aa" />
-            <text x="231" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.302</text>
-            <rect x="254" y="97.2" width="38" height="114.8" rx="4" fill="#118659" />
-            <text x="273" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.319</text>
+            <!-- Depth 2: 0.310 (h=111.6, y=100.4) vs 0.314 (h=113.0, y=99.0) -->
+            <rect x="212" y="100.4" width="38" height="111.6" rx="4" fill="#9fb9aa" />
+            <text x="231" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.310</text>
+            <rect x="254" y="99.0" width="38" height="113.0" rx="4" fill="#118659" />
+            <text x="273" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.314</text>
             <text x="252" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 2</text>
 
-            <!-- Depth 3: 0.172 (h=61.9, y=150.1) vs 0.312 (h=112.3, y=99.7) -->
-            <rect x="332" y="150.1" width="38" height="61.9" rx="4" fill="#9fb9aa" />
-            <text x="351" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.172</text>
-            <rect x="374" y="99.7" width="38" height="112.3" rx="4" fill="#118659" />
-            <text x="393" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.312</text>
+            <!-- Depth 3: 0.205 (h=73.8, y=138.2) vs 0.355 (h=127.8, y=84.2) -->
+            <rect x="332" y="138.2" width="38" height="73.8" rx="4" fill="#9fb9aa" />
+            <text x="351" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.205</text>
+            <rect x="374" y="84.2" width="38" height="127.8" rx="4" fill="#118659" />
+            <text x="393" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.355</text>
             <text x="372" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 3</text>
 
-            <!-- Depth 4: 0.128 (h=46.1, y=165.9) vs 0.276 (h=99.4, y=112.6) -->
-            <rect x="452" y="165.9" width="38" height="46.1" rx="4" fill="#9fb9aa" />
-            <text x="471" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.128</text>
-            <rect x="494" y="112.6" width="38" height="99.4" rx="4" fill="#118659" />
-            <text x="513" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.276</text>
+            <!-- Depth 4: 0.150 (h=54.0, y=158.0) vs 0.293 (h=105.5, y=106.5) -->
+            <rect x="452" y="158.0" width="38" height="54.0" rx="4" fill="#9fb9aa" />
+            <text x="471" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.150</text>
+            <rect x="494" y="106.5" width="38" height="105.5" rx="4" fill="#118659" />
+            <text x="513" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.293</text>
             <text x="492" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 4</text>
 
-            <!-- Depth 5+: 0.201 (h=72.4, y=139.6) vs 0.353 (h=127.1, y=84.9) -->
-            <rect x="572" y="139.6" width="38" height="72.4" rx="4" fill="#9fb9aa" />
-            <text x="591" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.201</text>
-            <rect x="614" y="84.9" width="38" height="127.1" rx="4" fill="#118659" />
-            <text x="633" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.353</text>
+            <!-- Depth 5+: 0.208 (h=74.9, y=137.1) vs 0.368 (h=132.5, y=79.5) -->
+            <rect x="572" y="137.1" width="38" height="74.9" rx="4" fill="#9fb9aa" />
+            <text x="591" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#505954">.208</text>
+            <rect x="614" y="79.5" width="38" height="132.5" rx="4" fill="#118659" />
+            <text x="633" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0c6241">.368</text>
             <text x="612" y="236" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#19241e">Depth 5+</text>
           </svg>
           <figcaption>
-            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). The additive wild-type marginal baseline (<code>Rung 2a</code>, <code>0.460 → 0.128</code> at Depth 4) weakens sharply across Depth 3–4, whereas the tree-conditioned <code>Rung 4 Sparse-J</code> model remains consistent across deeper combinations (the Depth 4 → 5+ uptick partly reflects different assay sets populating Depth 5+).
+            <strong>Figure 2.</strong> Multi-mutant Spearman correlation (<em>ProteinGym v1.3</em>, 69 assays, 1.84M variants). The additive wild-type marginal baseline (<code>Rung 2a</code>, <code>0.468 → 0.150</code> at Depth 4) weakens sharply across Depth 3–4, whereas standalone <code>Rung 4 Sparse-J</code> stays consistent across deep combinations (reaching <code>0.368</code> at Depth 5+; with Blind ACL EB, Depth 1 rises to <code>0.484</code> and overall reaches <code>0.554</code>).
           </figcaption>
         </figure>
 
@@ -1445,7 +1445,7 @@
               <tr class="highlight">
                 <td>HyphAeon-Gen Rung 4</td>
                 <td>1.37M active tree + Rank-6 Sparse-J parameters</td>
-                <td class="num-cell">0.544 (All-69) / 0.528 (Holdout-47)</td>
+                <td class="num-cell">0.554 (All-69) / 0.540 (Holdout-47)</td>
                 <td>~0.85 s cached scoring; generative, interpretable, and runs in-browser</td>
               </tr>
             </tbody>
@@ -1491,12 +1491,13 @@ cd hyphaeon-gen
 pip install -e .
 
 # Score every single variant across your coding alignment + tree
-hyphaeon-score --alignment examples/tpk1/tpk1_codons.fas \
-  --tree examples/tpk1/tpk1_tree.nwk \
-  --out tpk1_landscape.hyphy3.json
+hyphaeon-gen analyze \
+  --fasta examples/tpk1/tpk1_64mammals.fasta \
+  --tree examples/tpk1/tpk1_64mammals.nwk \
+  --out-dir runs/tpk1
 
 # Simulate synthetic homologs or generate realistic coding DNA (Rung 6)
-hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre>
+hyphaeon-gen simulate --landscape runs/tpk1/landscape.npz --mode tree --rung6 --out-fasta runs/tpk1/sim.fasta</pre>
             </div>
           </div>
 
@@ -1509,7 +1510,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
                 <span class="code-box-title">prompt · copy &amp; paste to your AI coding assistant</span>
                 <button type="button" class="copy-btn" data-copy-target="agentPrompt">Copy</button>
               </div>
-              <pre class="cmd" id="agentPrompt">Run HyphAeon-Gen (`hyphaeon-score`) on my coding DNA alignment at &lt;path/to/codons.fas&gt;.
+              <pre class="cmd" id="agentPrompt">Run HyphAeon-Gen (`hyphaeon-gen analyze`) on my coding DNA alignment at &lt;path/to/codons.fas&gt;.
 1. Summarize gene conservation and tree divergence across species.
 2. List the top 10 wild-type residues most sensitive to mutation (lowest Rung 3 ΔE) and any mammal-tolerated substitutions (positive ΔE).
 3. Identify the strongest 3D co-evolving pairs (highest Sparse-J Frobenius norm ‖J‖_F) and check for double-mutant charge-swap rescue.
@@ -1545,9 +1546,9 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
           <span class="block-note-label">Known Boundaries &amp; Blind Spots</span>
           <ul>
             <li><strong>Shallow alignments constrain long-range generation:</strong> Where an alignment varies by only ~2% across species (as in mammalian <em>FOXP3</em>), tree-anchored rungs stay close to the native sequence (~29% ceiling) rather than exploring 60% de novo divergence. For distant sequence generation on highly conserved genes, prefer <code>Rung 2a</code> over <code>Rung 3/4</code>.</li>
-            <li><strong>Core epistasis requires structural distillation:</strong> A raw tree-only Stage B coupling fit scored <code>−0.053</code> on buried core <em>EpistasisBench</em> pairs; explicit distillation raised this to <code>+0.135</code> (<code>AUROC 0.599</code>, retaining 85% of conserved in-graph contacts).</li>
-            <li><strong>Raw Rungs 1–4 do not reproduce native mRNA codon bias:</strong> Because mammalian genomes suppress CpG dinucleotides and exhibit synonymous codon preferences, <code>Rung 1–4</code> alone deviate by 2.5–4.2× on codon usage unless <strong>Rung 6</strong> is enabled for synthetic coding-DNA generation.</li>
-            <li><strong>Retain supervised clinical predictors where available:</strong> On the 891-variant human subset covered by supervised <em>AlphaMissense</em> scores, AlphaMissense reaches <code>0.961</code> AUROC compared with <code>0.936</code> for HyphAeon-Gen. HyphAeon-Gen is best suited where speed, zero-shot multi-species inference, generative foldability, and mechanistic 3D interpretability are needed.</li>
+            <li><strong>Core epistasis benefits from Rank-6 capacity and distillation:</strong> Across 50 <em>EpistasisBench</em> domains (50,812 double mutants), a narrower Rank-4 Stage B head scored <code>−0.078</code> (<code>AUROC 0.458</code>) on folding interaction residuals (<code>ΔΔG<sub>int</sub></code>); widening to Unified Rank-6 lifts <code>ΔΔG<sub>int</sub></code> Spearman to <code>+0.040</code> overall (<code>AUROC 0.526</code>, winning 30/50 domains; <code>+0.167</code> / <code>AUROC 0.606</code> on held-out <em>ConfirmB-13</em>) without compromising single-site tree calibration.</li>
+            <li><strong>Raw Rungs 1–4 do not reproduce native mRNA codon bias:</strong> Because mammalian genomes suppress CpG dinucleotides and exhibit synonymous codon preferences, <code>Rung 1–4</code> alone deviate by 2.5–3.4× on boundary CpGs unless <strong>Rung 6</strong> is enabled for synthetic coding-DNA generation.</li>
+            <li><strong>Retain supervised clinical predictors where available:</strong> On the 891-variant human subset covered by supervised <em>AlphaMissense</em> scores, AlphaMissense reaches <code>0.961</code> AUROC compared with <code>0.930–0.933</code> for HyphAeon-Gen (and <code>0.939 / 0.937</code> across all 5,868 unseen variants). HyphAeon-Gen is best suited where speed, zero-shot multi-species inference, generative foldability, and mechanistic 3D interpretability are needed.</li>
           </ul>
         </div>
       </section>
@@ -1641,29 +1642,29 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
           r2a: {
             summary: 'Rung 2a introduces a compact sequence-plausibility and structural-compatibility prior derived from ESM-2, capturing both 3D packing geometry and conserved active-site/functional motifs rather than folding ΔΔG alone. Equilibrium sequences now fold reliably, though without conditioning on the gene’s own phylogeny, clinical separation remains incomplete.',
             cards: [
-              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Understated', tone: 'bad', num: 'ΔE = −1.22', note: 'Appears only mildly deleterious under the sequence & structural prior alone; misses strict mammalian conservation.' },
-              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−0.82 / +0.60', note: 'N-terminal domain (sites 1–336) gains +0.68 nats over the DNA baseline; ClinVar AUROC = 0.905.' }
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Understated', tone: 'bad', num: 'ΔE = −1.41', note: 'Appears only mildly deleterious under the sequence & structural prior alone; misses strict mammalian conservation.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Rung 2a', tone: 'good', num: '−1.16 / +0.75', note: 'N-terminal domain (sites 1–336) gains +0.75 nats over the DNA baseline; ClinVar AUROC = 0.909.' }
             ],
-            g1Label: 'Unseen ClinVar AUROC', g1Pct: 90.5, g1Val: '0.905',
-            g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 90.9, g1Val: '0.909',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.8, g2Val: '82–87%'
           },
           r3: {
-            summary: 'Rung 3 adapts the structural prior across all 64 mammal branches via exact Felsenstein tree likelihood. Pathogenic forkhead substitutions drop by 3–4× while mammal-tolerated benign variants remain clearly positive.',
+            summary: 'Rung 3 adapts the structural prior across all 64 mammal branches via exact Felsenstein tree likelihood. Pathogenic forkhead substitutions drop by 4–5× while mammal-tolerated benign variants remain clearly positive.',
             cards: [
-              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Flagged', tone: 'bad', num: 'ΔE = −5.14', note: 'P(F) = 0.564 vs P(V) = 0.0111 — clear evolutionary exclusion across mammals.' },
-              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Refined', tone: 'good', num: '−4.56 / +1.11', note: 'N-terminal gain rises to +4.52 nats; unseen ClinVar AUROC reaches 0.935 (matched 891 set vs 0.961 AlphaMissense).' }
+              { label: 'FOXP3 F331V (Pathogenic IPEX)', tag: 'Flagged', tone: 'bad', num: 'ΔE = −5.93', note: 'P(F) = 0.863 vs P(V) = 0.0077 — clear evolutionary exclusion across mammals.' },
+              { label: 'FOXP3 F367L / Benign R299Q', tag: 'Refined', tone: 'good', num: '−5.73 / +0.75', note: 'N-terminal gain rises to +5.50 nats; unseen ClinVar AUROC reaches 0.939 (matched 891 set 0.933 vs 0.961 AlphaMissense).' }
             ],
-            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.5, g1Val: '0.935',
-            g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.9, g1Val: '0.939',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.8, g2Val: '82–87%'
           },
           r4: {
-            summary: 'Rung 4 preserves Rung 3’s single-site tree calibration and adds 1,281 sparse 3D partner couplings on FOXP3 (+150.1 nats sister-cherry tree gain), supplying epistatic context without compromising clinical scoring.',
+            summary: 'Rung 4 preserves Rung 3’s single-site tree calibration and adds 2,214 sparse 3D partner couplings on FOXP3 (+140.8 nats sister-cherry tree gain; +294.5 stratified), lifting benign R299Q to +1.11 without compromising clinical scoring.',
             cards: [
-              { label: 'Active 3D Edges & Tree Gain', tag: '+150.1 nats', tone: 'good', num: '1,281 edges', note: 'Sister-cherry phylogenetic likelihood improves by +150.1 nats over site-independent Rung 3.' },
-              { label: 'Unseen ClinVar AUROC (5,868)', tag: 'Top Rung', tone: 'good', num: '0.936', note: 'Preserves ProteinGym depth resilience (0.544 All-69) with no single-site regression.' }
+              { label: 'Active 3D Edges & Tree Gain', tag: '+140.8 nats', tone: 'good', num: '2,214 edges', note: 'Sister-cherry phylogenetic likelihood improves by +140.8 nats over site-independent Rung 3 (+294.5 nats across stratified pairs).' },
+              { label: 'Unseen ClinVar AUROC (5,868)', tag: 'Top Rung', tone: 'good', num: '0.937', note: 'Preserves ProteinGym depth resilience (0.554 All-69 / 0.540 Holdout-47) with no single-site regression.' }
             ],
-            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.6, g1Val: '0.936',
-            g2Label: 'Equilibrium Folded %', g2Pct: 88.0, g2Val: '82–88%'
+            g1Label: 'Unseen ClinVar AUROC', g1Pct: 93.7, g1Val: '0.937',
+            g2Label: 'Equilibrium Folded %', g2Pct: 82.4, g2Val: '82–87%'
           }
         },
         tpk1: {
@@ -1677,38 +1678,38 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
             g2Label: 'Equilibrium Folded %', g2Pct: 0.0, g2Val: '0%'
           },
           r2a: {
-            summary: 'Rung 2a introduces ESM-2’s empirical sequence-plausibility and structural-compatibility prior into TPK1—capturing both 3D packing geometry and conserved active-site/functional motifs rather than folding ΔΔG alone. Equilibrium sequences now fold reliably (median TM 0.855–0.869), although deep 4–5+ mutation combinations still weaken without phylogenetic calibration.',
+            summary: 'Rung 2a introduces ESM-2’s empirical sequence-plausibility and structural-compatibility prior into TPK1—capturing both 3D packing geometry and conserved active-site/functional motifs rather than folding ΔΔG alone. Equilibrium sequences now fold reliably (median TM 0.858–0.876), although deep 4–5+ mutation combinations still weaken without phylogenetic calibration.',
             cards: [
-              { label: 'Unseeded Equilibrium Folding', tag: 'Folded', tone: 'good', num: '82–88% folded', note: 'Median ESMFold TM rises from 0.138 to 0.855–0.869 across 17 tested families.' },
-              { label: 'ProteinGym Depth 4 Correlation', tag: 'Weakens at Depth', tone: 'bad', num: 'ρ_s = 0.128', note: 'Without family-tree calibration, multi-mutant accuracy declines with depth.' }
+              { label: 'Unseeded Equilibrium Folding', tag: 'Folded', tone: 'good', num: '82–87% folded', note: 'Median ESMFold TM rises from 0.138 to 0.858–0.876 across 17 tested families.' },
+              { label: 'ProteinGym Depth 4 Correlation', tag: 'Weakens at Depth', tone: 'bad', num: 'ρ_s = 0.150', note: 'Without family-tree calibration, multi-mutant accuracy declines with depth.' }
             ],
-            g1Label: 'Depth 4 Multi-Mutant ρ_s', g1Pct: 25.6, g1Val: '0.128',
-            g2Label: 'Equilibrium Folded %', g2Pct: 84.0, g2Val: '82–88%'
+            g1Label: 'Depth 4 Multi-Mutant ρ_s', g1Pct: 30.0, g1Val: '0.150',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.8, g2Val: '82–87%'
           },
           r3: {
-            summary: 'Rung 3 calibrates every site against TPK1’s 64-mammal phylogeny. Evolving outward, Rung 3 retains native 3D folds to ~70% amino-acid divergence—roughly 18% deeper than neural EvoDiff (~51%).',
+            summary: 'Rung 3 calibrates every site against TPK1’s 64-mammal phylogeny. Evolving outward, Rung 3 retains native 3D folds to 65–70% amino-acid divergence—roughly 18% deeper than neural EvoDiff (~51%).',
             cards: [
-              { label: 'Divergence Fold Limit (TPK1)', tag: 'vs ~51% EvoDiff', tone: 'good', num: '66–70% div.', note: 'Retains the native fold ~18% deeper into sequence space than KL-controlled EvoDiff.' },
+              { label: 'Divergence Fold Limit (TPK1)', tag: 'vs ~51% EvoDiff', tone: 'good', num: '65–70% div.', note: 'Retains the native fold ~18% deeper into sequence space than KL-controlled EvoDiff.' },
               { label: 'Sister-Cherry Baseline', tag: 'Site-Independent', tone: 'good', num: 'Tree Calibrated', note: 'Provides the calibrated baseline onto which Sparse-J adds coupled 3D contacts.' }
             ],
-            g1Label: 'Max Divergence Staying Folded', g1Pct: 70.0, g1Val: '~70%',
-            g2Label: 'Equilibrium Folded %', g2Pct: 86.0, g2Val: '82–88%'
+            g1Label: 'Max Divergence Staying Folded', g1Pct: 69.7, g1Val: '69.7%',
+            g2Label: 'Equilibrium Folded %', g2Pct: 86.8, g2Val: '82–87%'
           },
           r4: {
-            summary: 'Rung 4 activates 670 sparse Rank-6 3D partner couplings on TPK1 (+65.8 nats tree gain), directly resolving salt bridges such as Asp54↔Arg76 and surface pairs such as Lys169↔Glu230, alongside Depth 5+ ProteinGym resilience (0.353).',
+            summary: 'Rung 4 activates 1,410 sparse Rank-6 3D partner couplings on TPK1 (+63.3 nats sister-cherry gain; +139.5 stratified), directly resolving salt bridges such as Asp54↔Arg76 and surface pairs such as Lys169↔Glu230, alongside Depth 5+ ProteinGym resilience (0.368 raw).',
             cards: [
-              { label: 'TPK1 3D Edges & Tree Gain', tag: '+65.8 nats', tone: 'good', num: '670 edges', note: 'Sister-cherry fit improves by +65.8 nats; recovers +2.016 rescue on Asp54↔Arg76.' },
-              { label: 'ProteinGym Depth 5+ / All-69', tag: 'Top Benchmark', tone: 'good', num: '0.353 / 0.544', note: 'Matches 700M+ hybrids with 1.37M active parameters; Holdout-47 = 0.528 in 0.85 s.' }
+              { label: 'TPK1 3D Edges & Tree Gain', tag: '+63.3 nats', tone: 'good', num: '1,410 edges', note: 'Sister-cherry fit improves by +63.3 nats (+139.5 stratified); recovers +0.215 rescue on Asp54↔Arg76.' },
+              { label: 'ProteinGym Depth 5+ / All-69', tag: 'Top Benchmark', tone: 'good', num: '0.368 / 0.554', note: 'Matches 700M+ hybrids with 1.37M active parameters; Holdout-47 = 0.540 in 0.85 s.' }
             ],
-            g1Label: 'Depth 5+ Multi-Mutant ρ_s', g1Pct: 70.6, g1Val: '0.353',
-            g2Label: 'All-69 Average ρ_s', g2Pct: 54.4, g2Val: '0.544'
+            g1Label: 'Depth 5+ Multi-Mutant ρ_s', g1Pct: 73.6, g1Val: '0.368',
+            g2Label: 'All-69 Average ρ_s', g2Pct: 55.4, g2Val: '0.554'
           }
         }
       };
 
       const CONTACT_DATA = {
         core: {
-          meta: '‖J‖_F = 20.66 · ESM-2 Contact = 1.000 · J(R54,E76) = +1.953',
+          meta: '‖J‖_F = 5.49 · ESM-2 Contact = 1.000 · J(R54,E76) = +0.209',
           pocket: 'Buried core pocket · Stabilised by wild-type Asp54 + Arg76',
           states: [
             {
@@ -1724,7 +1725,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'left', label: 'Break Left', pair: 'D54R (+) · R76 (+)',
               leftAA: 'R54', leftCharge: 'Charge (+)', rightAA: 'R76', rightCharge: 'Charge (+)',
               bondType: 'clash', bondText: '+ / + Charge clash',
-              total: '−8.319', rescue: '0.000 (Single)',
+              total: '−10.288', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
               totalNote: 'Placing positively charged Arginine at 54 creates a +/+ charge clash next to Arg76.',
               rescueNote: 'Single-substitution penalty; no compensating partner change.'
@@ -1733,7 +1734,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'right', label: 'Break Right', pair: 'D54 (−) · R76E (−)',
               leftAA: 'D54', leftCharge: 'Charge (−)', rightAA: 'E76', rightCharge: 'Charge (−)',
               bondType: 'clash', bondText: '− / − Charge clash',
-              total: '−8.927', rescue: '0.000 (Single)',
+              total: '−10.880', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
               totalNote: 'Placing negatively charged Glutamate at 76 creates a −/− clash next to Asp54.',
               rescueNote: 'Single-substitution penalty; electrostatic attraction is lost.'
@@ -1742,15 +1743,15 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'swap', label: 'Charge Swap', pair: 'D54R (+) · R76E (−)',
               leftAA: 'R54', leftCharge: 'Charge (+)', rightAA: 'E76', rightCharge: 'Charge (−)',
               bondType: 'rescue', bondText: 'Swapped Polarity',
-              total: '−15.230 (vs −17.246)', rescue: '+2.016 nats rescue',
+              total: '−20.954 (vs −21.169)', rescue: '+0.215 nats rescue',
               totalTone: '', rescueTone: 'rescue',
-              totalNote: 'An additive model predicts −17.246; Sparse-J improves the score to −15.230 (the buried pocket still favours the native orientation).',
-              rescueNote: 'Genuine +2.016 compensatory rescue, since J(R54,E76) = +1.953 restores opposite charges.'
+              totalNote: 'An additive model predicts −21.169; Sparse-J improves the score to −20.954 (the buried pocket still favours the native orientation).',
+              rescueNote: 'Genuine +0.215 compensatory rescue, since J(R54,E76) = +0.209 restores opposite charges.'
             }
           ]
         },
         surface: {
-          meta: 'Distance 4.5 Å · ‖J‖_F = 0.868 · ESM-2 Contact = 0.933',
+          meta: 'Distance 4.5 Å · ‖J‖_F = 0.30 · ESM-2 Contact = 0.947',
           pocket: 'Solvent-exposed loop · Co-evolving surface clasp',
           states: [
             {
@@ -1766,7 +1767,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'left', label: 'Break Left', pair: 'K169E (−) · E230 (−)',
               leftAA: 'E169', leftCharge: 'Charge (−)', rightAA: 'E230', rightCharge: 'Charge (−)',
               bondType: 'clash', bondText: '− / − Charge clash',
-              total: '−3.670', rescue: '0.000 (Single)',
+              total: '−3.815', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
               totalNote: 'Inverting 169 to a negative residue produces a −/− surface clash.',
               rescueNote: 'Single-substitution penalty.'
@@ -1775,7 +1776,7 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'right', label: 'Break Right', pair: 'K169 (+) · E230K (+)',
               leftAA: 'K169', leftCharge: 'Charge (+)', rightAA: 'K230', rightCharge: 'Charge (+)',
               bondType: 'clash', bondText: '+ / + Charge clash',
-              total: '−2.424', rescue: '0.000 (Single)',
+              total: '−3.130', rescue: '0.000 (Single)',
               totalTone: 'clash', rescueTone: '',
               totalNote: 'Inverting 230 to a positive residue produces a +/+ surface clash.',
               rescueNote: 'Single-substitution penalty.'
@@ -1784,10 +1785,10 @@ hyphaeon-generate --alignment examples/tpk1/tpk1_codons.fas --rung 4 --n 50</pre
               key: 'swap', label: 'Charge Swap', pair: 'K169E (−) · E230K (+)',
               leftAA: 'E169', leftCharge: 'Charge (−)', rightAA: 'K230', rightCharge: 'Charge (+)',
               bondType: 'rescue', bondText: 'Pairwise Rescue',
-              total: '−5.700 (vs −6.094)', rescue: '+0.394 nats rescue',
+              total: '−6.861 (vs −6.945)', rescue: '+0.084 nats rescue',
               totalTone: '', rescueTone: 'rescue',
-              totalNote: 'The additive expectation of −6.094 improves to −5.700 when both surface partners invert charge together.',
-              rescueNote: '+0.394 compensatory rescue recovered directly by Rung 4 Sparse-J.'
+              totalNote: 'The additive expectation of −6.945 improves to −6.861 when both surface partners invert charge together.',
+              rescueNote: '+0.084 compensatory rescue recovered directly by Rung 4 Sparse-J.'
             }
           ]
         }

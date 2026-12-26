@@ -21,7 +21,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
@@ -31,7 +31,15 @@ from scipy.optimize import minimize_scalar
 
 PAPER_SCRIPTS = Path(__file__).resolve().parent
 DATA_ROOT = PAPER_SCRIPTS.parent / "data"
+REPO_ROOT = PAPER_SCRIPTS.parent.parent
 sys.path.insert(0, str(PAPER_SCRIPTS))
+if (REPO_ROOT / "src").is_dir():
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from hyphaeon_gen.primitives import (  # noqa: E402
+    compute_site_acl_tree_weights as _prim_compute_site_acl_tree_weights,
+    select_k_dispersed_medoids as _prim_select_k_dispersed_medoids,
+)
 
 from _paper_contracts import dump_strict_json  # noqa: E402
 from run_mg94_rungs3_4 import ASSETS, load_mg94_model  # noqa: E402
@@ -378,63 +386,18 @@ def felsenstein_eigh_site_lls_torch(
 # Primitive 4: K=4 MaxMin medoids + Permutation-Invariant ACL tree weights
 # ---------------------------------------------------------------------------
 def select_k_dispersed_medoids(dist_mat: np.ndarray, enc_codons: np.ndarray, k: int = 4) -> List[int]:
-    """Deterministic taxon-order-invariant MaxMin phylogenetic medoid selection (no privileged Taxon 0)."""
-    n_taxa = dist_mat.shape[0]
-    gap_frac = np.mean(enc_codons >= 61, axis=0)
-    eligible = np.nonzero(gap_frac <= 0.15)[0]
-    if eligible.size < k:
-        eligible = np.arange(n_taxa)
-
-    # First medoid: eligible taxon minimizing total patristic distance to all taxa (tie-break by sequence hash)
-    tot_d = dist_mat[eligible].sum(axis=1)
-    seq_hashes = [hash(enc_codons[:, int(t)].tobytes()) for t in eligible]
-    first_local = min(range(len(eligible)), key=lambda idx: (round(float(tot_d[idx]), 10), seq_hashes[idx]))
-    chosen = [int(eligible[first_local])]
-
-    while len(chosen) < min(k, len(eligible)):
-        min_d_to_chosen = np.min(dist_mat[np.ix_(eligible, chosen)], axis=1)
-        for c in chosen:
-            loc = np.nonzero(eligible == c)[0]
-            if loc.size > 0:
-                min_d_to_chosen[loc[0]] = -1.0
-        best_local = max(range(len(eligible)), key=lambda idx: (round(float(min_d_to_chosen[idx]), 10), seq_hashes[idx]))
-        chosen.append(int(eligible[best_local]))
-    return chosen
+    """Delegate deterministic taxon-order-invariant MaxMin medoid selection to hyphaeon_gen.primitives."""
+    return _prim_select_k_dispersed_medoids(dist_mat, enc_codons, k=k)
 
 
-def compute_site_acl_tree_weights(dist_mat: np.ndarray, valid_mask_LxN: np.ndarray, eps_rel: float = 0.02) -> np.ndarray:
-    """Compute permutation-equivariant Altschul-Carroll-Lipman tree weights [L, N] over non-gapped taxa."""
-    L, N = valid_mask_LxN.shape
-    # Root covariance at the permutation-invariant global patristic medoid r*
-    r_star = int(np.argmin(dist_mat.sum(axis=1)))
-    V = 0.5 * (dist_mat[r_star, :, None] + dist_mat[r_star, None, :] - dist_mat)
-    V = np.maximum(0.5 * (V + V.T), 0.0)
-    diag_mean = max(float(np.mean(np.diag(V))), 1e-4)
-    V_reg = V + (eps_rel * diag_mean) * np.eye(N, dtype=np.float64)
-
-    weights = np.zeros((L, N), dtype=np.float64)
-    # Cache identical valid-mask patterns across columns for speed
-    cache: Dict[bytes, np.ndarray] = {}
-    for i in range(L):
-        v = valid_mask_LxN[i]
-        key = v.tobytes()
-        if key not in cache:
-            idx = np.nonzero(v)[0]
-            if idx.size == 0:
-                w_full = np.zeros(N, dtype=np.float64)
-            elif idx.size == 1:
-                w_full = np.zeros(N, dtype=np.float64)
-                w_full[idx[0]] = 1.0
-            else:
-                V_sub = V_reg[np.ix_(idx, idx)]
-                raw = np.linalg.solve(V_sub, np.ones(idx.size, dtype=np.float64))
-                raw = np.maximum(raw, 0.0)
-                raw /= max(float(np.sum(raw)), 1e-15)
-                w_full = np.zeros(N, dtype=np.float64)
-                w_full[idx] = raw
-            cache[key] = w_full
-        weights[i] = cache[key]
-    return weights
+def compute_site_acl_tree_weights(
+    dist_mat: np.ndarray,
+    valid_mask_LxN: np.ndarray,
+    eps_rel: float = 0.02,
+    enc_codons: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Delegate midpoint-NJ Altschul-Carroll-Lipman tree weights [L, N] to hyphaeon_gen.primitives."""
+    return _prim_compute_site_acl_tree_weights(dist_mat, valid_mask_LxN, eps_rel=eps_rel, enc_codons=enc_codons)
 
 
 # ---------------------------------------------------------------------------
@@ -660,7 +623,7 @@ def evaluate_gene_primitives(prefix: str, gen3, gen4, ckpt3: dict, device: torch
     # 4) K=4 MaxMin medoids + ACL tree-weighted pooling permutation invariance
     medoids_orig = select_k_dispersed_medoids(dist_mat, enc_codons, k=4)
     valid_LxN = enc_codons < 61
-    acl_w_orig = compute_site_acl_tree_weights(dist_mat, valid_LxN)
+    acl_w_orig = compute_site_acl_tree_weights(dist_mat, valid_LxN, enc_codons=enc_codons)
     rng_p = np.random.default_rng(99)
     fake_node_emb = rng_p.standard_normal((L, N, 32))
     mu_orig = np.einsum("ln,lnd->ld", acl_w_orig, fake_node_emb)
@@ -673,7 +636,7 @@ def evaluate_gene_primitives(prefix: str, gen3, gen4, ckpt3: dict, device: torch
     medoids_perm_mapped = [int(perm[m]) for m in select_k_dispersed_medoids(dist_p, cod_p, k=4)]
     assert medoids_perm_mapped == medoids_orig, f"Medoids changed under permutation: {medoids_orig} vs {medoids_perm_mapped}"
 
-    acl_w_perm = compute_site_acl_tree_weights(dist_p, cod_p < 61)
+    acl_w_perm = compute_site_acl_tree_weights(dist_p, cod_p < 61, enc_codons=cod_p)
     emb_p = fake_node_emb[:, perm, :]
     mu_perm = np.einsum("ln,lnd->ld", acl_w_perm, emb_p)
     sd_perm = np.sqrt(np.maximum(np.einsum("ln,lnd->ld", acl_w_perm, (emb_p - mu_perm[:, None, :]) ** 2), 0.0))

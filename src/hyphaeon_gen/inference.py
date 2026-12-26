@@ -141,7 +141,7 @@ def _safe_eigh_np_f64(S_np: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
 
 DEFAULT_HF_REPO_ID = "sergeilkp/hyphaeon-gen"
 DEFAULT_CHECKPOINT_FILENAME = "hyphaeon_gen_v4_sparsej.pt"
-DEFAULT_CHECKPOINT_SHA256 = "0bee3f81d574615720a3383cb5ebfe3db5e07872d3db8481e1bc0a92fe9cfbfb"
+DEFAULT_CHECKPOINT_SHA256 = "e156d0c4f0f5a6373d10cdde2444d96f1423984cbb89346b8edaa6acaaf29802"
 
 
 def _download_hf_checkpoint_verified(repo_id: str, filename: str, dest_path: Path, expected_sha256: str) -> Path:

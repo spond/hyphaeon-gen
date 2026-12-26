@@ -50,11 +50,11 @@
           <div class="stat-lbl">RH1 diversifying sites (FEL vs ExcessFEL)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">10.35×</div>
+          <div class="stat-val">9.54×</div>
           <div class="stat-lbl">Ala292 excess turnover (FEL gave 0.64)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">192 / 336</div>
+          <div class="stat-val">198 / 336</div>
           <div class="stat-lbl">FOXP3 N-tail non-structural clamps</div>
         </div>
         <div class="stat-card">
@@ -139,7 +139,7 @@
             <rect x="392" y="152" width="304" height="86" rx="8" fill="#f3f9f5" stroke="#8fc8a9" />
             <text x="404" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#0c6241">Excess Turnover Stands Out Clearly:</text>
             <text x="404" y="198" font-family="Source Sans 3, sans-serif" font-size="11.5" fill="#333333">A↔S &amp; E↔Q exceed structural baseline 5–10×.</text>
-            <text x="404" y="220" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0c6241">ExcessFEL = 10.35 (p=.008) &amp; 5.40 (p=.041)</text>
+            <text x="404" y="220" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0c6241">ExcessFEL = 9.54 (p=.009) &amp; 5.80 (p=.030)</text>
           </svg>
           <figcaption>
             <strong>Figure 1.</strong> Why classical <em>dN/dS</em> misses adaptive pocket sites. Measuring nonsynonymous turnover with one uniform <code>ω</code> across all single-step codon swaps (weighted by <code>κ</code> and <code>π</code>, with no amino-acid preference profile; red tiles denote forbidden single-step neighbours of Ala) penalises positions where pocket geometry permits only two residues. Conditioning the baseline on the 3D fold removes that structural floor so rapid toggling stands out clearly.
@@ -153,55 +153,53 @@
           Rather than asking a single ratio to represent both fold maintenance and adaptive change, <strong>HyphAeon-Gen</strong> splits the problem into two sequential questions. First, <code>Rung 2a</code> queries a protein language model (<code>ESM-2</code>) trained across homologous sequences, capturing both 3D structural compatibility and deeply conserved functional or catalytic residues (for instance locking Lysine at <code>RH1 Lys296</code> because covalent retinal attachment is universally conserved, even though opsin apoproteins can fold without it). Second, <code>Rung 2b (ExcessFEL)</code> and <code>Rung 3</code> ask: <em>"Given what that structural and conserved-sequence prior permits at this site, are amino acids turning over faster or slower along the phylogeny than expected?"</em>
         </p>
         <p>
-          Applied directly to Yokoyama's 38-species vertebrate rhodopsin alignment (<code>RH1</code>, 330 codons) with no parameter tuning on fish or reptile proteins, the contrast is instructive. Classical <code>FEL</code> identifies a single diversifying codon at nominal <code>p &lt; 0.10</code> (<code>Phe261</code>, <code>ω = 20.0</code>) while placing <strong>243 codons</strong> in the purifying category. Well-established blue/red spectral-tuning switches sit quietly inside that purifying set: <code>Ala292</code> yields <code>ω = 0.637</code>, <code>Glu122</code> yields <code>ω = 0.127</code>, and <code>Tyr96</code> yields <code>ω = 0.104</code>.
+          Applied directly to Yokoyama's 38-species vertebrate rhodopsin alignment (<code>RH1</code>, 330 codons) with no parameter tuning on fish or reptile proteins, the contrast is instructive. Classical <code>FEL</code> identifies a single diversifying codon at nominal <code>p &lt; 0.10</code> (<code>Phe261</code>, <code>ω = 20.0</code>) while placing <strong>243 codons</strong> in the purifying category. Well-established blue/red spectral-tuning switches sit quietly inside that purifying set: <code>Ala292</code> yields <code>ω = 0.637</code>, <code>Glu122</code> yields <code>ω = 0.127</code>, and <code>Tyr96</code> yields <code>ω = 0.120</code>.
         </p>
         <p>
-          Under <strong><code>ExcessFEL</code></strong>, the number of diversifying sites rises 31-fold to <strong>31 diversifying sites</strong> (<code>p &lt; 0.10</code>), recovering <code>Ala292</code> (<code>0.637 → 10.35</code>, <code>p = 0.0084</code>), <code>Glu122</code> (<code>0.127 → 5.40</code>, <code>p = 0.041</code>), and <code>Tyr96</code> (<code>0.104 → 23.00</code>, <code>p = 0.013</code>), while rejecting low-count noise such as <code>Met317</code> (<code>dS = 0.016</code>, <code>p = 0.91</code>, shrunk to <code>1.00</code> by <code>Rung 3</code>). Across the alignment as a whole, <code>Rung 3</code> assigns elevated excess turnover (<code>ω<sub>e</sub> &gt; 1.05</code>) to 88 labile or pocket-tuning codons and lowers model <code>AIC</code>/<code>BIC</code> by thousands of points.
+          Under <strong><code>ExcessFEL</code></strong>, the number of diversifying sites rises 31-fold to <strong>31 diversifying sites</strong> (<code>p &lt; 0.10</code>; purifying calls fall from 243 to 45), recovering <code>Ala292</code> (<code>0.637 → 9.54</code>, <code>p = 0.0091</code>), <code>Glu122</code> (<code>0.127 → 5.80</code>, <code>p = 0.030</code>), and <code>Tyr96</code> (<code>0.120 → 27.00</code>, <code>p = 0.0098</code>), while rejecting low-count noise such as <code>Met317</code> (<code>dS = 0.016</code>, <code>p = 0.919</code>, shrunk to <code>1.00</code> by <code>Rung 3</code>). Across the alignment, empirical-Bayes <code>Rung 3</code> then absorbs the bimodal pocket distributions directly into its clade-conditioned equilibrium profile <code>w<sub>i</sub>(a)</code> (holding residual <code>ω<sub>e,i</sub> = 1.00</code> and adding <code>+1,247</code> nats over 661-parameter <code>FEL</code>).
         </p>
 
         <figure class="diagram" aria-label="Bar chart contrasting classical FEL omega with structure-aware ExcessFEL on RH1 sites">
           <svg viewBox="0 0 720 270" role="img" aria-labelledby="sel-fig2-title">
             <title id="sel-fig2-title">Classical FEL vs ExcessFEL across key vertebrate rhodopsin sites</title>
             <text x="16" y="24" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#19241e">Vertebrate RH1 Sites: Classical FEL (ω) vs. Structure-Aware ExcessFEL (ω_excess)</text>
-            <!-- Threshold vertical guide at omega=1 (x=250 + log scale approx) -->
+            <!-- Threshold vertical guide at omega=1 -->
             <line x1="342" y1="40" x2="342" y2="232" stroke="#9aa59e" stroke-dasharray="4,4" stroke-width="1.5" />
             <text x="342" y="248" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#505954">Neutral baseline = 1.0</text>
 
-            <!-- Helper log scale mapping: x = 250 + 68 * log10(val*10) => 0.1->250, 1.0->318, 10->386, 35->423 -->
-            <!-- Wait let's use exact clear scale: 0.1->260, 1.0->342, 10->424, 33->467 (82px per decade) -->
             <g font-family="Source Sans 3, sans-serif">
               <!-- Row 1: Ala292 -->
               <text x="16" y="64" font-size="13.5" font-weight="700" fill="#19241e">Ala292 (A↔S deep-sea switch)</text>
               <rect x="260" y="48" width="66" height="12" rx="3" fill="#d93a4b" />
               <text x="332" y="58" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.64 (missed)</text>
-              <rect x="260" y="64" width="165" height="13" rx="3" fill="#118659" />
-              <text x="432" y="75" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 10.35 (p=0.0084)</text>
+              <rect x="260" y="64" width="162" height="13" rx="3" fill="#118659" />
+              <text x="429" y="75" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 9.54 (p=0.0091)</text>
 
               <!-- Row 2: Glu122 -->
               <text x="16" y="106" font-size="13.5" font-weight="700" fill="#19241e">Glu122 (E↔Q twilight switch)</text>
               <rect x="260" y="90" width="9" height="12" rx="3" fill="#d93a4b" />
               <text x="276" y="100" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.13 (called purifying)</text>
-              <rect x="260" y="106" width="142" height="13" rx="3" fill="#118659" />
-              <text x="409" y="117" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 5.40 (p=0.041)</text>
+              <rect x="260" y="106" width="145" height="13" rx="3" fill="#118659" />
+              <text x="412" y="117" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 5.80 (p=0.030)</text>
 
               <!-- Row 3: Tyr96 -->
               <text x="16" y="148" font-size="13.5" font-weight="700" fill="#19241e">Tyr96 (pocket tuning)</text>
               <rect x="260" y="132" width="6" height="12" rx="3" fill="#d93a4b" />
-              <text x="274" y="142" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.10 (missed)</text>
-              <rect x="260" y="148" width="193" height="13" rx="3" fill="#118659" />
-              <text x="460" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 23.00 (p=0.013)</text>
+              <text x="274" y="142" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8f1c29">FEL ω = 0.12 (missed)</text>
+              <rect x="260" y="148" width="199" height="13" rx="3" fill="#118659" />
+              <text x="466" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 27.00 (p=0.0098)</text>
 
               <!-- Row 4: Phe261 -->
               <text x="16" y="190" font-size="13.5" font-weight="700" fill="#19241e">Phe261 (overt adaptive switch)</text>
               <rect x="260" y="174" width="189" height="12" rx="3" fill="#b86b11" />
               <text x="456" y="184" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#9a5404">FEL ω = 20.00 (sole FEL hit)</text>
               <rect x="260" y="190" width="206" height="13" rx="3" fill="#118659" />
-              <text x="473" y="201" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 32.91 (p=6.8e-5)</text>
+              <text x="473" y="201" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">ExcessFEL = 32.91 (p=6.5e-5)</text>
 
               <!-- Row 5: Met317 noise -->
               <text x="16" y="226" font-size="13.5" font-weight="700" fill="#19241e">Met317 (tiny dS = 0.016 noise)</text>
               <rect x="260" y="213" width="131" height="12" rx="3" fill="#9aa59e" />
-              <text x="396" y="223" font-family="JetBrains Mono, monospace" font-size="10.8" fill="#505954">FEL=4.00 → Excess p=0.91, R3 ωₑ=1.00 (shrunk)</text>
+              <text x="396" y="223" font-family="JetBrains Mono, monospace" font-size="10.8" fill="#505954">FEL=4.00 → Excess p=0.919, R3 ωₑ=1.00 (shrunk)</text>
             </g>
           </svg>
           <figcaption>
@@ -373,52 +371,52 @@ Summarize candidate biological roles in plain English.</pre>
     (function () {
       var REGIMES = {
         masked: {
-          summary: 'When FEL sits below 1.0 while ExcessFEL rises above 1.0 (p < 0.05), only two or three residues fit the pocket—and selection is actively toggling among them.',
+          summary: 'When FEL sits below 1.0 while ExcessFEL rises above 1.0 (p < 0.05), only two or three residues fit the pocket—and ExcessFEL flags rapid toggling whilst Rung 3 absorbs the bimodal pocket preferences into w_i(a).',
           cards: [
-            { cls: 'bad', lbl: 'Classic FEL Diversification Hits', tag: 'Missed pocket', val: '1 / 330 sites', note: 'Classified Ala292 (0.64), Glu122 (0.13), and Tyr96 (0.10) as purifying.' },
-            { cls: 'good', lbl: 'ExcessFEL Diversification Hits', tag: '31× lift', val: '31 / 330 sites', note: 'Accounts for fold constraint first so rapid pocket toggling becomes visible.' }
+            { cls: 'bad', lbl: 'Classic FEL Diversification Hits', tag: 'Missed pocket', val: '1 / 330 sites', note: 'Classified Ala292 (0.64), Glu122 (0.13), and Tyr96 (0.12) as purifying.' },
+            { cls: 'good', lbl: 'ExcessFEL Diversification Hits', tag: '31× lift', val: '31 / 330 sites', note: 'Accounts for fold constraint first so rapid pocket toggling stands out cleanly.' }
           ],
           rows: [
-            ['RH1 Ala292 (A↔S blue shift)', '2.12', '0.637', '10.35 (p = 0.0084)', 'ωₑ = 1.70 (12 partners)'],
-            ['RH1 Glu122 (E↔Q twilight)', '2.46', '0.127', '5.40 (p = 0.0408)', 'ωₑ = 1.58 (14 partners)'],
-            ['RH1 Tyr96 (pocket tuning)', '1.23', '0.104', '23.00 (p = 0.0128)', 'ωₑ = 1.00 (11 partners)'],
-            ['RH1 Ala299 (A↔S marine)', '2.00', '0.708', '3.48 (p = 0.0765)', 'ωₑ = 2.08 (14 partners)'],
-            ['RH1 Phe261 (overt switch)', '1.61', '20.00', '32.91 (p = 6.8e-5)', 'ωₑ = 2.48 (6 partners)']
+            ['RH1 Ala292 (A↔S blue shift)', '2.12', '0.637', '9.54 (p = 0.0091)', 'ωₑ = 1.00 (14 partners)'],
+            ['RH1 Glu122 (E↔Q twilight)', '2.46', '0.127', '5.80 (p = 0.0304)', 'ωₑ = 1.00 (14 partners)'],
+            ['RH1 Tyr96 (pocket tuning)', '1.23', '0.120', '27.00 (p = 0.0098)', 'ωₑ = 1.00 (20 partners)'],
+            ['RH1 Ala299 (A↔S marine)', '2.00', '0.708', '3.77 (p = 0.110)', 'ωₑ = 1.00 (14 partners)'],
+            ['RH1 Phe261 (overt switch)', '1.61', '20.00', '32.91 (p = 6.5e-5)', 'ωₑ = 1.00 (21 partners)']
           ]
         },
         clamp: {
           summary: 'When ExcessFEL falls well below 1.0 (and Rung 3 adds substantial log-likelihood over ESM-2), a domain is constrained by partner binding, DNA docking, or regulatory motifs rather than monomer stability alone.',
           cards: [
-            { cls: 'bad', lbl: 'ESM-2 Gain in FOXP3 Tail (1–336)', tag: 'Weak prior', val: '+0.68 nats/codon', note: 'Disordered regions possess sparse single-chain contact maps.' },
-            { cls: 'blue', lbl: 'Residual ExcessFEL Clamps', tag: 'Extra constraint', val: '192 / 336 codons', note: 'Rung 3 lifts fit to +4.52 nats/codon and sharpens F331V 3.54×.' }
+            { cls: 'bad', lbl: 'ESM-2 Gain in FOXP3 Tail (1–336)', tag: 'Weak prior', val: '+0.75 nats/codon', note: 'Disordered regions possess sparse single-chain contact maps.' },
+            { cls: 'blue', lbl: 'Residual ExcessFEL Clamps', tag: 'Extra constraint', val: '198 / 336 codons', note: 'Rung 3 lifts fit to +5.50 nats/codon (7.3×) and sharpens F331V 4.14×.' }
           ],
           rows: [
-            ['FOXP3 N-term 1–336', 'Low in motifs', 'ω ≪ 1', '192 sites < 1 (p < 0.05)', '+4.52 nats/codon gain'],
-            ['FOXP3 F331V (IPEX)', 'Conserved', 'Purifying', 'Fold permissive', '−5.14 vs −1.45 ESM-2'],
-            ['FOXP3 Cys199–Cys204', 'Conserved', 'Purifying', 'Zinc clasp', '‖J‖_F = 10.84 (p=0.998)']
+            ['FOXP3 N-term 1–336', 'Low in motifs', 'ω ≪ 1', '198 sites < 1 (p < 0.05)', '+5.50 nats/codon gain'],
+            ['FOXP3 F331V (IPEX)', 'Conserved', 'Purifying', 'Fold permissive', '−5.93 vs −1.43 ESM-2'],
+            ['FOXP3 Cys199–Cys204', 'Conserved', 'Purifying', 'Zinc clasp', '‖J‖_F = 31.73 (p=0.999)']
           ]
         },
         noise: {
           summary: 'Raw ratios become unstable whenever a codon happens to contain few or no synonymous substitutions (dS ≈ 0.01). It is wise to inspect ExcessFEL LRT p-values alongside Rung 3 ωₑ.',
           cards: [
             { cls: 'bad', lbl: 'Noisy Classic FEL Ratio', tag: 'Small denominator', val: 'Met317 ω = 4.00', note: 'A synonymous rate of α = 0.016 exaggerates an isolated nonsynonymous event.' },
-            { cls: 'good', lbl: 'Rung 3 Evidence Gate (ηᵢ)', tag: 'Shrunk cleanly', val: 'ωₑ = 1.000', note: 'ExcessFEL confirms p = 0.906 (not significant) and the gate holds ωₑ at unity.' }
+            { cls: 'good', lbl: 'Rung 3 Evidence Gate (ηᵢ)', tag: 'Shrunk cleanly', val: 'ωₑ = 1.000', note: 'ExcessFEL confirms p = 0.919 (not significant) and the gate holds ωₑ at unity.' }
           ],
           rows: [
-            ['RH1 Met317 (α = 0.016)', '1.28', '4.000', '2.20 (p = 0.906 n.s.)', 'ωₑ = 1.000 (shrunk)'],
-            ['RH1 Met253 (α = 0.015)', '1.13', '2.200', '21.2 (p = 0.651 n.s.)', 'ωₑ = 1.000 (shrunk)'],
-            ['RH1 Thr194', '2.49', '0.250', '0.47 (p = 0.126 n.s.)', 'ωₑ = 1.000 (neutral)']
+            ['RH1 Met317 (α = 0.016)', '1.28', '4.000', '1.48 (p = 0.919 n.s.)', 'ωₑ = 1.000 (shrunk)'],
+            ['RH1 Met253 (α = 0.015)', '1.13', '2.200', '21.20 (p = 0.737 n.s.)', 'ωₑ = 1.000 (shrunk)'],
+            ['RH1 Thr194', '2.49', '0.250', '0.43 (p = 0.125 n.s.)', 'ωₑ = 1.000 (neutral)']
           ]
         },
         lock: {
           summary: 'At invariant catalytic or covalent anchors (N_eff = 1.00), evolutionary variation alone gives zero contrast—so ESM-2 (capturing both 3D compatibility and conserved functional/catalytic residues across homologues) and Sparse-J 3D pairs verify the essential lock.',
           cards: [
             { cls: 'good', lbl: 'RH1 Retinal Schiff Base', tag: 'Catalytic lock', val: 'Lys296 (N_eff = 1.00)', note: 'Covalently binds 11-cis-retinal across all 38 vertebrate rods; ESM-2 enforces a catalytic/sequence lock (opsin apoproteins can fold without Lys296).' },
-            { cls: 'blue', lbl: 'Extracellular Disulfide', tag: '98.8% Contact', val: 'Cys110–Cys187', note: 'Second strongest Sparse-J pair in RH1 (‖J‖_F = 10.46).' }
+            { cls: 'blue', lbl: 'Extracellular Disulfide', tag: '99.0% Contact', val: 'Cys110–Cys187', note: 'Strongest Sparse-J pair in RH1 (‖J‖_F = 24.19).' }
           ],
           rows: [
-            ['RH1 Lys296 (chromophore link)', '1.00', '0.001', '0.001 (p = 0.990)', 'ωₑ = 1.00 (catalytic/sequence lock)'],
-            ['RH1 Cys110–Cys187 bridge', '1.00', 'Invariant', 'Fold locked', '‖J‖_F = 10.46 (contact 0.988)']
+            ['RH1 Lys296 (chromophore link)', '1.00', '0.001', '0.050 (p = 0.991)', 'ωₑ = 1.00 (8 partners)'],
+            ['RH1 Cys110–Cys187 bridge', '1.00', 'Invariant', 'Fold locked', '‖J‖_F = 24.19 (contact 0.990)']
           ]
         }
       };

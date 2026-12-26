@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Integration Goals
 
-`HyphAeon-Gen` (`v0.4.0`, `v4 Sparse-J`, `1.4M` trainable parameters) maps any homologous in-frame coding alignment and phylogeny in a single zero-shot forward pass to an explicit, microscopically reversible $61^L$-state continuous-time Markov generator governed by:
+`HyphAeon-Gen` (`v0.4.0`, `v4 Sparse-J`, `1.37M` [`1,365,419`] active trained parameters across `2.38M` [`2,379,425`] stored float32 slots) maps any homologous in-frame coding alignment and phylogeny in a single zero-shot forward pass to an explicit, microscopically reversible $61^L$-state continuous-time Markov generator governed by:
 
 $$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_i(a_i) + \sum_{(i,j)\in\mathcal{E},\,i<j} J_{ij}(a_i, a_j)$$
 
@@ -111,17 +111,17 @@ For each selected distance-stratified tip pair (default up to 16 unique pairs ac
    $$\widehat{\Delta \ln L}_{\mathrm{pair}} = \operatorname{logsumexp}_{m=1}^{M}\!\big(\ln W(\mathcal{H}_m)\big) - \ln M, \qquad \mathrm{ESS} = \frac{1}{\sum_{m=1}^{M} \tilde{w}_m^2}.$$
    **Report v2 rule:** In `hyphaeon_gen_summary_v2`, `Rung4_HyphAeon_SparseJ` sets `tree_total_ll`, `tree_ll_per_codon`, `aic`, and `bic` to `null` (`tree_likelihood_status = "unsupported"`), reports `hobolth_stone_delta_nats` (`c_tree_used = c_tree_r3`) separately from `medoid_meanfield_proxy_c_tree` (`c_tree_r4`), and records `composite_diagnostic_nats = r3_ll + delta_nats` strictly as a non-likelihood diagnostic.
 
-### 2.6 `K=4` Dispersed Medoids + Normative Leaf-Rooted `ACL` Tree Weights (`esm_bridge.hpp` Upgrade)
+### 2.6 `K=4` Dispersed Medoids + Midpoint-Rooted NJ `ACL` Tree Weights (`esm_bridge.hpp` Upgrade)
 When `--ref-mode k4_dispersed` is selected:
 1. **Deterministic `K=min(4, N)` MaxMin medoids (`select_k_dispersed_medoids`):**
    - Compute each taxon $t$'s missing/gap codon fraction $g_t = \frac{1}{L}\sum_{i=1}^{L} \mathbf{1}[\texttt{enc\_codons}[i, t] \ge 61]$ and keep eligible taxa with $g_t \le 0.15$ ($\ge 85\%$ sense-codon coverage; falling back to all $N$ taxa if fewer than $\min(K, N)$ taxa qualify).
    - Pick medoid $m_0$ minimizing total pairwise distance to eligible taxa (rounded to $10^{-8}$; ties broken by deterministic BLAKE2b sequence hash over `enc_codons`).
    - Iteratively pick $m_1, \dots, m_{K-1}$ maximizing $\min_{j < k} D[t, m_j]$ (rounded to $10^{-8}$; ties broken by deterministic sequence hash).
-2. **Normative leaf-referenced Altschul–Carroll–Lipman (`ACL`) covariance weights (`compute_site_acl_tree_weights` in `primitives.py`):**
+2. **Midpoint-rooted NJ Altschul–Carroll–Lipman (`ACL`) covariance weights (`compute_site_acl_tree_weights` & `build_midpoint_nj_covariance` in `primitives.py`):**
    - For the subset $S_i \subseteq \{0,\dots,K-1\}$ of medoids valid at site $i$ (`|S_i| >= 2`; if `|S_i| == 1`, assign weight `1.0` to that medoid):
-     - Let $D_{\mathrm{sub}} = D[S_i, S_i]$. Select the central anchor leaf $r^* = \arg\min_{a \in \{0,\dots,|S_i|-1\}} \sum_b D_{\mathrm{sub}}[a, b]$ (rounded to $10^{-8}$, breaking ties by deterministic sequence hash over `enc_codons[:, S_i]` when provided or sorted distance row otherwise; because $r^*$ has zero row/column in $V$ prior to ridge regularization, it receives nearly all weight on compact 4-taxon subsets, matching Gate 3's `[0.96875731, ...]`).
-     - Form shared path covariance $V_{ab} = \frac{1}{2}\big(D_{\mathrm{sub}}[r^*, a] + D_{\mathrm{sub}}[r^*, b] - D_{\mathrm{sub}}[a, b]\big)$, symmetrize and clamp $V \leftarrow \max\!\big(\frac{1}{2}(V + V^\top), 0\big)$, add ridge $V_{\mathrm{reg}} = V + 0.02 \cdot \max(\overline{\operatorname{diag}(V)}, 10^{-4})\, I$, solve $V_{\mathrm{reg}}\tilde{\mathbf{w}} = \mathbf{1}$ (falling back to `lstsq` if singular), clamp $\max(\tilde{w}_k, 0)$, and normalize $\mathbf{w}_i = \tilde{\mathbf{w}} / \sum_k \tilde{w}_k$.
-     - If a column is gapped in all $K$ medoids (`|S_i| == 0`) and `enc_codons` is provided, fall back to the global all-4-medoid weight vector `w_global` (with `per_k_f` initialized to `log_pi_aa` on gapped positions). *(Note: do **not** use the ultrametric formula $\max(0, d_{\max} - D_{ab})$, which belongs to an earlier historical supplement draft and fails Gate 3 by ~0.97.)*
+     - Let $D_{\mathrm{sub}} = D[S_i, S_i]$ (symmetrized pairwise patristic distance submatrix over $S_i$). If `|S_i| == 2`, split distance evenly (`V = [[0.5*d, 0], [0, 0.5*d]]`, giving symmetric weights `[0.5, 0.5]`). Otherwise, reconstruct an unrooted Saitou–Nei Neighbor-Joining tree on $D_{\mathrm{sub}}$ with branch lengths clamped at $\ge 0$ (`_build_nj_tree_edges`), root at the unique midpoint of the longest leaf-to-leaf shortest path (`_midpoint_root_nj_tree`), and accumulate shared root-to-LCA path branch lengths $\Sigma_{ab} = \sum_{e \in \mathrm{path}(\mathrm{root}, \mathrm{LCA}(a,b))} b_e$ (yielding a symmetric positive semi-definite matrix $\Sigma = M^\top \operatorname{diag}(b) M$).
+     - Symmetrize and clamp $\Sigma \leftarrow \max\!\big(\frac{1}{2}(\Sigma + \Sigma^\top), 0\big)$, add ridge $V_{\mathrm{reg}} = \Sigma + 0.02 \cdot \max(\overline{\operatorname{diag}(\Sigma)}, 10^{-4})\, I$, solve $V_{\mathrm{reg}}\tilde{\mathbf{w}} = \mathbf{1}$ (falling back to `lstsq` if singular), clamp $\max(\tilde{w}_k, 0)$, and normalize $\mathbf{w}_i = \tilde{\mathbf{w}} / \sum_k \tilde{w}_k$ (matching Gate 3's `TPK1` global weights `[0.62896202, 0.18923068, 0.09055960, 0.09124770]`).
+     - If a column is gapped in all $K$ medoids (`|S_i| == 0`) and `enc_codons` is provided, fall back to the global all-4-medoid weight vector `w_global` (with `per_k_f` initialized to `log_pi_aa` on gapped positions).
    - Run `ESM-2` strictly in `float32` via 6-strided periodic masked forward passes (`offset in 0..5`, masking `offset, offset+6, ...` simultaneously per pass) on each gap-stripped medoid sequence and compute $\bar{f}_{\mathrm{ESM}, i}(a) = \sum_{k} w_{i, k}\, f^{(k)}_i(a)$.
 
 ---
@@ -129,8 +129,8 @@ When `--ref-mode k4_dispersed` is selected:
 ## 3. JSON Contract: `hyphy3_landscape_v1`
 
 `hyphaeon-gen analyze` automatically writes `<out_dir>/landscape.hyphy3.json` (and accepts `--export-hyphy3-json <path.json>`). Two authentic fixtures are pre-generated in `spond/hyphaeon-gen`:
-- `<HYPHAEON_GEN_REPO>/examples/tpk1/tpk1_landscape.hyphy3.json` (`866 KB`, `L=243`, `rank=6`, `670` active undirected edges)
-- `<HYPHAEON_GEN_REPO>/examples/foxp3/foxp3_landscape.hyphy3.json` (`1.5 MB`, `L=431`, `rank=6`, `1,281` active undirected edges)
+- `<HYPHAEON_GEN_REPO>/examples/tpk1/tpk1_landscape.hyphy3.json` (`1,042 KB`, `L=243`, `rank=6`, `1,410` active undirected edges)
+- `<HYPHAEON_GEN_REPO>/examples/foxp3/foxp3_landscape.hyphy3.json` (`1,781 KB`, `L=431`, `rank=6`, `2,214` active undirected edges)
 
 Top-level keys of `hyphy3_landscape_v1`:
 ```json
@@ -152,13 +152,13 @@ Top-level keys of `hyphy3_landscape_v1`:
     "delta_3h": 0.00382314038863995,
     "c_0": 1.001464119275021,
     "omega_0": 0.3782026935726739,
-    "beta_0": 0.8409374999999983,
-    "c_tree": 1.0026094538495072,
-    "turnover_ratio_val": 0.9026189757935023
+    "beta_0": 0.9810382080087083,
+    "c_tree": 1.4189168374088463,
+    "turnover_ratio_val": 0.8859331810020366
   },
   "m_max": 15.0,
-  "c_tree_r3": 2.02976,
-  "c_tree_r4": 2.18683,
+  "c_tree_r3": 2.31734,
+  "c_tree_r4": 2.46318,
   "pi_pos_3x4_TCAG": [[...], [...], [...]],
   "pi_cf_61": [...],
   "log_potentials": [[... L x 20 (alias of w_r3 for direct Preferences::from_site_priors_json compatibility!) ...]],
@@ -173,7 +173,7 @@ Top-level keys of `hyphy3_landscape_v1`:
   "eta_evidence_gate": [... L ...],
   "pi_site_20": [[... L x 20 ...]],
   "u_fac_LxRx20": [[[... L x 6 x 20 ...]]],
-  "num_active_undir_edges": 670,
+  "num_active_undir_edges": 1410,
   "active_edges": [
     {
       "i": 0,
@@ -252,11 +252,11 @@ When `aln.hierarchical_meta != nullptr` (`orig_col_map`), `LandscapePriors::slic
 Copy the following authentic test files from `<HYPHAEON_GEN_REPO>/examples/` into `<HYPHY3_REPO>/tests/data/hyphaeon_gen/`:
 1. `tpk1/tpk1_64mammals.fasta` (`L = 243` codons, `N = 64` mammalian species)
 2. `tpk1/tpk1_64mammals.nwk`
-3. `tpk1/tpk1_landscape.hyphy3.json` (`866 KB` compact rank-6 `hyphy3_landscape_v1` fixture)
+3. `tpk1/tpk1_landscape.hyphy3.json` (`1,042 KB` compact rank-6 `hyphy3_landscape_v1` fixture)
 4. `tpk1/tpk1_hyphy3_regression_golden.json` (float64 reference outputs)
 5. `foxp3/foxp3_64mammals.fasta` (`L = 431` codons, `N = 64` mammalian species; folded Forkhead + disordered N-terminus)
 6. `foxp3/foxp3_64mammals.nwk`
-7. `foxp3/foxp3_landscape.hyphy3.json` (`1.5 MB` compact rank-6 `hyphy3_landscape_v1` fixture)
+7. `foxp3/foxp3_landscape.hyphy3.json` (`1,781 KB` compact rank-6 `hyphy3_landscape_v1` fixture)
 8. `foxp3/foxp3_hyphy3_regression_golden.json` (float64 reference outputs)
 
 Register `hyphy_hyphaeon_gen_test` in `CMakeLists.txt` (`ctest -R hyphy_hyphaeon_gen_test --output-on-failure`) and enforce **all 8 gates below** (pure C++20 offline execution in `< 2 s`, plus optional live Python bridge gate when `$HYPHY3_TEST_PYTHON_BRIDGE=1`):
@@ -279,40 +279,40 @@ On `tpk1_64mammals.fasta` with `calib` (`kappa_0 = 4.212237146737382`, `delta_2h
 - Detailed balance $\max_{c,c'} |\pi_{\mathrm{CF}}(c) Q_{\mathrm{mut}}(c,c') - \pi_{\mathrm{CF}}(c') Q_{\mathrm{mut}}(c',c)| < 1e-14$.
 
 ### Gate 3: `K=4` Dispersed Medoids & `ACL` Tree Weights Parity (`tol = 1e-7`)
-- On `TPK1`: selected medoid indices `== [49, 1, 2, 3]` (`["HLcepBan1", "HLtenEcau2A", "HLtalEur1B", "HLeleMaxInd3A"]`), global ACL weights `== [0.96875731, 0.01023388, 0.01046466, 0.01054415]`.
-- On `FOXP3`: selected medoid indices `== [49, 1, 2, 3]` (`["HLdauMad2", "HLblaBrev1", "HLpsaObe1", "eleEdw1"]`), global ACL weights `== [0.96985417, 0.00774375, 0.01031312, 0.01208896]`.
+- On `TPK1`: selected medoid indices `== [49, 1, 2, 3]` (`["HLcepBan1", "HLtenEcau2A", "HLtalEur1B", "HLeleMaxInd3A"]`), global ACL weights `== [0.62896202, 0.18923068, 0.09055960, 0.09124770]`.
+- On `FOXP3`: selected medoid indices `== [49, 1, 2, 3]` (`["HLdauMad2", "HLblaBrev1", "HLpsaObe1", "eleEdw1"]`), global ACL weights `== [0.45737372, 0.18656457, 0.12967277, 0.22638893]`.
 
 ### Gate 4: Zero-Optimization Deterministic Felsenstein Site & Total Log-Likelihood Parity (`tol = 2e-3` exact float64; `5e-3` JSON-rounded)
-Evaluating `Rung 3` at fixed `c_tree = 1.0026094538495072` with zero optimization (`D12`: use `2e-3` total / `2e-5` per-site for unrounded in-memory `float64` tensors, and `5e-3` total / `5e-5` per-site when loading 7-decimal rounded `tpk1_landscape.hyphy3.json` / `foxp3_landscape.hyphy3.json`; note the golden files store the 10 leading and 5 trailing site LogLs):
+Evaluating `Rung 3` at fixed `c_tree = 1.4189168374088463` with zero optimization (`D12`: use `2e-3` total / `2e-5` per-site for unrounded in-memory `float64` tensors, and `5e-3` total / `5e-5` per-site when loading 7-decimal rounded `tpk1_landscape.hyphy3.json` / `foxp3_landscape.hyphy3.json`; note the golden files store the 10 leading and 5 trailing site LogLs):
 - **`TPK1` (`L = 243`):**
-  - Total `Rung 3` Tree LogL `== -12919.9555` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
-  - First 5 site LogLs `== [-6.79240, -8.97513, -79.22291, -84.98163, -48.12773]`
+  - Total `Rung 3` Tree LogL `== -12577.6863` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
+  - First 5 site LogLs `== [-4.86340, -8.63281, -77.06159, -83.65705, -47.64152]`
 - **`FOXP3` (`L = 431`):**
-  - Total `Rung 3` Tree LogL `== -18997.9421` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
-  - First 5 site LogLs `== [-6.74988, -12.60242, -27.17347, -44.53661, -39.28803]`
+  - Total `Rung 3` Tree LogL `== -18334.0423` (`+- 0.002` exact float64; `+- 0.005` from 7-decimal JSON)
+  - First 5 site LogLs `== [-6.05117, -12.54573, -23.98855, -43.46043, -37.61366]`
 
 ### Gate 5: Fitted Evolutionary Ladder Parity (`tol = 0.05` nats)
 - **`TPK1` (`L = 243, N = 64`):**
-  - `Rung 0 (2 params)`: `LogL = -14576.99`, `c_tree = 2.294`, `omega_0 = 0.168`
-  - `Rung 2a (3 params, converged MLE)`: `LogL = -13013.24`, `c_tree = 2.263`, `beta_0 = 0.705`, `omega_2a = 1.161` *(historical v0.4.0 golden recorded `-13176.97` because SciPy's default Nelder–Mead step on `log(1.0026) = 0.0026` stalled at `maxiter=90`; ensure C++20 optimizer uses a non-degenerate initial simplex/step and converges!)*
-  - `Rung 3 (1 param)`: `LogL = -12374.29`, `c_tree = 2.030`, `BIC = 24758.2` (beats 487-param `FEL` `LogL = -13110.85, BIC = 30921.5` and 488-param `ExcessFEL` `BIC = 29232.3`)
+  - `Rung 0 (2 params)`: `LogL = -14576.99`, `c_tree = 2.293`, `omega_0 = 0.168`
+  - `Rung 2a (3 params, converged MLE)`: `LogL = -12953.35`, `c_tree = 2.263`, `beta_0 = 0.759`, `omega_2a = 1.196`
+  - `Rung 3 (1 param)`: `LogL = -12299.24`, `c_tree = 2.317`, `BIC = 24608.1` (beats 487-param `FEL` `LogL = -13110.86, BIC = 30921.5` and 488-param `ExcessFEL` `BIC = 29007.5`)
 - **`FOXP3` (`L = 431, N = 64`):**
   - `Rung 0 (2 params)`: `LogL = -20484.09`, `c_tree = 2.668`, `omega_0 = 0.149`
-  - `Rung 2a (3 params, converged MLE)`: `LogL = -20054.47`, `c_tree = 2.668`, `beta_0 = 1.065`, `omega_2a = 0.186` *(historical stalled Nelder–Mead recorded `-20470.10`)*
-  - `Rung 3 (1 param)`: `LogL = -18506.56`, `c_tree = 1.763`, `BIC = 37023.3` (beats 863-param `FEL` `LogL = -18835.97, BIC = 46489.2` in both raw LogL and BIC!)
+  - `Rung 2a (3 params, converged MLE)`: `LogL = -20028.95`, `c_tree = 2.667`, `beta_0 = 1.153`, `omega_2a = 0.187`
+  - `Rung 3 (1 param)`: `LogL = -18114.95`, `c_tree = 2.049`, `BIC = 36240.1` (beats 863-param `FEL` `LogL = -18835.99, BIC = 46489.3` in both raw LogL and BIC!)
 
 ### Gate 6: Unified Rank-6 `Sparse-J` Reconstruction, $61^L$ Detailed Balance, & Multi-Mutant $\Delta\Delta E$ Parity (`tol = 1e-4`)
-- **`TPK1`:** `670` active undirected edges (`rank == 6`); top pair `(54, 76)` (`D54-R76`) has `||J||_F == 20.65892`; second pair `(49, 83)` (`A49-Y83`) has `||J||_F == 7.97784`; `e_wt_ref == 1117.40809`; 40-move $61^L$ detailed balance error `< 1e-12` (`~2.27e-13`).
-- **`FOXP3`:** `1,281` active undirected edges (`rank == 6`); top pair `(199, 204)` (`C199-C204`) has `||J||_F == 10.83955`; `e_wt_ref == 1217.77760`.
+- **`TPK1`:** `1,410` active undirected edges (`rank == 6`); top pair `(44, 45)` (`C44-A45`) has `||J||_F == 11.09379`; second pair `(44, 49)` (`C44-A49`) has `||J||_F == 10.89964`; `e_wt_ref == 1230.66185`; 40-move $61^L$ detailed balance error `< 1e-12` (`~2.27e-13`).
+- **`FOXP3`:** `2,214` active undirected edges (`rank == 6`); top pair `(199, 204)` (`C199-C204`) has `||J||_F == 31.72569`; `e_wt_ref == 1405.66001`.
 - **Exact double-mutant cycle assertions on `TPK1`:**
-  - Coupled active-site salt bridge `D54A:R76A`: `delta_E_rung4 = -13.88978`, `sum_single = -15.32065`, `epistatic_ddE = +1.43087`.
-  - Golden table `variant_delta_E_parity` rows in `tpk1_hyphy3_regression_golden.json` (including uncoupled / pruned control pairs `T196A:L204A`, `V119I:A137T`, and `D46A:N219A`, where `epistatic_ddE == 0.0` to `< 1e-12`).
+  - Coupled active-site salt bridge `D54A:R76A`: `delta_E_rung4 = -16.64856`, `sum_single = -16.92237`, `epistatic_ddE = +0.27381`.
+  - Golden table `variant_delta_E_parity` rows in `tpk1_hyphy3_regression_golden.json` (`T196A:L204A`, `D46A:N219A` with `epistatic_ddE == 0.0`, and coupled `V119I:A137T` with `epistatic_ddE = +0.62711`).
 
 ### Gate 7: OpenMP 61-State Hobolth–Stone Coupled Path-Integral Parity
 - Incremental $O(\mathrm{degree})$ `dlam` matches full $O(L_v)$ `dlam` recomputation along sampled multi-site bridges to `< 1e-9`.
 - When all `alpha_sym` are zeroed and `rho_i` set to `1.0`, `hobolth_stone_delta_nats == 0.0` (`< 1e-12`) and `ESS == M` identically (exact Rung-3 proposal collapse test!).
-- On `TPK1` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+120.0, +165.0]` nats (reference `+137.9` nats, `mean_ESS > 15`).
-- On `FOXP3` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+350.0, +430.0]` nats (reference `+385.8` nats, `mean_ESS > 12`).
+- On `TPK1` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+120.0, +165.0]` nats (reference `+140.5` nats, `mean_ESS > 15`).
+- On `FOXP3` (`M = 64` bridges across 16 stratified cherries): `hobolth_stone_delta_nats` is strictly positive in `[+250.0, +350.0]` nats (reference `+293.6` nats, `mean_ESS > 12`).
 
 ### Gate 8: Coupled Simulation & `build-wasm` Compile Verification
 - Forward 64-taxon coupled Gillespie simulation on `TPK1` finishes in `< 200 ms` in C++20 with `mean_site_jsd < 0.075`.

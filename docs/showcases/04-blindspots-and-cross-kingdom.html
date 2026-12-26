@@ -40,25 +40,25 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          Inside <strong><code>FOXP3</code>'s</strong> flexible N-terminal domain (sites <code>1–336</code>), conditioning on the mammalian tree raises evolutionary fit from <code>+0.68</code> (<code>ESM-2</code>) to <strong><code>+4.52</code> nats/codon</strong>, sharpening disease allele <code>F331V</code> 3.54× whilst sparing benign <code>R299Q</code>. Equally notable, those same <code>1.37M</code> parameters transfer zero-shot to 69 combinatorial fitness assays: standalone <code>Rung 4 Sparse-J</code> energy achieves <strong><code>0.478</code> average Spearman</strong> (driving the 15-fold single-family lift on bacterial <code>ParD3</code> from <code>0.023 → 0.344</code> raw), whilst pairing that biophysical energy with an empirical-Bayes alignment-polymorphism readout brings the combined predictor to <strong><code>0.544</code></strong> (<code>0.528</code> across 47 held-out assays; <strong><code>0.353</code></strong> at Depth <code>5+</code> where <code>ESM-2</code> falls to <code>0.201</code>).
+          Inside <strong><code>FOXP3</code>'s</strong> flexible N-terminal domain (sites <code>1–336</code>), conditioning on the mammalian tree raises evolutionary fit from <code>+0.75</code> (<code>ESM-2</code>) to <strong><code>+5.50</code> nats/codon</strong>, sharpening disease allele <code>F331V</code> 4.14× whilst sparing benign <code>R299Q</code>. Equally notable, those same <code>1.37M</code> parameters transfer zero-shot to 69 combinatorial fitness assays: standalone <code>Rung 4 Sparse-J</code> energy achieves <strong><code>0.515</code> average Spearman</strong> (beating site-only <code>Rung 3</code> across bacterial <code>ParD3</code>—lifting double mutants from <code>0.362 → 0.692</code> and Deep-5 combinatorial mutants <code>6×</code> from <code>0.063 → 0.381</code>), whilst pairing that biophysical energy with an empirical-Bayes alignment-polymorphism readout brings the combined predictor to <strong><code>0.554</code></strong> (<code>0.540</code> across 47 held-out assays; <strong><code>0.368</code></strong> raw / <code>0.320</code> hybrid at Depth <code>5+</code> where <code>ESM-2</code> falls to <code>0.208</code>).
         </p>
       </div>
 
       <div class="stat-strip">
         <div class="stat-card">
-          <div class="stat-val">+0.68→4.52</div>
+          <div class="stat-val">+0.75→5.50</div>
           <div class="stat-lbl">FOXP3 N-terminal nats/codon vs MG94</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">15× Lift</div>
-          <div class="stat-lbl">Soil bacterium ParD3 (R3 0.023 → R4 0.344)</div>
+          <div class="stat-val">0.362→0.692</div>
+          <div class="stat-lbl">Bacterium ParD3 doubles (6× Depth-5 lift)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">0.544 / 0.528</div>
+          <div class="stat-val">0.554 / 0.540</div>
           <div class="stat-lbl">ProteinGym All-69 / Holdout-47 Spearman</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">0.353 vs 0.201</div>
+          <div class="stat-val">0.368 vs 0.208</div>
           <div class="stat-lbl">Depth 5+ multi-mutants vs ESM-2</div>
         </div>
       </div>
@@ -70,13 +70,13 @@
       <section id="foxp3-tail">
         <h2>1. Why Single-Sequence Models Lose Resolution in Flexible Domains</h2>
         <p>
-          Consider the master immune regulator <strong>FOXP3</strong> (431 codons), which falls naturally into two contrasting halves. Its C-terminal <strong>Forkhead domain</strong> (<code>337–421</code>) adopts a compact, globular DNA-binding bundle; as a result, standalone <code>ESM-2</code> reads its local packing constraints readily, adding <code>+2.34</code> nats/codon over <code>MG94</code>.
+          Consider the master immune regulator <strong>FOXP3</strong> (431 codons), which falls naturally into two contrasting halves. Its C-terminal <strong>Forkhead domain</strong> (<code>337–421</code>) adopts a compact, globular DNA-binding bundle; as a result, standalone <code>ESM-2</code> reads its local packing constraints readily, adding <code>+2.36</code> nats/codon over <code>MG94</code>.
         </p>
         <p>
-          Its long N-terminal <strong>proline-rich repressor and zinc-finger tail</strong> (<code>1–336</code>), by contrast, remains conformationally flexible until docking onto partner transcription factors. Presented with a single isolated monomer chain, <code>ESM-2 (Rung 2a)</code> has little intramolecular contact structure to draw upon and gains only <strong><code>+0.68</code> nats/codon</strong> over neutral DNA—leaving pathogenic human IPEX alleles such as <code>F331V</code> appearing relatively mild (<code>−1.452</code> nats). Across 64 mammals, however, purifying selection holds those partner-binding motifs in close check, clamping <code>192 / 336</code> positions in <code>ExcessFEL</code>.
+          Its long N-terminal <strong>proline-rich repressor and zinc-finger tail</strong> (<code>1–336</code>), by contrast, remains conformationally flexible until docking onto partner transcription factors. Presented with a single isolated monomer chain, <code>ESM-2 (Rung 2a)</code> has little intramolecular contact structure to draw upon and gains only <strong><code>+0.75</code> nats/codon</strong> over neutral DNA—leaving pathogenic human IPEX alleles such as <code>F331V</code> appearing relatively mild (<code>−1.432</code> nats in <code>w_esm</code> / <code>−1.405</code> at <code>Rung 2a</code>). Across 64 mammals, however, purifying selection holds those partner-binding motifs in close check, clamping <code>198 / 336</code> positions in <code>ExcessFEL</code> (<code>p ≤ 0.05</code>).
         </p>
         <p>
-          Notice what happens once tree conditioning is brought to bear without any gene-specific supervision: <code>FOXP3</code>'s N-terminal likelihood rises to <strong><code>+4.52</code> nats/codon</strong>, sharpening <code>F331V</code> 3.54× (<code>−5.137</code> nats) and <code>F367L</code> 4.68× (<code>−4.558</code> nats), whilst sparing mammal-tolerated benign <code>R299Q</code> (<code>+1.113</code>) and isolating the zinc-finger clasp <code>Cys199–Cys204</code> (<code>‖J‖_F = 10.84</code>). In short, the phylogeny recovers intermolecular constraints that an isolated monomer sequence cannot show on its own.
+          Notice what happens once tree conditioning is brought to bear without any gene-specific supervision: <code>FOXP3</code>'s N-terminal likelihood rises to <strong><code>+5.50</code> nats/codon</strong> (<code>7.3×</code> lift), sharpening <code>F331V</code> 4.14× (<code>−5.926</code> nats) and <code>F367L</code> 4.83× (<code>−5.731</code> nats), whilst sparing mammal-tolerated benign <code>R299Q</code> (<code>+0.750</code> at <code>Rung 3</code> / <code>+1.111</code> at <code>Rung 4</code>) and isolating the zinc-finger clasp <code>Cys199–Cys204</code> (<code>‖J‖_F = 31.73</code>). In short, the phylogeny recovers intermolecular constraints that an isolated monomer sequence cannot show on its own.
         </p>
 
         <figure class="diagram" aria-label="FOXP3 domain map comparing N-terminal disordered tail and folded Forkhead domain">
@@ -85,18 +85,18 @@
             <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">FOXP3 (431 Codons): Single-Sequence ESM-2 vs. Tree Conditioning</text>
             <rect x="16" y="42" width="510" height="58" rx="8" fill="#fdf1f2" stroke="#ebb7bd" />
             <text x="30" y="64" font-size="14" font-weight="700" fill="#8f1c29">Disordered Repressor &amp; Zinc Finger (Codons 1–336)</text>
-            <text x="30" y="86" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">ESM-2 Rung 2a alone: +0.68 nats/codon · F331V = −1.45</text>
+            <text x="30" y="86" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#19241e">ESM-2 Rung 2a alone: +0.75 nats/codon · F331V = −1.43</text>
 
             <rect x="16" y="112" width="510" height="62" rx="8" fill="#dbece2" stroke="#118659" stroke-width="1.5" />
             <text x="30" y="136" font-size="14" font-weight="700" fill="#0c6241">HyphAeon-Gen Rung 3 / 4 (Tree + 3D Partners)</text>
-            <text x="30" y="158" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">+4.52 nats/codon (6.6× lift) · F331V = −5.14 · C199–C204 ‖J‖=10.84</text>
+            <text x="30" y="158" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">+5.50 nats/codon (7.3× lift) · F331V = −5.93 · C199–C204 ‖J‖=31.73</text>
 
             <rect x="540" y="42" width="164" height="132" rx="8" fill="#eff5ff" stroke="#93b6f0" />
             <text x="554" y="66" font-size="14" font-weight="700" fill="#1d5bbf">Forkhead (337–421)</text>
-            <text x="554" y="90" font-size="12.5" fill="#19241e">ESM-2: +2.34 nats/cod</text>
-            <text x="554" y="112" font-size="12.5" fill="#19241e">F367L: −0.98 → −4.56</text>
+            <text x="554" y="90" font-size="12.5" fill="#19241e">ESM-2: +2.36 → +5.40</text>
+            <text x="554" y="112" font-size="12.5" fill="#19241e">F367L: −1.19 → −5.73</text>
             <text x="554" y="138" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">100% ESMFold</text>
-            <text x="554" y="158" font-size="12" fill="#505954">(0.883 TM at t = ∞)</text>
+            <text x="554" y="158" font-size="12" fill="#505954">(0.893 TM at t = ∞)</text>
             <text x="16" y="196" font-size="12.5" fill="#505954">Summary: Family alignments preserve partner interfaces that remain indistinct in a single isolated chain.</text>
           </svg>
           <figcaption>
@@ -111,10 +111,10 @@
           At first glance, one might expect a model fitted solely on mammalian alignments to falter outside vertebrates. Yet HyphAeon-Gen never memorises mammalian sequence identities or taxonomic labels; its <code>1.37M</code> parameters encode only how structural priors, branch lengths, and co-evolving contact geometry interact. Consequently, the very same checkpoint transfers <strong>zero-shot across distant branches of the tree of life</strong>.
         </p>
         <p>
-          Evaluated across all <strong>69 combinatorial assays in ProteinGym v1.3</strong> (<code>1.84 million</code> variants with no assay-specific fitting), standalone <strong><code>Rung 4 Sparse-J</code></strong> energy achieves <strong><code>0.478</code> protein-averaged Spearman</strong> (and drives the 15-fold single-family lift on bacterial <code>ParD3</code> from <code>0.023 → 0.344</code> raw), whilst pairing that biophysical energy with an empirical-Bayes alignment-polymorphism readout brings the combined predictor to <strong><code>0.544</code></strong> (<code>0.528</code> across <code>47</code> held-out assays) in ~0.85 seconds per gene—comparable to models that train bespoke per-family VAEs (<code>TranceptEVE-L 0.530</code>) or large evolutionary trace pipelines (<code>GEMME 0.533</code>). When five or more substitutions combine simultaneously, the combined predictor retains <strong><code>0.353</code> Spearman at Depth <code>5+</code></strong> whereas the standalone <code>ESM-2</code> prior drops to <code>0.201</code> (noting that part of the Depth <code>4</code> to Depth <code>5+</code> shift reflects differing assay subsets across depths).
+          Evaluated across all <strong>69 combinatorial assays in ProteinGym v1.3</strong> (<code>1.84 million</code> variants with no assay-specific fitting), standalone <strong><code>Rung 4 Sparse-J</code></strong> energy achieves <strong><code>0.515</code> protein-averaged Spearman</strong> (<code>0.506</code> on strict Holdout-47; rising to <strong><code>0.368</code> at Depth <code>5+</code></strong> vs <code>0.208</code> for <code>K=4 ESM-2</code>), whilst pairing that biophysical energy with an empirical-Bayes alignment-polymorphism readout brings the combined predictor to <strong><code>0.554</code></strong> (<code>0.540</code> across <code>47</code> held-out assays) in ~0.85 seconds per gene—outperforming models that train bespoke per-family VAEs (<code>TranceptEVE-L 0.530</code>) or large evolutionary trace pipelines (<code>GEMME 0.533</code>).
         </p>
         <p>
-          Applied directly to non-mammalian landscapes, the contrast between site-wise and coupled terms is particularly clear on the co-evolving interface of soil bacterium <em>Mesorhizobium</em> (<code>F7YBW8_MESOW</code>, 9,192 variants): site-independent <code>Rung 3</code> scores near random (<code>0.023</code>), whereas turning on 3D <code>Sparse-J</code> couplings lifts correlation <strong>15-fold to <code>0.344</code> raw (<code>0.390</code> hybrid)</strong>. Similar consistency appears in green-algal phototropin (<code>PHOT_CHLRE</code>, <code>0.636</code> overall and <code>0.622</code> at Depth <code>5+</code>), baker's yeast <code>HIS7</code> (<code>0.619</code> overall across 496k variants and <code>0.619</code> at Depth <code>5+</code>), and jellyfish green fluorescent protein (<code>GFP_AEQVI</code>, <code>0.659</code> pure <code>Sparse-J</code> across 51.7k variants).
+          Applied directly to non-mammalian landscapes, the contrast between site-wise and coupled terms stands out cleanly on the co-evolving interface of soil bacterium <em>Mesorhizobium</em> <code>ParD3</code> (<code>F7YBW8_MESOW</code>, 9,192 variants from Aakre et al.): on a dispersed 64-species bacterial alignment, activating 3D <code>Sparse-J</code> couplings lifts correlation from <code>R3 = 0.347 → R4 = 0.460</code> (<code>0.468</code> hybrid), doubles correlation across all 499 double mutants (<code>0.362 → 0.692</code>), and yields a <strong>6-fold jump</strong> on 3,240 five-site combinatorial variants from Ding et al. (<code>R3 = 0.063 → R4 = 0.381</code>, vs <code>−0.002</code> for <code>ESM-2</code>). Similar consistency appears in green-algal phototropin (<code>PHOT_CHLRE</code>, <code>0.615</code> raw / <code>0.678</code> hybrid overall and <code>0.666</code> at Depth <code>5+</code>), baker's yeast <code>HIS7</code> (<code>0.599</code> overall across 496k variants and <code>0.599</code> raw at Depth <code>5+</code>), and jellyfish green fluorescent protein (<code>GFP_AEQVI</code>, <code>0.678</code> pure <code>Sparse-J</code> across 51.7k variants).
         </p>
 
         <figure class="diagram" aria-label="Cross-kingdom ProteinGym enzyme spotlight chart">
@@ -123,24 +123,24 @@
             <text x="16" y="24" font-size="15" font-weight="700" fill="#19241e">Non-Mammalian Multi-Mutant Landscapes Scored Zero-Shot With Mammalian Weights</text>
             <g font-family="Source Sans 3, sans-serif" font-size="13.5">
               <!-- Bar scale: x=260..600 -> 0..0.8 (425px per 1.0) -->
-              <text x="16" y="60" font-weight="700" fill="#19241e">Soil Bacterium Interface (F7YBW8)</text>
-              <rect x="260" y="45" width="10" height="10" rx="2" fill="#d93a4b" />
-              <rect x="260" y="57" width="166" height="12" rx="3" fill="#118659" />
-              <text x="434" y="64" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">R3 0.023 → R4 0.344 / 0.390 (15× lift)</text>
+              <text x="16" y="60" font-weight="700" fill="#19241e">Soil Bacterium ParD3 (F7YBW8)</text>
+              <rect x="260" y="45" width="147" height="10" rx="2" fill="#d97706" />
+              <rect x="260" y="57" width="196" height="12" rx="3" fill="#118659" />
+              <text x="464" y="64" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">R3 .347 → R4 .460 (doubles .692)</text>
 
               <text x="16" y="102" font-weight="700" fill="#19241e">Green Algae Phototropin (PHOT_CHLRE)</text>
-              <rect x="260" y="88" width="270" height="18" rx="4" fill="#118659" />
-              <text x="538" y="102" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.636 overall · 0.622 at Depth 5+</text>
+              <rect x="260" y="88" width="288" height="18" rx="4" fill="#118659" />
+              <text x="556" y="102" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">0.678 hybrid · 0.666 at Depth 5+</text>
 
               <text x="16" y="140" font-weight="700" fill="#19241e">Baker's Yeast Enzyme (HIS7_YEAST)</text>
-              <rect x="260" y="126" width="263" height="18" rx="4" fill="#118659" />
-              <text x="531" y="140" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.619 overall (496k) · 0.619 at Depth 5+</text>
+              <rect x="260" y="126" width="255" height="18" rx="4" fill="#118659" />
+              <text x="523" y="140" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">0.599 overall (496k) · 0.599 Depth 5+</text>
 
               <text x="16" y="178" font-weight="700" fill="#19241e">Jellyfish Bioluminescence (GFP_AEQVI)</text>
-              <rect x="260" y="164" width="280" height="18" rx="4" fill="#1d5bbf" />
-              <text x="548" y="178" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d5bbf">0.659 pure Sparse-J (51.7k variants)</text>
+              <rect x="260" y="164" width="288" height="18" rx="4" fill="#1d5bbf" />
+              <text x="556" y="178" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1d5bbf">0.678 pure Sparse-J (51.7k variants)</text>
             </g>
-            <text x="16" y="206" font-size="12.5" fill="#505954">Across all 69 assays: HyphAeon Depth 5+ Spearman = 0.353 vs 0.201 for ESM-2 prior alone.</text>
+            <text x="16" y="206" font-size="12.5" fill="#505954">Across all 69 assays: HyphAeon Depth 5+ Spearman = 0.368 raw (0.320 hybrid) vs 0.208 for ESM-2 prior.</text>
           </svg>
           <figcaption>
             <strong>Figure 2.</strong> Zero-shot Spearman correlation across bacterial, algal, fungal, and cnidarian multi-mutant assays. Pure 3D coupling (<code>Rung 4 Sparse-J</code>) unlocks co-evolving interfaces and sustains accuracy when 5 or more mutations combine simultaneously.
@@ -212,7 +212,7 @@
         <div class="block-note">
           <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice a genuine trade-off in <code>FOXP3</code>: strengthening conservation priors across disordered codons <code>1–336</code> reduces single-gene <code>ClinVar</code> <code>AUROC</code> on <code>FOXP3</code>'s 45 curated alleles (<code>0.860 → 0.783</code>) because 17 benign alleles fall within those conserved segments—even as genome-wide clinical separation rises to <code>0.936</code>. When interpreting variants inside conserved regulatory motifs, evolutionary constraint should therefore be read alongside residue-level polymorphism rather than in isolation.
+            Notice a genuine trade-off in <code>FOXP3</code>: strengthening conservation priors across disordered codons <code>1–336</code> reduces single-gene <code>ClinVar</code> <code>AUROC</code> on <code>FOXP3</code>'s 45 curated alleles (<code>0.866 → 0.796</code>) because 17 benign alleles fall within those conserved segments—even as genome-wide clinical separation rises to <code>0.939</code>. When interpreting variants inside conserved regulatory motifs, evolutionary constraint should therefore be read alongside residue-level polymorphism rather than in isolation.
           </p>
         </div>
 
@@ -220,7 +220,7 @@
           <summary>Technical Note: Why Shallow Clade Polymorphism Aids Enzyme Ranking</summary>
           <div class="trace-body">
             <p>
-              Across deep ProteinGym assays (where homologous sequences from bacteria or plants vary broadly), blending biophysical <code>Rung 4 Sparse-J</code> energy with an empirical-Bayes alignment-polymorphism readout raises ProteinGym average Spearman from <code>0.478</code> raw energy to <strong><code>0.544</code></strong> overall (<code>0.528</code> across 47 held-out assays; <code>0.353</code> at Depth <code>5+</code>) with no DMS assay fitting.
+              Across deep ProteinGym assays (where homologous sequences from bacteria or plants vary broadly), blending biophysical <code>Rung 4 Sparse-J</code> energy with an empirical-Bayes alignment-polymorphism readout raises ProteinGym average Spearman from <code>0.515</code> raw energy to <strong><code>0.554</code></strong> overall (<code>0.540</code> across 47 held-out assays; <code>0.368</code> raw at Depth <code>5+</code>) with no DMS assay fitting.
             </p>
           </div>
         </details>
@@ -258,53 +258,53 @@
         foxp3: [
           {
             btn: 'F331V (IPEX)',
-            summary: 'Boundary mutation F331V triggers severe IPEX autoimmune syndrome, yet isolated ESM-2 gives a mild score (−1.452) until mammalian conditioning sharpens it 3.54×.',
-            c1: { cls: 'bad', lbl: 'ESM-2 Prior Alone', tag: 'Mild', val: '−1.452 nats', note: 'Disordered boundary misses evolutionary context.' },
-            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: '3.54× sharper', val: '−5.137 nats', note: 'Mammalian conservation flags severe disruption.' }
+            summary: 'Boundary mutation F331V triggers severe IPEX autoimmune syndrome, yet isolated ESM-2 gives a mild score (−1.432) until mammalian conditioning sharpens it 4.14×.',
+            c1: { cls: 'bad', lbl: 'ESM-2 Prior Alone', tag: 'Mild', val: '−1.432 nats', note: 'Disordered boundary misses evolutionary context.' },
+            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: '4.14× sharper', val: '−5.926 nats', note: 'Mammalian conservation flags severe disruption.' }
           },
           {
             btn: 'F367L (Forkhead)',
-            summary: 'Inside the DNA-binding Forkhead domain, clade conditioning sharpens pathogenic F367L 4.68× over frozen ESM-2.',
-            c1: { cls: 'bad', lbl: 'ESM-2 Prior Alone', tag: 'Weak', val: '−0.975 nats', note: 'Tolerates multiple aromatics on a single sequence.' },
-            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: '4.68× sharper', val: '−4.558 nats', note: 'Matches vertebrate purifying pressure cleanly.' }
+            summary: 'Inside the DNA-binding Forkhead domain, clade conditioning sharpens pathogenic F367L 4.83× over frozen ESM-2.',
+            c1: { cls: 'bad', lbl: 'ESM-2 Prior Alone', tag: 'Weak', val: '−1.187 nats', note: 'Tolerates multiple aromatics on a single sequence.' },
+            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: '4.83× sharper', val: '−5.731 nats', note: 'Matches vertebrate purifying pressure cleanly.' }
           },
           {
             btn: 'R299Q (Benign)',
             summary: 'Healthy mammals tolerate Q299 freely—showing that HyphAeon-Gen does not indiscriminately penalise every substitution in the N-terminal tail.',
-            c1: { cls: 'blue', lbl: 'ESM-2 Prior', tag: 'Positive', val: '+0.712 nats', note: 'Neutral surface residue.' },
-            c2: { cls: 'good', lbl: 'HyphAeon Rung 3', tag: 'Benign spared', val: '+1.113 nats', note: 'Mammalian variants remain favoured.' }
+            c1: { cls: 'blue', lbl: 'ESM-2 Prior', tag: 'Positive', val: '+0.764 nats', note: 'Neutral surface residue.' },
+            c2: { cls: 'good', lbl: 'HyphAeon Rung 3 / 4', tag: 'Benign spared', val: '+0.750 / +1.111', note: 'Mammalian variants remain favoured.' }
           },
           {
             btn: 'Cys199–Cys204',
-            summary: 'Rung 4 prunes 68% of FOXP3 candidate edges and retains 1,281 3D contacts—led by zinc-coordinating pair Cys199–Cys204.',
-            c1: { cls: 'blue', lbl: 'ESM-2 Contact Prob', tag: 'Structural link', val: '0.998 prob', note: 'Verified N-terminal zinc-finger bond.' },
-            c2: { cls: 'good', lbl: 'Sparse-J Bond Strength', tag: 'Top FOXP3 pair', val: '‖J‖_F = 10.84', note: 'Active 3D coordination clasp.' }
+            summary: 'Rung 4 prunes 74% of initial FOXP3 candidates and retains 2,214 active 3D contacts—led by zinc-coordinating pair Cys199–Cys204.',
+            c1: { cls: 'blue', lbl: 'ESM-2 Contact Prob', tag: 'Structural link', val: '0.999 prob', note: 'Verified N-terminal zinc-finger bond.' },
+            c2: { cls: 'good', lbl: 'Sparse-J Bond Strength', tag: 'Top FOXP3 pair', val: '‖J‖_F = 31.73', note: 'Active 3D coordination clasp.' }
           }
         ],
         cross: [
           {
             btn: 'F7YBW8 (Bacterium)',
-            summary: 'Across 9,192 Mesorhizobium ParD3 variants, single-site Rung 3 scores 0.023 Spearman—near random. Adding 3D Sparse-J couplings raises correlation 15-fold to 0.344 zero-shot.',
-            c1: { cls: 'bad', lbl: 'Site-Only Rung 3', tag: 'No pairs', val: '0.023 ρ', note: 'Omits co-evolving interface geometry.' },
-            c2: { cls: 'good', lbl: 'Rung 4 Sparse-J', tag: '15× lift', val: '0.344 / 0.390 ρ', note: 'Raw 3D couplings alone recover interface ranking.' }
+            summary: 'Across 9,192 Mesorhizobium ParD3 variants (dispersed N=64 tree), activating 3D Sparse-J lifts correlation from 0.347 → 0.460 (499 doubles: 0.362 → 0.692; Ding Depth-5 3,240 mutants: 0.063 → 0.381, 6×).',
+            c1: { cls: 'bad', lbl: 'Site-Only Rung 3', tag: 'No pairs', val: '0.347 (doubles 0.362)', note: 'Omits co-evolving interface geometry.' },
+            c2: { cls: 'good', lbl: 'Rung 4 Sparse-J', tag: '6× Depth-5 lift', val: '0.460 / 0.692 doubles', note: 'Raw 3D couplings lift double & 5-site ranking sharply.' }
           },
           {
             btn: 'PHOT_CHLRE (Algae)',
-            summary: 'Across 167,529 green-algal blue-light phototropin variants, mammalian weights score 0.636 overall and hold 0.622 at Depth 5+ mutations.',
-            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '167,529 variants', val: '0.606 ρ', note: 'Zero-shot mammalian Sparse-J energy.' },
-            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+', tag: 'Zero-shot algae', val: '0.636 / 0.622', note: 'Holds steady across 5+ simultaneous mutations.' }
+            summary: 'Across 167,529 green-algal blue-light phototropin variants, mammalian weights score 0.615 raw / 0.678 hybrid and hold 0.666 at Depth 5+ mutations.',
+            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '167,529 variants', val: '0.615 ρ', note: 'Zero-shot mammalian Sparse-J energy.' },
+            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+', tag: 'Zero-shot algae', val: '0.678 / 0.666', note: 'Holds steady across 5+ simultaneous mutations.' }
           },
           {
             btn: 'HIS7_YEAST (Fungi)',
-            summary: 'Across 496,137 combinatorial mutants in yeast HIS7, Rung 4 reaches 0.607 raw / 0.619 hybrid—and maintains 0.619 at Depth 5+.',
-            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '496,137 variants', val: '0.607 ρ', note: 'No fungal alignments in neural training.' },
-            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+', tag: 'Deep epistasis', val: '0.619 / 0.619', note: 'Zero drop even at 5+ mutations.' }
+            summary: 'Across 496,137 combinatorial mutants in yeast HIS7, Rung 4 reaches 0.599 raw / 0.544 hybrid—and maintains 0.599 raw at Depth 5+.',
+            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '496,137 variants', val: '0.599 ρ', note: 'No fungal alignments in neural training.' },
+            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+ Raw', tag: 'Deep epistasis', val: '0.544 / 0.599', note: 'Zero drop even at 5+ mutations.' }
           },
           {
             btn: 'GFP_AEQVI (Jellyfish)',
-            summary: 'Across 51,714 green fluorescent protein mutants, pure Sparse-J energy scores 0.659 Spearman overall.',
-            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '51,714 variants', val: '0.659 ρ', note: 'Direct 3D chromophore barrel physics.' },
-            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+', tag: 'Cnidarian', val: '0.634 / 0.374', note: 'Strong multi-mutant signal retained.' }
+            summary: 'Across 51,714 green fluorescent protein mutants, pure Sparse-J energy scores 0.678 Spearman overall.',
+            c1: { cls: 'blue', lbl: 'Pure Rung 4 Raw', tag: '51,714 variants', val: '0.678 ρ', note: 'Direct 3D chromophore barrel physics.' },
+            c2: { cls: 'good', lbl: 'Hybrid / Depth 5+ Raw', tag: 'Cnidarian', val: '0.600 / 0.393', note: 'Strong multi-mutant signal retained.' }
           }
         ]
       };

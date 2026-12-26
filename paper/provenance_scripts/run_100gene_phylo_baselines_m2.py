@@ -582,6 +582,7 @@ def eval_rung4_hobolth_stone_sister_cherries_f64(
     m_max: float = 15.0,
     n_bridges: int = 64,
     seed: int = 2027,
+    w_r4_unary: Optional[np.ndarray] = None,
 ) -> dict:
     """Exact 64-bridge MultiHit Hobolth-Stone coupled path-integral across all sister-species cherries."""
     q_nsyn_aa = Q_nsyn @ CODON_TO_AA_ONEHOT  # [61, 20]
@@ -615,6 +616,7 @@ def eval_rung4_hobolth_stone_sister_cherries_f64(
                     nbr_v[vi].append((g2v[nb], Jm))
 
         w_v = w0[valid]
+        w4_v = (w_r4_unary if w_r4_unary is not None else w0)[valid]
         ao_v = a0[valid] * o0[valid]
         med_v = med_aa[valid]
         cx_v = cx_all[valid].astype(np.int64)
@@ -630,21 +632,21 @@ def eval_rung4_hobolth_stone_sister_cherries_f64(
         r3_lp_vec = np.array([c["log_p_ab"] for c in caches], dtype=np.float64)
         r3_cond_sum += float(np.sum(r3_lp_vec))
 
-        u_med_v = float(np.sum(w_v[ar_Lv, med_v])) + sum(
+        u_med_v = float(np.sum(w4_v[ar_Lv, med_v])) + sum(
             0.5 * float(Jm[int(med_v[ii]), int(med_v[jj])]) for ii in range(Lv) for jj, Jm in nbr_v[ii]
         )
         u_th_v = u_med_v - float(Lv) * dm
 
         # Precompute baseline w_loc_init, u_init, dlam_init at t=0 (c_cur = cx_v)
         aa_init = CODON_TO_AA_NP[cx_v]
-        w_loc_init = w_v.copy()
+        w_loc_init = w4_v.copy()
         u2_init = 0.0
         for ii in range(Lv):
             for jj, Jm in nbr_v[ii]:
                 col = Jm[:, int(aa_init[jj])]
                 w_loc_init[ii] += col
                 u2_init += 0.5 * float(col[int(aa_init[ii])])
-        u_init = float(np.sum(w_v[ar_Lv, aa_init])) + u2_init
+        u_init = float(np.sum(w4_v[ar_Lv, aa_init])) + u2_init
 
         def full_dlam_vec(c_arr: np.ndarray, aa_arr: np.ndarray, w_l: np.ndarray, u_val: float) -> np.ndarray:
             du = w_l - w_l[ar_Lv, aa_arr][:, None]
@@ -733,7 +735,7 @@ def eval_rung4_hobolth_stone_sister_cherries_f64(
 
             if not verified_inc and len(jmps) > 0:
                 # Verify incremental state u_c & dlam_vec match full recomputation to <1e-9
-                u_chk = float(np.sum(w_v[ar_Lv, aa_cur])) + sum(
+                u_chk = float(np.sum(w4_v[ar_Lv, aa_cur])) + sum(
                     0.5 * float(Jm[int(aa_cur[ii]), int(aa_cur[jj])]) for ii in range(Lv) for jj, Jm in nbr_v[ii]
                 )
                 dl_chk = full_dlam_vec(c_cur, aa_cur, w_loc, u_chk)
@@ -1283,8 +1285,9 @@ def eval_one_gene_worker(job: dict) -> dict:
     # Model 8: Rung 4: HyphAeon-Gen v4 (Coupled Path-Integral, 64 Hobolth-Stone bridges)
     # -----------------------------------------------------------------------
     t0 = time.perf_counter()
+    w_r4_u = job.get("w_r4_unary", w_r3)
     db_61L = verify_61L_detailed_balance_f64(
-        w_r3, alpha_r3, omega_r3, nbrs, Qn_cal, pi_cf,
+        w_r4_u, alpha_r3, omega_r3, nbrs, Qn_cal, pi_cf,
         float(job["kappa_glob"]), float(job["sigma_glob"]), float(job["u_thresh"]),
         m_max=m_max, seed=2026 + int(job["bundle_idx"]), n_moves=25,
     )
@@ -1296,6 +1299,7 @@ def eval_one_gene_worker(job: dict) -> dict:
         float(job["kappa_glob"]), float(job["sigma_glob"]), float(job["delta_margin"]),
         job["medoid_aa"], enc_codons, cherries, c_tree=lam_r3, m_max=m_max,
         n_bridges=int(job["n_bridges"]), seed=20270 + int(job["bundle_idx"]),
+        w_r4_unary=w_r4_u,
     )
     dt_m8 = (time.perf_counter() - t0) + float(job["r4_infer_sec"])
     tot_m8_composite = tot_m7 + float(ch_m8["hobolth_stone_delta_total_nats"])
@@ -1385,14 +1389,44 @@ def precompute_neural_jobs(
     r3_model.load_state_dict({k: v.to(device) for k, v in r3_sd.items()}, strict=True)
     r3_model.eval()
 
-    r4_head = UnifiedRung4Head(
-        in_dim=r4_cfg["in_dim"],
-        node_dim=r4_cfg.get("node_dim", 64),
-        edge_feat_dim=r4_cfg["edge_feat_dim"],
-        rank=r4_cfg.get("rank", 4),
-    ).to(device)
+    variant = str(r4_cfg.get("variant", ""))
+    rank = int(r4_cfg.get("rank", 4))
+    if "rank6" in variant or rank >= 6:
+        from rank6_distill_primitives import SparseJRung4Rank6Head
+        r4_head = SparseJRung4Rank6Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+            init_gate_bias=float(r4_cfg.get("init_gate_bias", 0.25)),
+            rho_hidden=int(r4_cfg.get("rho_hidden", 32)),
+            rho_min=float(r4_cfg.get("rho_min", 0.55)),
+            rho_max=float(r4_cfg.get("rho_max", 1.05)),
+        ).to(device)
+    elif "sparsej" in variant:
+        from sparsej_primitives import SparseJRung4Head
+        r4_head = SparseJRung4Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+            init_gate_bias=float(r4_cfg.get("init_gate_bias", 0.25)),
+            rho_hidden=int(r4_cfg.get("rho_hidden", 32)),
+            rho_min=float(r4_cfg.get("rho_min", 0.55)),
+            rho_max=float(r4_cfg.get("rho_max", 1.05)),
+        ).to(device)
+    else:
+        r4_head = UnifiedRung4Head(
+            in_dim=r4_cfg["in_dim"],
+            node_dim=r4_cfg.get("node_dim", 64),
+            edge_feat_dim=r4_cfg["edge_feat_dim"],
+            rank=rank,
+        ).to(device)
     r4_head.load_state_dict({k: v.to(device) for k, v in r4_ck["r4_state_dict"].items()}, strict=True)
     r4_head.eval()
+    is_sparsej = hasattr(r4_head, "rho_head")
+    if is_sparsej:
+        from sparsej_primitives import tighten_candidate_graph
 
     meta = json.loads(meta_json_path.read_text())
     npz = np.load(bundle_npz_path)
@@ -1434,20 +1468,50 @@ def precompute_neural_jobs(
             pi_site_t = compute_equilibrium_aa_marginal_torch(
                 enc["w_site"], torch.from_numpy(pi_cf.astype(np.float32)).to(device), r3_model.codon_to_aa
             )
-            alpha_e_t, u_fac_t, _ = r4_head.epi_head.compute_alpha_u(
-                enc["site_feat"],
-                torch.from_numpy(e_src).to(device),
-                torch.from_numpy(e_dst).to(device),
-                torch.from_numpy(e_feat).to(device),
-                pi_site=pi_site_t,
-            )
-            kg_t, sg_t, dm_t = r4_head.glob_head(enc["site_feat"])
+            if is_sparsej:
+                e_src, e_dst, e_rev, e_feat_p, _, _ = tighten_candidate_graph(
+                    L, e_src, e_dst, e_rev, e_feat, k_esm_lr=6, k_coevo_lr=4, coevo_z_min=2.0
+                )
+                e_src = e_src.astype(np.int64)
+                e_dst = e_dst.astype(np.int64)
+                e_rev = e_rev.astype(np.int64)
+                e_feat = e_feat_p.astype(np.float32)
+                if "rank6" in variant or rank >= 6:
+                    hout = r4_head(
+                        enc["site_feat"], torch.from_numpy(e_src).to(device),
+                        torch.from_numpy(e_dst).to(device), torch.from_numpy(e_feat).to(device),
+                        pi_site=pi_site_t, w_site=enc["w_site"],
+                    )
+                else:
+                    hout = r4_head(
+                        enc["site_feat"], torch.from_numpy(e_src).to(device),
+                        torch.from_numpy(e_dst).to(device), torch.from_numpy(e_feat).to(device),
+                        pi_site=pi_site_t,
+                    )
+                alpha_e_t = hout["alpha_e"]
+                u_fac_t = hout["u_fac"]
+                rho_np = hout["rho_i"].cpu().numpy().astype(np.float64)
+                kg, sg, dm = 0.0, 1.0, 0.0
+            else:
+                alpha_e_t, u_fac_t, _ = r4_head.epi_head.compute_alpha_u(
+                    enc["site_feat"],
+                    torch.from_numpy(e_src).to(device),
+                    torch.from_numpy(e_dst).to(device),
+                    torch.from_numpy(e_feat).to(device),
+                    pi_site=pi_site_t,
+                )
+                kg_t, sg_t, dm_t = r4_head.glob_head(enc["site_feat"])
+                rho_np = np.ones(L, dtype=np.float64)
+                kg = float(kg_t.item())
+                sg = float(sg_t.item())
+                dm = float(dm_t.item())
             if device.type == "mps" and hasattr(torch, "mps"):
                 torch.mps.synchronize()
             r4_sec = r3_sec + (time.perf_counter() - tr4_0)
 
             w_esm_np = enc["w_esm"].cpu().numpy().astype(np.float64)
             w_r3_np = enc["w_site"].cpu().numpy().astype(np.float64)
+            w_r4_unary_np = rho_np[:, None] * w_r3_np
             alpha_r3_np = enc["alpha_site"].cpu().numpy().astype(np.float64)
             omega_r3_np = enc["omega_e"].cpu().numpy().astype(np.float64)
             beta_i_np = enc["beta_i"].cpu().numpy().astype(np.float64)
@@ -1455,9 +1519,6 @@ def precompute_neural_jobs(
             pi_site_np = pi_site_t.cpu().numpy().astype(np.float64)
             alpha_e = alpha_e_t.cpu().numpy().astype(np.float64)
             u_fac = u_fac_t.cpu().numpy().astype(np.float64)
-            kg = float(kg_t.item())
-            sg = float(sg_t.item())
-            dm = float(dm_t.item())
 
             nbrs: List[List[Tuple[int, np.ndarray]]] = [[] for _ in range(L)]
             seen = set()
@@ -1483,7 +1544,7 @@ def precompute_neural_jobs(
             med_aa = aas[:, m0].astype(np.int64).copy()
             if np.any(med_aa >= 20):
                 med_aa[med_aa >= 20] = np.argmax(pi_site_np[med_aa >= 20], axis=-1)
-            u_med = float(np.sum(w_r3_np[np.arange(L), med_aa])) + sum(
+            u_med = float(np.sum(w_r4_unary_np[np.arange(L), med_aa])) + sum(
                 0.5 * float(Jm[int(med_aa[ii]), int(med_aa[jj])]) for ii in range(L) for jj, Jm in nbrs[ii]
             )
             u_th = u_med - float(L) * dm
@@ -1499,6 +1560,7 @@ def precompute_neural_jobs(
                 "dist_mat": dmat.astype(np.float64),
                 "w_esm": w_esm_np,
                 "w_r3": w_r3_np,
+                "w_r4_unary": w_r4_unary_np,
                 "alpha_r3": alpha_r3_np,
                 "omega_r3": omega_r3_np,
                 "mean_beta_i": float(np.mean(beta_i_np)),

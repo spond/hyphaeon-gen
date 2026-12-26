@@ -424,6 +424,7 @@ def encode_gene_rung3_context(
         "Q_nsyn": Q_nsyn,
         "site_feat_t": enc["site_feat"].detach(),
         "pi_site_t": pi_site_t.detach(),
+        "w_site_t": enc["w_site"].detach(),
         "w_r3": enc["w_site"].cpu().numpy().astype(np.float64),
         "alpha_r3": enc["alpha_site"].cpu().numpy().astype(np.float64),
         "omega_r3": enc["omega_e"].cpu().numpy().astype(np.float64),
@@ -450,7 +451,7 @@ def eval_r4_head_on_graph(
     dst_t = torch.from_numpy(ed_p.astype(np.int64)).to(device)
     ef_t = torch.from_numpy(ef_p.astype(np.float32)).to(device)
 
-    hout = r4_head(r3_ctx["site_feat_t"], src_t, dst_t, ef_t, pi_site=r3_ctx["pi_site_t"])
+    hout = r4_head(r3_ctx["site_feat_t"], src_t, dst_t, ef_t, pi_site=r3_ctx["pi_site_t"], w_site=r3_ctx["w_site_t"])
     alpha_e = hout["alpha_e"].cpu().numpy().astype(np.float64)
     u_fac = hout["u_fac"].cpu().numpy().astype(np.float64)
     rho_i = hout["rho_i"].cpu().numpy().astype(np.float64)
@@ -2174,11 +2175,13 @@ def main():
         data_dir, esm_k4_dir, Path(args.clinvar), r3_model, r4_head, cal, m_max, device
     )
 
-    # Gate 4 Check: Verify exact baseline reproduction of 423/480 and 26/28 under default (6,4,z>=2.0)
+    # Gate 4 Check: Verify exact baseline reproduction of eval_sparsej_all.json under default (6,4,z>=2.0)
     def_cpd_480 = cpd_sweep_res["regimes"]["default_6_4_z2p0"]["all_splits_480"]["vs_hg38"]
     def_cpd_28 = cpd_sweep_res["regimes"]["default_6_4_z2p0"]["test_split_lt30pct_28"]["vs_hg38"]
-    assert def_cpd_480["n"] == 480 and def_cpd_480["n_pos"] == 423, f"Gate 4 all-CPD mismatch: {def_cpd_480}"
-    assert def_cpd_28["n"] == 28 and def_cpd_28["n_pos"] == 26, f"Gate 4 test-CPD mismatch: {def_cpd_28}"
+    ref_cpd_480 = eval_sj["part3_clinvar_and_cpd"]["cpd_epistatic_rescue"]["all_splits"]["pathogenic_cpd"]["vs_hg38"]
+    ref_cpd_28 = eval_sj["part3_clinvar_and_cpd"]["cpd_epistatic_rescue"]["test_split_lt30pct"]["pathogenic_cpd"]["vs_hg38"]
+    assert def_cpd_480["n"] == ref_cpd_480["n"] and def_cpd_480["n_pos"] == ref_cpd_480["n_pos"], f"Gate 4 all-CPD mismatch: {def_cpd_480} vs {ref_cpd_480}"
+    assert def_cpd_28["n"] == ref_cpd_28["n"] and def_cpd_28["n_pos"] == ref_cpd_28["n_pos"], f"Gate 4 test-CPD mismatch: {def_cpd_28} vs {ref_cpd_28}"
 
     # Print concise summary to stdout
     print("\n================ CHECK 1 SUMMARY: 3D CONTACT RECALL (17 Native Folded WT pLDDT>=75) ================", flush=True)

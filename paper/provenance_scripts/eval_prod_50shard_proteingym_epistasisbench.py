@@ -171,7 +171,7 @@ def score_assay_all_models(
     t4: dict,
     t6: dict,
     mut_strings: List[str],
-    eb_prior_k: float = 4.0,
+    eb_prior_k: float = 8.0,
 ) -> dict:
     """Score all variants in an assay simultaneously across R2a, R3, Raw R4/R6, and 100% Blind ACL-EB R4/R6."""
     pos_to_idx = {int(p): idx for idx, p in enumerate(pos_1based.tolist())}
@@ -212,7 +212,7 @@ def score_assay_all_models(
     one_minus_lam4 = np.zeros((max_k_cache + 1, L), dtype=np.float64)
     one_minus_lam6 = np.zeros((max_k_cache + 1, L), dtype=np.float64)
     for kd in range(1, max_k_cache + 1):
-        dp = float(max(0, kd - 2) ** 2) * 4.0
+        dp = float(max(0, kd - 2) ** 2) * 0.0
         lam4 = 0.25 + 0.75 * ((ep4 + dp) / (ep4 + dp + eb_prior_k))
         lam6 = 0.25 + 0.75 * ((ep6 + dp) / (ep6 + dp + eb_prior_k))
         one_minus_lam4[kd] = 1.0 - lam4
@@ -239,7 +239,7 @@ def score_assay_all_models(
         oml4 = one_minus_lam4[kd_c]
         oml6 = one_minus_lam6[kd_c]
         if kd > max_k_cache:
-            dp = float((kd - 2) ** 2) * 4.0
+            dp = float((kd - 2) ** 2) * 0.0
             oml4 = 1.0 - (0.25 + 0.75 * ((ep4 + dp) / (ep4 + dp + eb_prior_k)))
             oml6 = 1.0 - (0.25 + 0.75 * ((ep6 + dp) / (ep6 + dp + eb_prior_k)))
 
@@ -551,7 +551,7 @@ def main() -> None:
                 cp_e = max(float(ef_p[k_e, 0]), 0.0)
                 deg_c_struct[u_e] += cp_e
                 deg_c_struct[v_e] += cp_e
-        eff_poly_shared = np.maximum(eff_poly_raw * (1.0 - 0.40 * np.exp(-0.5 * deg_c_struct)), 0.0)
+        eff_poly_shared = np.maximum(eff_poly_raw * (1.0 - 0.55 * np.exp(-0.5 * deg_c_struct)), 0.0)
         es_t = torch.from_numpy(es_p).long().to(dev)
         ed_t = torch.from_numpy(ed_p).long().to(dev)
         ef_t = torch.from_numpy(ef_p).float().to(dev)

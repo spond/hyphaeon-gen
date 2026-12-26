@@ -1560,6 +1560,7 @@ def main() -> None:
     ap.add_argument("--cache-dir", default="/tmp/bars_v3_cache", help="Directory for per-block resume JSON caches")
     ap.add_argument("--use-cache", action="store_true", help="Load already-cached block JSONs from --cache-dir when present")
     ap.add_argument("--blocks", default="1,2,3,4", help="Comma-separated blocks to execute (1,2,3,4)")
+    ap.add_argument("--esm-k4-dir", default="", help="Optional override for K=4 ESM-2 shard directory")
     ap.add_argument("--device", default="auto", choices=("auto", "cpu", "mps"))
     args = ap.parse_args()
 
@@ -1569,7 +1570,7 @@ def main() -> None:
     t100_npz_p = toga_root / "v4_overnight" / "m2" / "toga_test100_bundle.npz"
     b100_json_p = toga_root / "results_v4_overnight" / "eval_100gene_phylo_baselines.json"
     data_dir = toga_root / "data"
-    esm_k4_dir = toga_root / "esm2_k4_shards"
+    esm_k4_dir = Path(args.esm_k4_dir) if args.esm_k4_dir else (toga_root / "esm2_k4_shards")
     clinvar_p = toga_root / "eval_data" / "variant_summary.txt.gz"
     splits_gz = PAPER_DIR / "data" / "toga_v4_splits_manifest.json.gz"
     omegafold_p = PAPER_DIR / "data" / "eval_30gene_omegafold.json"

@@ -1,10 +1,10 @@
 {
   "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
   "version": "1.0.1",
-  "generated_utc": "2026-12-21T16:48:12Z",
-  "total_files": 270,
-  "total_bytes": 69440656,
-  "total_megabytes": 66.22,
+  "generated_utc": "2026-12-26T17:14:42Z",
+  "total_files": 288,
+  "total_bytes": 73569990,
+  "total_megabytes": 70.16,
   "categories": {
     "AGENT.md": {
       "files": 1,
@@ -35,28 +35,28 @@
       "megabytes": 9.15
     },
     "docs": {
-      "files": 18,
-      "megabytes": 20.82
+      "files": 34,
+      "megabytes": 23.82
     },
     "examples": {
       "files": 10,
-      "megabytes": 2.91
+      "megabytes": 3.3
     },
     "experiments": {
       "files": 41,
-      "megabytes": 10.31
+      "megabytes": 10.79
     },
     "paper": {
-      "files": 149,
-      "megabytes": 22.1
+      "files": 150,
+      "megabytes": 22.11
     },
     "pyproject.toml": {
       "files": 1,
       "megabytes": 0.0
     },
     "scripts": {
-      "files": 5,
-      "megabytes": 0.07
+      "files": 6,
+      "megabytes": 0.1
     },
     "src": {
       "files": 8,
@@ -86,8 +86,5 @@
     "08_BARS_adversarial_review_round1.md",
     "09_BARS_adversarial_review_round2.md",
     "10_BARS_adversarial_review_round3.md"
-  ],
-  "tarball_path": "dist/hyphaeon-gen-zenodo-v1.0.1.tar.gz",
-  "tarball_megabytes": 42.76,
-  "tarball_sha256": "b23c62cf452f91f5ba35780dd8afe9b1474cf732d4a92df5d0c9d290e0ea0214"
+  ]
 }

@@ -222,8 +222,10 @@ def aggregate_k4_medoids_and_graph(
     diff_f = f_mapped - f_esm_bar[None, :, :]
     var_esm = np.einsum("lk,kla->la", w_site_med, diff_f * diff_f)
     sigma_esm = np.sqrt(np.maximum(var_esm, 0.0))
-    f_esm_bar[~has_any_med] = 0.0
-    sigma_esm[~has_any_med] = 0.0
+    if np.any(~has_any_med):
+        import math
+        f_esm_bar[~has_any_med] = -math.log(20.0)
+        sigma_esm[~has_any_med] = 0.0
 
     C_bar = np.where(W_pair > 1e-12, C_sum / np.maximum(W_pair, 1e-12), 0.0).astype(np.float32)
     C_bar = 0.5 * (C_bar + C_bar.T)
@@ -377,6 +379,7 @@ def main():
     parser.add_argument("--coevo-dir", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga/coevo_shards"))
     parser.add_argument("--out-dir", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga/esm2_k4_shards"))
     parser.add_argument("--only-shard", type=str, default="")
+    parser.add_argument("--shards", type=str, default="", help="Optional comma-separated shard names to process")
     parser.add_argument("--max-shards", type=int, default=10, help="Process at most N non-skipped shards then exit cleanly")
     parser.add_argument("--device", type=str, default="", help="Force device (cpu or mps); defaults to mps if available")
     parser.add_argument("--self-test", action="store_true")
@@ -415,6 +418,10 @@ def main():
     if args.only_shard:
         shards = [s for s in shards if s["shard"] == args.only_shard]
         assert len(shards) == 1, f"Shard not found: {args.only_shard}"
+    elif args.shards:
+        wanted = {s.strip() for s in args.shards.split(",") if s.strip()}
+        shards = [s for s in shards if s["shard"] in wanted]
+        assert len(shards) > 0, f"No matching shards found in {args.shards}"
 
     t0 = time.time()
     n_shards = len(shards)

@@ -22,11 +22,11 @@ Follow the steps below in order. Do **not** skip Step 1 (`smoke-test`) or Step 2
    hyphaeon-gen smoke-test
    ```
    **Expected regression gates on `TPK1_smoke` (`L=243, N=64`, ~10–25 s on CPU):**
-   - Sampled 40-move `61^L` microscopic detailed balance max error `< 1e-12` (`~1.14e-13`).
+   - Sampled 40-move `61^L` microscopic detailed balance max error `< 1e-12` (`~2.27e-13`).
    - `Rung0_MG94_CF3x4_MultiHit` Tree LogL `= -14576.99`.
-   - `Rung2a_Dispersed_K4_ESM2` converged Tree LogL `= -13013.24` (`fit_status = "converged"`).
-   - `Rung3_HyphAeon_Site` (1 tree-scale param) Tree LogL `= -12374.29`.
-   - `Rung4_HyphAeon_SparseJ` `tree_total_ll = null` (`tree_likelihood_status = "unsupported"`), Hobolth–Stone coupled path-integral diagnostic `~ +137.9` nats across 16 distance-stratified tip pairs (`composite_diagnostic_nats ~ -12236.4`, `670` active undirected edges out of `2,080` retained candidates / `4,564` initial candidates, top active contact `D54–R76` with `||J||_F = 20.66`), `mean_site_jsd < 0.08` (`~0.051`) on forward 64-taxon Gillespie simulation, `D54A:R76A` double-mutant `epistatic_ddE_rung4 = +1.43087`, and `SMOKE TEST PASSED` (enforced even under `python -O`).
+   - `Rung2a_Dispersed_K4_ESM2` converged Tree LogL `= -12953.35` (`fit_status = "converged"`).
+   - `Rung3_HyphAeon_Site` (1 tree-scale param) Tree LogL `= -12299.24`.
+   - `Rung4_HyphAeon_SparseJ` `tree_total_ll = null` (`tree_likelihood_status = "unsupported"`), Hobolth–Stone coupled path-integral diagnostic `~ +140.5` nats (`64` bridges; `~ +141.5` nats at `32` bridges) across 16 distance-stratified tip pairs (`composite_diagnostic_nats ~ -12158.7`, `1,410` active undirected edges out of `2,092` retained candidates / `4,475` initial candidates, top active contact `C44–A45` with `||J||_F = 11.09`), `mean_site_jsd < 0.08` (`~0.053`) on forward 64-taxon Gillespie simulation, `C44A:A45V` double-mutant `epistatic_ddE_rung4 = +0.46655`, and `SMOKE TEST PASSED` (enforced even under `python -O`).
 
    *(Apple Silicon memory note: if running large $L > 800$ or $N > 500$ alignments on macOS and MPS memory is constrained, pass `--device cpu`. Do **not** set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0`, as disabling PyTorch's MPS upper watermark risks system-wide macOS memory exhaustion.)*
 
@@ -119,7 +119,7 @@ When presenting findings from `<out_dir>/` (`summary.json`, `sites.csv`, `epista
    - Inspect `r3_eta_evidence_gate` $\in [0, 1)$ and `r3_gamma_prior_weight`: shallow alignments (`t_eff -> 0`) shrink toward the scaled `ESM-2` prior (`eta -> 0`), whereas deeper/variable sites (`eta > 0.5`) weight alignment evidence $\Delta h_i(a)$ more heavily.
 
 3. **Exploratory Co-Evolution & Epistasis Candidates (`epistatic_pairs.csv`):**
-   - Candidate edges undergo two-stage sparsity: Stage 1 retains local backbone (`|i-j|<=2`), top-6 `ESM-2` contacts, and up to 4 whitened APC co-evolving pairs per site (`4,564 -> 2,080` retained undirected candidates on `TPK1`; `8,715 -> 4,006` retained on `FOXP3`), and Stage 2's rectified gate sets ~66–70% of retained candidates (~85% of Stage-1 candidates; `670` active on `TPK1`, `1,281` active on `FOXP3`) to exact `0.0` while preserving conserved 3D contacts via $\pi$-gauge `ESM-2` contact distillation.
+   - Candidate edges undergo two-stage sparsity: Stage 1 retains local backbone (`|i-j|<=2`), top-6 `ESM-2` contacts, and up to 4 whitened APC co-evolving pairs per site (`4,475 -> 2,092` retained undirected candidates on `TPK1`; `8,420 -> 4,040` retained on `FOXP3`), and Stage 2's rectified gate sets `~33–45%` of retained candidates (`~69–74%` of Stage-1 candidates; `1,410` active on `TPK1`, `2,214` active on `FOXP3`) to exact `0.0` while preserving conserved 3D contacts via $\pi$-gauge `ESM-2` contact distillation.
    - Cross-reference **`J_frobenius`** with the child-order-invariant plurality Fitch parsimony branch columns (which are `null` when tree polytomies make parsimony counts ambiguous):
      - `n_branches_mut_i`, `n_branches_mut_j`: inferred branch substitutions at sites $i$ and $j$.
      - `n_same_branch_co_mut` & `branch_co_mut_fisher_p`: nominal unadjusted one-sided Fisher exact p-value testing **strictly same-branch** co-substitution across tree branches (`n_same_or_parent_child_co_mut` adds consecutive parent $\to$ child branches as an exploratory descriptive count and is **not** the event tested by `branch_co_mut_fisher_p`).

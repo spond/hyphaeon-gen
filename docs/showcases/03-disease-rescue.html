@@ -40,22 +40,22 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          Without access to clinical labels or human allele frequencies, <strong>HyphAeon-Gen</strong> separates pathogenic from benign missense alleles across <code>5,868</code> unseen human test variants at <strong><code>AUROC = 0.936</code></strong>. Moreover, when every carrier mammal is removed from an alignment and every neural feature is recomputed from scratch, <code>Sparse-J</code> 3D contacts recover compensatory upward rescue genome-wide (<code>p = 7.6 × 10⁻⁶</code>).
+          Without access to clinical labels or human allele frequencies, <strong>HyphAeon-Gen</strong> separates pathogenic from benign missense alleles across <code>5,868</code> unseen human test variants at <strong><code>AUROC = 0.939</code></strong> (`Rung 3`; `0.937` at `Rung 4`). Moreover, when every carrier mammal is removed from an alignment and every neural feature is recomputed from scratch, <code>Sparse-J</code> 3D contacts recover compensatory upward rescue genome-wide (<code>p = 6.1 × 10⁻²²</code> variant-level; <code>p = 9.1 × 10⁻¹²</code> cluster-level).
         </p>
       </div>
 
       <div class="stat-strip">
         <div class="stat-card">
-          <div class="stat-val">0.936</div>
+          <div class="stat-val">0.939</div>
           <div class="stat-lbl">Unseen ClinVar AUROC (5,868 variants)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">7.6×10⁻⁶</div>
+          <div class="stat-val">6.1×10⁻²²</div>
           <div class="stat-lbl">Strict carrier-free CPD rescue p-value</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">+0.461</div>
-          <div class="stat-lbl">GALC:T633R carrier-free rescue (nats)</div>
+          <div class="stat-val">+1.365</div>
+          <div class="stat-lbl">BMP15:R138H carrier-free rescue (nats)</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">0 Labels</div>
@@ -68,15 +68,15 @@
   <main>
     <article class="container">
       <section id="cpd-puzzle">
-        <h2>1. Kondrashov's Paradox: Deleterious in Humans, Benign in Voles</h2>
+        <h2>1. Kondrashov's Paradox: Deleterious in Humans, Benign in Other Mammals</h2>
         <p>
-          Two decades ago, the evolutionary geneticist Alexey Kondrashov drew attention to a curious phenomenon now known as <strong>Compensated Pathogenic Deviations (CPDs)</strong>: many single amino-acid substitutions that cause severe Mendelian disease in human patients—such as Krabbe leukodystrophy (<code>GALC:T633R</code>) or primary ovarian insufficiency (<code>BMP15:R138H</code>)—occur naturally as the fixed, healthy state in closely related mammals.
+          Two decades ago, the evolutionary geneticist Alexey Kondrashov drew attention to a curious phenomenon now known as <strong>Compensated Pathogenic Deviations (CPDs)</strong>: many single amino-acid substitutions that cause severe Mendelian disease in human patients—such as primary ovarian insufficiency (<code>BMP15:R138H</code>) or Krabbe leukodystrophy (<code>GALC:T633R</code>)—occur naturally as the fixed, healthy state in closely related mammals.
         </p>
         <p>
-          How can the very same amino-acid substitution be deleterious in one mammal and benign in another? Local 3D contact compensation is <em>one</em> important contributor alongside global protein stability margins, physiological or expression differences across species, and incomplete penetrance. Introducing a positively charged Arginine at codon 633 of human <code>GALC</code> is strongly disfavoured in the human residue environment (<code>−1.791 nats</code>). In the field vole (<em>Microtus agrestis</em>), however, local partner substitutions (<code>S649V</code>, <code>T635S</code>, and <code>K563Q</code>) remodel the local packing, hydrophobicity, and electrostatic/hydrogen-bonding context around codon 633—not by shrinking residue 649 (indeed Valine carries a bulkier, branched hydrophobic side chain than Serine, and <code>T635S</code> has an <code>ESM-2</code> contact probability of <code>0.001</code>), yet collectively raising the coupled <code>Sparse-J</code> score by <code>+0.461 nats</code> (<code>−1.791 → −1.330</code>).
+          How can the very same amino-acid substitution be deleterious in one mammal and benign in another? Local 3D contact compensation is <em>one</em> important contributor alongside global protein stability margins, physiological or expression differences across species, and incomplete penetrance. Introducing a Histidine at codon 138 of human <code>BMP15</code> is strongly disfavoured in the human residue environment (<code>−3.887 nats</code>). In the North African gundi (and other carrier rodents), however, local partner substitutions (<code>G223S</code>, <code>A180T</code>, <code>I45V</code>, and <code>E20G</code>) remodel the local packing, hydrophobicity, and electrostatic/hydrogen-bonding context around codon 138—collectively raising the coupled <code>Sparse-J</code> score by <code>+1.365 nats</code> (<code>−3.887 → −2.522</code>) even after removing all 3 carrier sequences from the alignment!
         </p>
         <p>
-          To test whether <code>HyphAeon-Gen</code> captures this 3D mechanism—rather than merely memorising that voles carry an Arginine at site 633—we carried out a <strong>strict carrier-free audit</strong>: for each CPD variant, we excluded <em>all</em> mammals carrying the human disease amino acid from the alignment and recomputed every neural embedding, phylogenetic medoid, and 3D contact graph from scratch.
+          To test whether <code>HyphAeon-Gen</code> captures this 3D mechanism—rather than merely memorising that carrier rodents carry a Histidine at site 138—we carried out a <strong>strict carrier-free audit</strong> across <code>476</code> CPD variants: for each CPD site, we excluded <em>all</em> mammals carrying the human disease amino acid from the alignment and recomputed every neural embedding, phylogenetic medoid, and 3D contact graph from scratch.
         </p>
 
         <figure class="diagram" aria-label="Three-panel schematic of human clash versus carrier-free 3D rescue">
@@ -87,37 +87,37 @@
               <rect x="8" y="10" width="220" height="34" rx="10" fill="#f3f9f5" />
               <text x="22" y="32" font-size="14" font-weight="700" fill="#0c6241">1. Healthy Human Pocket</text>
               <circle cx="80" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
-              <text x="80" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">T633</text>
+              <text x="80" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">R138</text>
               <line x1="106" y1="98" x2="140" y2="98" stroke="#118659" stroke-width="2.5" />
               <circle cx="166" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
-              <text x="166" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">S649</text>
-              <text x="22" y="160" font-size="12.5" fill="#333333">Wild-type Thr633 fits human pocket.</text>
+              <text x="166" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">G223</text>
+              <text x="22" y="160" font-size="12.5" fill="#333333">Wild-type Arg138 fits human BMP15.</text>
 
               <rect x="250" y="10" width="220" height="198" rx="10" fill="#ffffff" stroke="#ebb7bd" />
               <rect x="250" y="10" width="220" height="34" rx="10" fill="#fdf1f2" />
               <text x="264" y="32" font-size="14" font-weight="700" fill="#8f1c29">2. Human Disease Allele</text>
               <circle cx="322" cy="98" r="26" fill="#fbd9dd" stroke="#d93a4b" stroke-width="2.5" />
-              <text x="322" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#8f1c29">R633</text>
+              <text x="322" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#8f1c29">H138</text>
               <line x1="350" y1="98" x2="380" y2="98" stroke="#d93a4b" stroke-width="3" stroke-dasharray="4,3" />
               <circle cx="408" cy="98" r="24" fill="#f1f4f2" stroke="#505954" stroke-width="2" />
-              <text x="408" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#19241e">S649</text>
+              <text x="408" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#19241e">G223</text>
               <text x="264" y="156" font-size="12.5" fill="#8f1c29">Disfavoured in human context:</text>
-              <text x="264" y="178" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#8f1c29">ΔE = −1.791 nats</text>
+              <text x="264" y="178" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#8f1c29">ΔE = −3.887 nats</text>
 
               <rect x="492" y="10" width="220" height="198" rx="10" fill="#ffffff" stroke="#93b6f0" />
               <rect x="492" y="10" width="220" height="34" rx="10" fill="#eff5ff" />
               <text x="506" y="32" font-size="14" font-weight="700" fill="#1d5bbf">3. Carrier Mammal Pocket</text>
               <circle cx="564" cy="98" r="26" fill="#dceaff" stroke="#1d5bbf" stroke-width="2.5" />
-              <text x="564" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#1d5bbf">R633</text>
+              <text x="564" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#1d5bbf">H138</text>
               <line x1="592" y1="98" x2="622" y2="98" stroke="#118659" stroke-width="2.5" />
               <circle cx="650" cy="98" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
-              <text x="650" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">V649</text>
+              <text x="650" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0c6241">S223</text>
               <text x="506" y="156" font-size="12.5" fill="#0c6241">Local context remodelled:</text>
-              <text x="506" y="178" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">+0.461 nats (→ −1.330)</text>
+              <text x="506" y="178" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">+1.365 nats (→ −2.522)</text>
             </g>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Mechanism of carrier-free CPD detection in <code>GALC</code> (an unseen test gene). Even after stripping all <code>Arg633</code> carrier sequences from the alignment, partner swaps (<code>S649V</code>, <code>T635S</code>, <code>K563Q</code>) remodel the local packing, hydrophobicity, and electrostatic/hydrogen-bonding context around codon 633, shifting the coupled <code>Sparse-J</code> score upward by <code>+0.461 nats</code> (<code>−1.791 → −1.330</code>). Local 3D compensation acts alongside global stability margins and physiological context.
+            <strong>Figure 1.</strong> Mechanism of carrier-free CPD detection in <code>BMP15</code> (an unseen test gene). Even after stripping all 3 <code>His138</code> carrier sequences from the alignment, partner swaps (<code>G223S</code>, <code>A180T</code>, <code>I45V</code>, <code>E20G</code>) remodel the local packing and electrostatic/hydrogen-bonding context around codon 138, shifting the coupled <code>Sparse-J</code> score upward by <code>+1.365 nats</code> (<code>−3.887 → −2.522</code>). Local 3D compensation acts alongside global stability margins and physiological context.
           </figcaption>
         </figure>
       </section>
@@ -125,10 +125,10 @@
       <section id="clinvar-bench">
         <h2>2. Zero-Label Clinical Separation Across 5,868 Unseen Variants</h2>
         <p>
-          Purely evolutionary log-fitness shifts (<code>ΔE</code>) also serve as surprisingly accurate predictors of clinical pathogenicity—without any clinical supervision. Evaluated across <strong>5,868 unambiguous ClinVar missense alleles</strong> (<code>1,791</code> pathogenic vs <code>4,077</code> benign across <code>840</code> unseen gene families sharing <code>&lt;30%</code> sequence identity with all training genes), adding family-tree conditioning improves performance from <code>0.903 AUROC</code> (<code>K=4 ESM-2</code> alone) to <strong><code>0.935</code> at Rung 3</strong> and <strong><code>0.936</code> at Rung 4</strong> (<code>AUPRC = 0.864</code>).
+          Purely evolutionary log-fitness shifts (<code>ΔE</code>) also serve as surprisingly accurate predictors of clinical pathogenicity—without any clinical supervision. Evaluated across <strong>5,868 unambiguous ClinVar missense alleles</strong> (<code>1,791</code> pathogenic vs <code>4,077</code> benign across <code>840</code> unseen gene families sharing <code>&lt;30%</code> sequence identity with all training genes), adding family-tree conditioning improves performance from <code>0.906 AUROC</code> (<code>K=4 ESM-2</code> alone; <code>0.909</code> at <code>Rung 2a</code>) to <strong><code>0.939</code> at Rung 3</strong> (<code>AUPRC = 0.866</code>) and <strong><code>0.937</code> at Rung 4</strong> (<code>AUPRC = 0.863</code>).
         </p>
         <p>
-          Across the matched <code>891</code>-variant subset overlapping population-supervised <code>AlphaMissense</code> (<code>0.961 AUROC</code>), mammalian evolutionary likelihoods close <strong>62%</strong> of the accuracy gap over <code>ESM-2</code> (<code>0.882 → 0.931</code>) purely from cross-species evolution.
+          Across the matched <code>891</code>-variant subset overlapping population-supervised <code>AlphaMissense</code> (<code>0.961 AUROC</code>), mammalian evolutionary likelihoods close <strong>63%</strong> of the accuracy gap over <code>ESM-2</code> (<code>0.885 → 0.933</code> at Rung 3 / <code>0.930</code> at Rung 4) purely from cross-species evolution.
         </p>
 
         <figure class="diagram" aria-label="ClinVar AUROC progression across rungs">
@@ -141,18 +141,18 @@
               <text x="343" y="60" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#8f1c29">0.500 (profile-free equilibrium)</text>
 
               <text x="16" y="94" font-weight="600" fill="#1d5bbf">K=4 ESM-2 / Rung 2a</text>
-              <rect x="185" y="79" width="271" height="20" rx="4" fill="#dceaff" stroke="#1d5bbf" />
-              <text x="464" y="94" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1d5bbf">0.903 – 0.905</text>
+              <rect x="185" y="79" width="272" height="20" rx="4" fill="#dceaff" stroke="#1d5bbf" />
+              <text x="465" y="94" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1d5bbf">0.906 – 0.909</text>
 
               <text x="16" y="128" font-weight="700" fill="#0c6241">HyphAeon Rung 3</text>
-              <rect x="185" y="113" width="280" height="20" rx="4" fill="#dbece2" stroke="#2e996a" />
-              <text x="473" y="128" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.935 (AUPRC 0.864)</text>
+              <rect x="185" y="113" width="282" height="20" rx="4" fill="#dbece2" stroke="#2e996a" />
+              <text x="475" y="128" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.939 (AUPRC 0.866)</text>
 
               <text x="16" y="162" font-weight="700" fill="#0c6241">HyphAeon Rung 4</text>
               <rect x="185" y="147" width="281" height="20" rx="4" fill="#118659" />
-              <text x="474" y="162" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.936 (+ carrier-free rescue)</text>
+              <text x="474" y="162" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0c6241">0.937 (+ carrier-free rescue)</text>
             </g>
-            <text x="16" y="192" font-size="12.5" fill="#505954">Also detects modest upward rescue across 476 strict carrier-free CPDs (p = 7.6×10⁻⁶ cluster-level).</text>
+            <text x="16" y="192" font-size="12.5" fill="#505954">Also detects consistent upward rescue across 476 strict carrier-free CPDs (p = 6.1×10⁻²² variant; 9.1×10⁻¹² cluster).</text>
           </svg>
           <figcaption>
             <strong>Figure 2.</strong> Zero-label variant prioritisation across <code>5,868</code> unseen <code>ClinVar</code> alleles. Classical <code>Rung 1 (DNA FEL)</code> yields <code>0.500</code> because <code>FEL</code> scales site rates without encoding amino-acid stationary preferences. Conditioning on mammalian evolutionary conservation accounts for most of the gain over single-sequence fold priors, while <code>Rung 4 Sparse-J</code> captures compensatory background shifts.
@@ -217,9 +217,9 @@
                 <span class="code-box-title">bash · score human vs ortholog background</span>
                 <button type="button" class="copy-btn" data-copy-target="cpdCli">Copy</button>
               </div>
-              <pre class="cmd" id="cpdCli">hyphaeon-gen score \
+              <pre class="cmd" id="cpdCli">hyphaeon-gen analyze \
   --fasta your_gene.fasta --tree your_tree.nwk \
-  --mutation T633R --contrast-species HLmicAgr2</pre>
+  --ref hg38 --out-dir runs/my_cpd_audit</pre>
             </div>
           </div>
           <div class="tp-panel" data-panel="agent" role="tabpanel">
@@ -236,7 +236,7 @@
         <h3>A Short Guide to the Output</h3>
         <dl class="glossary-grid">
           <div class="glossary-item">
-            <dt>ClinVar AUROC (0.936)</dt>
+            <dt>ClinVar AUROC (0.939 / 0.937)</dt>
             <dd>Probability that a randomly drawn pathogenic allele receives a more deleterious fitness score (<code>ΔE</code>) than a random benign allele—achieved here without training labels.</dd>
           </div>
           <div class="glossary-item">
@@ -249,14 +249,14 @@
           </div>
           <div class="glossary-item">
             <dt>Cross-Gene vs Within-Gene</dt>
-            <dd>Across all 5,868 unseen variants, pooled AUROC reaches <code>0.936</code>; averaged strictly within 89 two-class unseen genes, it rises from <code>0.890 → 0.909</code>.</dd>
+            <dd>Across all 5,868 unseen variants, pooled AUROC reaches <code>0.939</code> (<code>0.937</code> Rung 4); averaged strictly within 89 two-class unseen genes, it rises from <code>0.895 → 0.914</code>.</dd>
           </div>
         </dl>
 
         <div class="block-note">
           <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice the realistic scale of within-protein rescue: local 3D contact compensation is <em>one</em> contributor to CPDs alongside global protein stability margins, physiological or expression differences across species, and incomplete penetrance. Consistent with that biology, carrier-free <code>Sparse-J</code> recovers a partial upward shift across 476 strict carrier-free CPDs (<code>p = 7.6 × 10⁻⁶</code>, 65.0% of non-zero coupled pairs shifting upward, mean <code>+0.043 nats</code>; <code>−1.791 → −1.330 nats</code> on <code>GALC</code>) rather than erasing every deleterious score. Where the goal is pure human clinical variant classification in regimes served by supervised deep models, <em>AlphaMissense</em> scores <code>0.961</code> vs <code>0.931–0.936</code>; <code>HyphAeon-Gen</code> is best suited to zero-shot non-human generalisation and explicit 3D partner explanations.
+            Notice the realistic scale of within-protein rescue: local 3D contact compensation is <em>one</em> contributor to CPDs alongside global protein stability margins, physiological or expression differences across species, and incomplete penetrance. Consistent with that biology, strict 100% carrier-free <code>Sparse-J</code> recovers a reliable upward shift across 476 strict carrier-free CPDs (<code>p = 6.1 × 10⁻²²</code> variant-level, <code>p = 9.1 × 10⁻¹²</code> cluster-level; 71.4% of non-zero coupled pairs shifting upward, mean <code>+0.097 nats</code>; <code>−3.887 → −2.522 nats</code> on <code>BMP15</code>) rather than erasing every deleterious score. Where the goal is pure human clinical variant classification in regimes served by supervised deep models, <em>AlphaMissense</em> scores <code>0.961</code> vs <code>0.930–0.933</code>; <code>HyphAeon-Gen</code> is best suited to zero-shot non-human generalisation and explicit 3D partner explanations.
           </p>
         </div>
 
@@ -303,46 +303,48 @@
     (function () {
       var CPDS = [
         {
-          id: 'GALC:T633R', label: 'GALC:T633R (Test · +0.461)',
-          pheno: 'Galactosylceramide beta-galactosidase deficiency (Likely pathogenic)',
-          carrier: 'Field vole (HLmicAgr2 · 1 carrier excluded)',
-          hum: -1.7906, car: -1.3299, res: 0.4607,
-          partners: [
-            [649, 'S', 'V', 0.156, '+0.2878'],
-            [635, 'T', 'S', 0.001, '+0.2431'],
-            [563, 'K', 'Q', 1.000, '+0.0371']
-          ]
-        },
-        {
-          id: 'BMP15:R138H', label: 'BMP15:R138H (Test · +0.297)',
+          id: 'BMP15:R138H', label: 'BMP15:R138H (Test · +1.365)',
           pheno: 'Ovarian dysgenesis 2 (Pathogenic)',
-          carrier: 'Gundi (HLcteGun1 · 3 carriers excluded)',
-          hum: -1.7060, car: -1.4094, res: 0.2966,
+          carrier: 'Carrier rodent background (3 carriers excluded)',
+          hum: -3.8869, car: -2.5224, res: 1.3645,
           partners: [
-            [139, 'H', 'P', 0.006, '+0.1194'],
-            [180, 'A', 'T', 0.592, '+0.0986'],
-            [223, 'G', 'S', 0.081, '+0.0786']
+            [223, 'G', 'S', 0.078, '+0.4023'],
+            [180, 'A', 'T', 0.455, '+0.2650'],
+            [45,  'I', 'V', 0.005, '+0.2645'],
+            [20,  'E', 'G', 0.005, '+0.2012']
           ]
         },
         {
-          id: 'RMND1:H27R', label: 'RMND1:H27R (Val · +0.396)',
+          id: 'RMND1:H27R', label: 'RMND1:H27R (Val · +0.475)',
           pheno: 'Combined oxidative phosphorylation defect type 11 (Pathogenic)',
-          carrier: 'Prairie vole (micOch1 · 9 carriers excluded)',
-          hum: -1.2327, car: -0.8364, res: 0.3963,
+          carrier: 'Carrier vole background (9 carriers excluded)',
+          hum: -1.9453, car: -1.4703, res: 0.4750,
           partners: [
-            [33, 'L', 'R', 0.062, '+0.1258'],
-            [25, 'I', 'L', 0.007, '+0.1207'],
-            [26, 'G', 'P', 0.357, '+0.0868']
+            [86, 'A', 'G', 0.009, '+0.2492'],
+            [37, 'E', 'G', 0.035, '+0.0732'],
+            [26, 'G', 'P', 0.265, '+0.0705'],
+            [33, 'L', 'R', 0.056, '+0.0629']
           ]
         },
         {
-          id: 'HEXB:P417L', label: 'HEXB:P417L (Val · +0.263)',
+          id: 'HEXB:P417L', label: 'HEXB:P417L (Val · +0.068)',
           pheno: 'Sandhoff disease, adult form (Pathogenic / Likely pathogenic)',
-          carrier: 'Woodrat (HLneoCar1 · 1 carrier excluded)',
-          hum: -6.3684, car: -6.1056, res: 0.2629,
+          carrier: 'Carrier woodrat background (1 carrier excluded)',
+          hum: -4.3151, car: -4.2472, res: 0.0679,
           partners: [
-            [418, 'G', 'D', 0.338, '+0.2524'],
-            [51,  'K', 'E', 0.006, '+0.1989']
+            [418, 'G', 'D', 0.384, '+0.1491'],
+            [401, 'G', 'K', 0.330, '+0.0297']
+          ]
+        },
+        {
+          id: 'GALC:T633R', label: 'GALC:T633R (Test · +0.017)',
+          pheno: 'Galactosylceramide beta-galactosidase deficiency (Likely pathogenic)',
+          carrier: 'Field vole background (1 carrier excluded)',
+          hum: -2.7486, car: -2.7316, res: 0.0170,
+          partners: [
+            [635, 'T', 'S', 0.001, '+0.1241'],
+            [563, 'K', 'Q', 1.000, '+0.0523'],
+            [649, 'S', 'V', 0.173, '+0.0297']
           ]
         }
       ];

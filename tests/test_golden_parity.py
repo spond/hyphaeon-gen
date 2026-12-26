@@ -187,7 +187,7 @@ def test_gates_5_and_7_tpk1_ladder_convergence_and_path_integral_collapse(cpu_mo
 
     assert abs(r0["tree_total_ll"] - fit_g["Rung0_MG94_CF3x4_MultiHit"]["tree_total_ll"]) < 0.05
     assert r2a["fit_status"] == "converged"
-    # Converged Rung 2a (-13013.24) strictly improves on stalled 90-iter v0.4.0 golden (-13176.97) AND Rung 1 FEL (-13110.85)
+    # Converged Rung 2a (-12953.35) strictly improves on Rung 1 FEL (-13110.86)
     assert r2a["tree_total_ll"] > fit_g["Rung1_Sitewise_FEL"]["tree_total_ll"] + 90.0
     assert abs(r3["tree_total_ll"] - fit_g["Rung3_HyphAeon_Site"]["tree_total_ll"]) < 0.05
     assert 125.0 <= r4["hobolth_stone_delta_nats"] <= 165.0

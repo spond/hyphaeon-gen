@@ -302,20 +302,20 @@ def validate_smoke_test_results(
     r3_ll = rungs.get("Rung3_HyphAeon_Site", {}).get("tree_total_ll")
     r4 = rungs.get("Rung4_HyphAeon_SparseJ", {})
 
-    exp_r0 = golden["fitted_ladder"]["Rung0_MG94_CF3x4_MultiHit"]["tree_total_ll"] if golden else -14576.9929
-    exp_r3 = golden["fitted_ladder"]["Rung3_HyphAeon_Site"]["tree_total_ll"] if golden else -12374.2874
-    exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 670
+    exp_r0 = golden["fitted_ladder"]["Rung0_MG94_CF3x4_MultiHit"]["tree_total_ll"] if golden else -14576.9927
+    exp_r3 = golden["fitted_ladder"]["Rung3_HyphAeon_Site"]["tree_total_ll"] if golden else -12299.2443
+    exp_edges = golden["sparsej_invariants"]["n_active_undir_edges"] if golden else 1410
     exp_top_pair = (
         (golden["top_5_epistatic_pairs"][0]["codon_i_1based"], golden["top_5_epistatic_pairs"][0]["codon_j_1based"])
         if golden
-        else (54, 76)
+        else (44, 45)
     )
-    exp_top_fro = float(golden["top_5_epistatic_pairs"][0]["J_frobenius"]) if golden else 20.65892
+    exp_top_fro = float(golden["top_5_epistatic_pairs"][0]["J_frobenius"]) if golden else 11.09379
 
     if r0_ll is None or abs(float(r0_ll) - exp_r0) > 0.05:
         raise RuntimeError(f"Smoke gate failed: Rung 0 Tree LogL {r0_ll} != expected {exp_r0:.2f} (+-0.05).")
-    if r2a.get("fit_status") != "converged" or r2a.get("tree_total_ll") is None or abs(float(r2a["tree_total_ll"]) - (-13013.2373)) > 0.15:
-        raise RuntimeError(f"Smoke gate failed: Rung 2a did not converge to expected MLE (-13013.24): {r2a}.")
+    if r2a.get("fit_status") != "converged" or r2a.get("tree_total_ll") is None or abs(float(r2a["tree_total_ll"]) - (-12953.3491)) > 0.15:
+        raise RuntimeError(f"Smoke gate failed: Rung 2a did not converge to expected MLE (-12953.35): {r2a}.")
     if r3_ll is None or abs(float(r3_ll) - exp_r3) > 0.05:
         raise RuntimeError(f"Smoke gate failed: Rung 3 Tree LogL {r3_ll} != expected {exp_r3:.2f} (+-0.05).")
     if r4.get("tree_total_ll") is not None:
@@ -344,8 +344,8 @@ def validate_smoke_test_results(
     if not scored_variants:
         raise RuntimeError("Smoke gate failed: empty scored_variants.")
     dm = scored_variants[-1]
-    if abs(float(dm["delta_E_rung4_sparsej"]) - (-13.88978)) > 1e-2 or abs(float(dm["epistatic_ddE_rung4"]) - 1.43087) > 1e-2:
-        raise RuntimeError(f"Smoke gate failed: double-mutant D54A:R76A parity mismatch: {dm}.")
+    if abs(float(dm["delta_E_rung4_sparsej"]) - (-11.85762)) > 1e-2 or abs(float(dm["epistatic_ddE_rung4"]) - 0.46655) > 1e-2:
+        raise RuntimeError(f"Smoke gate failed: double-mutant {dm.get('mutation')} parity mismatch: {dm}.")
 
 
 def cmd_smoke_test(args: argparse.Namespace) -> int:

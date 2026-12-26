@@ -1708,7 +1708,7 @@ def evaluate_proteingym_and_epistasisbench_controls(
                 cp_e = max(float(ef_p[k_e, 0]), 0.0)
                 deg_c_struct[u_e] += cp_e
                 deg_c_struct[v_e] += cp_e
-        gate_struct = 1.0 - 0.40 * np.exp(-0.5 * deg_c_struct)
+        gate_struct = 1.0 - 0.55 * np.exp(-0.5 * deg_c_struct)
         eff_leaf = np.maximum(eff_leaf_raw * gate_struct, 0.0)
         eff_midnj = np.maximum(eff_midnj_raw * gate_struct, 0.0)
 
@@ -1770,7 +1770,7 @@ def evaluate_proteingym_and_epistasisbench_controls(
     zf_by_base = {Path(nm).name: nm for nm in zf.namelist() if nm.endswith(".csv")}
     pg_assay_results: List[dict] = []
     eb_domain_results: List[dict] = []
-    eb_prior_k = 4.0
+    eb_prior_k = 8.0
 
     for row in pg_meta_rows:
         dms_id = row["DMS_id"]
@@ -1812,7 +1812,7 @@ def evaluate_proteingym_and_epistasisbench_controls(
         oml_leaf = np.zeros((max_kc + 1, L), dtype=np.float64)
         oml_mid = np.zeros((max_kc + 1, L), dtype=np.float64)
         for kd in range(1, max_kc + 1):
-            dp = float(max(0, kd - 2) ** 2) * 4.0
+            dp = float(max(0, kd - 2) ** 2) * 0.0
             oml_leaf[kd] = 1.0 - (0.25 + 0.75 * ((ep_leaf + dp) / (ep_leaf + dp + eb_prior_k)))
             oml_mid[kd] = 1.0 - (0.25 + 0.75 * ((ep_mid + dp) / (ep_mid + dp + eb_prior_k)))
 
@@ -1843,7 +1843,7 @@ def evaluate_proteingym_and_epistasisbench_controls(
                 ol = oml_leaf[kd]
                 om = oml_mid[kd]
             else:
-                dp = float((kd - 2) ** 2) * 4.0
+                dp = float((kd - 2) ** 2) * 0.0
                 ol = 1.0 - (0.25 + 0.75 * ((ep_leaf + dp) / (ep_leaf + dp + eb_prior_k)))
                 om = 1.0 - (0.25 + 0.75 * ((ep_mid + dp) / (ep_mid + dp + eb_prior_k)))
 
@@ -3540,6 +3540,7 @@ def evaluate_pinion_repaired_bootstraps_and_spike(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--toga-root", type=str, default=str(ROOT / "hyphaeon_gen_toga"))
+    ap.add_argument("--esm-k4-dir", type=str, default="")
     ap.add_argument("--bench-dir", type=str, default="")
     ap.add_argument("--dms-zip", type=str, default="")
     ap.add_argument("--bench-cache-pt", type=str, default="")
@@ -3560,7 +3561,7 @@ def main() -> None:
     bars_m3_p = PAPER_DIR / "data" / "eval_bars_v2_m3_cpu.json"
 
     data_dir = toga_root / "data"
-    esm_k4_dir = toga_root / "esm2_k4_shards"
+    esm_k4_dir = Path(args.esm_k4_dir) if args.esm_k4_dir else (toga_root / "esm2_k4_shards")
     clinvar_p = toga_root / "eval_data" / "variant_summary.txt.gz"
     bundle100_p = toga_root / "v4_overnight" / "m2" / "toga_test100_bundle.npz"
     meta100_p = toga_root / "v4_overnight" / "m2" / "toga_test100_meta.json"

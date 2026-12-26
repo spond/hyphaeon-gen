@@ -28,7 +28,7 @@
       "n_paired_generated_snapshots": 65,
       "n_dual_folded_wt_references": 2,
       "n_total_dual_folded_structures": 67,
-      "pearson_r_across_65_paired_snapshots": 0.9933127038914209,
+      "pearson_r_across_65_paired_snapshots": 0.9945611302932473,
       "fold_preserve_agreement_tm07_across_65_paired_snapshots": 1.0
     }
   },
@@ -44,7 +44,7 @@
       "k4_includes_hg38": false,
       "rung1_fel_purifying_p05": 167,
       "rung1_fel_diversifying_p05": 1,
-      "rung2b_excessfel_purifying_p05": 26,
+      "rung2b_excessfel_purifying_p05": 24,
       "rung2b_excessfel_diversifying_p05": 32
     },
     "foxp3": {
@@ -58,18 +58,18 @@
       "k4_includes_hg38": false,
       "rung1_fel_purifying_p05": 282,
       "rung1_fel_diversifying_p05": 3,
-      "rung2b_excessfel_purifying_p05": 252,
+      "rung2b_excessfel_purifying_p05": 253,
       "rung2b_excessfel_diversifying_p05": 4,
       "foxp3_regional_breakdown": {
         "nterm_1_336": {
           "n_sites": 336,
           "fel_purifying_p05": 211,
-          "excessfel_purifying_p05": 192
+          "excessfel_purifying_p05": 194
         },
         "forkhead_337_421": {
           "n_sites": 85,
           "fel_purifying_p05": 67,
-          "excessfel_purifying_p05": 56
+          "excessfel_purifying_p05": 55
         },
         "cterm_422_431": {
           "n_sites": 10,
@@ -84,7 +84,7 @@
       "grid_pm15_20001pts": 1.7763568394002505e-15,
       "grid_pm80_40001pts": 1.4210854715202004e-14
     },
-    "loewner_frechet_symtree_backward_vs_central_fd_max_abs_err": 1.2296136038147942e-05,
+    "loewner_frechet_symtree_backward_vs_central_fd_max_abs_err": 7.103943347477881e-06,
     "steric_packing_20x20_zerosum_svd_variance_share": {
       "rank2": 0.9976201484887658,
       "rank4": 0.9998937210536156,

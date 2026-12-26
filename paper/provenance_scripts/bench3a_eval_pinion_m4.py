@@ -538,22 +538,22 @@ def main():
             },
             "Rung4_HyphAeonGen_v4_PottsJij_ZS_CF3x4": {
                 "dna_mode": "qmut", "Q_mut": land["Q_mut"], "phi_mode": "phi_cap",
-                "w_site": land["w_r3"], "log_rate_site": r3_log_ao,
+                "w_site": land.get("w_r4_unary", land["w_r3"]), "log_rate_site": r3_log_ao,
                 "epistatic_mode": "potts", "nbrs": land["nbrs"], "land": land,
             },
             "Rung4_HyphAeonGen_v4_PottsJij_ZS_mu12": {
                 "dna_mode": "mu12", "phi_mode": "phi_cap",
-                "w_site": land["w_r3"], "log_rate_site": r3_log_ao,
+                "w_site": land.get("w_r4_unary", land["w_r3"]), "log_rate_site": r3_log_ao,
                 "epistatic_mode": "potts", "nbrs": land["nbrs"], "land": land,
             },
             "Rung4_HyphAeonGen_v4_Unified_ZS_CF3x4": {
                 "dna_mode": "qmut", "Q_mut": land["Q_mut"], "phi_mode": "phi_cap",
-                "w_site": land["w_r3"], "log_rate_site": r3_log_ao,
+                "w_site": land.get("w_r4_unary", land["w_r3"]), "log_rate_site": r3_log_ao,
                 "epistatic_mode": "unified", "nbrs": land["nbrs"], "land": land,
             },
             "Rung4_HyphAeonGen_v4_Unified_ZS_mu12": {
                 "dna_mode": "mu12", "phi_mode": "phi_cap",
-                "w_site": land["w_r3"], "log_rate_site": r3_log_ao,
+                "w_site": land.get("w_r4_unary", land["w_r3"]), "log_rate_site": r3_log_ao,
                 "epistatic_mode": "unified", "nbrs": land["nbrs"], "land": land,
             },
             "hyphy3_esmfel_ctmc_eb_mu12": {

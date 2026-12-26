@@ -319,20 +319,20 @@ def main() -> None:
 
             # Verify Rung Climber widget (FOXP3 -> R2a -> TPK1 -> R4)
             e_page.click('#rungClimberWidget [data-rung="r2a"]')
-            assert "−1.22" in e_page.inner_text("#rcReadouts")
+            assert "−1.41" in e_page.inner_text("#rcReadouts")
             e_page.click('#rungClimberWidget [data-gene="tpk1"]')
             e_page.click('#rungClimberWidget [data-rung="r4"]')
-            assert "670 edges" in e_page.inner_text("#rcReadouts")
+            assert "1,410 edges" in e_page.inner_text("#rcReadouts")
             e_page.locator("#rungClimberWidget").scroll_into_view_if_needed()
             e_page.wait_for_timeout(150)
             e_page.screenshot(path=str(AUDIT_DIR / "12_explainer_rungs_1440.png"))
 
             # Verify 3D Salt-Bridge Sandbox widget (Asp54<->Arg76 swap -> Lys169<->Glu230 swap)
             e_page.click('#saltBridgeWidget [data-sb-state="swap"]')
-            assert "+2.016" in e_page.inner_text("#sbRescueVal")
+            assert "+0.215" in e_page.inner_text("#sbRescueVal")
             e_page.click('#saltBridgeWidget [data-contact="surface"]')
             e_page.click('#saltBridgeWidget [data-sb-state="swap"]')
-            assert "+0.394" in e_page.inner_text("#sbRescueVal")
+            assert "+0.084" in e_page.inner_text("#sbRescueVal")
             e_page.locator("#saltBridgeWidget").scroll_into_view_if_needed()
             e_page.wait_for_timeout(150)
             e_page.screenshot(path=str(AUDIT_DIR / "13_explainer_saltbridge_1440.png"))
@@ -374,7 +374,7 @@ def main() -> None:
             s_page.on("console", lambda msg: s_console_errors.append(msg.text) if msg.type == "error" else None)
             s_page.on("pageerror", lambda err: s_page_errors.append(str(err)))
 
-            scratch_dir = Path("/Users/sergei/.gemini/antigravity-cli/brain/88812940-0ba5-49a7-ab94-98cadc3c3cb5/scratch")
+            scratch_dir = AUDIT_DIR / "showcases_audit"
             scratch_dir.mkdir(parents=True, exist_ok=True)
 
             showcases_url = f"http://127.0.0.1:{port}/showcases.html"
@@ -426,14 +426,14 @@ def main() -> None:
 
             # Check 13b: All 9 standalone 5-minute illustrated tutorial pages
             tutorial_specs = [
-                ("01-finding-selection.html", "#selRegimeBtns [data-regime=\"clamp\"]", "#selectionDecoderWidget", "192 / 336"),
-                ("02-fold-survival.html", "#meltGeneBtns [data-gene=\"FOXP3_Forkhead\"]", "#meltWidget", "0.883"),
-                ("03-disease-rescue.html", "#cpdBtns [data-cpd=\"1\"]", "#cpdWidget", "BMP15"),
-                ("04-blindspots-and-cross-kingdom.html", "#bsModeBtns [data-bs-mode=\"cross\"]", "#bsWidget", "0.344"),
+                ("01-finding-selection.html", "#selRegimeBtns [data-regime=\"clamp\"]", "#selectionDecoderWidget", "198 / 336"),
+                ("02-fold-survival.html", "#meltGeneBtns [data-gene=\"FOXP3_Forkhead\"]", "#meltWidget", "0.893"),
+                ("03-disease-rescue.html", "#cpdBtns [data-cpd=\"1\"]", "#cpdWidget", "RMND1"),
+                ("04-blindspots-and-cross-kingdom.html", "#bsModeBtns [data-bs-mode=\"cross\"]", "#bsWidget", "0.692"),
                 ("05-yokoyama-rhodopsin.html", "#rh1Btns [data-t=\"1\"]", "#rh1Widget", "dolphin"),
-                ("06-branch-bridges.html", "#brContactBtns [data-c=\"surface\"]", "#brWidget", "+0.394"),
+                ("06-branch-bridges.html", "#brContactBtns [data-c=\"surface\"]", "#brWidget", "+0.084"),
                 ("07-coding-mrna-and-wasm.html", "#r6ToggleBtn", "#r6Widget", "0.634"),
-                ("08-mutation-order-cubes.html", "#glCaseBtns [data-case=\"pard3\"]", "#glWidget", "0.881"),
+                ("08-mutation-order-cubes.html", "#glCaseBtns [data-case=\"pard3\"]", "#glWidget", "0.905"),
                 ("09-when-coupling-matters.html", "#cplRegimeBtns [data-regime=\"operon\"]", "#couplingRegimeWidget", "3.02"),
             ]
             for fname, click_sel, check_sel, expected_txt in tutorial_specs:

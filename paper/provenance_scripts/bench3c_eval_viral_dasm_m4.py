@@ -108,7 +108,7 @@ def build_clade_founder_r4_fields(
     L = land["L_core"]
     assert len(founder_seq_str) == L
     aa_seq = np.array([AA_TO_IDX[ch] for ch in founder_seq_str], dtype=np.int64)
-    w_r3 = land["w_r3"]
+    w_r3 = land.get("w_r4_unary", land["w_r3"])
     eta_r3 = land["eta_i"]
     nbrs = land["nbrs"]
     w_loc = w_r3.copy()

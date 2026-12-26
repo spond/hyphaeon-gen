@@ -18,13 +18,13 @@ from .primitives import (
     select_k_dispersed_medoids,
 )
 
-K4_CACHE_SCHEMA = "hyphaeon_k4_esm2_cache_v2"
+K4_CACHE_SCHEMA = "hyphaeon_k4_esm2_cache_v3"
 
-# Explicit allowlist of pinned v0.4.0 bundled offline example caches:
+# Explicit allowlist of pinned v0.5.0 bundled offline example caches:
 # file_sha256 -> expected input_sha256 (verified bit-for-bit against bundled FASTA + Newick + v4 checkpoint).
 VERIFIED_BUNDLED_EXAMPLE_CACHES: Dict[str, str] = {
-    "b261fd2eb2f918b383d6a7f834b3adfa73367e6b1c8c138552f5537a14f5abf6": "4340f07b1214bdafffd1dff85451b99f7858af2224ab44835c95b1a1322d6fd8",
-    "e97ba758774c948ef85956851812729818b6de41cde829c69fb80fe66b2f7bd6": "e1f853160278bd3be0f84fd278201262d15fb7da8b3ded34ac9b5f21b8a3bb99",
+    "801405efa3577d7d82ce26c08c98bc36a91148f7327784bab6b290aa2c69474b": "0829ee3fc36d50c8efb7524bbce6d12319fe6ae2caff72104fac9b6bc83fefd9",
+    "6efd9ef9ee2f3982f1e2a3ef3def913e6ee585b61c8f9beb9ad2a104797ce082": "07756a9e38b743ebbca84508fa4df033020176a300fb008b408fef3efb548b80",
 }
 
 _ESM2_CACHE: Dict[str, dict] = {}
@@ -57,7 +57,7 @@ def compute_k4_cache_fingerprint(
     dm = np.ascontiguousarray(np.round(np.asarray(dist_mat, dtype=np.float64), 9))
     h = hashlib.sha256()
     meta: Dict[str, object] = {
-        "schema": "hyphaeon_k4_esm2_input_v2",
+        "schema": "hyphaeon_k4_esm2_input_v3",
         "ec_shape": list(ec.shape),
         "ea_shape": list(ea.shape),
         "dm_shape": list(dm.shape),

@@ -57,10 +57,10 @@ HGW_MAGIC = b"HGW1\x00\x00\x00\x00"
 BLIND_EB_CONSTANTS = {
     "alpha_floor": 0.25,
     "alpha_span": 0.75,
-    "kappa_eb": 4.0,
-    "degree_damp": 0.40,
+    "kappa_eb": 8.0,
+    "degree_damp": 0.55,
     "degree_scale": 0.50,
-    "depth_weight": 4.0,
+    "depth_weight": 0.0,
     "depth_offset": 2.0,
 }
 
@@ -366,6 +366,26 @@ def extract_medoids_fast(wrapper_or_model, alphabet, aa_tok_ids, seqs: List[str]
         toks_list.append(toks[0])
     max_t = max(int(t.shape[0]) for t in toks_list)
     tgt_len = ((max_t + 63) // 64) * 64
+    logp_list: List[np.ndarray] = []
+    c_list: List[np.ndarray] = []
+    if device.type == "mps" and max_t > 384:
+        for k, tok in enumerate(toks_list):
+            Lk = lens[k]
+            t_pad = ((int(tok.shape[0]) + 63) // 64) * 64
+            b1 = torch.full((1, t_pad), pad_idx, dtype=torch.long)
+            b1[0, : tok.shape[0]] = tok
+            with torch.inference_mode():
+                lp_b, c_b = wrapper_or_model(b1.to(device))
+                lp_np = lp_b[0, 1 : 1 + Lk, :].float().cpu().numpy().astype(np.float32)
+                c_np = c_b[0, :Lk, :Lk].float().cpu().numpy()
+                del lp_b, c_b
+            torch.mps.empty_cache()
+            logp_list.append(lp_np)
+            c_sub = 0.5 * (c_np + c_np.T)
+            np.fill_diagonal(c_sub, 0.0)
+            c_list.append(c_sub.astype(np.float32))
+        return logp_list, c_list
+
     batch = torch.full((len(seqs), tgt_len), pad_idx, dtype=torch.long)
     for k, tok in enumerate(toks_list):
         batch[k, : tok.shape[0]] = tok
@@ -373,8 +393,8 @@ def extract_medoids_fast(wrapper_or_model, alphabet, aa_tok_ids, seqs: List[str]
         lp_b, c_b = wrapper_or_model(batch.to(device))
         lp_np = lp_b.float().cpu().numpy()
         c_np = c_b.float().cpu().numpy()
-    logp_list: List[np.ndarray] = []
-    c_list: List[np.ndarray] = []
+    if device.type == "mps":
+        torch.mps.empty_cache()
     for k, Lk in enumerate(lens):
         logp_list.append(lp_np[k, 1 : 1 + Lk, :].astype(np.float32))
         c_sub = 0.5 * (c_np[k, :Lk, :Lk] + c_np[k, :Lk, :Lk].T)
@@ -391,6 +411,7 @@ def distill_browser_tier(
     epochs: int,
     out_dir: Path,
     device: torch.device,
+    esm_k4_dir: Path | None = None,
 ) -> Path:
     import esm
 
@@ -407,7 +428,7 @@ def distill_browser_tier(
     esm_wrapper = Esm2PriorAndContactONNX(esm_model, aa_tok_ids).eval().to(device)
 
     data_shards_dir = toga_root / "data" / "shards"
-    esm_shards_dir = toga_root / "esm2_k4_shards"
+    esm_shards_dir = esm_k4_dir if esm_k4_dir is not None else (toga_root / "esm2_k4_shards")
     train_data_shards = sorted(f for f in os.listdir(data_shards_dir) if f.startswith("train_shard_"))
     records: List[Dict[str, Any]] = []
 
@@ -757,6 +778,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=str, default=str(REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"))
     ap.add_argument("--toga-root", type=str, default=os.path.expanduser("~/hyphaeon_gen_toga"))
+    ap.add_argument("--esm-k4-dir", type=str, default="")
     ap.add_argument("--out-dir", type=str, default="/tmp/hyphaeon_browser_export")
     ap.add_argument("--distill-tiers", type=str, default="35m,150m")
     ap.add_argument("--n-train-genes", type=int, default=320)
@@ -808,6 +830,7 @@ def main() -> None:
                 epochs=args.epochs,
                 out_dir=out_dir,
                 device=dev,
+                esm_k4_dir=Path(args.esm_k4_dir) if args.esm_k4_dir else None,
             )
 
     # 4. Export INT8 ONNX models

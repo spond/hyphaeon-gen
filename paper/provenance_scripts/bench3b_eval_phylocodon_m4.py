@@ -325,7 +325,7 @@ def refine_tip_rung4_icm_and_gibbs(
     L = uncond_post_r3.shape[0]
     log_p3 = np.log(np.maximum(uncond_post_r3, 1e-300))  # [L, 61]
     nbrs = land["nbrs"]
-    w_r3 = w_r3_override if w_r3_override is not None else land["w_r3"]
+    w_r3 = w_r3_override if w_r3_override is not None else land.get("w_r4_unary", land["w_r3"])
     kg, sg, u_th = land["kappa_glob"], land["sigma_glob"], land["u_thresh"]
 
     # Symmetrized branch-attenuated coupling factor sqrt(1 - exp(-R_i t_focal)) * sqrt(1 - exp(-R_j t_focal))

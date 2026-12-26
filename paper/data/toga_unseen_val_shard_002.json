@@ -1,0 +1,110 @@
+{
+  "schema": "hyphaeon_rank6_50shard_unseen_toga_val_v1",
+  "rank4_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj_sparsej/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "rank6_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "architecture_parameter_manifest": {
+    "rank4_50shard": {
+      "r4_epi_head_params": 127369,
+      "r4_rho_head_params": 26049,
+      "r4_total_params": 153418,
+      "total_stored_parameter_slots": 2326035,
+      "total_active_trained_parameters": 1312029
+    },
+    "rank6_50shard": {
+      "r4_epi_head_params": 180727,
+      "r4_rho_head_params": 26081,
+      "r4_total_params": 206808,
+      "total_stored_parameter_slots": 2379425,
+      "total_active_trained_parameters": 1365419,
+      "delta_params_over_rank4": 53390
+    }
+  },
+  "unseen_val_shard_002": {
+    "shard_file": "v4_stageb_val_shard_002.npz.pt",
+    "n_genes": 256,
+    "M_val": 8,
+    "G_val": 8,
+    "rank4_50shard": {
+      "val_lco_pi_delta_vs_r3_per_site": 0.026503,
+      "val_lco_pi_delta_vs_r3_total_nats": 41470.754,
+      "gene_win_rate_over_r3": 0.957,
+      "n_genes_positive_over_r3": 245,
+      "val_mean_ESS": 6.512,
+      "val_median_ESS": 7.2159,
+      "mean_turnover_ratio": 0.8915,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.00484,
+      "bucket1b_conserved_contact_nonzero_frac": 0.00484,
+      "cand_undir_edges_per_site": 8.4512,
+      "active_undir_edges_per_site": 2.6865,
+      "cand_zero_edge_frac": 0.6896,
+      "overall_sparsity_vs_v4_orig": 0.8612,
+      "mean_rho_all": 0.92278,
+      "mean_rho_coupled": 0.85115,
+      "mean_rho_on_invariant_sites": 0.97601,
+      "max_alpha_sym_err": 0.0
+    },
+    "rank6_50shard": {
+      "val_lco_pi_delta_vs_r3_per_site": 0.026384,
+      "val_lco_pi_delta_vs_r3_total_nats": 41284.405,
+      "gene_win_rate_over_r3": 0.9375,
+      "n_genes_positive_over_r3": 240,
+      "val_mean_ESS": 6.3857,
+      "val_median_ESS": 7.1513,
+      "mean_turnover_ratio": 0.88878,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.53321,
+      "bucket1b_conserved_contact_nonzero_frac": 0.5421,
+      "cand_undir_edges_per_site": 8.4512,
+      "active_undir_edges_per_site": 4.7829,
+      "cand_zero_edge_frac": 0.4413,
+      "overall_sparsity_vs_v4_orig": 0.75,
+      "mean_rho_all": 0.89977,
+      "mean_rho_coupled": 0.89221,
+      "mean_rho_on_invariant_sites": 0.97158,
+      "max_alpha_sym_err": 0.0
+    }
+  },
+  "val_shard_001_crosscheck": {
+    "shard_file": "v4_stageb_val_shard_001.npz.pt",
+    "n_genes": 256,
+    "M_val": 8,
+    "G_val": 8,
+    "rank4_50shard": {
+      "val_lco_pi_delta_vs_r3_per_site": 0.029701,
+      "val_lco_pi_delta_vs_r3_total_nats": 42455.993,
+      "gene_win_rate_over_r3": 0.9688,
+      "n_genes_positive_over_r3": 248,
+      "val_mean_ESS": 6.4766,
+      "val_median_ESS": 7.2126,
+      "mean_turnover_ratio": 0.88296,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.00319,
+      "bucket1b_conserved_contact_nonzero_frac": 0.00332,
+      "cand_undir_edges_per_site": 8.3951,
+      "active_undir_edges_per_site": 3.088,
+      "cand_zero_edge_frac": 0.6378,
+      "overall_sparsity_vs_v4_orig": 0.8371,
+      "mean_rho_all": 0.91762,
+      "mean_rho_coupled": 0.85678,
+      "mean_rho_on_invariant_sites": 0.97783,
+      "max_alpha_sym_err": 0.0
+    },
+    "rank6_50shard": {
+      "val_lco_pi_delta_vs_r3_per_site": 0.02946,
+      "val_lco_pi_delta_vs_r3_total_nats": 42112.291,
+      "gene_win_rate_over_r3": 0.9648,
+      "n_genes_positive_over_r3": 247,
+      "val_mean_ESS": 6.3623,
+      "val_median_ESS": 7.0823,
+      "mean_turnover_ratio": 0.88006,
+      "bucket1b_conserved_contact_active_frac_gt0p05": 0.55028,
+      "bucket1b_conserved_contact_nonzero_frac": 0.56203,
+      "cand_undir_edges_per_site": 8.3951,
+      "active_undir_edges_per_site": 5.1375,
+      "cand_zero_edge_frac": 0.3936,
+      "overall_sparsity_vs_v4_orig": 0.7271,
+      "mean_rho_all": 0.89224,
+      "mean_rho_coupled": 0.88577,
+      "mean_rho_on_invariant_sites": 0.96906,
+      "max_alpha_sym_err": 0.0
+    }
+  }
+}

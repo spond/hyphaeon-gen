@@ -40,25 +40,25 @@
       <div class="block-takeaway">
         <span class="block-takeaway-label">In Brief</span>
         <p>
-          If a Markov model genuinely reflects how proteins evolve, sequences drawn from its long-run stationary distribution (<code>t = ∞</code>) ought still to retain native 3D architecture under structure prediction. Under profile-free <code>MG94</code> and rate-heterogeneous <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins keep folded backbones (<code>TM ~ 0.17–0.19</code>). By contrast, uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) already preserve native geometry at equilibrium, whilst introducing pairwise <code>Sparse-J</code> couplings (<strong>HyphAeon-Gen Rung 4</strong>) enables coordinated core repacking across markedly wider sequence divergence (<code>28.1% → 41.3%</code> on <code>TPK1</code> at <code>TM = 0.988</code>). Across 30 benchmark genes, <code>Rung 4</code> equilibrium draws pass <code>TM ≥ 0.70</code> on <strong>82%</strong> of proteins in <code>ESMFold</code> and <strong>40%</strong> in single-sequence <code>OmegaFold</code> (which applies stricter confidence shrinkage without an input MSA at deep divergence), whilst tracking closely along continuous trajectories (<code>r = 0.993</code>) and holding native geometry ~18 percentage points deeper in divergence than <code>EvoDiff-MSA</code>.
+          If a Markov model genuinely reflects how proteins evolve, sequences drawn from its long-run stationary distribution (<code>t = ∞</code>) ought still to retain native 3D architecture under structure prediction. Under profile-free <code>MG94</code> and rate-heterogeneous <code>FEL</code>, <strong>0 out of 68</strong> equilibrium draws across 17 proteins keep folded backbones (<code>TM ~ 0.14–0.19</code>). By contrast, uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) already preserve native geometry at equilibrium, whilst introducing pairwise <code>Sparse-J</code> couplings (<strong>HyphAeon-Gen Rung 4</strong>) enables coordinated core repacking across markedly wider sequence divergence (<code>27.0% → 39.9%</code> on <code>TPK1</code> at <code>TM = 0.977</code>) and improves equilibrium <code>FOXP3 Forkhead</code> geometry (<code>0.837 → 0.893</code>). Across 30 benchmark genes, <code>Rung 4</code> equilibrium draws pass <code>TM ≥ 0.70</code> on <strong>82.4%</strong> of proteins in <code>ESMFold</code> (<code>Rung 3 = 86.8%</code>) and <strong>44.1%</strong> in single-sequence <code>OmegaFold</code> (<code>72.1%</code> at <code>TM ≥ 0.50</code>, with stricter single-sequence confidence shrinkage on orphan draws), whilst tracking closely along continuous trajectories (<code>r = 0.995</code>) and holding native geometry ~18 percentage points deeper in divergence than <code>EvoDiff-MSA</code>.
         </p>
       </div>
 
       <div class="stat-strip">
         <div class="stat-card">
-          <div class="stat-val">82% / 40%</div>
+          <div class="stat-val">82% / 44%</div>
           <div class="stat-lbl">Folded equilibrium proteins (ESMFold / OmegaFold)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">0.988 TM</div>
-          <div class="stat-lbl">TPK1 fold at t = ∞ (OmegaFold: 0.975)</div>
+          <div class="stat-val">0.977 TM</div>
+          <div class="stat-lbl">TPK1 fold at t = ∞ (OmegaFold: 0.950)</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">~70% vs ~51%</div>
           <div class="stat-lbl">Fold-survival cliff vs EvoDiff-MSA</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">r = 0.993</div>
+          <div class="stat-val">r = 0.995</div>
           <div class="stat-lbl">ESMFold vs OmegaFold concordance (65 chains)</div>
         </div>
       </div>
@@ -76,7 +76,7 @@
           Classical codon models (<code>MG94</code> and <code>FEL</code>) describe nucleotide substitution bias very capably, yet they omit stationary amino-acid preferences altogether. Near the tips of a shallow phylogeny (<code>t = 0.1</code>), simulated chains remain close enough to the starting wild-type sequence to retain predicted native geometry (<code>TM = 0.996</code> on <code>TPK1</code>). Homogeneous <code>MG94</code> unfolds near <code>t = 1–2</code> (<code>TM = 0.607 → 0.220</code>). Rate-heterogeneous <code>FEL</code> delays unfolding across moderate branch lengths by slowing low-<code>ω</code> core sites (<code>TM = 0.968</code> at <code>t = 1</code>, <code>0.880</code> at <code>t = 4</code>), yet because it lacks any stationary amino-acid profile, it merely slows the drift before reaching unfolded chains at deep equilibrium (<code>t = ∞</code>, <code>93.6%</code> diverged, <code>TM = 0.193</code>; <code>0 / 68</code> equilibrium draws across 17 proteins).
         </p>
         <p>
-          Uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) <em>already</em> preserve native backbone geometry at equilibrium (<code>TPK1 TM = 0.986</code>; <code>FOXP3 Forkhead TM = 0.780</code>). Introducing pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) then enables coordinated core repacking across markedly wider sequence divergence—expanding <code>TPK1</code> equilibrium divergence from <code>28.1%</code> to <code>41.3%</code> at <code>TM = 0.988</code>, and raising <code>FOXP3 Forkhead</code> equilibrium <code>TM</code> from <code>0.780</code> to <code>0.883</code>.
+          Uncoupled site-specific structural profiles (<code>Rung 2a</code> and <code>Rung 3</code>) <em>already</em> preserve native backbone geometry at equilibrium (<code>TPK1 TM = 0.986–0.989</code>; <code>FOXP3 Forkhead TM = 0.837–0.886</code>). Introducing pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) then enables coordinated core repacking across markedly wider sequence divergence—expanding <code>TPK1</code> equilibrium divergence from <code>27.0%</code> to <code>39.9%</code> at <code>TM = 0.977</code>, and raising <code>FOXP3 Forkhead</code> equilibrium <code>TM</code> from <code>0.837</code> to <code>0.893</code>.
         </p>
 
         <figure class="diagram" aria-label="Schematic comparison of classic codon melt versus coupled 3D preservation">
@@ -103,21 +103,21 @@
             <rect x="376" y="8" width="336" height="34" rx="10" fill="#f3f9f5" />
             <text x="392" y="30" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#0c6241">HyphAeon Rung 4 (Site + Sparse-J)</text>
             <circle cx="430" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
-            <text x="430" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.999</text>
+            <text x="430" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.998</text>
             <text x="430" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 0.1</text>
             <line x1="460" y1="100" x2="492" y2="100" stroke="#118659" stroke-width="2" />
             <circle cx="530" cy="100" r="24" fill="#dbece2" stroke="#118659" stroke-width="2" />
-            <text x="530" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.991</text>
-            <text x="530" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (26%)</text>
+            <text x="530" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0c6241">0.994</text>
+            <text x="530" y="140" text-anchor="middle" font-size="12" fill="#505954">t = 1.0 (24%)</text>
             <line x1="560" y1="100" x2="592" y2="100" stroke="#118659" stroke-width="2" />
             <circle cx="634" cy="100" r="26" fill="#dbece2" stroke="#0c6241" stroke-width="2.6" />
-            <text x="634" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">0.988</text>
-            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">t = ∞ (41.3%)</text>
+            <text x="634" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#0c6241">0.977</text>
+            <text x="634" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0c6241">t = ∞ (39.9%)</text>
             <text x="392" y="185" font-size="12.5" fill="#333333">Site profiles hold fold; Sparse-J widens repacking</text>
-            <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0c6241">28.1% → 41.3% div (TM = 0.988 / 0.975)</text>
+            <text x="392" y="205" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0c6241">27.0% → 39.9% div (TM = 0.977 / 0.950)</text>
           </svg>
           <figcaption>
-            <strong>Figure 1.</strong> Predicted backbone fate across continuous-time substitution length <code>t</code> on human <code>TPK1</code> (243 residues). Profile-free <code>MG94</code> unfolds near <code>t = 1–2</code> and rate-heterogeneous <code>FEL</code> merely delays collapse until deep equilibrium (<code>TM = 0.193</code>), whereas site-profile rungs already retain native geometry and pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) enable coordinated core repacking across wider sequence divergence (<code>28.1% → 41.3%</code>).
+            <strong>Figure 1.</strong> Predicted backbone fate across continuous-time substitution length <code>t</code> on human <code>TPK1</code> (243 residues). Profile-free <code>MG94</code> unfolds near <code>t = 1–2</code> and rate-heterogeneous <code>FEL</code> merely delays collapse until deep equilibrium (<code>TM = 0.193</code>), whereas site-profile rungs already retain native geometry and pairwise <code>Sparse-J</code> couplings (<code>Rung 4</code>) enable coordinated core repacking across wider sequence divergence (<code>27.0% → 39.9%</code>).
           </figcaption>
         </figure>
       </section>
@@ -162,7 +162,7 @@
           A natural question arises: why not simply draw sequences from a neural diffusion model such as <code>EvoDiff-MSA</code>? When we sweep <code>EvoDiff-MSA</code>'s sampling temperature on <code>TPK1</code> to match evolutionary divergence, unconstrained diffusion holds native structure near wild type (<code>7.8%</code> diverged → <code>TM = 0.999</code>) but crosses below the foldability threshold at <code>49.5%</code> divergence (<code>τ = 0.60</code>, <code>TM = 0.684</code>) and unfolds completely by <code>77.1%</code> divergence (<code>TM = 0.184</code>). Under matched sequence-divergence relaxation, <code>HyphAeon-Gen</code> preserves native folds ~18 percentage points deeper into divergence (out to ~66–70%).
         </p>
         <p>
-          Crucially, this fold retention is not an artefact of evaluating <code>ESM-2</code>-derived sequences with <code>ESMFold</code>—bearing in mind throughout that <code>TM-score</code> measures <em>predicted backbone similarity</em> to the reference fold rather than experimental calorimetry. Re-folding 65 generated trajectories along continuous evolutionary paths on well-packed domains (<code>TPK1</code> and <code>FOXP3 Forkhead</code>) in completely independent <strong><code>OmegaFold</code></strong> tracks <code>ESMFold</code> closely (Pearson <code>r = 0.993</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.975</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.902</code> vs <code>0.175</code>). Across the wider 30-gene equilibrium panel, the <code>TM ≥ 0.70</code> pass rate drops from <code>82%</code> in <code>ESMFold</code> to <code>40%</code> in <code>OmegaFold</code> because single-sequence <code>OmegaFold</code>—when folding isolated orphan equilibrium sequences without an input MSA at deep divergence—applies stricter confidence shrinkage on several families.
+          Crucially, this fold retention is not an artefact of evaluating <code>ESM-2</code>-derived sequences with <code>ESMFold</code>—bearing in mind throughout that <code>TM-score</code> measures <em>predicted backbone similarity</em> to the reference fold rather than experimental calorimetry. Re-folding 65 generated trajectories along continuous evolutionary paths on well-packed domains (<code>TPK1</code> and <code>FOXP3 Forkhead</code>) in completely independent <strong><code>OmegaFold</code></strong> tracks <code>ESMFold</code> closely (Pearson <code>r = 0.995</code>; <code>TPK1</code> <code>t = ∞</code> reaches <code>0.950</code> in <code>OmegaFold</code> vs <code>0.146</code> for <code>MG94</code>; <code>FOXP3 Forkhead</code> reaches <code>0.885</code> vs <code>0.175</code>). Across the wider 30-gene equilibrium panel, the <code>TM ≥ 0.70</code> pass rate shifts from <code>82.4%</code> in <code>ESMFold</code> (<code>Rung 3 = 86.8%</code>) to <code>44.1%</code> in <code>OmegaFold</code> (<code>72.1%</code> at <code>TM ≥ 0.50</code>) because single-sequence <code>OmegaFold</code>—when folding isolated orphan equilibrium sequences without an input MSA at deep divergence—applies stricter confidence shrinkage on several families.
         </p>
 
         <figure class="diagram" aria-label="Divergence vs foldability comparison against EvoDiff-MSA">
@@ -245,7 +245,7 @@
           </div>
           <div class="glossary-item">
             <dt>Independent OmegaFold Check</dt>
-            <dd>Re-folding generated sequences with an entirely separate single-sequence predictor (rather than ESMFold) guards against overfitting to ESM-2's surface. Without an input MSA at deep divergence, OmegaFold applies stricter confidence shrinkage across the 30-gene panel (40% vs 82% pass rate) whilst tracking continuous trajectories closely (<code>r = 0.993</code>).</dd>
+            <dd>Re-folding generated sequences with an entirely separate single-sequence predictor (rather than ESMFold) guards against overfitting to ESM-2's surface. Without an input MSA at deep divergence, OmegaFold applies stricter confidence shrinkage across the 30-gene panel (44.1% ≥ 0.70, 72.1% ≥ 0.50 vs 82.4% ESMFold) whilst tracking continuous trajectories closely (<code>r = 0.995</code>).</dd>
           </div>
           <div class="glossary-item">
             <dt>Divergence Cliff</dt>
@@ -256,7 +256,7 @@
         <div class="block-note">
           <span class="block-note-label">Limitations &amp; Practical Caveats</span>
           <p style="margin:0;">
-            Notice how shallowly diverged mammalian alignments such as <code>FOXP3</code> naturally anchor tree-conditioned <code>Rung 4</code> near ~28% divergence at equilibrium (<code>0.883 TM</code>). Should a design problem require 60–70% sequence divergence on a tightly conserved gene, it is more appropriate to relax temperature on the structural prior (<code>Rung 2a</code>) than to rely solely on narrow clade conservation.
+            Notice how shallowly diverged mammalian alignments such as <code>FOXP3</code> naturally anchor tree-conditioned <code>Rung 4</code> near ~24% divergence at equilibrium (<code>0.893 TM</code>). Should a design problem require 60–70% sequence divergence on a tightly conserved gene, it is more appropriate to relax temperature on the structural prior (<code>Rung 2a</code>) than to rely solely on narrow clade conservation.
           </p>
         </div>
 
@@ -304,15 +304,15 @@
           name: 'TPK1 (243 aa · Thiamin Pyrophosphokinase 1)',
           R0_MG94:    { tm: [0.996, 0.984, 0.953, 0.607, 0.220, 0.173, 0.164, 0.164, 0.172], div: [7.1, 18.1, 32.1, 49.9, 70.0, 85.5, 94.5, 94.0, 95.1], omInf: 0.146 },
           R1_FEL:     { tm: [0.997, 0.993, 0.992, 0.968, 0.944, 0.880, 0.639, 0.190, 0.193], div: [8.6, 17.8, 23.0, 32.9, 39.5, 48.8, 57.5, 71.3, 93.6], omInf: 0.173 },
-          R2a_ESM2:   { tm: [0.997, 0.996, 0.991, 0.991, 0.986, 0.985, 0.990, 0.989, 0.986], div: [8.1, 15.0, 19.3, 23.5, 26.7, 24.0, 22.9, 24.6, 28.1], omInf: 0.953 },
-          R4_SparseJ: { tm: [0.999, 0.998, 0.996, 0.991, 0.988, 0.986, 0.981, 0.981, 0.988], div: [7.0, 11.8, 19.3, 25.7, 34.7, 37.2, 40.2, 43.9, 41.3], omInf: 0.975 }
+          R2a_ESM2:   { tm: [0.997, 0.995, 0.990, 0.992, 0.984, 0.988, 0.991, 0.992, 0.989], div: [8.1, 15.8, 19.3, 23.3, 28.1, 24.4, 21.9, 24.1, 27.0], omInf: 0.965 },
+          R4_SparseJ: { tm: [0.998, 0.997, 0.996, 0.994, 0.991, 0.989, 0.985, 0.975, 0.977], div: [6.3, 11.5, 17.6, 23.7, 31.8, 31.3, 40.9, 39.1, 39.9], omInf: 0.950 }
         },
         FOXP3_Forkhead: {
           name: 'FOXP3 Forkhead Domain (85 aa · DNA-Binding Fold)',
           R0_MG94:    { tm: [0.939, 0.854, 0.446, 0.299, 0.178, 0.152, 0.142, 0.205, 0.176], div: [9.7, 20.9, 36.2, 52.4, 72.1, 86.5, 92.9, 93.8, 94.7], omInf: 0.175 },
           R1_FEL:     { tm: [0.999, 0.983, 0.971, 0.939, 0.916, 0.870, 0.808, 0.231, 0.132], div: [0.6, 1.8, 4.7, 7.9, 12.1, 15.9, 25.3, 58.8, 96.5],   omInf: 0.142 },
-          R2a_ESM2:   { tm: [0.939, 0.943, 0.899, 0.844, 0.836, 0.819, 0.834, 0.830, 0.780], div: [6.8, 14.7, 22.6, 38.8, 50.3, 59.1, 66.5, 67.6, 67.9], omInf: 0.797 },
-          R4_SparseJ: { tm: [0.997, 0.988, 0.974, 0.969, 0.927, 0.900, 0.865, 0.855, 0.883], div: [2.9, 6.8, 10.9, 13.8, 17.4, 20.6, 24.7, 27.9, 28.2], omInf: 0.902 }
+          R2a_ESM2:   { tm: [0.942, 0.933, 0.900, 0.840, 0.842, 0.832, 0.831, 0.830, 0.837], div: [6.2, 14.1, 21.8, 36.5, 48.8, 57.6, 64.7, 66.2, 66.2], omInf: 0.842 },
+          R4_SparseJ: { tm: [1.000, 0.989, 0.991, 0.978, 0.968, 0.969, 0.958, 0.928, 0.893], div: [1.5, 2.1, 5.3, 8.2, 15.0, 16.8, 19.7, 23.5, 24.4], omInf: 0.885 }
         }
       };
 

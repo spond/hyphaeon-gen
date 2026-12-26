@@ -16,6 +16,7 @@ from hyphaeon_gen.inference import (
 from hyphaeon_gen.primitives import (
     CODON_TO_AA_NP,
     _safe_eigh_cpu_f64,
+    build_midpoint_nj_covariance,
     build_multihit_qmut,
     build_reversible_codon_q_and_sym_torch,
     compute_empirical_cf3x4,
@@ -27,6 +28,7 @@ from hyphaeon_gen.primitives import (
     phi_cap_np,
     phi_cap_torch,
     sample_lco_clade_split,
+    select_k_dispersed_medoids,
 )
 
 
@@ -249,4 +251,67 @@ def test_equilibrium_aa_marginal_mps_and_autograd():
         (out32 * torch.arange(1, 21, device=dev, dtype=torch.float32)).sum().backward()
         assert w32.grad is not None and w32.grad.device.type == dev.type
         assert torch.allclose(w32.grad.cpu(), w64.grad.float(), atol=1e-5)
+
+
+def test_midpoint_nj_acl_covariance_neff_and_permutation_equivariance():
+    """Midpoint-NJ ACL weights must be PSD, permutation-equivariant, and never collapse N_eff to ~1.06."""
+    from pathlib import Path
+    from hyphaeon_gen.inference import prepare_alignment_bundle
+
+    rng = np.random.default_rng(77)
+    repo_root = Path(__file__).resolve().parent.parent
+
+    # 1. Bundled 64-mammal benchmarks: K=4 medoid N_eff > 2.0 and full-alignment N_eff > 15.0
+    for gene in ("tpk1", "foxp3"):
+        ex_dir = repo_root / "examples" / gene
+        bundle = prepare_alignment_bundle(
+            str(ex_dir / f"{gene}_64mammals.fasta"),
+            tree_path=str(ex_dir / f"{gene}_64mammals.nwk"),
+            gene_id=gene.upper(),
+        )
+        cod = bundle["enc_codons"]
+        dmat = bundle["dist_mat"]
+        L, N = cod.shape
+
+        sigma = build_midpoint_nj_covariance(dmat, enc_codons=cod)
+        assert sigma.shape == (N, N)
+        assert np.allclose(sigma, sigma.T, atol=1e-14)
+        evals = np.linalg.eigvalsh(sigma)
+        assert float(evals.min()) >= -1e-12
+        assert float(np.diag(sigma).min()) > 0.0
+
+        chosen = select_k_dispersed_medoids(dmat, cod, k=4)
+        d_sub = dmat[np.ix_(chosen, chosen)]
+        cod_sub = cod[:, chosen]
+        v_med = compute_site_acl_tree_weights(d_sub, np.ones((1, 4), dtype=bool), eps_rel=0.02, enc_codons=cod_sub)[0]
+        neff_k4 = 1.0 / float(np.sum(v_med * v_med))
+        assert neff_k4 > 2.0, f"{gene} K=4 N_eff too small: {neff_k4}"
+
+        w_full = compute_site_acl_tree_weights(dmat, (cod < 61), eps_rel=0.02, enc_codons=cod)
+        neff_sites = 1.0 / np.sum(w_full * w_full, axis=1)
+        assert float(np.mean(neff_sites)) > 15.0, f"{gene} N=64 mean N_eff too small: {np.mean(neff_sites)}"
+
+        # Random taxon permutation invariance (with gapped rows)
+        perm = rng.permutation(N)
+        w_perm = compute_site_acl_tree_weights(
+            dmat[np.ix_(perm, perm)], (cod[:, perm] < 61), eps_rel=0.02, enc_codons=cod[:, perm]
+        )
+        assert np.allclose(w_perm, w_full[:, perm], atol=1e-12)
+
+    # 2. Symmetric / duplicate-leaf edge cases: exact equivariance even with identical rows
+    d_tie = np.array([
+        [0.0, 0.0, 0.4, 0.4],
+        [0.0, 0.0, 0.4, 0.4],
+        [0.4, 0.4, 0.0, 0.2],
+        [0.4, 0.4, 0.2, 0.0],
+    ], dtype=np.float64)
+    cod_tie = np.array([[0, 0, 10, 20], [5, 5, 11, 21]], dtype=np.int64)
+    valid_tie = np.array([[True, True, True, True], [True, False, True, True]], dtype=bool)
+    w_base = compute_site_acl_tree_weights(d_tie, valid_tie, eps_rel=0.02, enc_codons=cod_tie)
+    assert math.isclose(float(w_base[0, 0]), float(w_base[0, 1]), abs_tol=1e-12)
+    for _ in range(10):
+        p = rng.permutation(4)
+        w_p = compute_site_acl_tree_weights(d_tie[np.ix_(p, p)], valid_tie[:, p], eps_rel=0.02, enc_codons=cod_tie[:, p])
+        assert np.allclose(w_p, w_base[:, p], atol=1e-13)
+
 
