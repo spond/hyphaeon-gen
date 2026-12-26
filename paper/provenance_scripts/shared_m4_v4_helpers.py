@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared locked HyphAeon-Gen v4 inference, exact Newick->LevelTree Felsenstein compiler,
 batched FEL / ExcessFEL MLE solver, BIC & sister-cherry Hobolth-Stone coupled path-integral
-evaluator for Node 3 (m4.local).
+evaluator for Node 3 (workstation).
 
 Zero synthetic placeholders, zero shortcuts, exact float64 rate/eigendecomposition, and
 O(degree) incremental Hobolth-Stone bridge updates verified against full O(L*E) recomputation.

@@ -1,5 +1,5 @@
 {
-  "schema": "hyphaeon_review_round1_controls_v1",
+  "schema": "hyphaeon_baseline_controls_v1",
   "elapsed_sec": 409.82,
   "cluster_and_split_audit": {
     "total_alignments": 15053,

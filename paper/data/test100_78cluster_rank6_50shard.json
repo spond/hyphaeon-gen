@@ -561,8 +561,8 @@
       "cluster_level_ttest_two_sided_p": 0.00034544161424050697
     }
   },
-  "rank4_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj_sparsej/hyphaeon_gen_v4_rung4_sparsej_best.pt",
-  "rank6_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "rank4_ckpt": "checkpoints/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "rank6_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "architecture_parameter_manifest": {
     "rank4_50shard": {
       "r4_epi_head_params": 127369,

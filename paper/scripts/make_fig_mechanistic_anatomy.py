@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Figure 6 (Mechanistic Anatomy & Bridge Path-Integral Verification) from locked v4 Rank-6 Sparse-J:
   A: FOXP3 pure centered log-fitness profiles w_i(a) under Rung 2a ESM-2 prior vs. alignment-updated Rung 3
-  B: TPK1 active Rung 4 Sparse-J contact graph (670/2,080 active edges) vs. 3D C-alpha contacts (<12 A), Asp54-Arg76 & Thr56 hub
+  B: TPK1 active Rung 4 Sparse-J contact graph vs. 3D C-alpha contacts (<12 A), Asp54-Arg76 & Thr56 hub
   C: Sign-flipping 3D salt-bridge contact coupling J_{169,230} (4.5 A) & Hobolth-Stone bridge convergence to exact 3,721x3,721 exp(tQ)
 """
 
@@ -412,9 +412,11 @@ def main():
     # =========================================================================
     # BOTTOM ROW: B (TPK1 Sparse-J 3D Contact Graph), C1 (J_{169,230}), C2 (Path Integral vs exact exp(tQ))
     # =========================================================================
+    n_cand_undir = len(tpk['land']['pair_map']) // 2
+    n_act_undir = sum(1 for (a, b), J in tpk['land']['pair_map'].items() if a < b and float(np.linalg.norm(J)) > 1e-8)
     draw_panel_header(
         fig, 0.015, 0.488, "B",
-        f"TPK1 active Rung 4 contacts ({sum(1 for (a,b), J in tpk['land']['pair_map'].items() if a < b and float(np.linalg.norm(J)) > 1e-8)}/2,080)",
+        f"TPK1 active Rung 4 contacts ({n_act_undir:,}/{n_cand_undir:,})",
     )
     draw_panel_header(
         fig, 0.365, 0.488, "C",

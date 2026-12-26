@@ -35,7 +35,7 @@ from run_tpk1_mg94_ladder import (  # noqa: E402
     score_variants,
     verify_codon_invariants,
 )
-from verify_locked_v4_primitives import (  # noqa: E402
+from verify_v4_primitives import (  # noqa: E402
     build_multihit_qmut,
     compute_empirical_cf3x4,
     compute_site_acl_tree_weights,

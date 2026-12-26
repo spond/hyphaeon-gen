@@ -1,6 +1,6 @@
 {
   "benchmark": "Task_2A_100_Unseen_30pct_ID_TOGA_Mammalian_Phylogenetic_Baselines",
-  "node": "m2.local (Apple M2 Ultra, 24 cores, 128 GB RAM)",
+  "node": "Apple-Silicon-workstation (24 cores, 128 GB RAM)",
   "n_workers": 20,
   "total_wall_clock_sec": 1834.64,
   "seed": 2026,

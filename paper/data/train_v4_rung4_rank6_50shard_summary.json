@@ -42,8 +42,8 @@
   "max_val_shards": 0,
   "best_val_lco_pi_delta_vs_r3_per_site": 0.0271908992801459,
   "best_val_calibrated_score": 0.0264574722860819,
-  "best_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj_rank6_50shard/hyphaeon_gen_v4_rung4_rank6_50shard_best.pt",
-  "latest_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj_rank6_50shard/latest_v4_rung4_rank6_50shard.pt",
+  "best_ckpt": "checkpoints/hyphaeon_gen_v4_rung4_rank6_50shard_best.pt",
+  "latest_ckpt": "checkpoints/latest_v4_rung4_rank6_50shard.pt",
   "history": [
     {
       "epoch": 1,

@@ -716,7 +716,7 @@ def main():
         "tpk1": tpk1,
         "foxp3": foxp3,
     }
-    out_path = DATA_ROOT / "locked_v4_primitives_check.json"
+    out_path = DATA_ROOT / "v4_primitives_check.json"
     dump_strict_json(out, out_path)
     print(f"\nALL 5 LOCKED PRIMITIVE GATES PASSED! Saved {out_path} in {out['elapsed_sec']}s", flush=True)
 

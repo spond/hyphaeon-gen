@@ -174,7 +174,7 @@
     }
   },
   "hyphaeon_v1_pretraining_overlap_audit": {
-    "manifest_path": "/Users/sergei/hyphaeon_gen_midnj/paper/data/toga_v4_splits_manifest.json.gz",
+    "manifest_path": "paper/data/toga_v4_splits_manifest.json.gz",
     "split_counts": {
       "train": 12795,
       "val": 1129,

@@ -27,25 +27,29 @@ To maintain full methodological transparency for AI-assisted computational biolo
 | `zenodo/prompts/05_narrative_revision_guide.md` | Narrative flow and transition revision rubric used during manuscript tightening (~6,500-word structure). |
 | `zenodo/prompts/06_informatics_workbench_ui_ux_prompt.md` | Dual-density (`Guided \| Workbench`), Parameter Ribbon + Delta Pill, synchronized multi-track, and Playwright audit spec guiding `docs/` + `wasm/`. |
 | `zenodo/prompts/07_manuscript_style_contract.md` | Copy of `paper/STYLE_SPEC.md` defining manuscript notation (`G/E/S-PRIME` vs. `HyphAeon-Gen` Rungs `0–4`). |
-| `zenodo/prompts/08_BARS_adversarial_review_round1.md` | First anonymized BARS adversarial statistical & biological review (`ADHOC_HYPHAEON_GEN.md`). |
-| `zenodo/prompts/09_BARS_adversarial_review_round2.md` | Second-round BARS verification and edge-case follow-up (`ADHOC_HYPHAEON_GEN_V2.md`). |
-| `zenodo/prompts/10_BARS_adversarial_review_round3.md` | Third-round pre-submission BARS audit and controls (`BARS_review.md`). |
+| `zenodo/prompts/08_adversarial_review_round1.md` | First anonymized adversarial statistical & biological review (`ADHOC_HYPHAEON_GEN.md`). |
+| `zenodo/prompts/09_adversarial_review_round2.md` | Second-round adversarial verification and edge-case follow-up (`ADHOC_HYPHAEON_GEN_V2.md`). |
+| `zenodo/prompts/10_adversarial_review_round3.md` | Third-round pre-submission adversarial audit and controls (`BARS_review.md`). |
+| `zenodo/prompts/11_academic_norms_audit.md` | Academic norms and code-vs-prose parity specification (`academic_norms_audit.md`). |
+| `zenodo/prompts/12_reference_validation.md` | Strict CrossRef and PubMed/PMC reference validation specification (`reference_validation.md`). |
 
 ---
 
 ## 3. Chronological Adversarial Review & Remediation Record
 
-1. **BARS Round 1 (`08_BARS_adversarial_review_round1.md` -> `paper/scripts/eval_bars_controls_100gene.py`):**
+1. **Adversarial Review Round 1 (`08_adversarial_review_round1.md` -> `paper/scripts/eval_100gene_eb_controls.py`):**
    - Added matched `100`-gene phylogenetic controls (`FEL`, `ExcessFEL`, empirical `LG`/`WAG`, `CherryML`) and orthogonal single-sequence structure validation via independent **`OmegaFold`** alongside `ESMFold` (`paper/data/eval_30gene_omegafold.json`).
-2. **BARS Round 2 (`09_BARS_adversarial_review_round2.md` -> `paper/scripts/eval_bars_v2_controls.py` & `export_rung4_learned_chemistry.py`):**
-   - Audited Rank-6 `Sparse-J` distilled contact chemistry, zero-sum $\pi$-gauge invariance, steric clash / compensatory rescue signs, and pretraining overlap sensitivity controls (`paper/data/eval_bars_v2_*.json`, `rung4_learned_chemistry.json`).
-3. **Generative Fidelity & Naturalness Audits (`experiments/generative_fidelity/` & `paper/scripts/eval_review_round1_controls.py`):**
+2. **Adversarial Review Round 2 (`09_adversarial_review_round2.md` -> `paper/scripts/eval_chemistry_and_overlap_controls.py` & `export_rung4_learned_chemistry.py`):**
+   - Audited Rank-6 `Sparse-J` distilled contact chemistry, zero-sum $\pi$-gauge invariance, steric clash / compensatory rescue signs, and pretraining overlap sensitivity controls (`paper/data/eval_chemistry_controls.json`, `eval_overlap_controls.json`, `rung4_learned_chemistry.json`).
+3. **Generative Fidelity & Naturalness Audits (`experiments/generative_fidelity/` & `paper/scripts/eval_baseline_controls.py`):**
    - Evaluated divergence-controlled trajectories vs. `EvoDiff` (`OADM`, `D3PM`, `MSA`) across 6 orthogonal judges (`ESMFold`, `OmegaFold`, `ProGen2`, `ProteinMPNN`, `ProtBert`, `HMMER3`), quantified clade-horizon ceilings (`FOXP3`), exposed coding-DNA `C3pG1` / `RSCU` relaxation under protein-only $E(\mathbf{s})$, and implemented modular **Rung 6** (`src/hyphaeon_gen/rung6.py`) fixing `C3pG1` and synonymous naturalness cleanly atop frozen Rungs `1–3`.
-4. **Statistical & Mathematical Edge-Case Audit (`paper/scripts/eval_steven_weaver_review_controls.py`, `paper/scripts/verify_supplementary_provenance.py`, `paper/scripts/eval_pinion_finegrained_strata.py`, `tests/test_paper_scripts.py`):**
+4. **Statistical & Mathematical Edge-Case Audit (`paper/scripts/eval_methodology_sensitivity_controls.py`, `paper/scripts/verify_supplementary_provenance.py`, `paper/scripts/eval_pinion_finegrained_strata.py`, `tests/test_paper_scripts.py`):**
    - Replaced approximate AP/AUROC handling on ties with exact tie-aware estimators tested under adversarial permutations.
    - Enforced zero pair duplication in scarce evolutionary strata and clarified directed vs. unique cherry counts.
    - Verified `float64` detailed-balance residuals (`< 2e-15`), Loewner–Fréchet backward derivative parity vs. central finite differences (`SymTreeFelsensteinFn`), sequence deduplication counts across `969` evaluated folds, and stratified `Pinion` (`rbcL`) novel-vs-recurrent amino-acid substitution comparisons.
 5. **Browser Workbench Deployment (`wasm/`, `docs/`, `scripts/verify_webapp_playwright.py`):**
    - Compiled repo-current `SQUINT` + `BUSHWHACKER` + Rung `0–6` likelihood engine into WebAssembly (`docs/pkg/`), distilled `35M`/`150M` browser `.hgw` checkpoints + dynamic-shape `INT8` `ESM-2` ONNX models (`sergeilkp/hyphaeon-gen`), verified end-to-end via headless Chromium Playwright tests, and deployed opt-in on GitHub Pages (`https://spond.github.io/hyphaeon-gen/`).
-6. **BARS Round 3 & Matched `Holdout-47` `ProteinGym v1.3` Controls (`paper/scripts/eval_bars_v3_controls.py`, `paper/data/eval_bars_v3_controls.json`):**
-   - Verified matched official `ProteinGym v1.3` comparators across `Holdout-47` (zero `Dev-22` overlap), `All-69`, `Strict-Disjoint-27`, and `Non-mammalian-46` with 5,000-rep hierarchical bootstrap CIs, exact $10^{-12}$-tolerance mutually exclusive CPD partitioning (`214 + 115 + 147 = 476`), $K=4$ `ESM-2` MPS runtime & `Midpoint-NJ` vs. `Leaf-Ref` pooling sensitivity, and $M \in \{12, 64, 256\}$ `100`-gene `LCO` bridge scaling.
+6. **Adversarial Review Round 3 & Matched `Holdout-47` `ProteinGym v1.3` Controls (`paper/scripts/eval_benchmark_controls.py`, `paper/data/eval_benchmark_controls.json`):**
+   - Verified matched official `ProteinGym v1.3` comparators across `Holdout-47` (zero `Dev-22` overlap), `All-69`, `Strict-Disjoint-27`, and `Non-mammalian-41` (excluding human and mouse) with 5,000-rep hierarchical bootstrap CIs, $K=4$ `ESM-2` MPS runtime & `Midpoint-NJ` vs. `Leaf-Ref` pooling sensitivity, and $M \in \{12, 64, 256\}$ `100`-gene `LCO` bridge scaling.
+7. **Preprint v2 Post-Publication Remediation & Academic Norms Audit (`v1.0.2`):**
+   - Following post-publication inspection triggered by `@outsideNIAID`, replaced leaf-referenced `ACL` tree weighting in Stage-A/B inference, Python, and WASM with midpoint-rooted Saitou–Nei Neighbor-Joining covariance (`build_midpoint_nj_covariance`), retrained Rungs 3 and 4 end-to-end (`hyphaeon_gen_v4_sparsej.pt`, `SHA-256: e156d0c4...`), updated all downstream benchmarks and CPD partitioning (`274 + 110 + 92 = 476`, `57.6%` overall / `71.4%` non-zero), canonicalized all 64 BibTeX author/metadata entries against CrossRef/PubMed, and verified zero collaborator/local-path/harness leakage across scripts, data ledgers, and manuscripts (`audit_academic_norms.py --strict`, `lint_manuscript_style.py`, `validate_references.py --strict`).

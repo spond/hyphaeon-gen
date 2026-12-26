@@ -8,7 +8,7 @@
 
 ## Overview of Changes Relative to `HYPHY3_IMPLEMENTATION_REQUEST.md`
 
-The base specification (`HYPHY3_IMPLEMENTATION_REQUEST.md`) already reflects the `v2` non-likelihood reporting contract for Rung 4 (`tree_total_ll: null`) and the converged `Rung 2a` golden likelihoods (`-12953.35` on `TPK1`, `-20028.95` on `FOXP3`). However, **six concrete updates and extensions**—arising from recent Python reference-engine optimizations, BARS review diagnostics, and Ancestral Sequence Reconstruction (ASR)—should be incorporated into the `<HYPHY3_REPO>` implementation:
+The base specification (`HYPHY3_IMPLEMENTATION_REQUEST.md`) already reflects the `v2` non-likelihood reporting specification for Rung 4 (`tree_total_ll: null`) and the converged `Rung 2a` golden likelihoods (`-12953.35` on `TPK1`, `-20028.95` on `FOXP3`). However, **six concrete updates and extensions**—arising from recent Python reference-engine optimizations, adversarial review diagnostics, and Ancestral Sequence Reconstruction (ASR)—should be incorporated into the `<HYPHY3_REPO>` implementation:
 
 1. **Schema & Provenance Sync (`hyphy3_landscape_v1` + `hyphaeon_gen_summary_v2`):** Support 4 added top-level keys in `hyphy3_landscape_v1` and emit SHA-256 input/landscape provenance + stage timings in `hyphy3 hyphaeon-gen` output JSON.
 2. **Four C++20 Algorithmic Speed & Convergence Upgrades:** Mirror the Python PR optimizations (`src/hyphaeon_gen/inference.py`)—cached `[L, 61, 61]` eigensystems across 1D `c_tree` line searches, `LBFGSpp` (`L-BFGS-B`) for 3-parameter `Rung 2a`, deduplicated homogeneous eigensystems + batched grid pruning for `Rung 1 FEL`, and static uncoupled-site skipping + `std::lower_bound` categorical sampling in Hobolth–Stone uniformization.
@@ -103,13 +103,13 @@ Add optional CLI flag `--include-eb-baseline` to `hyphy3 hyphaeon-gen`, insertin
 3. With frozen LCO-calibrated conjugate Empirical-Bayes constants $\beta_0 = 0.9810382$ (`calib.beta_0`), $\gamma_{\mathrm{EB}} = 1.0$, $\tau_{\mathrm{EB}} = 0.40930$, and $\alpha_{\mathrm{EB}} = 2.58971$:
    $$p_{\mathrm{post}, i}(a) = \frac{T_{\mathrm{eff}, i}\, p_{\mathrm{ACL}, i}(a) + \alpha_{\mathrm{EB}}\, p_{0, i}(a)}{T_{\mathrm{eff}, i} + \alpha_{\mathrm{EB}}}, \qquad \ell_i(a) = \ln p_{\mathrm{post}, i}(a) - \ln \pi_{\mathrm{AA}}(a) - \frac{1}{20}\sum_{b=0}^{19}\ln\frac{p_{\mathrm{post}, i}(b)}{\pi_{\mathrm{AA}}(b)},$$
    $$\tilde{w}_i^{\mathrm{EB}}(a) = \beta_0\, w_{\mathrm{ESM}, i}(a) + \frac{T_{\mathrm{eff}, i}}{T_{\mathrm{eff}, i} + \tau_{\mathrm{EB}}}\Big[\gamma_{\mathrm{EB}}\, \ell_i(a) - \beta_0\, w_{\mathrm{ESM}, i}(a)\Big], \qquad w_i^{\mathrm{EB}}(a) = \tilde{w}_i^{\mathrm{EB}}(a) - \frac{1}{20}\sum_{b=0}^{19}\tilde{w}_i^{\mathrm{EB}}(b).$$
-4. Set $\alpha_i = 1.0$, $\omega_i = 1.0$ (matching the LCO-calibrated `eb_2p_conjugate` specification in `eval_bars_controls_100gene.py`), fit the single scalar `c_tree` via cached-eigensystem 1D Brent search over $[\ln 0.05, \ln 20.0]$, and report `tree_total_ll`, `tree_ll_per_codon`, `n_fitted_params = 1`, `aic`, and `bic`.
+4. Set $\alpha_i = 1.0$, $\omega_i = 1.0$ (matching the LCO-calibrated `eb_2p_conjugate` specification in `eval_100gene_eb_controls.py`), fit the single scalar `c_tree` via cached-eigensystem 1D Brent search over $[\ln 0.05, \ln 20.0]$, and report `tree_total_ll`, `tree_ll_per_codon`, `n_fitted_params = 1`, `aic`, and `bic`.
 
 ---
 
 ## 5. Evidence-Gated Pairwise Shrinkage for Ultra-Shallow Outbreaks (`--depth-gate-pairs`)
 
-On ultra-shallow intra-species outbreak alignments (e.g., SARS-CoV-2 Spike, where $T_{\mathrm{eff}, i} \ll \tau_0 \approx 0.853$ so $\eta_i = T_{\mathrm{eff},i}/(T_{\mathrm{eff},i}+\tau_0) < 0.15$), zero-shot structural priors can over-couple contact pairs that have experienced zero compensatory co-substitutions, inflating single-step variant fitness penalties.
+On ultra-shallow intra-species outbreak alignments (e.g., SARS-CoV-2 Spike, where $T_{\mathrm{eff}, i} \ll \tau_0 \approx 0.903$ so $\eta_i = T_{\mathrm{eff},i}/(T_{\mathrm{eff},i}+\tau_0) < 0.15$), zero-shot structural priors can over-couple contact pairs that have experienced zero compensatory co-substitutions, inflating single-step variant fitness penalties.
 
 Add `--depth-gate-pairs <off|auto|on>` (default: `off`; `auto` activates when $\operatorname{median}_i(\texttt{eta\_evidence\_gate}[i]) < 0.25$):
 - When active, apply the transformation idempotently inside `LandscapePriors::apply_depth_pair_gate(mode)`:

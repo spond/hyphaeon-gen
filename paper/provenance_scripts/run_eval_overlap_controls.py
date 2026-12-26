@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parallel CPU BARS V2 Verification on m3.local (M3 Ultra, 32 cores / 96 GB RAM):
+"""Parallel CPU Overlap & Calibration Verification on Apple-Silicon-workstation (32 cores, 96 GB RAM):
   1. 1,129-Gene Held-Out (<30%-ID) Test Corpus Leave-Clade-Out Eq. (S9)/(S11) Rung 4 Decomposition:
      Separates the Rung 4 LCO bridge gain across held-out cherry-codon transitions into
      analytical 1-body unary rho_i shift, 1-body medoid shift, pure dynamic epistasis DeltaL_dyn,
@@ -597,7 +597,7 @@ def main():
         manifest = json.load(f)
 
     n_workers = min(int(args.workers), os.cpu_count() or 12)
-    print(f"Launching {n_workers}-worker parallel CPU pool on m3.local (r4_ckpt={args.r4_ckpt})...", flush=True)
+    print(f"Launching {n_workers}-worker parallel CPU pool on Apple-Silicon-workstation (r4_ckpt={args.r4_ckpt})...", flush=True)
 
     test_shards = [sh for sh in manifest["shards"] if sh["split"] == "test"]
     lco_jobs = []

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark 3B (m4.local): Head-to-Head vs. PhyloCodon (Froehlich et al., bioRxiv 2026.12.06.771670v1).
+"""Benchmark 3B (workstation): Head-to-Head vs. PhyloCodon (Froehlich et al., bioRxiv 2026.12.06.771670v1).
 
 Strict zero-leakage held-out bacterial tip prediction across 50 test genes in 3 GTDB r226 splits:
   - Enterobacteriaceae (in-family clade holdout, 18 genes)

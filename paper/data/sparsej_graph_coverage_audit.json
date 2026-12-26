@@ -1,8 +1,8 @@
 {
   "audit": "sparsej_candidate_graph_coverage_and_3d_contact_injection_zero_retraining",
   "elapsed_sec": 1306.1,
-  "r3_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj/hyphaeon_gen_v4_rung3_best.pt",
-  "r4_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "r3_ckpt": "checkpoints/hyphaeon_gen_v4_rung3_best.pt",
+  "r4_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "r4_cfg": {
     "variant": "sparsej_rank6_distilled_pure_pairwise",
     "in_dim": 810,

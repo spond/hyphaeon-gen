@@ -58,7 +58,7 @@ from run_tpk1_mg94_ladder import (  # noqa: E402
     simulate_branch_codon_gillespie,
 )
 from run_v4_staged_rungs0_2 import build_v4_site_ctmc, infer_esm2_masked6_float32  # noqa: E402
-from verify_locked_v4_primitives import build_multihit_qmut, compute_empirical_cf3x4  # noqa: E402
+from verify_v4_primitives import build_multihit_qmut, compute_empirical_cf3x4  # noqa: E402
 
 
 def compute_exact_root_posteriors(

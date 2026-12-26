@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ZENODO_META = ROOT / "zenodo" / ".zenodo.json"
 DOI_RECORD = ROOT / "zenodo" / "ZENODO_DOI.json"
-DEFAULT_TAR = ROOT / "dist" / "hyphaeon-gen-zenodo-v1.0.1.tar.gz"
+DEFAULT_TAR = ROOT / "dist" / "hyphaeon-gen-zenodo-v1.0.2.tar.gz"
 
 
 def api_json(method: str, url: str, token: str, payload: dict | None = None) -> dict:

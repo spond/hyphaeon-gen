@@ -166,7 +166,7 @@ def add_arrow(
     return arr
 
 
-def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> None:
+def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray], tau0_val: float = 0.9028) -> None:
     """Panel A: Graphic-first 3-card visual workflow for Rung 3 (HyphAeon-Site)."""
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
@@ -340,7 +340,7 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     ax.text(c2_x + 0.085, 0.520, r"$384\text{-D}$ + tree $v_{i,n}$", fontsize=6.9, fontweight="bold", color=SAGE, ha="center")
     ax.text(c2_x + 0.085, 0.478, r"$(\mu_i, s_i) {+} \text{ESM-2} \to 810\text{-D}$", fontsize=6.5, color=SUBINK, ha="center")
 
-    # Right sub-frame: Plotted EB gate eta_i(T_i) = T/(T + 0.838)
+    # Right sub-frame: Plotted EB gate eta_i(T_i) = T/(T + tau0_val)
     add_card(ax, c2_x + 0.166, 0.450, 0.148, 0.320, fc="white", ec=INNER_BD, lw=0.80, pad=0.004, zorder=2)
     ax.text(c2_x + 0.240, 0.730, r"EB gate $\eta_i(T_i)$", fontsize=7.5, fontweight="bold", color=SAGE, ha="center")
     px0, py0, pw, ph = c2_x + 0.192, 0.510, 0.106, 0.175
@@ -348,13 +348,13 @@ def draw_panel_a_rung3(ax, foxp3_profiles: Tuple[np.ndarray, np.ndarray]) -> Non
     ax.plot([px0, px0], [py0, py0 + ph], color=SUBINK, lw=0.75, zorder=3)
     ax.plot([px0, px0 + pw], [py0 + ph, py0 + ph], color=MUTED, lw=0.65, ls=":", zorder=3)
     t_grid = np.linspace(0.0, 5.0, 80)
-    eta_grid = t_grid / (t_grid + 0.838)
+    eta_grid = t_grid / (t_grid + tau0_val)
     ax.plot(px0 + (t_grid / 5.0) * pw, py0 + eta_grid * ph, color=SAGE, lw=1.65, zorder=4)
-    hx = px0 + (0.838 / 5.0) * pw
+    hx = px0 + (tau0_val / 5.0) * pw
     hy = py0 + 0.5 * ph
     ax.scatter([hx], [hy], s=18, color=OCHRE_DK, zorder=5)
     ax.plot([hx, hx], [py0, hy], color=OCHRE_DK, lw=0.65, ls="--", zorder=3)
-    ax.text(px0 + pw * 0.56, py0 + ph * 0.36, r"$\tau_0{=}0.84$", fontsize=6.7, color=OCHRE_DK, fontweight="bold")
+    ax.text(px0 + pw * 0.56, py0 + ph * 0.36, rf"$\tau_0{{=}}{tau0_val:.2f}$", fontsize=6.7, color=OCHRE_DK, fontweight="bold")
     ax.text(px0 + pw / 2, 0.474, r"Branch depth $T_i$", fontsize=6.8, color=SUBINK, ha="center")
     ax.text(px0 - 0.006, py0 + ph, "1", fontsize=6.5, color=SUBINK, ha="right", va="center")
     ax.text(px0 - 0.006, py0, "0", fontsize=6.5, color=SUBINK, ha="right", va="center")
@@ -736,17 +736,17 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
     w_ch = chem["w_cherry_cosubstitution_decomposition"]["by_channel"]
     n_3d_cnt = int(chem["edge_counts"]["active_3d_contacts_C_ge_030"])
     n_w_cnt = int(chem["w_cherry_cosubstitution_decomposition"]["n_events_total"])
-    order_c = [3, 5, 0, 2, 4, 1]  # Mode 4, Mode 6, Mode 1, Mode 3, Mode 5, Mode 2
+    order_c = [3, 2, 4, 1, 5, 0]  # Mode 4 (62.6%), Mode 3 (31.4%), Mode 5 (5.5%), Mode 2 (0.4%), Mode 6 (0.1%), Mode 1 (0.1%)
     y_pos = np.arange(6)[::-1]
     j_shares = [100.0 * float(chans[idx]["energy_share_3d_contact_hiC"]) for idx in order_c]
     w_shares = [100.0 * float(w_ch[idx]["share_of_total_w_cherry"]) for idx in order_c]
     c_labels = [
-        f"Mode 4 ({100*float(chans[3]['alpha_frac_pos_3d_contact']):.1f}% m>0)\n3D core packing",
-        f"Mode 6 ({100*float(chans[5]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nco-evolving switch",
-        f"Mode 1 ({100*(1.0-float(chans[0]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\nsteric complement.",
-        f"Mode 3 ({100*float(chans[2]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nsheet / aromatic",
-        f"Mode 5 ({100*(1.0-float(chans[4]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\ncharge clash veto",
-        f"Mode 2 ({100*float(chans[1]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nsteric modulation",
+        f"Mode 4 ({100*float(chans[3]['alpha_frac_pos_3d_contact']):.1f}% m>0)\n3D aromatic / core",
+        f"Mode 3 ({100*float(chans[2]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nsteric volume packing",
+        f"Mode 5 ({100*float(chans[4]['alpha_frac_pos_3d_contact']):.1f}% m>0)\npolar / helix switch",
+        f"Mode 2 ({100*(1.0-float(chans[1]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\ncharge / pI axis",
+        f"Mode 6 ({100*(1.0-float(chans[5]['alpha_frac_pos_3d_contact'])):.1f}% m<0)\nhydro / steric",
+        f"Mode 1 ({100*float(chans[0]['alpha_frac_pos_3d_contact']):.1f}% m>0)\nminor fold tone",
     ]
 
     bh = 0.34
@@ -786,23 +786,25 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
     ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=HAIR, fontsize=6.2, borderpad=0.24)
 
     # -------------------------------------------------------------------------
-    # C2 (Center): Centered amino-acid contrast axes (Z-scored contact eigenvectors) for Mode 6 (+) vs Mode 5 (-)
+    # C2 (Center): Centered amino-acid contrast axes for the two dominant W_cherry modes (Mode 4 vs Mode 5)
     # -------------------------------------------------------------------------
     ax2 = fig.add_subplot(sub[1])
     aa_ord = chem["aa_order"]
     disp_aas = list("DEKRHNQSTAGPCILVMFWY")
     disp_idx = [aa_ord.index(a) for a in disp_aas]
 
-    raw6 = np.array(chans[5]["contact_dominant_eigvec"], dtype=np.float64)
+    raw4 = np.array(chans[3]["contact_dominant_eigvec"], dtype=np.float64)
     raw5 = np.array(chans[4]["contact_dominant_eigvec"], dtype=np.float64)
-    z6 = ((raw6 - np.mean(raw6)) / max(float(np.std(raw6)), 1e-12))[disp_idx]
+    z4 = ((raw4 - np.mean(raw4)) / max(float(np.std(raw4)), 1e-12))[disp_idx]
     z5 = ((raw5 - np.mean(raw5)) / max(float(np.std(raw5)), 1e-12))[disp_idx]
-    # Orient Mode 6 so hydrophobic aliphatic L/I are positive and polar G/D/K are negative
-    if float(z6[disp_aas.index("L")] + z6[disp_aas.index("I")]) < float(z6[disp_aas.index("D")]):
-        z6 = -z6
-    # Orient Mode 5 so basic K/R are positive and acidic D/E are negative (illustrating + vs - salt-bridge poles)
-    if float(z5[disp_aas.index("R")] + z5[disp_aas.index("K")]) < float(z5[disp_aas.index("D")] + z5[disp_aas.index("E")]):
+    if float(z4[disp_aas.index("L")] + z4[disp_aas.index("I")]) < float(z4[disp_aas.index("C")]):
+        z4 = -z4
+    if float(z5[disp_aas.index("S")] + z5[disp_aas.index("H")]) < float(z5[disp_aas.index("Y")]):
         z5 = -z5
+
+    r_arom4 = float(chans[3]["corr_site_pc1_with_biophysics"]["aromaticity"])
+    r_arom5 = float(chans[4]["corr_site_pc1_with_biophysics"]["aromaticity"])
+    r_pol5 = float(chans[4]["corr_site_pc1_with_biophysics"]["polarity_Grantham"])
 
     x_aa = np.arange(len(disp_aas))
     ax2.axhline(0.0, color=SUBINK, lw=0.65, zorder=2)
@@ -811,8 +813,8 @@ def draw_panel_c_chemistry(fig, gs_c, chem: dict) -> None:
     ax2.axvspan(12.5, 19.5, color=INDIGO_BG, alpha=0.55, zorder=0)
 
     w_b = 0.38
-    ax2.bar(x_aa - w_b / 2, z6, width=w_b, color=INDIGO, alpha=0.90, label=r"Mode 6 ($m_{ij,6}>0$: hydrophobic vs. polar switch, $r{=}0.65$)", zorder=3)
-    ax2.bar(x_aa + w_b / 2, z5, width=w_b, color=TERRA, alpha=0.88, label=r"Mode 5 ($m_{ij,5}<0$: R/K vs. E/D salt-bridge axis, $|r|{=}0.85$)", zorder=3)
+    ax2.bar(x_aa - w_b / 2, z4, width=w_b, color=INDIGO, alpha=0.90, label=rf"Mode 4 (62.6% norm, +52% W: arom $r{{=}}{r_arom4:+.2f}$)", zorder=3)
+    ax2.bar(x_aa + w_b / 2, z5, width=w_b, color=TERRA, alpha=0.88, label=rf"Mode 5 (+46% W: pol $r{{=}}{r_pol5:+.2f}$, arom $r{{=}}{r_arom5:+.2f}$)", zorder=3)
 
     ax2.set_xticks(x_aa)
     ax2.set_xticklabels(disp_aas, fontsize=7.3, fontweight="bold")
@@ -923,6 +925,7 @@ def load_foxp3_phe331_and_tpk1_j23_51() -> Tuple[Tuple[np.ndarray, np.ndarray], 
         )
     u_fac = hout["u_fac"].numpy().astype(np.float64)
     ae = hout["alpha_e"].numpy().astype(np.float64)
+    tau0_val = float((torch.nn.functional.softplus(r3_m.site_head.raw_tau0) + 0.05).item())
     J169_230 = np.zeros((20, 20), dtype=np.float64)
     for ei in range(len(es_p)):
         if int(es_p[ei]) == 168 and int(ed_p[ei]) == 229:
@@ -932,7 +935,7 @@ def load_foxp3_phe331_and_tpk1_j23_51() -> Tuple[Tuple[np.ndarray, np.ndarray], 
     r_idx = [AA_ORDER.index(c) for c in ["E", "K", "Q", "R"]]
     c_idx = [AA_ORDER.index(c) for c in ["D", "E", "K", "Q"]]
     sub_j = J169_230[np.ix_(r_idx, c_idx)]
-    return (w_r2, w_r3), sub_j
+    return (w_r2, w_r3), sub_j, tau0_val
 
 
 def main() -> None:
@@ -950,14 +953,14 @@ def main() -> None:
     )
 
     chem = json.loads(chem_p.read_text(encoding="utf-8"))
-    foxp3_prof, tpk1_sub_j = load_foxp3_phe331_and_tpk1_j23_51()
+    foxp3_prof, tpk1_sub_j, tau0_val = load_foxp3_phe331_and_tpk1_j23_51()
 
     fig = plt.figure(figsize=(13.8, 10.6), dpi=300, facecolor="white")
     ax_a = fig.add_axes([0.012, 0.672, 0.976, 0.312])
     ax_b = fig.add_axes([0.012, 0.348, 0.976, 0.308])
     gs_c = gridspec.GridSpec(1, 1, left=0.088, right=0.986, top=0.278, bottom=0.055)[0]
 
-    draw_panel_a_rung3(ax_a, foxp3_prof)
+    draw_panel_a_rung3(ax_a, foxp3_prof, tau0_val=tau0_val)
     draw_panel_b_rung4(ax_b, chem, tpk1_sub_j)
     draw_panel_c_chemistry(fig, gs_c, chem)
 

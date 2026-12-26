@@ -13,7 +13,7 @@
 ## 1. Archive Structure
 
 ```text
-hyphaeon-gen-zenodo-v1.0.1/
+hyphaeon-gen-zenodo-v1.0.2/
 ├── .zenodo.json                          # Zenodo deposit metadata
 ├── CITATION.cff                          # Machine-readable citation metadata
 ├── LICENSE / LICENSE-WEIGHTS             # Dual non-commercial licenses
@@ -45,11 +45,11 @@ hyphaeon-gen-zenodo-v1.0.1/
 └── zenodo/
     ├── README_ZENODO.md                  # This replication manual
     ├── DATA_PROVENANCE.md                # Full claim-to-script & accession ledger
-    ├── AGENT_PROMPTS_AND_WORKFLOW.md     # Prompt governance & BARS Rounds 1-4 audit log
+    ├── AGENT_PROMPTS_AND_WORKFLOW.md     # Prompt governance & adversarial review audit log
     ├── REPRODUCE.sh                      # One-command verification script (--from-results / --with-smoke)
     ├── MANIFEST.sha256                   # Cryptographic SHA-256 inventory of every file
     ├── PACKAGE_SUMMARY.json              # Machine-readable file count & size telemetry
-    └── prompts/                          # Bundled prompts, style linter, & BARS reviews
+    └── prompts/                          # Bundled prompts, style linter, & adversarial reviews
 ```
 
 ---
@@ -74,7 +74,7 @@ bash zenodo/REPRODUCE.sh --from-results
 This runs:
 1. Cryptographic **SHA-256 verification** of every archived file against `zenodo/MANIFEST.sha256`.
 2. **All 72 automated tests** (`pytest -q`), checking primitives, tree compilation, golden parity, `Rung 6` CpG/RSCU, and manuscript statistical contract invariants.
-3. **Locked mathematical & supplementary provenance checks** (`paper/scripts/verify_supplementary_provenance.py` runs unconditionally; `paper/scripts/verify_locked_v4_primitives.py` also runs when legacy v3 training checkpoints are present).
+3. **Mathematical & supplementary provenance checks** (`paper/scripts/verify_supplementary_provenance.py` runs unconditionally; `paper/scripts/verify_v4_primitives.py` also runs when legacy v3 training checkpoints are present).
 4. **All 12 manuscript & supplement vector PDF/PNG figures** (`scripts/reproduce_all_figures.py` + optional `pdflatex` compilation).
 5. **Deterministic manuscript prose lint check** (`zenodo/prompts/03_lint_manuscript_style.py`).
 
@@ -84,13 +84,13 @@ This runs:
 bash zenodo/REPRODUCE.sh --with-smoke
 ```
 
-Adds `hyphaeon-gen smoke-test --device cpu` using bundled `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/tpk1/` (`Rung 0 → Rung 4`, detailed-balance residual `< 1e-12`, Hobolth–Stone bridge diagnostic, and `D54A:R76A` epistasis check) plus `wasm/` Rust `cargo test --release`.
+Adds `hyphaeon-gen smoke-test --device cpu` using bundled `checkpoints/hyphaeon_gen_v4_sparsej.pt` and `examples/tpk1/` (`Rung 0 → Rung 4`, detailed-balance residual `< 1e-12`, Hobolth–Stone bridge diagnostic, and `C44A:A45V` epistasis check) plus `wasm/` Rust `cargo test --release`.
 
 ### Mode C: Rebuilding This Zenodo Tarball & Staging a Draft Deposit
 
 ```bash
 python3 scripts/build_zenodo_package.py --tar
-# Creates dist/hyphaeon-gen-zenodo-v1.0.1.tar.gz (+ .sha256)
+# Creates dist/hyphaeon-gen-zenodo-v1.0.2.tar.gz (+ .sha256)
 
 # Optional: upload unpublished draft with reserved DOI (token only from env var)
 ZENODO_TOKEN=... python3 scripts/upload_to_zenodo.py --sandbox

@@ -1,6 +1,6 @@
 {
   "benchmark": "Task_2B_Head_to_Head_vs_PEINT_2026_and_CherryML_2023",
-  "node": "m2.local (Apple M2 Ultra, 24 cores, 128 GB RAM) + local M5 Max float32 K=4 ESM-2 extractor",
+  "node": "Apple-Silicon-workstation (24 cores, 128 GB RAM) + float32 K=4 ESM-2 extractor",
   "n_workers": 20,
   "total_wall_clock_sec": 7250.37,
   "detailed_balance_verification": {

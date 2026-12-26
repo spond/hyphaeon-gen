@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BARS V2 Review Verification Controls (Local CPU):
+"""Chemistry & Pretraining-Overlap Controls (Local CPU):
   1. Exact Eq. (S9) Rung 4 decomposition (DeltaL_total, DeltaL_1body_rho, DeltaL_1body_med,
      DeltaL_dyn, and 1-body-invariant sister-cherry chimera work W_cherry) on:
      - Flagship mammalian proteins TPK1 (L=243, N=64) and FOXP3 (L=431, N=64)
@@ -376,7 +376,7 @@ def main():
             ("viral_dasm_bundle", m4_dir / "bundles" / "viral_dasm_k4_bundle.npz"),
             ("test100_bundle", m2_dir / "toga_test100_bundle.npz"),
         ],
-        script_name="eval_bars_v2_controls.py",
+        script_name="eval_chemistry_and_overlap_controls.py",
     )
     _ensure_external_helpers(ext_root)
 
@@ -607,7 +607,7 @@ def main():
         "spike_sparsej_ungated_vs_depth_gated": spike_out,
         "mammalian_100gene_depth_gated_control": gated_100_summary,
     }
-    out_p = PAPER_DIR / "data" / "eval_bars_v2_local.json"
+    out_p = PAPER_DIR / "data" / "eval_chemistry_controls.json"
     dump_strict_json(payload, out_p)
     print(f"SAVED {out_p} in {time.time()-t0:.1f}s", flush=True)
 

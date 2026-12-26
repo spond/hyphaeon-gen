@@ -64,9 +64,9 @@ echo "[2/6] Running core Python unit, parity, Rung-6, and paper-contract test su
 echo "[3/6] Running mathematical primitives & supplementary provenance verification..."
 "${PYTHON_BIN}" paper/scripts/verify_supplementary_provenance.py
 if [[ -f "checkpoints/hyphaeon_gen_mg94_site_best.pt" ]]; then
-  "${PYTHON_BIN}" paper/scripts/verify_locked_v4_primitives.py
+  "${PYTHON_BIN}" paper/scripts/verify_v4_primitives.py
 else
-  echo "  (Skipping archival v3->v4 training comparison verify_locked_v4_primitives.py; legacy v3 checkpoint not bundled)"
+  echo "  (Skipping archival v3->v4 training comparison verify_v4_primitives.py; legacy v3 checkpoint not bundled)"
 fi
 
 echo "[4/6] Regenerating all 12 manuscript & supplement figures..."

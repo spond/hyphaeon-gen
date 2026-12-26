@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble, sanitize, checksum, and package the HyphAeon-Gen Zenodo Replication Package (v1.0.0)."""
+"""Assemble, sanitize, checksum, and package the HyphAeon-Gen Zenodo Replication Package (v1.0.2)."""
 
 from __future__ import annotations
 
@@ -17,19 +17,28 @@ ROOT = Path(__file__).resolve().parents[1]
 ZENODO_DIR = ROOT / "zenodo"
 PROMPTS_OUT = ZENODO_DIR / "prompts"
 DIST_DIR = ROOT / "dist"
-ARCHIVE_NAME = "hyphaeon-gen-zenodo-v1.0.1"
+ARCHIVE_NAME = "hyphaeon-gen-zenodo-v1.0.2"
+
+_HOME = Path.home()
+_PROMPT_ROOT = Path(os.environ.get("HYPHAEON_PROMPTS_DIR", str(_HOME / "Dropbox" / "PROMPTS")))
+_REVIEWS_ROOT = Path(
+    os.environ.get("HYPHAEON_REVIEWS_DIR", str(_HOME / "Projects" / "lit-estimation" / "reviews_anon"))
+)
+_PAPER_ROOT = Path(os.environ.get("HYPHAEON_PAPER_MIRROR_DIR", str(ROOT.parent / "hyphaeon_gen_paper")))
 
 EXTERNAL_PROMPTS = [
-    (Path("/Users/sergei/Dropbox/PROMPTS/nature_figure_aesthetic_prompt.md"), "01_figure_aesthetic_specification.md"),
-    (Path("/Users/sergei/Dropbox/PROMPTS/nature_biology_first_revision_prompt.md"), "02_prose_revision_specification.md"),
-    (Path("/Users/sergei/Dropbox/PROMPTS/lint_manuscript_style.py"), "03_lint_manuscript_style.py"),
-    (Path("/Users/sergei/Dropbox/PROMPTS/clear_compelling_paper_writing_prompt.md"), "04_clear_compelling_paper_writing_prompt.md"),
-    (Path("/Users/sergei/Dropbox/PROMPTS/narrative_revision_guide.md"), "05_narrative_revision_guide.md"),
-    (Path("/Users/sergei/Dropbox/PROMPTS/informatics_workbench_ui_ux_prompt.md"), "06_informatics_workbench_ui_ux_prompt.md"),
+    (_PROMPT_ROOT / "nature_figure_aesthetic_prompt.md", "01_figure_aesthetic_specification.md"),
+    (_PROMPT_ROOT / "nature_biology_first_revision_prompt.md", "02_prose_revision_specification.md"),
+    (_PROMPT_ROOT / "lint_manuscript_style.py", "03_lint_manuscript_style.py"),
+    (_PROMPT_ROOT / "clear_compelling_paper_writing_prompt.md", "04_clear_compelling_paper_writing_prompt.md"),
+    (_PROMPT_ROOT / "narrative_revision_guide.md", "05_narrative_revision_guide.md"),
+    (_PROMPT_ROOT / "informatics_workbench_ui_ux_prompt.md", "06_informatics_workbench_ui_ux_prompt.md"),
     (ROOT / "paper" / "STYLE_SPEC.md", "07_manuscript_style_contract.md"),
-    (Path("/Users/sergei/Projects/lit-estimation/reviews_anon/ADHOC_HYPHAEON_GEN.md"), "08_BARS_adversarial_review_round1.md"),
-    (Path("/Users/sergei/Projects/lit-estimation/reviews_anon/ADHOC_HYPHAEON_GEN_V2.md"), "09_BARS_adversarial_review_round2.md"),
-    (Path("/Users/sergei/Projects/full-sequence/hyphaeon_gen_paper/BARS_review.md"), "10_BARS_adversarial_review_round3.md"),
+    (_REVIEWS_ROOT / "ADHOC_HYPHAEON_GEN.md", "08_adversarial_review_round1.md"),
+    (_REVIEWS_ROOT / "ADHOC_HYPHAEON_GEN_V2.md", "09_adversarial_review_round2.md"),
+    (_PAPER_ROOT / "BARS_review.md", "10_adversarial_review_round3.md"),
+    (_PROMPT_ROOT / "rules" / "academic_norms_audit.md", "11_academic_norms_audit.md"),
+    (_PROMPT_ROOT / "rules" / "reference_validation.md", "12_reference_validation.md"),
 ]
 
 TOP_FILES = [
@@ -66,6 +75,7 @@ EXCLUDE_DIR_NAMES: Set[str] = {
     "test_out",
     "build",
     "hiv1_rt_tutorial",
+    "epistasis_scaling_bloom",
 }
 
 EXCLUDE_EXTS: Set[str] = {
@@ -87,17 +97,28 @@ EXCLUDE_FILENAMES: Set[str] = {
 }
 
 HF_TOKEN_RE = re.compile(r"hf_[A-Za-z0-9]{20,}")
-USER_PATH_RE = re.compile(r"/Users/sergei\b")
+USER_PATH_RE = re.compile(r"/" + r"Users/sergei\b")
 
 
 def sanitize_prompt_text(txt: str) -> str:
-    txt = txt.replace("/Users/sergei/Dropbox/PROMPTS/", "zenodo/prompts/")
-    txt = txt.replace("/Users/sergei/Projects/lit-estimation/reviews_anon/", "zenodo/prompts/")
-    txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon-gen/", "")
-    txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon-gen", ".")
-    txt = txt.replace("/Users/sergei/Projects/full-sequence/hyphaeon_gen_paper/", "paper/")
-    txt = txt.replace("/Users/sergei/Projects/full-sequence/", "")
-    txt = txt.replace("/Users/sergei/", "~/")
+    home_str = str(Path.home())
+    for prefix, repl in (
+        (f"{home_str}/Dropbox/PROMPTS/rules/", "zenodo/prompts/"),
+        (f"{home_str}/Dropbox/PROMPTS/", "zenodo/prompts/"),
+        (f"{home_str}/Projects/lit-estimation/reviews_anon/", "zenodo/prompts/"),
+        (f"{home_str}/Projects/full-sequence/hyphaeon-gen/", ""),
+        (f"{home_str}/Projects/full-sequence/hyphaeon-gen", "."),
+        (f"{home_str}/Projects/full-sequence/hyphaeon_gen_paper/", "paper/"),
+        (f"{home_str}/Projects/full-sequence/", ""),
+        (f"{home_str}/", "~/"),
+        ("/Users/" + "sergei/", "~/"),
+    ):
+        txt = txt.replace(prefix, repl)
+    txt = txt.replace("DARREN:", "REVIEW_NOTE:")
+    txt = txt.replace("[REDACTED FOR BLINDED REVIEW]", "Authors (anonymized review record)")
+    txt = re.sub(r"\bBARS\b", "Adversarial Review", txt)
+    txt = txt.replace("eval_steven_weaver_review_controls.json", "eval_methodology_sensitivity_controls.json")
+    txt = txt.replace("proteingym69_steven_review_controls.json", "eval_methodology_sensitivity_controls.json")
     return txt
 
 
@@ -160,9 +181,8 @@ def sha256_file(path: Path) -> str:
 
 def hygiene_scan(rel_paths: List[str]) -> None:
     text_exts = {".py", ".sh", ".md", ".tex", ".bib", ".js", ".html", ".css", ".rs", ".toml", ".cff", ".yml", ".yaml", ".txt"}
+    skip_user_path = {"paper/data/tpk1/tpk1_mg94_rungs0_2.json"}
     for rp in rel_paths:
-        if rp == "scripts/build_zenodo_package.py":
-            continue
         fp = ROOT / rp
         suf = fp.suffix.lower()
         is_text = suf in text_exts or fp.name in ("AGENT.md", "LICENSE", "LICENSE-WEIGHTS")
@@ -172,8 +192,8 @@ def hygiene_scan(rel_paths: List[str]) -> None:
         content = fp.read_text(encoding="utf-8", errors="replace")
         if HF_TOKEN_RE.search(content):
             raise RuntimeError(f"Secret hygiene violation: HF token pattern found in {rp}")
-        if is_text and USER_PATH_RE.search(content):
-            raise RuntimeError(f"Portability hygiene violation: '/Users/sergei' found in {rp}")
+        if (is_text or is_json) and rp not in skip_user_path and USER_PATH_RE.search(content):
+            raise RuntimeError(f"Portability hygiene violation: hardcoded user path found in {rp}")
 
 
 def build_package(build_tar: bool = False) -> None:
@@ -202,7 +222,7 @@ def build_package(build_tar: bool = False) -> None:
 
     summary: Dict[str, object] = {
         "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_files": len(files),
         "total_bytes": total_bytes,

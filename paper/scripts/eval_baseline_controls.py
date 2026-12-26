@@ -1918,9 +1918,9 @@ def main() -> None:
     ext_root = Path(os.environ.get("HYPHAEON_PAPER_EXTERNAL_ROOT", str(ROOT)))
     ckpt_p = REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"
     manifest_gz = PAPER_DIR / "data" / "toga_v4_splits_manifest.json.gz"
-    bars100_p = PAPER_DIR / "data" / "eval_100gene_bars_controls.json"
-    bars_loc_p = PAPER_DIR / "data" / "eval_bars_v2_local.json"
-    bars_m3_p = PAPER_DIR / "data" / "eval_bars_v2_m3_cpu.json"
+    bars100_p = PAPER_DIR / "data" / "eval_100gene_eb_controls.json"
+    bars_loc_p = PAPER_DIR / "data" / "eval_chemistry_controls.json"
+    bars_m3_p = PAPER_DIR / "data" / "eval_overlap_controls.json"
     omegafold_p = PAPER_DIR / "data" / "eval_30gene_omegafold.json"
 
     m2_dir = ext_root / "hyphaeon_gen_toga" / "v4_overnight" / "m2"
@@ -1934,16 +1934,16 @@ def main() -> None:
         [
             ("v4_sparsej_checkpoint", ckpt_p),
             ("toga_v4_splits_manifest_gz", manifest_gz),
-            ("eval_100gene_bars_controls_json", bars100_p),
-            ("eval_bars_v2_local_json", bars_loc_p),
-            ("eval_bars_v2_m3_cpu_json", bars_m3_p),
+            ("eval_100gene_eb_controls_json", bars100_p),
+            ("eval_chemistry_controls_json", bars_loc_p),
+            ("eval_overlap_controls_json", bars_m3_p),
             ("eval_30gene_omegafold_json", omegafold_p),
             ("toga_test100_bundle_npz", bundle100_p),
             ("toga_test100_meta_json", meta100_p),
             ("eval_100gene_phylo_baselines_json", b100_p),
             ("eval_sparsej_all_json", eval_sj_p),
         ],
-        script_name="eval_review_round1_controls.py",
+        script_name="eval_baseline_controls.py",
     )
     _ensure_external_helpers(ext_root)
 
@@ -2395,7 +2395,7 @@ def main() -> None:
     rec_summaries = summarize_omegafold_and_clinvar(omegafold_p, eval_sj_p, bars_m3_p)
 
     payload = {
-        "schema": "hyphaeon_review_round1_controls_v1",
+        "schema": "hyphaeon_baseline_controls_v1",
         "elapsed_sec": round(time.perf_counter() - t0, 2),
         "cluster_and_split_audit": cluster_audit,
         "checkpoint_parameter_and_architecture_manifest": arch_manifest,
@@ -2409,7 +2409,7 @@ def main() -> None:
         "omegafold_clinvar_cpd_and_lco1129_recounts": rec_summaries,
     }
 
-    out_json = PAPER_DIR / "data" / "eval_review_round1_controls.json"
+    out_json = PAPER_DIR / "data" / "eval_baseline_controls.json"
     dump_strict_json(payload, out_json)
     print(f"\nSAVED {out_json} in {payload['elapsed_sec']}s", flush=True)
 

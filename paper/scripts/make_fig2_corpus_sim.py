@@ -78,8 +78,8 @@ def main():
     else:
         ov_dir = REPO_ROOT.parent / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
-    bars100_p = BASE_PAPER / "data" / "eval_100gene_bars_controls.json"
-    bars_v3_p = BASE_PAPER / "data" / "eval_bars_v3_controls.json"
+    bars100_p = BASE_PAPER / "data" / "eval_100gene_eb_controls.json"
+    bars_v3_p = BASE_PAPER / "data" / "eval_benchmark_controls.json"
     preflight_require_paths(
         [
             ("eval_sparsej_all_json", ov_dir / "eval_sparsej_all.json"),
@@ -87,8 +87,8 @@ def main():
             ("eval_30gene_esmfold_json", ov_dir / "eval_30gene_esmfold.json"),
             ("eval_null_and_n_scaling_json", ov_dir / "eval_null_and_n_scaling.json"),
             ("step_d_sparsej_unified_json", unif_p),
-            ("eval_100gene_bars_controls_json", bars100_p),
-            ("eval_bars_v3_controls_json", bars_v3_p),
+            ("eval_100gene_eb_controls_json", bars100_p),
+            ("eval_benchmark_controls_json", bars_v3_p),
         ],
         script_name="make_fig2_corpus_sim.py",
         note="Pre-rendered paper/figures/fig2_corpus_physics_sim.{pdf,png} is checked into paper/figures/.",

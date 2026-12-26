@@ -2,7 +2,7 @@
 
 **Script:** `paper/provenance_scripts/m3_audit_graph_coverage.py`  
 **Raw Data JSON:** `paper/data/sparsej_graph_coverage_audit.json`  
-**Frozen Checkpoint Audited (Zero Retraining):** `~/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt` (`MidNJ` Unified Rank-6, paired with `hyphaeon_gen_v4_rung3_best.pt`)  
+**Frozen Checkpoint Audited (Zero Retraining):** `checkpoints/hyphaeon_gen_v4_sparsej.pt` (`MidNJ` Unified Rank-6, paired with `hyphaeon_gen_v4_rung3_best.pt`)  
 **Structures & Alignments:** Authentic 64-species mammalian codon alignments + cached strictly-`float32` `facebook/esmfold_v1` wild-type (`hg38`) PDB structures across the exact `30` unseen `<30%`-ID test proteins (`17` natively folded with `WT pLDDT >= 75`, mean `pLDDT = 86.93`), plus `TPK1` (`L=243`, `WT pLDDT = 92.73`) and `FOXP3` (cached winged-helix Forkhead domain `[336:421]`, `L=85`, `WT pLDDT = 82.07`, and full-length `[0:431]`, `WT pLDDT = 54.93`).
 
 ---
@@ -20,7 +20,7 @@ All four automated audit assertions passed with zero synthetic placeholders and 
    - Vectorized `O(1 + deg)` incremental survival integration vs naive `O(|E|)` full recomputation: `max |diff| = 2.66e-15` nats.
    - Locked benchmark reproduction (`eval_sparsej_all.json`): `TPK1` `+139.541140` vs `+139.541141` nats (`|diff| = 8.01e-07`, `mean ESS = 33.2`); `FOXP3` `+294.458687` vs `+294.458687` nats (`|diff| = 6.45e-08`, `mean ESS = 17.7`).
 3. **Gate 3 — Wild-Type PDB Sequence Identity:** `33 / 33` cached `float32` `ESMFold` WT PDBs (`30` unseen test proteins/domains + `TPK1` + `FOXP3` Forkhead + `FOXP3` Full) matched the `hg38` alignment amino-acid sequence at `100.0%` identity (`0` mismatches).
-4. **Gate 4 — Locked Mammalian CPD Baseline Reproduction:** Under default `(6, 4, z>=2.0)`, reproduced `418 / 480` (`87.08%`, `p = 1.27e-68`) all-splits pathogenic CPDs and `24 / 28` (`85.71%`, `p = 8.20e-07`) unseen `<30%`-ID test CPDs rescued (`\Delta\Delta E > 0` vs `hg38`).
+4. **Gate 4 — Mammalian CPD Baseline Reproduction:** Under default `(6, 4, z>=2.0)`, reproduced `418 / 480` (`87.08%`, `p = 1.27e-68`) all-splits pathogenic CPDs and `24 / 28` (`85.71%`, `p = 8.20e-07`) unseen `<30%`-ID test CPDs rescued (`\Delta\Delta E > 0` vs `hg38`).
 
 ---
 

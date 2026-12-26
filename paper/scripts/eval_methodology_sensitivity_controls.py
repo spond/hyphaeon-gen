@@ -1918,7 +1918,12 @@ def evaluate_proteingym_and_epistasisbench_controls(
                 "sp_d5p": round(safe_spearman(sv[d5p_m], y_np[d5p_m]), 5) if int(np.sum(d5p_m)) >= 10 else None,
             }
 
-        is_non_mammal = taxon.lower() not in ("human", "mouse", "rat", "mammal", "bos taurus", "macaca")
+        is_non_mammal = (
+            taxon.lower() not in ("human", "mouse", "rat", "mammal", "bos taurus", "macaca")
+            and not up_id.upper().endswith(
+                ("_HUMAN", "_MOUSE", "_RAT", "_BOVIN", "_MACMU", "_CAVPO", "_RABIT", "_PIG", "_CANLF", "_SHEEP")
+            )
+        )
         pg_assay_results.append(
             {
                 "DMS_id": dms_id,
@@ -3514,7 +3519,7 @@ def evaluate_pinion_repaired_bootstraps_and_spike(
         v_doc = load_strict_json(sanitized_vd_p)
     else:
         v_doc = json.loads((toga_root / "results_v4_overnight" / "eval_viral_dasm_head2head.json").read_text(encoding="utf-8"))
-    b_loc = load_strict_json(PAPER_DIR / "data" / "eval_bars_v2_local.json")
+    b_loc = load_strict_json(PAPER_DIR / "data" / "eval_chemistry_controls.json")
     dom_rows = v_doc.get("domain_stratified_dms_correlations", [])
     dom_summary: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
     for r in dom_rows:
@@ -3545,7 +3550,7 @@ def main() -> None:
     ap.add_argument("--dms-zip", type=str, default="")
     ap.add_argument("--bench-cache-pt", type=str, default="")
     ap.add_argument("--rank4-ckpt", type=str, default="")
-    ap.add_argument("--out-json", type=str, default=str(PAPER_DIR / "data" / "eval_steven_weaver_review_controls.json"))
+    ap.add_argument("--out-json", type=str, default=str(PAPER_DIR / "data" / "eval_methodology_sensitivity_controls.json"))
     ap.add_argument("--eb-calib-cache", type=str, default="")
     ap.add_argument("--ctx36-cache-dir", type=str, default="")
     ap.add_argument("--precomputed-b356-json", type=str, default="")
@@ -3558,7 +3563,7 @@ def main() -> None:
     ckpt_p = REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"
     splits_gz = PAPER_DIR / "data" / "toga_v4_splits_manifest.json.gz"
     omegafold_p = PAPER_DIR / "data" / "eval_30gene_omegafold.json"
-    bars_m3_p = PAPER_DIR / "data" / "eval_bars_v2_m3_cpu.json"
+    bars_m3_p = PAPER_DIR / "data" / "eval_overlap_controls.json"
 
     data_dir = toga_root / "data"
     esm_k4_dir = Path(args.esm_k4_dir) if args.esm_k4_dir else (toga_root / "esm2_k4_shards")
@@ -3593,7 +3598,7 @@ def main() -> None:
             ("dms_proteingym_zip", dms_zip_p),
             ("rank4_ckpt", rank4_ckpt_p),
         ],
-        script_name="eval_steven_weaver_review_controls.py",
+        script_name="eval_methodology_sensitivity_controls.py",
     )
     _ensure_external_helpers(toga_root)
 
@@ -3953,7 +3958,7 @@ def main() -> None:
         pinion_and_spike = evaluate_pinion_repaired_bootstraps_and_spike(toga_root, r3_model, r4_head, cal, r4_cfg, m_max, dev)
 
     payload = {
-        "schema": "hyphaeon_steven_weaver_review_controls_v1",
+        "schema": "hyphaeon_methodology_sensitivity_controls_v1",
         "elapsed_sec": round(time.perf_counter() - t_all, 2),
         "device": str(dev),
         "promoted_checkpoint_sha256": hashlib.sha256(ckpt_p.read_bytes()).hexdigest(),

@@ -38,7 +38,7 @@ for _p in (SCRIPTS_DIR, REPO_ROOT / "src"):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import eval_steven_weaver_review_controls as sw  # noqa: E402
+import eval_methodology_sensitivity_controls as sw  # noqa: E402
 from _paper_contracts import dump_strict_json, preflight_require_paths  # noqa: E402
 from hyphaeon_gen.inference import load_hyphaeon_gen  # noqa: E402
 from hyphaeon_gen.primitives import log_phi_cap_np  # noqa: E402

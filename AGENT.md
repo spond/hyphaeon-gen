@@ -53,7 +53,7 @@ Follow the steps below in order. Do **not** skip Step 1 (`smoke-test`) or Step 2
    - If no tree is available, omit `--tree`: `hyphaeon-gen` deterministically builds a JC69-corrected Saitou–Nei Neighbor-Joining tree (failing if any taxon pair shares zero non-gap codons unless `--allow-disjoint-pairs`) and saves it to `<out_dir>/tree.nwk`.
 5. **First-run `ESM-2 (650M)` download & input-verified caching:**
    - On the first run without a matching cache, `fair-esm` loads `esm2_t33_650M_UR50D` (~2.5 GB in `~/.cache/torch/hub/checkpoints/`) and evaluates $K = \min(4, N)$ phylogenetically dispersed medoids in `float32`.
-   - Caches (`hyphaeon_k4_esm2_cache_v2`) bind a SHA-256 fingerprint of the retained alignment, taxon order, distance matrix, and medoid settings; mismatched caches raise `ValueError` unless `--overwrite-cache` is passed.
+   - Caches (`hyphaeon_k4_esm2_cache_v3`) bind a SHA-256 fingerprint of the retained alignment, taxon order, distance matrix, and medoid settings; mismatched caches raise `ValueError` unless `--overwrite-cache` is passed.
 
 ---
 

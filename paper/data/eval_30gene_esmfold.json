@@ -1,6 +1,6 @@
 {
   "benchmark": "30_gene_unseen_lt30pct_id_float32_esmfold",
-  "r4_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "r4_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "esmfold_model": "facebook/esmfold_v1_float32",
   "esm2_pll_model": "esm2_t33_650M_UR50D_float32",
   "esm2_pll_parity": {

@@ -1,6 +1,6 @@
 {
   "elapsed_total_sec": 411.62080693244934,
-  "checkpoint": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "checkpoint": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "part1_test100_sparsej": {
     "dedicated_timing_m5max_mps": {
       "r3_plus_r4_forward_mean_sec": 0.2005796407890739,

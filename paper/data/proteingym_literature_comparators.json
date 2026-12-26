@@ -1,6 +1,6 @@
 {
   "schema": "proteingym_v1_3_official_literature_comparators_v1",
-  "source": "Official ProteinGym v1.3 substitution benchmarks (DMS_substitutions_Spearman_DMS_level.csv), aggregated exactly across matched All-69 (67 groups), Dev-22, Holdout-47 (45 groups, 44 targets), Strict-Disjoint-27 (<30% ID to TOGA+v1), and Non-mammalian-46.",
+  "source": "Official ProteinGym v1.3 substitution benchmarks (DMS_substitutions_Spearman_DMS_level.csv), aggregated exactly across matched All-69 (67 groups), Dev-22, Holdout-47 (45 groups, 44 targets), Strict-Disjoint-27 (<30% ID to TOGA+v1), and Non-mammalian-41.",
   "depth_reference_markers": {
     "ESM2_650M": {
       "depth2_sp": 0.268,
@@ -25,10 +25,10 @@
       "holdout_47_uniprot_sp": 0.476,
       "holdout_47_selbal_sp": 0.408,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.474,
-      "non_mammalian_46_uniprot_sp": 0.45,
-      "non_mammalian_46_selbal_sp": 0.41,
       "strict_disjoint_27_uniprot_sp": 0.463,
-      "strict_disjoint_27_selbal_sp": 0.409
+      "strict_disjoint_27_selbal_sp": 0.409,
+      "non_mammalian_41_uniprot_sp": 0.446,
+      "non_mammalian_41_selbal_sp": 0.409
     },
     {
       "id": "EVE_ens",
@@ -43,10 +43,10 @@
       "holdout_47_uniprot_sp": 0.514,
       "holdout_47_selbal_sp": 0.446,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.479,
-      "non_mammalian_46_uniprot_sp": 0.491,
-      "non_mammalian_46_selbal_sp": 0.417,
       "strict_disjoint_27_uniprot_sp": 0.466,
-      "strict_disjoint_27_selbal_sp": 0.403
+      "strict_disjoint_27_selbal_sp": 0.403,
+      "non_mammalian_41_uniprot_sp": 0.486,
+      "non_mammalian_41_selbal_sp": 0.416
     },
     {
       "id": "ESM2_650M",
@@ -61,10 +61,10 @@
       "holdout_47_uniprot_sp": 0.503,
       "holdout_47_selbal_sp": 0.353,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.434,
-      "non_mammalian_46_uniprot_sp": 0.47,
-      "non_mammalian_46_selbal_sp": 0.353,
       "strict_disjoint_27_uniprot_sp": 0.441,
-      "strict_disjoint_27_selbal_sp": 0.34
+      "strict_disjoint_27_selbal_sp": 0.34,
+      "non_mammalian_41_uniprot_sp": 0.459,
+      "non_mammalian_41_selbal_sp": 0.351
     },
     {
       "id": "GEMME",
@@ -79,10 +79,10 @@
       "holdout_47_uniprot_sp": 0.533,
       "holdout_47_selbal_sp": 0.463,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.511,
-      "non_mammalian_46_uniprot_sp": 0.523,
-      "non_mammalian_46_selbal_sp": 0.452,
       "strict_disjoint_27_uniprot_sp": 0.506,
-      "strict_disjoint_27_selbal_sp": 0.441
+      "strict_disjoint_27_selbal_sp": 0.441,
+      "non_mammalian_41_uniprot_sp": 0.518,
+      "non_mammalian_41_selbal_sp": 0.452
     },
     {
       "id": "TranceptEVE_L",
@@ -97,10 +97,10 @@
       "holdout_47_uniprot_sp": 0.53,
       "holdout_47_selbal_sp": 0.469,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.491,
-      "non_mammalian_46_uniprot_sp": 0.503,
-      "non_mammalian_46_selbal_sp": 0.442,
       "strict_disjoint_27_uniprot_sp": 0.483,
-      "strict_disjoint_27_selbal_sp": 0.429
+      "strict_disjoint_27_selbal_sp": 0.429,
+      "non_mammalian_41_uniprot_sp": 0.494,
+      "non_mammalian_41_selbal_sp": 0.439
     },
     {
       "id": "PoET",
@@ -115,10 +115,10 @@
       "holdout_47_uniprot_sp": 0.547,
       "holdout_47_selbal_sp": 0.478,
       "holdout_47_strict_toga_disjoint_uniprot_sp": 0.525,
-      "non_mammalian_46_uniprot_sp": 0.529,
-      "non_mammalian_46_selbal_sp": 0.47,
       "strict_disjoint_27_uniprot_sp": 0.528,
-      "strict_disjoint_27_selbal_sp": 0.464
+      "strict_disjoint_27_selbal_sp": 0.464,
+      "non_mammalian_41_uniprot_sp": 0.521,
+      "non_mammalian_41_selbal_sp": 0.468
     }
   ],
   "matched_csv_sha256": "f432423b87f79ac9778dfac86e3d95be041d246bc618dc0a406b35b0b7466437"

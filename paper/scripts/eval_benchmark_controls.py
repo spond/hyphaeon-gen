@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Targeted empirical controls addressing all substantive audit points (BARS v3):
+"""Targeted empirical controls addressing all benchmark verification controls:
   1. Block 1 (`k4_midpoint_nj_vs_leaf_ref_acl_audit`):
      - Re-extracts K = 4 dispersed ESM-2 (650M) masked-marginal profiles on TPK1, FOXP3,
        and all 100 unseen test genes (78 clusters) to measure exact wall-clock K = 4 ESM-2
@@ -104,7 +104,7 @@ def _init_helpers(toga_root: Path):
     s3_mod = importlib.import_module("m3_eval_sparsej_all")
     s2b_mod = importlib.import_module("m3_v4_step2b_train_rung4")
     tr4_mod = importlib.import_module("m3_train_rung4_sparsej")
-    sw_mod = importlib.import_module("eval_steven_weaver_review_controls")
+    sw_mod = importlib.import_module("eval_methodology_sensitivity_controls")
     sw_mod._ensure_external_helpers(toga_root)
     r6p_mod = importlib.import_module("rank6_distill_primitives")
     r6p_mod.install_numpy_pickle_shim()
@@ -652,7 +652,7 @@ def run_block1_k4_midpoint_nj_vs_leaf_ref(
     wins_mid_over_leaf_lco_r3 = 0
     cv_rows_l, cv_rows_m = [], []
 
-    # Static-Medoid R4 accumulators on Test-100 matching eval_review_round1_controls.py & step_d_sparsej_unified.json
+    # Static-Medoid R4 accumulators on Test-100 matching eval_baseline_controls.py & step_d_sparsej_unified.json
     smed_acc = {
         k_mode: {
             "joint": 0.0, "cond": 0.0, "var_cod": 0.0, "var_aa": 0.0,
@@ -1374,12 +1374,12 @@ def run_block2_lco_dynamic_epistasis_diagnosis(
 def run_block4_proteingym_matched(
     csv_path: Optional[Path] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Compute exact matched All-69, Dev-22, Holdout-47, Disjoint-27, and Non-mammalian-46 official comparators + Holdout-47 CIs."""
+    """Compute exact matched All-69, Dev-22, Holdout-47, Disjoint-27, and Non-mammalian-41 official comparators + Holdout-47 CIs."""
     print("=== [Block 4] Official ProteinGym v1.3 Matched Comparator & Holdout-47 Bootstrap Audit ===", flush=True)
     pg50_p = PAPER_DIR / "data" / "proteingym69_epistasisbench50_rank6_50shard.json"
-    pgsw_p = PAPER_DIR / "data" / "proteingym69_steven_review_controls.json"
+    pgsw_p = PAPER_DIR / "data" / "eval_methodology_sensitivity_controls.json"
     pg50 = load_strict_json(pg50_p)
-    pgsw = load_strict_json(pgsw_p)
+    pgsw = load_strict_json(pgsw_p)["cr2_cr7_proteingym_and_epistasisbench_controls"]
     lit_old = load_strict_json(PAPER_DIR / "data" / "proteingym_literature_comparators.json")
     assays = pg50["proteingym_69_per_assay"]
 
@@ -1425,7 +1425,14 @@ def run_block4_proteingym_matched(
         "holdout_47": [a for a in assays if a["split"] != "dev"],
         "holdout_47_strict_toga_disjoint": [a for a in assays if a["split"] != "dev" and a["DMS_id"] not in h47_overlap],
         "non_mammalian": [
-            a for a in assays if str(a.get("Taxon", "")).lower() not in ("human", "mouse", "rat", "mammal", "bos taurus", "macaca")
+            a
+            for a in assays
+            if (
+                str(a.get("Taxon", "")).lower() not in ("human", "mouse", "rat", "mammal", "bos taurus", "macaca")
+                and not str(a.get("UniProt_ID", "")).upper().endswith(
+                    ("_HUMAN", "_MOUSE", "_RAT", "_BOVIN", "_MACMU", "_CAVPO", "_RABIT", "_PIG", "_CANLF", "_SHEEP")
+                )
+            )
         ],
     }
     if seqid_map:
@@ -1515,19 +1522,21 @@ def run_block4_proteingym_matched(
     lit_updated["source"] = (
         "Official ProteinGym v1.3 substitution benchmarks (DMS_substitutions_Spearman_DMS_level.csv), "
         "aggregated exactly across matched All-69 (67 groups), Dev-22, Holdout-47 (45 groups, 44 targets), "
-        "Strict-Disjoint-27 (<30% ID to TOGA+v1), and Non-mammalian-46."
+        "Strict-Disjoint-27 (<30% ID to TOGA+v1), and Non-mammalian-41."
     )
     new_lb = []
     for row in lit_old["leaderboard_models"]:
         mid = row["id"]
         upd = dict(row)
+        upd.pop("non_mammalian_46_uniprot_sp", None)
+        upd.pop("non_mammalian_46_selbal_sp", None)
         upd["all_69_matched_uniprot_sp"] = round(matched_ext[mid]["all_69"]["uniprot_avg_sp"], 3)
         upd["all_69_matched_selbal_sp"] = round(matched_ext[mid]["all_69"]["selection_balanced_sp"], 3)
         upd["holdout_47_uniprot_sp"] = round(matched_ext[mid]["holdout_47"]["uniprot_avg_sp"], 3)
         upd["holdout_47_selbal_sp"] = round(matched_ext[mid]["holdout_47"]["selection_balanced_sp"], 3)
         upd["holdout_47_strict_toga_disjoint_uniprot_sp"] = round(matched_ext[mid]["holdout_47_strict_toga_disjoint"]["uniprot_avg_sp"], 3)
-        upd["non_mammalian_46_uniprot_sp"] = round(matched_ext[mid]["non_mammalian"]["uniprot_avg_sp"], 3)
-        upd["non_mammalian_46_selbal_sp"] = round(matched_ext[mid]["non_mammalian"]["selection_balanced_sp"], 3)
+        upd["non_mammalian_41_uniprot_sp"] = round(matched_ext[mid]["non_mammalian"]["uniprot_avg_sp"], 3)
+        upd["non_mammalian_41_selbal_sp"] = round(matched_ext[mid]["non_mammalian"]["selection_balanced_sp"], 3)
         if "strict_toga_and_hyphaeon_v1_disjoint_lt30" in matched_ext[mid]:
             upd["strict_disjoint_27_uniprot_sp"] = round(matched_ext[mid]["strict_toga_and_hyphaeon_v1_disjoint_lt30"]["uniprot_avg_sp"], 3)
             upd["strict_disjoint_27_selbal_sp"] = round(matched_ext[mid]["strict_toga_and_hyphaeon_v1_disjoint_lt30"]["selection_balanced_sp"], 3)
@@ -1551,8 +1560,8 @@ def run_block4_proteingym_matched(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Execute targeted BARS v3 empirical verification controls.")
-    ap.add_argument("--out-json", default=str(PAPER_DIR / "data" / "eval_bars_v3_controls.json"))
+    ap = argparse.ArgumentParser(description="Execute targeted empirical verification controls.")
+    ap.add_argument("--out-json", default=str(PAPER_DIR / "data" / "eval_benchmark_controls.json"))
     ap.add_argument("--lit-json", default=str(PAPER_DIR / "data" / "proteingym_literature_comparators.json"))
     ap.add_argument("--pg-csv", default="/tmp/DMS_substitutions_Spearman_DMS_level.csv")
     ap.add_argument("--lco-n-genes", type=int, default=100)
@@ -1583,8 +1592,8 @@ def main() -> None:
             ("toga_data_manifest", data_dir / "manifest.json.gz"),
             ("clinvar_variant_summary", clinvar_p),
         ],
-        script_name="eval_bars_v3_controls.py",
-        note="Run on m3.local with HYPHAEON_PAPER_EXTERNAL_ROOT pointing to parent of hyphaeon_gen_toga/.",
+        script_name="eval_benchmark_controls.py",
+        note="Run with HYPHAEON_PAPER_EXTERNAL_ROOT pointing to parent of hyphaeon_gen_toga/.",
     )
 
     t0 = time.perf_counter()
@@ -1659,8 +1668,8 @@ def main() -> None:
             print(f"  Cached Block 3 -> {b3_cache}", flush=True)
     elif args.use_cache and b3_cache.exists():
         block3_cpd = load_strict_json(b3_cache)
-    elif (PAPER_DIR / "data" / "eval_steven_weaver_review_controls.json").exists():
-        block3_cpd = load_strict_json(PAPER_DIR / "data" / "eval_steven_weaver_review_controls.json").get(
+    elif (PAPER_DIR / "data" / "eval_methodology_sensitivity_controls.json").exists():
+        block3_cpd = load_strict_json(PAPER_DIR / "data" / "eval_methodology_sensitivity_controls.json").get(
             "cr3_cr6_v1_stratifications_and_full_carrier_free_cpd", {}
         )
 
@@ -1671,7 +1680,7 @@ def main() -> None:
         block4, lit_updated = run_block4_proteingym_matched(csv_p if (csv_p and csv_p.exists()) else None)
 
     out_doc = {
-        "schema": "hyphaeon_bars_v3_review_controls_v1",
+        "schema": "hyphaeon_benchmark_controls_v1",
         "elapsed_sec": round(time.perf_counter() - t0, 2),
         "k4_midpoint_nj_vs_leaf_ref_acl_audit": block1,
         "lco_dynamic_epistasis_diagnosis": block2,

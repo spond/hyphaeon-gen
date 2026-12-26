@@ -1,8 +1,8 @@
 # Review of ADHOC_HYPHAEON_GEN
 
 **Manuscript Title:** Reversible Epistasis Unites Protein Language Models and Phylogenetics  
-**Authors:** [REDACTED FOR BLINDED REVIEW]  
-**Journal / Preprint:** [REDACTED FOR BLINDED REVIEW]  
+**Authors:** Authors (anonymized review record)  
+**Journal / Preprint:** Authors (anonymized review record)  
 **Overall Score:** **6.5 / 10.0** (Mixed / Salvageable) | **Scientific Core Score:** **5.6 / 8.0**  
 * **Score Breakdown:** Rigor: 2.6/3.5 | Claims: 1.7/2.5 | Biology: 1.3/2.0 | Reproducibility: 0.9/2.0
 

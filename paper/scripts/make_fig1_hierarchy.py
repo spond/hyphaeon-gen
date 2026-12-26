@@ -87,7 +87,7 @@ def main():
     tpk_d = json.loads((DATA / "tpk1/tpk1_v4_rungs0_2.json").read_text())
     fox_d = json.loads((DATA / "foxp3/foxp3_v4_rungs0_2.json").read_text())
     anc_dn = json.loads((DATA / "v4_ancestral_and_denovo_rungs0_2.json").read_text())
-    rev_ctrl = json.loads((DATA / "eval_review_round1_controls.json").read_text())
+    rev_ctrl = json.loads((DATA / "eval_baseline_controls.json").read_text())
     tpk_sis_rungs = rev_ctrl["tpk1_foxp3_matched_disjoint_sister_audit"]["tpk1"]["disjoint_sister_cherries"]["matched_models"]
     fox_sis_rungs = rev_ctrl["tpk1_foxp3_matched_disjoint_sister_audit"]["foxp3"]["disjoint_sister_cherries"]["matched_models"]
 
@@ -390,9 +390,9 @@ def main():
     ax_c.scatter(cv_path, np.full(len(cv_path), -0.95), marker="|", s=34, color=TERRA, lw=1.1, label="ClinVar pathogenic (n = 22)")
     ax_c.scatter(cv_ben, np.full(len(cv_ben), -1.75), marker="|", s=34, color=SUBINK, lw=0.95, label="ClinVar benign (n = 23)")
 
-    ax_c.text(168, 13.5, "N-terminal repressor & ZF/LZ region (codons 1\u2013336): ESM-2 +0.68/site vs. Rung 3 +4.52/site",
+    ax_c.text(168, 13.5, f"N-terminal repressor & ZF/LZ region (codons 1\u2013336): ESM-2 +{g2a_nt:.2f}/site vs. Rung 3 +{g3_nt:.2f}/site",
               ha="center", va="top", fontsize=5.9, fontweight="bold", color=OCHRE_DK)
-    ax_c.text(379, 13.5, "Forkhead fold\n(337\u2013421: +4.74)",
+    ax_c.text(379, 13.5, f"Forkhead fold\n(337\u2013421: +{g3_fh:.2f})",
               ha="center", va="top", fontsize=5.9, fontweight="bold", color=INDIGO)
 
     ax_c.set_xlim(1, 431)

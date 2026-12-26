@@ -1025,7 +1025,7 @@ def cluster_bootstrap_ratio_and_mean(
     n_boot: int = 5000,
     seed: int = 20261218,
 ) -> Dict[str, Any]:
-    """5,000-replicate whole-cluster bootstrap matching `eval_review_round1_controls.py` bit-for-bit."""
+    """5,000-replicate whole-cluster bootstrap matching `eval_baseline_controls.py` bit-for-bit."""
     C = len(cluster_ids_ordered)
     valid_c = den_by_cluster > 0
     per_c_mean = np.where(valid_c, num_by_cluster / np.maximum(den_by_cluster, 1e-30), 0.0)

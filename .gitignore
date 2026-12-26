@@ -25,3 +25,7 @@ runs/
 test_out/
 *.tmp
 .DS_Store
+
+# Unrelated work-in-progress / scratch studies outside release checkout
+/examples/hiv1_rt_tutorial/
+/experiments/epistasis_scaling_bloom/

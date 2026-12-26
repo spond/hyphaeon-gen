@@ -2,7 +2,7 @@
 """Export browser `.hgw` weights, INT8 ONNX ESM-2 tiers (35M / 150M / 650M),
 teacher-distilled 35M & 150M browser heads, and pre-cached showcase packs.
 
-Run heavy PyTorch/ESM-2 steps on m3.local (never on thin client hosts).
+Run heavy PyTorch/ESM-2 extraction on a workstation GPU/MPS host.
 Usage:
   python3 scripts/export_browser_weights_and_onnx.py \
       --out-dir /tmp/hyphaeon_browser_export \

@@ -1,10 +1,10 @@
 {
   "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
-  "version": "1.0.1",
-  "generated_utc": "2026-12-26T17:14:42Z",
-  "total_files": 288,
-  "total_bytes": 73569990,
-  "total_megabytes": 70.16,
+  "version": "1.0.2",
+  "generated_utc": "2026-12-26T19:22:31Z",
+  "total_files": 291,
+  "total_bytes": 73457343,
+  "total_megabytes": 70.05,
   "categories": {
     "AGENT.md": {
       "files": 1,
@@ -44,11 +44,11 @@
     },
     "experiments": {
       "files": 41,
-      "megabytes": 10.79
+      "megabytes": 10.44
     },
     "paper": {
-      "files": 150,
-      "megabytes": 22.11
+      "files": 151,
+      "megabytes": 22.35
     },
     "pyproject.toml": {
       "files": 1,
@@ -71,8 +71,8 @@
       "megabytes": 0.2
     },
     "zenodo": {
-      "files": 14,
-      "megabytes": 0.18
+      "files": 16,
+      "megabytes": 0.19
     }
   },
   "prompts_bundled": [
@@ -83,8 +83,13 @@
     "05_narrative_revision_guide.md",
     "06_informatics_workbench_ui_ux_prompt.md",
     "07_manuscript_style_contract.md",
-    "08_BARS_adversarial_review_round1.md",
-    "09_BARS_adversarial_review_round2.md",
-    "10_BARS_adversarial_review_round3.md"
-  ]
+    "08_adversarial_review_round1.md",
+    "09_adversarial_review_round2.md",
+    "10_adversarial_review_round3.md",
+    "11_academic_norms_audit.md",
+    "12_reference_validation.md"
+  ],
+  "tarball_path": "dist/hyphaeon-gen-zenodo-v1.0.2.tar.gz",
+  "tarball_megabytes": 43.8,
+  "tarball_sha256": "cad2aea94632f83c9af1b1407a122eebeceae4a224b62b52d2f5a6054edb4bd2"
 }

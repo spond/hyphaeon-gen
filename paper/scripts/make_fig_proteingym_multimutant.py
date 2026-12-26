@@ -80,16 +80,16 @@ def main():
     FIGS.mkdir(parents=True, exist_ok=True)
     pg_path = DATA / "proteingym69_epistasisbench50_rank6_50shard.json"
     t100_path = DATA / "test100_78cluster_rank6_50shard.json"
-    ctrl_path = DATA / "proteingym69_steven_review_controls.json"
+    ctrl_path = DATA / "eval_methodology_sensitivity_controls.json"
     lit_path = DATA / "proteingym_literature_comparators.json"
-    bars_path = DATA / "eval_bars_v3_controls.json"
+    bars_path = DATA / "eval_benchmark_controls.json"
     for req_p in (pg_path, t100_path, ctrl_path, lit_path, bars_path):
         if not req_p.exists():
             raise FileNotFoundError(f"Missing required bundled JSON artifact: {req_p}")
 
     doc = json.loads(pg_path.read_text(encoding="utf-8"))
     t100 = json.loads(t100_path.read_text(encoding="utf-8"))
-    ctrl = json.loads(ctrl_path.read_text(encoding="utf-8"))
+    ctrl = json.loads(ctrl_path.read_text(encoding="utf-8"))["cr2_cr7_proteingym_and_epistasisbench_controls"]
     lit = json.loads(lit_path.read_text(encoding="utf-8"))
     bars_v3 = json.loads(bars_path.read_text(encoding="utf-8"))
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BARS Review Verification Controls on the 100-Gene Unseen (<30% ID) Mammalian Benchmark:
+"""100-Gene EB & Calibration Controls on the 100-Gene Unseen (<30% ID) Mammalian Benchmark:
   1. Non-neural Empirical-Bayes Dirichlet-shrinkage alignment baselines (EB-Dirichlet 1-param ZS & EB-Dirichlet + Gamma4),
      with hyperparameters fit strictly on training alignments via Leave-Clade-Out conditional Felsenstein likelihood
      (zero peeking at the 100 test genes), evaluated on both full 64-taxon Tree LL / BIC / AICc / Sister Cherries
@@ -139,7 +139,7 @@ def build_eb_w_site(
     eta = T / (T + float(tau_eb))
     n_weighted = T * stats["p_acl"]
     if additive_reviewer_form:
-        # Literal additive form from BARS Suggestion #3b:
+        # Literal additive form from EB calibration check:
         # w_i(a) = beta_0 * w_{0,i}(a) + [T_i / (T_i + tau)] * gamma * log((n_i(a) + alpha * p_{0,i}(a)) / pi_0(a))
         post_num = np.maximum(n_weighted + float(alpha_eb) * stats["p0"], 1e-30)
         term = np.log(post_num) - stats["log_pi_aa"][None, :]
@@ -1025,9 +1025,9 @@ def main():
         "hyphaeon_v1_pretraining_overlap_audit": overlap_audit,
     }
 
-    out_json = PAPER_DIR / "data" / "eval_100gene_bars_controls.json"
+    out_json = PAPER_DIR / "data" / "eval_100gene_eb_controls.json"
     dump_strict_json(out_payload, out_json)
-    print("\n================ BARS 100-GENE CONTROLS SUMMARY ================", flush=True)
+    print("\n================ 100-GENE EB CONTROLS SUMMARY ================", flush=True)
     print(json.dumps(out_payload, indent=2), flush=True)
     print(f"SAVED {out_json} in {time.perf_counter()-t0:.1f}s", flush=True)
 

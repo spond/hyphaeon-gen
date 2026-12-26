@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Integration Goals
 
-`HyphAeon-Gen` (`v0.4.0`, `v4 Sparse-J`, `1.37M` [`1,365,419`] active trained parameters across `2.38M` [`2,379,425`] stored float32 slots) maps any homologous in-frame coding alignment and phylogeny in a single zero-shot forward pass to an explicit, microscopically reversible $61^L$-state continuous-time Markov generator governed by:
+`HyphAeon-Gen` (`v0.5.0`, `v4 Sparse-J`, `1.37M` [`1,365,419`] active trained parameters across `2.38M` [`2,379,425`] stored float32 slots) maps any homologous in-frame coding alignment and phylogeny in a single zero-shot forward pass to an explicit, microscopically reversible $61^L$-state continuous-time Markov generator governed by:
 
 $$E(\mathbf{s}) = \sum_{i=1}^{L} \rho_i\, w_i(a_i) + \sum_{(i,j)\in\mathcal{E},\,i<j} J_{ij}(a_i, a_j)$$
 

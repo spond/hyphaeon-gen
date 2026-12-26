@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark 3C (m4.local): Head-to-Head vs. viral-dasm (Haddox et al. 2026).
+"""Benchmark 3C (workstation): Head-to-Head vs. viral-dasm (Haddox et al. 2026).
 
 Evaluates Zero-Shot Cross-Domain HyphAeon-Gen v4 (trained 100% on mammalian TOGA alignments ->
 tested zero-shot on SARS-CoV-2 Spike!) on the 200-sequence pre2023 (2019-2022) and 250-sequence

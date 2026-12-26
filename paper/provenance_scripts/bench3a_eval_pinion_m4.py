@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark 3A (m4.local): Head-to-Head vs. Pinion (holotypebio/pinion, Bedford et al. 2026).
+"""Benchmark 3A (workstation): Head-to-Head vs. Pinion (holotypebio/pinion, Bedford et al. 2026).
 
 Evaluates across all 6 Pinion datasets:
   - rubisco/rbcL (W=492, 4,657 held-out nonsynonymous events across 257 clades; 250-taxon training MSA)

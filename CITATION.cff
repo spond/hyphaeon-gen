@@ -2,13 +2,14 @@ cff-version: 1.2.0
 message: "If you use this software, model weights, or benchmark data, please cite both the manuscript and the repository/archive."
 title: "Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models"
 type: software
-version: "1.0.1"
-date-released: "2026-12-21"
+version: "1.0.2"
+date-released: "2026-12-26"
 doi: "10.5281/zenodo.25498335"
-license: "CC-BY-NC-4.0"
+license: "PolyForm-Noncommercial-1.0.0"
+license-url: "https://github.com/spond/hyphaeon-gen/blob/main/LICENSE"
 repository-code: "https://github.com/spond/hyphaeon-gen"
 url: "https://spond.github.io/hyphaeon-gen/"
-abstract: "HyphAeon-Gen is a five-level hierarchy of time-reversible 61-codon evolutionary models embedding a 1.37M-parameter neural fitness potential inside an explicit F3x4 multi-nucleotide DNA mutation baseline and bounded Halpern-Bruno fixation law."
+abstract: "HyphAeon-Gen is a five-level hierarchy of time-reversible 61-codon evolutionary models embedding a 1.37M-parameter neural fitness potential inside an explicit F3x4 multi-nucleotide DNA mutation baseline and bounded Halpern-Bruno fixation law. Software is licensed under PolyForm-Noncommercial-1.0.0; weights, data, figures, and manuscript text under CC-BY-NC-4.0."
 authors:
   - family-names: "Kosakovsky Pond"
     given-names: "Sergei L."
@@ -22,7 +23,7 @@ authors:
   - family-names: "Frost"
     given-names: "Simon D. W."
     orcid: "https://orcid.org/0000-0002-5207-9879"
-    affiliation: "Department of Infectious Disease Epidemiology and Dynamics, London School of Hygiene & Tropical Medicine, London, UK"
+    affiliation: "Department of Infectious Disease Epidemiology and Dynamics, London School of Hygiene & Tropical Medicine, London, UK; Microsoft Discovery and Quantum, Redmond, WA, USA; National Institute of Statistical Sciences, Washington, DC, USA"
 keywords:
   - molecular evolution
   - phylogenetic likelihood

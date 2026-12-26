@@ -174,7 +174,7 @@ def main():
     wt_pdb_p = esm_cache_dir / f"{dn_t['wt']['sha16']}.pdb"
     r0_pdb_p = esm_cache_dir / f"{dn_t['Rung0_and_1_Flat_CF3x4'][0]['sha16']}.pdb"
     r2_pdb_p = esm_cache_dir / f"{dn_t['Rung2a_and_2b_Dispersed_ESM2_Boltzmann'][0]['sha16']}.pdb"
-    r1_ctrl_p = DATA / "eval_review_round1_controls.json"
+    r1_ctrl_p = DATA / "eval_baseline_controls.json"
     ex_dir = REPO_ROOT / "examples" / "tpk1"
     preflight_require_paths(
         [
@@ -182,7 +182,7 @@ def main():
             ("tpk1_wt_esmfold_pdb", wt_pdb_p),
             ("tpk1_r0_denovo_pdb", r0_pdb_p),
             ("tpk1_r2a_denovo_pdb", r2_pdb_p),
-            ("eval_review_round1_controls_json", r1_ctrl_p),
+            ("eval_baseline_controls_json", r1_ctrl_p),
         ],
         script_name="make_fig_tpk1_evaluation_tests.py",
         note="Pre-rendered paper/figures/fig_tpk1_evaluation_tests.{pdf,png} is checked into paper/figures/.",

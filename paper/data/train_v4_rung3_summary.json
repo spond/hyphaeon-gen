@@ -35,7 +35,7 @@
     "mean_omega_excess": 0.0,
     "frac_sites_omega_gt1": 0.0
   },
-  "best_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj/hyphaeon_gen_v4_rung3_best.pt",
+  "best_ckpt": "checkpoints/hyphaeon_gen_v4_rung3_best.pt",
   "history": [
     {
       "epoch": 1,

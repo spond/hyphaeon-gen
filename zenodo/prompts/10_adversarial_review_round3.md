@@ -48,7 +48,7 @@ The mathematical formulation is clean and technically solid: the cubic-tangent b
 #### 2. Resolve In-Sample Leakage in ProteinGym `Blind EB` and HyphAeon v1 Pretraining Overlap
 * **WHY:** Reporting `All-69` (`0.544`) in Table 4 and Fig. 9B includes the 22 development assays (`Dev-22`) used to calibrate `Blind EB`'s 7 constants, inflating the comparison against unsupervised baselines. Likewise, 77.8% of the 1,129-gene test split and flagship `FOXP3` share `≥ 30%` identity with HyphAeon v1 MEME pretraining.
 * **WHAT:** Report strictly out-of-sample `Holdout-47` (and `TOGA+v1`-disjoint `27`-assay) UniProt and `SelBal ρ_s` for both `Rung 4 + Blind EB` and all external comparators in Table 4, and explicitly flag `FOXP3`'s HyphAeon v1 pretraining membership alongside the strictly disjoint `251`-gene (`182`-cluster) test metrics in the Main text.
-* **HOW:** Subset existing ProteinGym v1.3 JSON ledgers (`proteingym69_steven_review_controls.json`) to `Holdout-47` (`n = 44` targets) and the 27 strictly disjoint assays, recompute matched external baseline means on those exact subsets, and add a `Holdout-47` column to Table 4.
+* **HOW:** Subset existing ProteinGym v1.3 JSON ledgers (`eval_methodology_sensitivity_controls.json`) to `Holdout-47` (`n = 44` targets) and the 27 strictly disjoint assays, recompute matched external baseline means on those exact subsets, and add a `Holdout-47` column to Table 4.
 
 #### 3. Diagnose Negative Corpus `ΔL_dyn` and Remove Unnormalized Diagnostics from Probability Tables
 * **WHY:** Dynamic trajectory coupling `ΔL_dyn` is `−9,867.5` nats across the 1,129-gene corpus (`M = 12`) and `−12.1` nats on `LCO_strict` (`M = 64`), contradicting the impression that coupled path integrals improve branch likelihoods over static 1-body mean-field fields. Tabulating Rung 4's unnormalized local-factor `Var-AA` score alongside normalized log-probabilities in Tables 2–3 is mathematically invalid.
@@ -66,7 +66,7 @@ The mathematical formulation is clean and technically solid: the cubic-tangent b
 #### 5. Technical, Mathematical, and Editorial Cleanup
 * **WHY:** Arithmetic discrepancies and unresolved citations undermine trust in an otherwise tightly audited manuscript.
 * **WHAT & HOW:**
-  1. **CPD arithmetic mismatch (Supp p. 16, Main p. 16, Table 3):** `214` positive, `115` negative, and `147` zero contrasts sum to `476`, giving `214/476 = 45.0%` (not `45.4%`), and `214 + 115 = 329` non-zero cases (not `326`, where `214/329 = 65.0%`, not `64.7%`). Also clarify why `89/470` masks overlapped original medoids when `476` cases were tested. Reconcile exact counts against `eval_steven_weaver_review_controls.json`.
+  1. **CPD arithmetic mismatch (Supp p. 16, Main p. 16, Table 3):** `214` positive, `115` negative, and `147` zero contrasts sum to `476`, giving `214/476 = 45.0%` (not `45.4%`), and `214 + 115 = 329` non-zero cases (not `326`, where `214/329 = 65.0%`, not `64.7%`). Also clarify why `89/470` masks overlapped original medoids when `476` cases were tested. Reconcile exact counts against `eval_methodology_sensitivity_controls.json`.
   2. **Broken citation (Main p. 23):** Fix `[? ]` following the Zenodo URL (`https://doi.org/10.5281/zenodo.25453721`).
   3. **Parameter count typo (Main p. 20 vs. Fig. 8C):** Reconcile `990-parameter alignment-fitted FEL` (p. 20) with `R1 FEL (989p)` in Fig. 8C (`2 × 492 + 5 = 989`).
   4. **Candidate edge rounding (Main p. 10 vs. Fig. 5B vs. Supp p. 5):** Standardize `~8.6` (p. 10), `~8.5` (Fig. 5B), and `8.57` (Supp p. 5) to `8.6` throughout.

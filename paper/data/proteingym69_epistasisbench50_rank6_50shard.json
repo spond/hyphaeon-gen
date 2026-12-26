@@ -6,8 +6,8 @@
     "observation_link_on_all_69_assays": "identity",
     "potts_gauge_invariant_2_over_k_damping_at_k_ge_3": true
   },
-  "rank4_ckpt": "/Users/sergei/hyphaeon_gen_toga/checkpoints_v4_midnj_sparsej/hyphaeon_gen_v4_rung4_sparsej_best.pt",
-  "rank6_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "rank4_ckpt": "checkpoints/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "rank6_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "rank6_cfg": {
     "variant": "sparsej_rank6_distilled_pure_pairwise",
     "in_dim": 810,

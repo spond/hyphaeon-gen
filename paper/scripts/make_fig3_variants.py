@@ -90,17 +90,17 @@ def main():
     else:
         ov_dir = REPO_ROOT.parent / "hyphaeon_gen_toga" / "results_v4_overnight"
     unif_p = BASE_PAPER / "data" / "step_d_sparsej_unified.json"
-    v2_loc_p = BASE_PAPER / "data" / "eval_bars_v2_local.json"
-    v2_m3_p = BASE_PAPER / "data" / "eval_bars_v2_m3_cpu.json"
-    steven_p = BASE_PAPER / "data" / "eval_steven_weaver_review_controls.json"
+    v2_loc_p = BASE_PAPER / "data" / "eval_chemistry_controls.json"
+    v2_m3_p = BASE_PAPER / "data" / "eval_overlap_controls.json"
+    steven_p = BASE_PAPER / "data" / "eval_methodology_sensitivity_controls.json"
     preflight_require_paths(
         [
             ("eval_sparsej_all_json", ov_dir / "eval_sparsej_all.json"),
             ("eval_pinion_head2head_json", ov_dir / "eval_pinion_head2head.json"),
             ("step_d_sparsej_unified_json", unif_p),
-            ("eval_bars_v2_local_json", v2_loc_p),
-            ("eval_bars_v2_m3_cpu_json", v2_m3_p),
-            ("eval_steven_weaver_review_controls_json", steven_p),
+            ("eval_chemistry_controls_json", v2_loc_p),
+            ("eval_overlap_controls_json", v2_m3_p),
+            ("eval_methodology_sensitivity_controls_json", steven_p),
         ],
         script_name="make_fig3_variants.py",
         note="Pre-rendered paper/figures/fig3_variants_clinvar_dms.{pdf,png} is checked into paper/figures/.",

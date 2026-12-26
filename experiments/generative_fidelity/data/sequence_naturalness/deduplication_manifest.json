@@ -26,7 +26,7 @@
     "n_paired_generated_snapshots": 65,
     "n_dual_folded_wt_references": 2,
     "n_total_dual_folded_structures": 67,
-    "pearson_r_across_65_paired_snapshots": 0.9933127038914209,
+    "pearson_r_across_65_paired_snapshots": 0.9945611302932473,
     "fold_preserve_agreement_tm07_across_65_paired_snapshots": 1.0
   }
 }

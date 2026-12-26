@@ -1,6 +1,6 @@
 {
   "total_eval_elapsed_sec": 4954.7,
-  "r4_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "r4_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "calib": {
     "kappa_0": 4.212237146737382,
     "delta_2h": 0.022014396051911134,

@@ -28,7 +28,7 @@
   "epochs": 10,
   "best_val_lco_pi_delta_vs_r3_per_site": 0.02740991679394697,
   "best_val_calibrated_score": 0.026715092899474303,
-  "best_ckpt": "/Users/sergei/hyphaeon_midnj_stage1/rank4_ckpt/hyphaeon_gen_v4_rung4_sparsej_best.pt",
+  "best_ckpt": "checkpoints/hyphaeon_gen_v4_rung4_sparsej_best.pt",
   "history": [
     {
       "epoch": 1,

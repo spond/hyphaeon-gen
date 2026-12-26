@@ -107,4 +107,4 @@ Before locking `main.tex` and `supplement.tex`:
 - [ ] **Paragraph openers:** Read only the first sentence of every paragraph in `main.tex` sequentially—do they trace a complete, declarative biological argument with zero defensive `"Unlike..."` / `"Without..."` openers?
 - [ ] **Lexicon grep:** Every core concept uses **one** canonical term across `main.tex`, `supplement.tex`, and every plotted `.pdf` figure legend/title.
 - [ ] **Jargon & baseline check:** Zero unexplained insider coinages; every fold-change or drop states its reference baseline and biological direction of expectation.
-- [ ] **Zero leftover inline review tags** (`rg -i "TODO|FIXME|USER:|DARREN:" main.tex supplement.tex` returns 0 matches) and clean `pdflatex` + `bibtex` + `lint_manuscript_style.py` pass (`0` warnings/errors).
+- [ ] **Zero leftover inline review tags** (`rg -i "TODO|FIXME|USER:|REVIEW_NOTE:" main.tex supplement.tex` returns 0 matches) and clean `pdflatex` + `bibtex` + `lint_manuscript_style.py` pass (`0` warnings/errors).

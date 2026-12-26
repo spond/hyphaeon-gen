@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Task 2B (m2.local): Head-to-Head vs. PEINT (Koehl et al. 2026) & CherryML (Prillo et al. 2023).
+"""Task 2B (workstation): Head-to-Head vs. PEINT (Koehl et al. 2026) & CherryML (Prillo et al. 2023).
 
-Runs two full-scale extensions across m2.local's 24 M2 Ultra CPU cores (`multiprocessing.Pool(20)`):
+Runs two full-scale extensions across 24 workstation CPU cores (`multiprocessing.Pool(20)`):
 
 Extension 1 — PEINT Figure 2 Per-Site Transition Log-Likelihood (553 Held-Out Test Pfam Families, 106.36M / 103.88M sites):
   - Calibrates ONLY 1-3 global scalar hyperparameters on the 30 disjoint calibration families (`transitions_cal/`),
@@ -1834,7 +1834,7 @@ def main() -> None:
     total_wall = time.perf_counter() - t_start
     out_obj = {
         "benchmark": "Task_2B_Head_to_Head_vs_PEINT_2026_and_CherryML_2023",
-        "node": "m2.local (Apple M2 Ultra, 24 cores, 128 GB RAM) + local M5 Max float32 K=4 ESM-2 extractor",
+        "node": "Apple-Silicon-workstation (24 cores, 128 GB RAM) + float32 K=4 ESM-2 extractor",
         "n_workers": args.workers,
         "total_wall_clock_sec": round(total_wall, 2),
         "detailed_balance_verification": {

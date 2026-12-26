@@ -1,6 +1,6 @@
 {
   "total_elapsed_sec": 704.9,
-  "r4_ckpt": "/Users/sergei/hyphaeon_gen_midnj/checkpoints/hyphaeon_gen_v4_sparsej.pt",
+  "r4_ckpt": "checkpoints/hyphaeon_gen_v4_sparsej.pt",
   "part1_site_independent_null_falsification": {
     "elapsed_sec": 277.0,
     "n_genes": 30,

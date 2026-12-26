@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Task 2A (m2.local): Classical & Neural Phylogenetic Baselines on 100 Stratified Unseen <30%-ID TOGA Test Genes.
+"""Task 2A (workstation): Classical & Neural Phylogenetic Baselines on 100 Stratified Unseen <30%-ID TOGA Test Genes.
 
 Evaluates all 8 models with exact float64 Felsenstein pruning on the canonical Saitou-Nei NJ tree
 and exact sister-species cherry conditional log-likelihood decomposition (All / Var-Codon / Var-AA):
@@ -1756,7 +1756,7 @@ def aggregate_results(per_gene: List[dict], meta: dict, cal: dict, m_max: float,
 
     return {
         "benchmark": "Task_2A_100_Unseen_30pct_ID_TOGA_Mammalian_Phylogenetic_Baselines",
-        "node": "m2.local (Apple M2 Ultra, 24 cores, 128 GB RAM)",
+        "node": "Apple-Silicon-workstation (24 cores, 128 GB RAM)",
         "n_workers": n_workers,
         "total_wall_clock_sec": round(total_wall_sec, 2),
         "seed": meta["seed"],
