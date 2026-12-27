@@ -24,7 +24,7 @@ from .rung6 import (
     simulate_coupled_tree_rung6,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",

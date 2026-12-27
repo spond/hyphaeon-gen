@@ -161,7 +161,7 @@ def _download_hf_checkpoint_verified(repo_id: str, filename: str, dest_path: Pat
 
         if not fetched_via_hub:
             url = f"https://huggingface.co/{repo_id}/resolve/main/{filename}"
-            req = urllib.request.Request(url, headers={"User-Agent": "hyphaeon-gen/0.4.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "hyphaeon-gen/0.5.0"})
             with urllib.request.urlopen(req, timeout=60) as resp, open(tmp_p, "wb") as out_fh:
                 shutil.copyfileobj(resp, out_fh)
 

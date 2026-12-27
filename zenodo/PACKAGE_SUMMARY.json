@@ -1,7 +1,7 @@
 {
   "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
   "version": "1.0.2",
-  "generated_utc": "2026-12-27T14:03:40Z",
+  "generated_utc": "2026-12-27T14:10:52Z",
   "total_files": 291,
   "total_bytes": 73457342,
   "total_megabytes": 70.05,
@@ -88,8 +88,5 @@
     "10_adversarial_review_round3.md",
     "11_academic_norms_audit.md",
     "12_reference_validation.md"
-  ],
-  "tarball_path": "dist/hyphaeon-gen-zenodo-v1.0.2.tar.gz",
-  "tarball_megabytes": 43.8,
-  "tarball_sha256": "925ec534ed8f854bbf44dc5b4cc54c0912cab99b61142027ba6cde37d5274359"
+  ]
 }
