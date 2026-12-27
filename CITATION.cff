@@ -4,7 +4,7 @@ title: "Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Mode
 type: software
 version: "1.0.2"
 date-released: "2026-12-26"
-doi: "10.5281/zenodo.25498335"
+doi: "10.5281/zenodo.25689058"
 license: "PolyForm-Noncommercial-1.0.0"
 license-url: "https://github.com/spond/hyphaeon-gen/blob/main/LICENSE"
 repository-code: "https://github.com/spond/hyphaeon-gen"

@@ -1,12 +1,12 @@
 {
-  "deposition_id": 25498335,
-  "doi": "10.5281/zenodo.25498335",
-  "doi_url": "https://doi.org/10.5281/zenodo.25498335",
+  "deposition_id": 25689058,
+  "doi": "10.5281/zenodo.25689058",
+  "doi_url": "https://doi.org/10.5281/zenodo.25689058",
   "concept_doi": "10.5281/zenodo.25453720",
   "concept_doi_url": "https://doi.org/10.5281/zenodo.25453720",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "state": "done",
   "submitted": true,
-  "draft_edit_url": "https://zenodo.org/deposit/25498335",
-  "record_url": "https://zenodo.org/records/25498335"
+  "draft_edit_url": "https://zenodo.org/deposit/25689058",
+  "record_url": "https://zenodo.org/records/25689058"
 }

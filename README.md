@@ -112,4 +112,4 @@ rm -f docs/pkg/.gitignore
 
 ## Citation
 
-Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* bioRxiv, <https://www.biorxiv.org/content/10.64898/2026.12.21.775832v1> (DOI: `10.64898/2026.12.21.775832`; [paper/main.pdf](paper/main.pdf)). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25498335>.
+Kosakovsky Pond, S. L., Weaver, S. & Frost, S. D. W. (2026). *Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models.* bioRxiv, <https://www.biorxiv.org/content/10.64898/2026.12.21.775832v1> (DOI: `10.64898/2026.12.21.775832`; [paper/main.pdf](paper/main.pdf)). Zenodo Replication Package: <https://doi.org/10.5281/zenodo.25689058>.
