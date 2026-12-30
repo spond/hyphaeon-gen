@@ -1,9 +1,9 @@
 {
   "package_title": "Replication Package for: Reviving Phylogenetic Likelihoods to Beat Large Brute-Force Protein Models",
   "version": "1.0.2",
-  "generated_utc": "2026-12-30T22:26:56Z",
+  "generated_utc": "2026-12-30T22:42:18Z",
   "total_files": 291,
-  "total_bytes": 73464067,
+  "total_bytes": 73466042,
   "total_megabytes": 70.06,
   "categories": {
     "AGENT.md": {
