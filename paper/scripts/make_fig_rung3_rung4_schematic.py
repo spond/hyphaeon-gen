@@ -10,8 +10,8 @@ Follows the graphic-first editorial specification (zero text-wall flowchart boxe
              Poisson uniformization bridges & continuous-time waiting survival integral).
   - Panel C: Authentic Empirical Anchor — Emergent biophysical chemistry learned by Unified Rank-6 Rung 4 across 100
              unseen (<30%-ID) mammalian test proteins (loaded strictly from paper/data/rung4_learned_chemistry.json):
-             6-channel energy & co-substitution work specialization, learned amino-acid contrast eigenvectors (Mode 6
-             hydrophobic switch vs. Mode 5 electrostatic/steric opposition), and sister-cherry work W_cherry.
+             6-channel energy & co-substitution work specialization, learned amino-acid contrast eigenvectors (Mode 4
+             aromatic/core, Mode 3 steric volume packing, Mode 5 polar/helix switch, Mode 2 charge/pI), and W_cherry.
 """
 
 from __future__ import annotations
@@ -480,7 +480,7 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
     ax.text(
         0.650,
         0.906,
-        r"$\nabla (\mathcal{L}_{\mathrm{IWAE}} + \lambda_{\mathrm{dist}}\mathcal{L}_{\mathrm{distill}})$ calibrates rank-6 $J_{ij}$ & gated $\rho_i$ ($207\mathrm{k}$ params; Rung 3 frozen)",
+        r"$\nabla (\widetilde{\mathcal{L}}_{\mathrm{IWAE}} + \lambda_{\mathrm{dist}}\mathcal{L}_{\mathrm{distill}})$ calibrates rank-6 $J_{ij}$ & gated $\rho_i$ ($207\mathrm{k}$ params; Rung 3 frozen)",
         fontsize=7.4,
         fontweight="bold",
         color=TERRA,
@@ -593,12 +593,12 @@ def draw_panel_b_rung4(ax, chem: dict, tpk1_j23_51: np.ndarray) -> None:
     wc_b = chem["w_cherry_cosubstitution_decomposition"]["by_channel"]
     mode_cols = [TERRA, OCHRE_DK, PLUM, INDIGO, CRIMSON, SAGE]
     mode_tags = [
-        f"$r{{=}}1$ ({100*float(ch_b[0]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
-        r"$r{=}2$ (steric)",
-        f"$r{{=}}3$ ({100*float(wc_b[2]['share_of_total_w_cherry']):.0f}% $W$)",
+        f"$r{{=}}1$ ({100*float(wc_b[0]['share_of_total_w_cherry']):+.0f}% $W$)",
+        r"$r{=}2$ (charge)",
+        f"$r{{=}}3$ ({100*float(ch_b[2]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
         f"$r{{=}}4$ ({100*float(ch_b[3]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
-        r"$r{=}5$ (charge)",
-        f"$r{{=}}6$ ({100*float(wc_b[5]['share_of_total_w_cherry']):.0f}% $W$)",
+        f"$r{{=}}5$ ({100*float(wc_b[4]['share_of_total_w_cherry']):+.0f}% $W$)",
+        f"$r{{=}}6$ ({100*float(ch_b[5]['energy_share_3d_contact_hiC']):.0f}% $J^2$)",
     ]
     for r_idx in range(6):
         yy = 0.676 - r_idx * 0.039

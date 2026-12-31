@@ -27,7 +27,7 @@
      `HyphAeon v1`-Disjoint Stratifications (`LCO-1129`, `30-Gene` Foldability, `ClinVar`), and 100% Carrier-Free
      (`K=4 ESM-2` + Contacts + Co-evo) Gene-Cluster-Bootstrapped Mammalian CPD Audit (`476` all / `28` unseen).
   5. MJ8: Exact 3,721 x 3,721 Matrix-Exponential vs 4,096-Bridge Verification on Promoted Rank-6 Checkpoint
-     (`0bee3f8...`, `TPK1` `Lys169-Glu230` & `Leu26-Ala129`).
+     (`0bee3f8...`, `TPK1` `Lys169-Glu230` & `Gln26-Ala129`).
   6. MJ1, MJ18: Cross-Kingdom Pinion `435`-Clade `S9` & `257`-Clade `rbcL` Paired `R4 - R3` Bootstraps +
      `SARS-CoV-2 Spike` Pure `Delta E` vs `log_selection` Audit.
 """
@@ -102,6 +102,8 @@ from hyphaeon_gen.primitives import (  # noqa: E402
     CODON_TO_AA_NP,
     CODON_TO_AA_ONEHOT,
     HyphAeonGenV4Rung3,
+    NSYN_MASK_ALL,
+    SYN_MASK_ALL,
     build_multihit_qmut,
     compile_level_tree,
     compute_empirical_cf3x4,
@@ -117,8 +119,6 @@ from hyphaeon_gen.primitives import (  # noqa: E402
 from hyphaeon_gen.sparsej import SparseJRung4Head  # noqa: E402
 from run_tpk1_mg94_ladder import (  # noqa: E402
     CODON_TO_AA_IDX,
-    NSYN_MASK,
-    SYN_MASK,
     auprc_score,
     auroc_score,
 )
@@ -3040,8 +3040,8 @@ def verify_promoted_checkpoint_exact_two_site_expm(
 
         rows, cols, vals = [], [], []
         diag_vals = np.zeros(3721, dtype=np.float64)
-        syn_ii, syn_jj = np.nonzero(SYN_MASK)
-        nsyn_ii, nsyn_jj = np.nonzero(NSYN_MASK)
+        syn_ii, syn_jj = np.nonzero(SYN_MASK_ALL)
+        nsyn_ii, nsyn_jj = np.nonzero(NSYN_MASK_ALL)
 
         for c0 in range(61):
             a0 = int(CODON_TO_AA_IDX[c0])
@@ -3241,7 +3241,7 @@ def verify_promoted_checkpoint_exact_two_site_expm(
         "tpk1_strongest_long_range_pair_promoted": _run_pair_check(i_top, j_top, J_top, T=0.5, n_bridges=4096),
         "tpk1_lys169_glu230_T0p20_promoted": _run_pair_check(168, 229, j_168_229, T=0.20, n_bridges=4096),
         "tpk1_lys169_glu230_T0p50_promoted": _run_pair_check(168, 229, j_168_229, T=0.50, n_bridges=4096),
-        "tpk1_leu26_ala129_under_promoted": _run_pair_check(25, 128, j_25_128, T=0.5, n_bridges=4096),
+        "tpk1_gln26_ala129_under_promoted": _run_pair_check(25, 128, j_25_128, T=0.5, n_bridges=4096),
     }
 
 

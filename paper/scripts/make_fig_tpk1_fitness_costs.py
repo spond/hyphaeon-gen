@@ -273,20 +273,21 @@ def main():
     de_p47g = -de_g47p
     de_i155r = float(w155[AA_CANON.index("R")] - w155[AA_CANON.index("I")])
     de_i155v = float(w155[AA_CANON.index("V")] - w155[AA_CANON.index("I")])
-    de_s37n = float(w37[AA_CANON.index("N")] - w37[AA_CANON.index("S")])
+    de_n37s = float(w37[AA_CANON.index("S")] - w37[AA_CANON.index("N")])
 
     phi_g47p = float(phi_bounded_p4(np.array([de_g47p]))[0])
     phi_i155r = float(phi_bounded_p4(np.array([de_i155r]))[0])
     phi_i155v = float(phi_bounded_p4(np.array([de_i155v]))[0])
-    phi_s37n = float(phi_bounded_p4(np.array([de_s37n]))[0])
+    phi_n37s = float(phi_bounded_p4(np.array([de_n37s]))[0])
     phi_p47g = float(phi_bounded_p4(np.array([de_p47g]))[0])
     exp10 = int(np.floor(np.log10(phi_g47p)))
     mant = phi_g47p / (10.0 ** exp10)
 
+    ax_b.scatter([de_n37s], [phi_n37s], s=22, color=SAGE, edgecolor="white", linewidth=0.6, zorder=6)
     pts = [
         (de_g47p, f"G47P ({de_g47p:.1f})\n$\\phi = {mant:.1f}\\times 10^{{{exp10}}}$", (-10.4, 4.3), TERRA),
         (de_i155r, f"I155R ({de_i155r:.1f})\n$\\phi = {phi_i155r:.3f}$", (-7.3, 8.1), OCHRE_DK),
-        (de_i155v, f"I155V ({de_i155v:+.2f}, $\\phi = {phi_i155v:.2f}$)\nS37N ({de_s37n:+.2f}, $\\phi = {phi_s37n:.2f}$)", (8.8, 1.8), SAGE),
+        (de_i155v, f"I155V ({de_i155v:+.2f}, $\\phi = {phi_i155v:.2f}$)\nN37S ({de_n37s:+.2f}, $\\phi = {phi_n37s:.2f}$)", (8.8, 1.8), SAGE),
         (de_p47g, f"P47G reversion ({de_p47g:+.1f})\n$\\phi = {phi_p47g:.1f}\\times$ neutral", (13.2, 5.7), PLUM),
     ]
     for x_pt, lbl, xy_txt, col in pts:

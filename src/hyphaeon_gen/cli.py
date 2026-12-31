@@ -578,7 +578,7 @@ def cmd_score_variants(args: argparse.Namespace) -> int:
                 specs.append(cell)
 
     if not specs:
-        raise ValueError("Provide --mutations (e.g. 'A45V,K120E:D214N') and/or --variants-csv with at least 1 row.")
+        raise ValueError("Provide --mutations (e.g. 'D54R,R76E,D54R:R76E') and/or --variants-csv with at least 1 row.")
 
     bundle, land, _, _ = load_saved_landscape(args.landscape)
     rows = score_mutation_specs(
@@ -670,7 +670,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sim.add_argument("--seed", type=int, default=42)
     p_sim.set_defaults(func=cmd_simulate)
 
-    p_var = sub.add_parser("score-variants", help="Score single or multi-mutant specs (e.g. A45V,K120E:D214N)")
+    p_var = sub.add_parser("score-variants", help="Score single or multi-mutant specs (e.g. D54R,R76E,D54R:R76E)")
     p_var.add_argument("--landscape", type=str, required=True, help="Path to landscape.npz from `analyze`")
     p_var.add_argument("--mutations", type=str, default=None, help="Comma-separated 1-based AA mutations")
     p_var.add_argument("--variants-csv", type=str, default=None, help="Optional CSV containing mutation specs")

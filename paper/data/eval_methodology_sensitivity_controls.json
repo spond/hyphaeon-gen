@@ -4561,22 +4561,22 @@
       ],
       "wt_aa_pair": "C44-A49",
       "target_aa_pair": "I44-L49",
-      "J_fro": 10.899637943512575,
+      "J_fro": 10.899637633315379,
       "rho_pair": [
         0.941825270652771,
         0.950977623462677
       ],
       "T": 0.5,
       "n_bridges": 4096,
-      "max_3721_detailed_balance_err": 1.734723475976807e-17,
+      "max_3721_detailed_balance_err": 1.3877787807814457e-17,
       "gamma0_max_abs_log_weight": 0.0,
       "gamma0_abs_err_vs_r3_exact": 0.0,
       "gamma0_ESS": 4095.9999999999936,
-      "log_p_r3_proposal": -26.49577070800939,
-      "log_p_coupled_exact_3721_expm": -25.420688733330515,
-      "log_p_coupled_4096_bridges": -24.800363570026178,
-      "abs_err_bridges_vs_exact_3721_nats": 0.6203251633043365,
-      "coupled_ESS_of_4096": 4048.4575267962423
+      "log_p_r3_proposal": -26.495772087639367,
+      "log_p_coupled_exact_3721_expm": -24.800370905382795,
+      "log_p_coupled_4096_bridges": -24.800364920162536,
+      "abs_err_bridges_vs_exact_3721_nats": 5.985220258963864e-06,
+      "coupled_ESS_of_4096": 4048.457518102974
     },
     "tpk1_lys169_glu230_T0p20_promoted": {
       "pair_0based": [
@@ -4589,22 +4589,22 @@
       ],
       "wt_aa_pair": "K169-E230",
       "target_aa_pair": "R169-R230",
-      "J_fro": 0.2968816423813629,
+      "J_fro": 0.2968816424242313,
       "rho_pair": [
-        0.8898600935935974,
+        0.8898601531982422,
         0.9648224115371704
       ],
       "T": 0.2,
       "n_bridges": 4096,
-      "max_3721_detailed_balance_err": 8.673617379884035e-18,
+      "max_3721_detailed_balance_err": 7.806255641895632e-18,
       "gamma0_max_abs_log_weight": 0.0,
       "gamma0_abs_err_vs_r3_exact": 0.0,
       "gamma0_ESS": 4095.9999999999936,
-      "log_p_r3_proposal": -20.727227040188282,
-      "log_p_coupled_exact_3721_expm": -22.2896187117761,
-      "log_p_coupled_4096_bridges": -20.605507952612406,
-      "abs_err_bridges_vs_exact_3721_nats": 1.6841107591636941,
-      "coupled_ESS_of_4096": 4077.6555756110793
+      "log_p_r3_proposal": -20.72722692686692,
+      "log_p_coupled_exact_3721_expm": -20.60540804045794,
+      "log_p_coupled_4096_bridges": -20.605507944882504,
+      "abs_err_bridges_vs_exact_3721_nats": 9.990442456242477e-05,
+      "coupled_ESS_of_4096": 4077.6556032495982
     },
     "tpk1_lys169_glu230_T0p50_promoted": {
       "pair_0based": [
@@ -4617,24 +4617,24 @@
       ],
       "wt_aa_pair": "K169-E230",
       "target_aa_pair": "R169-R230",
-      "J_fro": 0.2968816423813629,
+      "J_fro": 0.2968816424242313,
       "rho_pair": [
-        0.8898600935935974,
+        0.8898601531982422,
         0.9648224115371704
       ],
       "T": 0.5,
       "n_bridges": 4096,
-      "max_3721_detailed_balance_err": 8.673617379884035e-18,
+      "max_3721_detailed_balance_err": 7.806255641895632e-18,
       "gamma0_max_abs_log_weight": 0.0,
       "gamma0_abs_err_vs_r3_exact": 0.0,
       "gamma0_ESS": 4095.9999999999936,
-      "log_p_r3_proposal": -16.6898043676155,
-      "log_p_coupled_exact_3721_expm": -17.325262380990928,
-      "log_p_coupled_4096_bridges": -16.559187479446322,
-      "abs_err_bridges_vs_exact_3721_nats": 0.7660749015446058,
-      "coupled_ESS_of_4096": 4069.448727951294
+      "log_p_r3_proposal": -16.689804294724627,
+      "log_p_coupled_exact_3721_expm": -16.55899948090921,
+      "log_p_coupled_4096_bridges": -16.559187517322133,
+      "abs_err_bridges_vs_exact_3721_nats": 0.00018803641292208795,
+      "coupled_ESS_of_4096": 4069.448765217739
     },
-    "tpk1_leu26_ala129_under_promoted": {
+    "tpk1_gln26_ala129_under_promoted": {
       "pair_0based": [
         25,
         128
@@ -4645,22 +4645,22 @@
       ],
       "wt_aa_pair": "Q26-A129",
       "target_aa_pair": "H26-T129",
-      "J_fro": 0.6153645871634519,
+      "J_fro": 0.6153646483210745,
       "rho_pair": [
         0.8964455127716064,
         0.9613695740699768
       ],
       "T": 0.5,
       "n_bridges": 4096,
-      "max_3721_detailed_balance_err": 3.8163916471489756e-17,
+      "max_3721_detailed_balance_err": 3.469446951953614e-17,
       "gamma0_max_abs_log_weight": 0.0,
       "gamma0_abs_err_vs_r3_exact": 0.0,
       "gamma0_ESS": 4095.9999999999936,
-      "log_p_r3_proposal": -8.391428852913782,
-      "log_p_coupled_exact_3721_expm": -7.955798920658918,
-      "log_p_coupled_4096_bridges": -7.984513646324899,
-      "abs_err_bridges_vs_exact_3721_nats": 0.028714725665981433,
-      "coupled_ESS_of_4096": 4087.7966818119803
+      "log_p_r3_proposal": -8.391429251420547,
+      "log_p_coupled_exact_3721_expm": -7.983198708607946,
+      "log_p_coupled_4096_bridges": -7.984513997749646,
+      "abs_err_bridges_vs_exact_3721_nats": 0.0013152891416998713,
+      "coupled_ESS_of_4096": 4087.79668219841
     }
   },
   "mj1_mj18_pinion_and_spike_controls": {

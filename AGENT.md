@@ -73,10 +73,10 @@ Once `analyze` has written `runs/target_protein/landscape.npz`:
 ```bash
 hyphaeon-gen score-variants \
   --landscape runs/target_protein/landscape.npz \
-  --mutations "A45V,K120E,A45V:K120E" \
+  --mutations "D54R,R76E,D54R:R76E" \
   --out-csv runs/target_protein/variant_scores.csv
 ```
-- Multi-mutants can use `:`, `+`, or `/` separators (`A45V:K120E` or `A45V+K120E+D214N`).
+- Multi-mutants can use `:`, `+`, or `/` separators (`D54R:R76E` or `D54R+R76E+K169E`).
 - Codon numbers are **1-based alignment codon positions** matching `codon_1based` in `sites.csv`.
 - Key output columns:
   - `delta_E_rung4_sparsej`: Total predicted evolutionary log-fitness shift $\Delta E$ (`> 0` favorable / compensatory, `< 0` deleterious).

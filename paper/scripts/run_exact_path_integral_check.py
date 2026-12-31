@@ -4,7 +4,7 @@
 Verifies:
 1. Exact zero-weight identity at coupling scale gamma = 0.0.
 2. Exact numerical agreement against a 3,721 x 3,721 sparse matrix exponential
-   on a coupled 2-site system (TPK1 Leu26-Ala129).
+   on a coupled 2-site system (TPK1 Gln26,Gly129 -> Leu26,Ala129 at sites 26 and 129).
 3. Effective Sample Size (ESS) and exact coupled conditional branch log-likelihood
    across coupling scales gamma in {0.0, 0.25, 0.5, 0.75, 1.0} vs midpoint
    pseudolikelihood on the 16 stratified cherries of TPK1 (L=243) and FOXP3 (L=431).

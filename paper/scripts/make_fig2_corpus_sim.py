@@ -101,7 +101,7 @@ def main():
     unif = json.loads(unif_p.read_text(encoding="utf-8"))
     bars100 = json.loads(bars100_p.read_text(encoding="utf-8"))
     bars_v3 = json.loads(bars_v3_p.read_text(encoding="utf-8"))
-    smed_r4 = bars_v3["k4_midpoint_nj_vs_leaf_ref_acl_audit"]["test100"]["static_medoid_r4_stratified"]["at_lam_r3"]
+    smed_r4 = bars_v3["k4_midpoint_nj_vs_leaf_ref_acl_audit"]["test100"]["static_medoid_r4_stratified"]["mle_1param"]
     ess_st = bars100["rung4_test100_decomposition_and_stratum_ess"]["ess_of_64_by_stratum"]
     n_sh = int(ess_st["shallow_le_015"]["n_cherries"])
     n_md = int(ess_st["medium_015_to_035"]["n_cherries"])

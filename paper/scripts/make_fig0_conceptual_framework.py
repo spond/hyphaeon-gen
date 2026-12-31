@@ -186,12 +186,12 @@ def main():
         AA_ORDER[int(c)] for c in np.load(DATA / "tpk1" / "tpk1_bundle.npz")["enc_aas"][:, 0] if int(c) < 20
     )
     dn_targets_preview = json.loads((DATA / "v4_denovo_fold_targets.json").read_text(encoding="utf-8"))["denovo_records"]["tpk1"]
-    sha_flat_pre = dn_targets_preview["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
-    sha_k4_pre = dn_targets_preview["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
+    sha_flat_pre = dn_targets_preview["Rung0_and_1_Flat_CF3x4"][0]["sha16"]
+    sha_k4_pre = dn_targets_preview["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][0]["sha16"]
+    null_n_p = DATA / "eval_null_and_n_scaling.json"
     if "HYPHAEON_PAPER_EXTERNAL_ROOT" in os.environ:
         ext_root = Path(os.environ["HYPHAEON_PAPER_EXTERNAL_ROOT"])
         esm_cache_dir = ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache"
-        t4_p = ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json"
     else:
         ext_root = REPO_ROOT.parent
         esm_cache_dir = (
@@ -199,18 +199,13 @@ def main():
             if (DATA / "esmfold_cache").is_dir()
             else (ext_root / "hyphaeon_gen_paper" / "data" / "esmfold_cache")
         )
-        t4_p = (
-            DATA / "test4_rung4_second_order.json"
-            if (DATA / "test4_rung4_second_order.json").is_file()
-            else (ext_root / "hyphaeon_gen_toga" / "results_v3_mg94_pathint" / "test4_rung4_second_order.json")
-        )
     preflight_require_paths(
         [
             ("v4_sparsej_checkpoint", REPO_ROOT / "checkpoints" / "hyphaeon_gen_v4_sparsej.pt"),
             ("tpk1_wt_esmfold_pdb", esm_cache_dir / f"{seq_sha16(wt_seq_tpk1)}.pdb"),
             ("tpk1_denovo_flat_pdb", esm_cache_dir / f"{sha_flat_pre}.pdb"),
             ("tpk1_denovo_k4_pdb", esm_cache_dir / f"{sha_k4_pre}.pdb"),
-            ("test4_rung4_second_order_json", t4_p),
+            ("eval_null_and_n_scaling_json", null_n_p),
         ],
         script_name="make_fig0_conceptual_framework.py",
         note=(
@@ -344,7 +339,8 @@ def main():
         ax_b4.add_patch(patch)
     ax_b4.scatter([26, 56, 129], [0, 0, 0], color=[TERRA, INDIGO, TERRA], s=14, zorder=4)
     ax_b4.text(56, -0.34, "Thr56 hub", fontsize=5.1, ha="center", color=INDIGO, fontweight="bold")
-    ax_b4.text(78, 0.84, "Leu26–Ala129 (7.5 Å)", fontsize=5.1, ha="center", color=TERRA, fontweight="bold")
+    d26_129 = float(np.linalg.norm(ca_wt[25] - ca_wt[128]))
+    ax_b4.text(78, 0.84, f"Gln26–Ala129 ({d26_129:.1f} Å)", fontsize=5.1, ha="center", color=TERRA, fontweight="bold")
     ax_b4.set_xlim(0, 248)
     ax_b4.set_ylim(-0.46, 1.06)
     ax_b4.axis("off")
@@ -371,47 +367,51 @@ def main():
     ax_c1.set_ylabel("Var-AA LL", fontsize=5.6, labelpad=1.5)
     ax_c1.set_title("1. Tree & var-AA fit", fontsize=5.7, fontweight="bold", loc="left", pad=2.5)
 
-    # C2: Authentic Kabsch-aligned ESMFold C-alpha trace (TPK1 de novo R2a 0.62 A vs R0/1 coil 20.6 A)
+    # C2: Authentic Kabsch-aligned ESMFold C-alpha trace (TPK1 de novo draw [0])
     ax_c2 = fig.add_subplot(gs_c[0, 1])
     dn_targets = json.loads((DATA / "v4_denovo_fold_targets.json").read_text())["denovo_records"]["tpk1"]
-    sha_flat = dn_targets["Rung0_and_1_Flat_CF3x4"][2]["sha16"]
-    sha_k4 = dn_targets["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][2]["sha16"]
+    sha_flat = dn_targets["Rung0_and_1_Flat_CF3x4"][0]["sha16"]
+    sha_k4 = dn_targets["Rung2a_and_2b_Dispersed_ESM2_Boltzmann"][0]["sha16"]
     ca_flat = parse_pdb_ca((esm_cache_dir / f"{sha_flat}.pdb").read_text())[0]
     ca_k4 = parse_pdb_ca((esm_cache_dir / f"{sha_k4}.pdb").read_text())[0]
 
     wt_c = ca_wt - ca_wt.mean(axis=0, keepdims=True)
     _, _, vt = np.linalg.svd(wt_c, full_matrices=False)
     proj2 = vt[:2].T  # [3, 2] principal plane of native TPK1!
+    ak_k4 = kabsch_align(ca_k4, ca_wt)
+    ak_fl = kabsch_align(ca_flat, ca_wt)
+    rmsd_k4 = float(np.sqrt(np.mean(np.sum((ak_k4 - wt_c) ** 2, axis=1))))
+    rmsd_fl = float(np.sqrt(np.mean(np.sum((ak_fl - wt_c) ** 2, axis=1))))
     xy_wt = wt_c @ proj2
-    xy_k4 = kabsch_align(ca_k4, ca_wt) @ proj2
-    xy_fl = (kabsch_align(ca_flat, ca_wt) @ proj2) * 0.42  # scaled to fit inset frame
+    xy_k4 = ak_k4 @ proj2
+    xy_fl = (ak_fl @ proj2) * 0.42  # scaled to fit inset frame
 
     ax_c2.plot(xy_fl[:, 0] + 27, xy_fl[:, 1] + 5.0, color=TERRA, lw=0.65, alpha=0.80)
     ax_c2.plot(xy_wt[:, 0] - 12, xy_wt[:, 1] + 5.0, color=MUTED, lw=1.1, alpha=0.85)
     ax_c2.plot(xy_k4[:, 0] - 12, xy_k4[:, 1] + 5.0, color=SAGE, lw=0.85, alpha=0.92)
-    ax_c2.text(-12, -26.5, "R2a: 0.62 Å\n(100% fold)", fontsize=5.0, ha="center", color=SAGE, fontweight="bold")
-    ax_c2.text(27, -26.5, "FEL: 20.6 Å\n(0% fold)", fontsize=5.0, ha="center", color=TERRA, fontweight="bold")
+    ax_c2.text(-12, -26.5, f"R2a: {rmsd_k4:.2f} Å\n(100% fold)", fontsize=5.0, ha="center", color=SAGE, fontweight="bold")
+    ax_c2.text(27, -26.5, f"FEL: {rmsd_fl:.1f} Å\n(0% fold)", fontsize=5.0, ha="center", color=TERRA, fontweight="bold")
     ax_c2.set_xlim(-33, 47)
     ax_c2.set_ylim(-32, 27)
     ax_c2.axis("off")
     ax_c2.set_title("2. De novo foldability", fontsize=5.7, fontweight="bold", loc="left", pad=2.5)
 
-    # C3: 2nd-Order Co-Evolution across 3D contacts (simulated contact co-evol Cohen's d)
+    # C3: 2nd-Order Co-Evolution across 3D contacts (sister-cherry W_cherry vs site-independent nulls)
     ax_c3 = fig.add_subplot(gs_c[1, 0])
-    t4 = json.loads(t4_p.read_text(encoding="utf-8"))["part_b_sim_coevolution"]
+    w_ch = json.loads(null_n_p.read_text(encoding="utf-8"))["part1_site_independent_null_falsification"]["heldout_sister_cherry_chimera_cosubstitution_work"]
     cov_vals = [
-        t4["models"]["Rung0_MG94"]["S_cohen_d_act_all_lr"],
-        t4["models"]["Rung3_HyphAeon_SiteOnly"]["S_cohen_d_act_all_lr"],
-        t4["models"]["Rung4_HyphAeon_Full"]["S_cohen_d_act_all_lr"],
+        1e3 * float(w_ch["Null_Rung2a_SiteIndep"]["mean"]),
+        1e3 * float(w_ch["Null_Rung3_SiteIndep"]["mean"]),
+        1e3 * float(w_ch["Real_64taxa"]["mean"]),
     ]
     bars_x = [0, 1, 2]
-    ax_c3.barh(bars_x, cov_vals, color=[MUTED, SAGE, INDIGO], height=0.54)
+    ax_c3.barh(bars_x, cov_vals, color=[OCHRE, SAGE, INDIGO], height=0.54)
     ax_c3.axvline(0.0, color=SUBINK, ls=":", lw=0.65)
     ax_c3.set_yticks(bars_x)
-    ax_c3.set_yticklabels(["R0", "R3", "R4"], fontsize=5.5)
-    ax_c3.set_xlim(-0.04, 0.145)
-    ax_c3.set_xticks([0.0, 0.06, 0.12])
-    ax_c3.set_xlabel("Sim. 3D coevol. ($d$)", fontsize=5.5, labelpad=1.5)
+    ax_c3.set_yticklabels(["Null R2a", "Null R3", "R4 (real)"], fontsize=5.2)
+    ax_c3.set_xlim(-0.4, 9.2)
+    ax_c3.set_xticks([0, 4, 8])
+    ax_c3.set_xlabel(r"Co-sub. $W_{\mathrm{cherry}}$ ($\times 10^{-3}$)", fontsize=5.4, labelpad=1.5)
     ax_c3.set_title("3. 2nd-order epistasis", fontsize=5.7, fontweight="bold", loc="left", pad=2.5)
 
     # C4: Authentic FOXP3 ClinVar Pure-Delta E separation (n = 45: 23 benign vs 22 pathogenic)
@@ -431,6 +431,8 @@ def main():
             pat_de.append(de_v)
         else:
             ben_de.append(de_v)
+    auc_diff = np.subtract.outer(np.asarray(ben_de, dtype=np.float64), np.asarray(pat_de, dtype=np.float64))
+    auc_c4 = float(np.mean(auc_diff > 0.0) + 0.5 * np.mean(auc_diff == 0.0))
     rng_j = np.random.default_rng(7)
     ax_c4.scatter(ben_de, rng_j.normal(1.0, 0.08, len(ben_de)), color=SAGE, s=10, alpha=0.82)
     ax_c4.scatter(pat_de, rng_j.normal(0.0, 0.08, len(pat_de)), color=TERRA, s=10, alpha=0.82)
@@ -439,7 +441,7 @@ def main():
     ax_c4.set_yticks([0.0, 1.0])
     ax_c4.set_yticklabels(["Path.", "Ben."], fontsize=5.5)
     ax_c4.set_ylim(-0.45, 1.45)
-    ax_c4.set_xlabel("Pure  $\\Delta E$  (AUC 0.86)", fontsize=5.5, labelpad=1.5)
+    ax_c4.set_xlabel(f"Pure  $\\Delta E$  (AUC {auc_c4:.2f})", fontsize=5.5, labelpad=1.5)
     ax_c4.set_title("4. Clinical & rescue  $\\Delta E$", fontsize=5.7, fontweight="bold", loc="left", pad=2.5)
 
     out_pdf = FIGS / "fig0_conceptual_framework.pdf"

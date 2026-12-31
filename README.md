@@ -75,7 +75,7 @@ hyphaeon-gen simulate --landscape runs/my_gene/landscape.npz --mode denovo --run
 ```bash
 hyphaeon-gen score-variants \
   --landscape runs/my_gene/landscape.npz \
-  --mutations "V45A,D118N,V45A:D118N"
+  --mutations "D54R,R76E,D54R:R76E"
 ```
 
 ### 6. Zero-Server Browser Workbench (`docs/` + `wasm/`)

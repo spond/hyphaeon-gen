@@ -3159,7 +3159,7 @@ def score_mutation_specs(
     *,
     allow_imputed_ref: bool = False,
 ) -> List[dict]:
-    """Score single or multi-mutant specs (e.g. 'A45V' or 'K120E:D214N') with strict coordinate & reference checks."""
+    """Score single or multi-mutant specs (e.g. 'D54R' or 'D54R:R76E') with strict coordinate & reference checks."""
     if not mutation_specs:
         raise ValueError("mutation_specs must contain at least one mutation specification.")
     pos_to_idx = {int(p): idx for idx, p in enumerate(pos_1based.tolist())}
@@ -3202,7 +3202,7 @@ def score_mutation_specs(
             m = mut_re.match(part.upper())
             if not m:
                 raise ValueError(
-                    f"Invalid mutation token '{part}' in '{spec_clean}'. Expected 1-based AA format like 'A45V' or 'K120E:D214N'."
+                    f"Invalid mutation token '{part}' in '{spec_clean}'. Expected 1-based AA format like 'D54R' or 'D54R:R76E'."
                 )
             wt_ch, pos_str, alt_ch = m.group(1), m.group(2), m.group(3)
             p1 = int(pos_str)
